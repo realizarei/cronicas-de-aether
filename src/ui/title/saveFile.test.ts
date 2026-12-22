@@ -28,6 +28,8 @@ const save: SaveData = {
     mother: 'asleep',
     ambarra: 'unseen',
     mine: 'sealed',
+    oasis: 'unseen',
+    treasures: [],
     memories: [],
     guide: null,
   },

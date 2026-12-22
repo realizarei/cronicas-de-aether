@@ -1,5 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 import { SKILL_LESSON } from '@/content/dialogues/ivoTraining';
+import { TREASURES } from '@/content/maps/oasis';
 
 export interface ProgressState {
   /** Treino do Mestre Ivo: ainda não pedido, em andamento, cumprido ou entregue. */
@@ -26,6 +27,10 @@ export interface ProgressState {
   ambarra: 'unseen' | 'crossing' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Mina do Coração: fechada, aberta, com o trilho virado, com a Forja já enfrentada, desligada ou já contada ao sultão. */
   mine: 'sealed' | 'open' | 'switched' | 'met' | 'defeated' | 'told';
+  /** Oásis de Sal: não visitado, à espera da capitã, atrás das peças da festa ou com a festa feita. */
+  oasis: 'unseen' | 'arrived' | 'asked' | 'finished';
+  /** Peças da festa já tiradas do espelho, pelo id. */
+  treasures: readonly string[];
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -47,6 +52,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   mother: 'asleep',
   ambarra: 'unseen',
   mine: 'sealed',
+  oasis: 'unseen',
+  treasures: [],
   memories: [],
   guide: null,
 }));
@@ -64,6 +71,14 @@ export function keepMemory(id: string): void {
   const { memories } = progressStore.getState();
   if (!memories.includes(id)) progressStore.setState({ memories: [...memories, id] });
 }
+
+export function findTreasure(id: string): void {
+  const { treasures } = progressStore.getState();
+  if (!treasures.includes(id)) progressStore.setState({ treasures: [...treasures, id] });
+}
+
+export const hasAllTreasures = () =>
+  TREASURES.every(({ id }) => progressStore.getState().treasures.includes(id));
 
 export const isBlessedByAmeth = () =>
   ['prayed', 'finished'].includes(progressStore.getState().ambarra);

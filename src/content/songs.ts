@@ -247,6 +247,31 @@ export const songs = {
     },
     drums: { kick: 'x..x..x.', snare: '...x...x', hat: 'x.x.x.x.' },
   },
+  /** Cantiga de barco, em valsa, com saudade de água. */
+  oasis: {
+    bpm: 84,
+    bar: 6,
+    chords: [
+      'D3 A3 F#4',
+      'B2 F#3 D4',
+      'G2 D3 B3',
+      'A2 E3 C#4',
+      'D3 A3 F#4',
+      'G2 D3 B3',
+      'E3 B3 G4',
+      'A2 E3 C#4',
+    ],
+    pad: 0.12,
+    bass: { pattern: 'r.....', gain: 0.2 },
+    arp: { pattern: '0.1.2.', voice: 'pluck', octave: 1, gain: 0.08 },
+    melody: {
+      notes:
+        'F#5 - E5 D5 - - B4 - D5 F#5 - - G5 - F#5 D5 - - E5 - - - - - ' +
+        'A5 - F#5 D5 - - B5 - A5 G5 - - F#5 - E5 G5 - F#5 E5 - - - - -',
+      voice: 'flute',
+      gain: 0.12,
+    },
+  },
   /** Grave e em compasso de martelo, com os mesmos acordes da cidade lá em cima. */
   mine: {
     bpm: 70,
@@ -334,6 +359,7 @@ export const sceneSongs: Record<string, SongId> = {
   Ambarra: 'ambarra',
   Mine: 'mine',
   Forge: 'mine',
+  Oasis: 'oasis',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */

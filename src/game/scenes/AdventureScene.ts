@@ -43,8 +43,8 @@ const CAMERA_OFFSET_Y = -14;
 /** Espera antes de aceitar comandos, para a tecla que fecha a conversa não virar rolamento. */
 const SETTLE_MS = 120;
 
-/** Como o jogador chegou: nascendo, andando de outra área, voltando de uma mais funda trazido de volta pela Estrela caindo do alto ou descendo por um cipó. */
-export type Arrival = 'born' | 'walked' | 'returned' | 'fallen' | 'flown' | 'slid';
+/** Como o jogador chegou: nascendo, andando de outra área, voltando de uma mais funda trazido de volta pela Estrela caindo do alto ou descendo por um cipó ou de barco de areia. */
+export type Arrival = 'born' | 'walked' | 'returned' | 'fallen' | 'flown' | 'slid' | 'sailed';
 
 /** Altura de um pulo de cogumelo, e de quando ele joga para outra área. */
 const LEAP_HEIGHT = 76;
@@ -533,6 +533,10 @@ export abstract class AdventureScene extends Phaser.Scene {
         villager.face('down');
       },
     };
+  }
+
+  protected villagerOf(id: string): Villager | undefined {
+    return this.villagers.get(id);
   }
 
   /** O morador vai embora no meio da visita. */

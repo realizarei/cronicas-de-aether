@@ -4,6 +4,7 @@ import { VERSES } from '@/content/dialogues/cantiga';
 import { LESSONS } from '@/content/dialogues/ivoTraining';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { MINE } from '@/content/maps/mine';
+import { TREASURES } from '@/content/maps/oasis';
 import { RAIZALTA } from '@/content/maps/raizalta';
 import { ROOT_GATES } from '@/content/maps/roots';
 import { guards } from '@/content/npcs/guards';
@@ -57,10 +58,22 @@ const MINE_STEPS: Record<ProgressState['mine'], string | null> = {
   switched: 'Siga as batidas até o fundo da mina',
   met: 'Desligue a Forja Viva, no fundo da mina',
   defeated: 'Volte ao Sultão Kadir',
-  told: NEXT_UPDATE.objective,
+  told: null,
 };
 
-function desertStep({ ambarra, mine }: ProgressState, area: string | null): string | null {
+/** O Oásis de Sal, do barco até a festa. */
+function lakeStep({ oasis, treasures }: ProgressState): string {
+  if (oasis === 'unseen') return 'Embarque no barco de areia, perto do portão';
+  if (oasis === 'arrived') return 'Fale com a capitã Salina, no barco grande';
+  if (oasis === 'finished') return NEXT_UPDATE.objective;
+  if (treasures.length < TREASURES.length)
+    return `Ache os reflexos sem dono no espelho: ${treasures.length}/${TREASURES.length}`;
+  return 'Volte à capitã Salina';
+}
+
+function desertStep(progress: ProgressState, area: string | null): string | null {
+  const { ambarra, mine } = progress;
+  if (mine === 'told') return lakeStep(progress);
   if (mine === 'open' && area === MINE.name)
     return 'Pegue o carrinho e ache a alavanca dos trilhos';
   return MINE_STEPS[mine] ?? AMBARRA_STEPS[ambarra];

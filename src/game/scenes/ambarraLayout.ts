@@ -1,6 +1,7 @@
 import { AMBARRA, AMBARRA_PROPS, MIRRORS } from '@/content/maps/ambarra';
 import { DUNE_PROPS, ROCKS, SHELTERS } from '@/content/maps/dunes';
 import { ambarraNpcs } from '@/content/npcs/ambarra';
+import { barnabe } from '@/content/npcs/oasis';
 import { type Ellipse, keepInsideAny, keepOutside, type Point } from '@/core/movement/ellipse';
 import { keepInsideRect, keepOutsideRect, type Rect } from '@/core/movement/rect';
 import { inset } from '@/core/movement/walkways';
@@ -55,6 +56,8 @@ walls.push({
   bottom: AMBARRA.mine.y + 3,
 });
 const cityRounds: Ellipse[] = [
+  { x: AMBARRA.dock.x, y: AMBARRA.dock.y - 8, rx: 52, ry: 13 },
+  feetOf(barnabe),
   ...roundsOf(AMBARRA_PROPS),
   ...MIRRORS.map(({ x, y }) => ({ x, y: y + MIRROR_FOOT - 4, rx: 14, ry: 6 })),
 ];

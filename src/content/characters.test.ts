@@ -6,6 +6,7 @@ import { auroraNpcs } from './npcs/aurora';
 import { cantigaNpcs } from './npcs/cantiga';
 import { guards } from './npcs/guards';
 import { mineDorna, vesper } from './npcs/mine';
+import { barnabe, oasisNpcs } from './npcs/oasis';
 import { raizaltaNpcs } from './npcs/raizalta';
 import { races } from './races';
 
@@ -21,6 +22,8 @@ describe('visual dos personagens', () => {
         ...ambarraNpcs,
         mineDorna,
         vesper,
+        barnabe,
+        ...oasisNpcs,
       ].map(({ id }) => `npc-${id}`),
     );
     const missing = names.filter((name) => !existsSync(`public/assets/characters/${name}.png`));

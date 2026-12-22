@@ -24,6 +24,8 @@ const save: SaveData = {
     mother: 'asleep',
     ambarra: 'heard',
     mine: 'switched',
+    oasis: 'asked',
+    treasures: ['sino'],
     memories: ['hunger'],
     guide: 'gato',
   },
@@ -48,6 +50,8 @@ describe('parseSave', () => {
       lesson: 0,
       ambarra: 'unseen',
       mine: 'sealed',
+      oasis: 'unseen',
+      treasures: [],
       memories: [],
       guide: null,
     });

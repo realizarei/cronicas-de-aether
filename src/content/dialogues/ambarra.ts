@@ -37,8 +37,12 @@ export const kadirOnMine = {
     'Uma pergunta para a Deusa, hein? Cuidado, {nome}. Pergunta é igual visita: depois que entra, não vai embora.',
     'Ah! Chegou isto para você. Um convite para jantar. Cheira a bolo, a carne assada e a tudo o que eu já gostei na vida.',
     'Está assinado com uma letra só: G.',
+    'O mesmo papel chegou ao Oásis de Sal. Barnabé leva você no barco dele, perto do portão.',
   ],
-  after: ['O convite não diz o dia. Só diz "quando a fome apertar". Eu não gosto disso, {nome}.'],
+  after: [
+    'O convite não diz o dia. Só diz "quando a fome apertar". Eu não gosto disso, {nome}.',
+    'Procure Barnabé e o barco de areia dele, perto do portão. No Oásis de Sal, alguém deve saber mais.',
+  ],
 } as const;
 
 export const dornaBack = [

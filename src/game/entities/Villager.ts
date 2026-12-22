@@ -41,6 +41,12 @@ export class Villager extends Phaser.GameObjects.Sprite {
     this.setDepth(this.y);
   }
 
+  /** Muda de lugar de uma vez. */
+  settleAt({ x, y }: Point): void {
+    this.setPosition(x, y);
+    this.settleShadow();
+  }
+
   /** Sai da cena, com a sombra junto. */
   leave(): void {
     this.shadow.destroy();

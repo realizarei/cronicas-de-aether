@@ -400,6 +400,92 @@ export const NPC_ART = {
       hatRamp: GOLD,
     },
   },
+  // Oásis de Sal.
+  salina: {
+    body: {
+      skin: ['#b9dc8a', '#82b365', '#578550', '#3a5f47'],
+      hair: ['#ffffff', '#e4e1f2', '#bab4d6', '#8d86b3'],
+      style: 'long',
+      eye: '#ffc83d',
+      bulk: 1.14,
+    },
+    outfit: {
+      weapon: 'sabre',
+      cloth: ['#6fe3d3', '#2fb0b3', '#247b91', '#234f70'],
+      trim: GOLD,
+      legs: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      hat: 'beret',
+      hatRamp: ['#6b5a9c', '#4b3f78', '#352d5c', '#241f42'],
+    },
+  },
+  mare: {
+    body: {
+      skin: ['#e0a878', '#b87c52', '#8c5840', '#633c36'],
+      hair: ['#8f6bb0', '#6a4a92', '#4b3373', '#342457'],
+      style: 'wild',
+      eye: '#3a8fd0',
+      drop: 4,
+    },
+    outfit: {
+      cloth: ['#ffb59a', '#f2695f', '#bf3f58', '#842d52'],
+      trim: ['#ffffff', '#fff0ee', '#f5d6de', '#dcb4cd'],
+      legs: ['#6fe3d3', '#2fb0b3', '#247b91', '#234f70'],
+      hat: 'headband',
+      hatRamp: ['#6fe3d3', '#2fb0b3', '#247b91', '#234f70'],
+    },
+  },
+  tonho: {
+    body: {
+      skin: ['#ffd9b8', '#e0aa88', '#b27a68', '#815452'],
+      hair: GREY_HAIR,
+      style: 'short',
+      eye: '#5a4a3a',
+      drop: 1,
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#ffe07a', '#f6b13f', '#c4742f', '#874536'],
+      trim: LEATHER,
+      legs: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      hat: 'hood',
+      hatRamp: ['#ffe07a', '#f6b13f', '#c4742f', '#874536'],
+    },
+  },
+  ondina: {
+    body: {
+      skin: ['#c98f68', '#a06a4e', '#754a40', '#513436'],
+      hair: WHITE_HAIR,
+      style: 'long',
+      eye: '#5a4a3a',
+      drop: 1,
+    },
+    outfit: {
+      cloth: ['#f1d2ff', '#c08cec', '#8a58c0', '#5e3a95'],
+      trim: ['#ffffff', '#fff0ee', '#f5d6de', '#dcb4cd'],
+      robe: true,
+      hat: 'headband',
+      hatRamp: ROSE,
+    },
+  },
+  barnabe: {
+    body: {
+      skin: ['#ffc48a', '#e58a55', '#b05a48', '#763a42'],
+      hair: LEATHER,
+      style: 'crest',
+      eye: '#6ef3e0',
+      horns: ['#ffe9b5', '#b98a4e'],
+      tail: 'thick',
+      snout: true,
+      bulk: 1.12,
+    },
+    outfit: {
+      cloth: ['#fff4d8', '#fbdcae', '#e9b987', '#c98f6e'],
+      trim: ['#ff8a63', '#e24f4c', '#a93350', '#6f264c'],
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: ['#ff8a63', '#e24f4c', '#a93350', '#6f264c'],
+    },
+  },
   // Rival: a mesma luz do herói, com roupa de quem já andou demais.
   vesper: {
     body: {

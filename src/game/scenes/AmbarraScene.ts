@@ -7,8 +7,10 @@ import {
   kadirTalks,
   statueLines,
 } from '@/content/dialogues/ambarra';
+import { barnabeTalks, oasisLabels } from '@/content/dialogues/oasis';
 import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
 import { ambarraNpcs } from '@/content/npcs/ambarra';
+import { barnabe } from '@/content/npcs/oasis';
 import type { Point } from '@/core/movement/ellipse';
 import { type Mirror, traceBeam } from '@/core/puzzle/beam';
 import { playBell, playSound } from '@/shared/audio/playSound';
@@ -28,6 +30,7 @@ import { addGlow, addPulse, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Villager } from '../entities/Villager';
 import { mineArt } from '../mine/art';
+import { oasisArt } from '../oasis/art';
 import { openPanel } from '../systems/openPanel';
 import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { MIRROR_FOOT, resolveAmbarraCollision } from './ambarraLayout';
@@ -65,10 +68,12 @@ export class AmbarraScene extends AdventureScene {
       this.load.image(ambarraArt(kind), `assets/ambarra/${kind}.png`);
     for (const kind of ['gate', 'gate-shut'])
       this.load.image(mineArt(kind), `assets/mine/${kind}.png`);
-    for (const npc of ambarraNpcs) Villager.preload(this, npc);
+    this.load.image(oasisArt('sand-boat'), 'assets/oasis/sand-boat.png');
+    for (const npc of [...ambarraNpcs, barnabe]) Villager.preload(this, npc);
   }
 
   protected spawnPoint(arrival: Arrival): Point {
+    if (arrival === 'sailed') return { x: barnabe.x + 34, y: barnabe.y - 6 };
     if (arrival === 'returned') return { x: AMBARRA.mine.x, y: AMBARRA.mine.y + 22 };
     return AMBARRA.spawn;
   }
@@ -109,12 +114,25 @@ export class AmbarraScene extends AdventureScene {
         .setDepth(y + CANOPY.down),
     }));
     this.addMineGate();
+    const { dock } = AMBARRA;
+    this.add.image(dock.x, dock.y, oasisArt('sand-boat')).setOrigin(0.5, 1).setDepth(dock.y);
     const turning = this.addMirrors();
     this.interactions = [
       ...ambarraNpcs
         .filter(({ id }) => id !== 'dorna' || !isDornaBelow())
         .map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
+      this.addVillager(barnabe, () => this.talk(barnabe.name, barnabeTalks.ask)),
       ...turning,
+      {
+        x: dock.x + 34,
+        y: dock.y - 26,
+        label: oasisLabels.board,
+        isActive: () => progressStore.getState().mine === 'told',
+        run: async () => {
+          playSound('wind');
+          this.leaveTo('Oasis', 'sailed');
+        },
+      },
       {
         x: AMBARRA.mine.x,
         y: AMBARRA.mine.y + 8,
@@ -187,7 +205,7 @@ export class AmbarraScene extends AdventureScene {
     if (mine !== 'defeated') return this.talk('Sultão Kadir', kadirOnMine.waiting);
     await this.talk('Sultão Kadir', kadirOnMine.back);
     progressStore.setState({ mine: 'told' });
-    await openPanel('ending');
+    showNotice('Um convite para jantar', 'Embarque no barco de areia, perto do portão.');
   }
 
   private addMineGate(): void {

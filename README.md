@@ -57,9 +57,13 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Mina do Coração**
 
+<img src="docs/imagens/oasis.png" alt="Oásis de Sal: barcos encalhados em volta de um espelho de sal que reflete o céu do fim da tarde" width="80%">
+
+**Oásis de Sal**
+
 </div>
 
-Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, e uma mina que bate como um coração.
+Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, uma mina que bate como um coração, e uma vila de barcos num lago que virou espelho.
 
 ## 🎮 Controles
 
@@ -97,7 +101,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌵 Atualização em breve
 
-O **Oásis de Sal**, uma vila de barcos num lago que secou. E um convite para jantar, assinado só com a letra G.
+O **Banquete de Gula**. Quem senta à mesa esquece de quem gosta.
 
 ---
 

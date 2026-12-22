@@ -117,3 +117,9 @@ Capital do primeiro reino.
 - `src/core/rhythm/heartbeat.ts` marca o tempo das batidas. Cada respiro vale numa batida sim, outra não, conforme o `turn`.
 - `Fires` cuida de todo o fogo da mina, `Heartbeat` acende as fendas e os respiros, e `Cart` leva o carrinho.
 - A Forja Viva fica em `src/game/mine/Forja.ts`, com os números em `src/content/forge.ts`.
+
+## Oásis de Sal
+
+- O mapa e as peças perdidas ficam em `src/content/maps/oasis.ts`. Depois de mexer, rode `node tools/art/oasis.mjs`, que também pinta o reflexo dos barcos no chão.
+- `Reflections` reflete quem anda sobre o sal molhado, e `Dusk` cuida da noite e do dedo de água.
+- A festa e as peças ficam em `OasisScene`, com as falas em `dialogues/oasis.ts`.

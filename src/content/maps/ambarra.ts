@@ -16,6 +16,8 @@ export const AMBARRA = {
   temple: { x: 178, y: 376 } as Point,
   /** Entrada da mina, num canto da rua de cima. */
   mine: { x: 742, y: 780 } as Point,
+  /** Barco de areia para o Oásis de Sal. */
+  dock: { x: 322, y: 1014 } as Point,
   /** Onde se reza, no pé do templo. */
   prayer: { x: 178, y: 402 } as Point,
 };
