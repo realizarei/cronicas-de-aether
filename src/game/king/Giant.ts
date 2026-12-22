@@ -10,7 +10,6 @@ import type { Target } from '../combat/target';
 import { pixelTexture } from '../effects/textures';
 import { Crown } from './Crown';
 import { type Act, type Fight, GOO_COLORS, KING_ART, showDamage } from './fight';
-import { Waves } from './Waves';
 
 const FRAMES = {
   idle: { start: 0, end: 3, frameRate: 5, repeat: -1 },
@@ -32,13 +31,12 @@ const INHALE_MS = 2900;
 
 type State = 'rest' | 'windup' | 'rise' | 'hover' | 'fall' | 'hop' | 'spit' | 'inhale' | 'over';
 
-/** Primeiro ato: o Rei inteiro. Pula para fora da tela, abre ondas no chão e cospe leques de gosma. */
+/** Primeiro ato: o Rei inteiro. Pula para fora da tela, cai com tudo e cospe leques de gosma. */
 export class Giant implements Act, Target {
   readonly radius = 44;
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly shadow: Phaser.GameObjects.Ellipse;
   private readonly crown: Crown;
-  private readonly waves: Waves;
   /** Onde ele vai cair, desenhado no chão. */
   private readonly mark: Phaser.GameObjects.Graphics;
   private readonly pace = KING_PACE[heroClass().attack.kind === 'melee' ? 'near' : 'far'];
@@ -67,7 +65,6 @@ export class Giant implements Act, Target {
       .setOrigin(0.5, 1 - KING_FRAME.floor / KING_FRAME.height);
     this.crown = new Crown(scene, KING_ART.crown, at);
     this.mark = scene.add.graphics().setDepth(2);
-    this.waves = new Waves(fight, KING.damage.wave);
     for (const [name, { start, end, frameRate, repeat }] of Object.entries(FRAMES)) {
       const key = `${KING_ART.king}-${name}`;
       if (scene.anims.exists(key)) continue;
@@ -132,7 +129,6 @@ export class Giant implements Act, Target {
     this.timer -= deltaMs;
     this.act(deltaMs);
     this.showLanding();
-    this.waves.update(deltaMs);
     this.place();
     if (this.lift < 6) this.pushHeroOut();
   }
@@ -229,11 +225,6 @@ export class Giant implements Act, Target {
     this.enter('rest', this.pace.crashRestMs);
     this.animate('land');
     this.splash(22);
-    this.waves.add(this.ground, 260, 46);
-    if (this.pace.crashWaves > 1)
-      this.fight.scene.time.delayedCall(260, () => {
-        if (this.state !== 'over') this.waves.add(this.ground, 200, 40);
-      });
     this.crush(CRUSH);
     this.idleSoon();
   }
@@ -265,7 +256,6 @@ export class Giant implements Act, Target {
     this.lift = 0;
     this.splash(10);
     this.crush(HOP_CRUSH);
-    if (this.pace.hopWaves) this.waves.add(this.ground, 110, 44);
     this.left -= 1;
     if (this.left > 0) this.startHop();
     else {
@@ -421,7 +411,6 @@ export class Giant implements Act, Target {
 
   destroy(): void {
     this.breath?.destroy();
-    this.waves.destroy();
     this.crown.destroy();
     for (const part of [this.sprite, this.shadow, this.mark]) part.destroy();
   }

@@ -56,7 +56,7 @@ export const KING = {
   /** Parte da vida que a luz da Estrela devolve a cada mudança de ato. */
   respite: 0.5,
   xp: 150,
-  damage: { crush: 30, wave: 16, glob: 12, acid: 14 },
+  damage: { crush: 30, glob: 12, acid: 14 },
 };
 
 /** Ritmo do Rei gigante. Quem luta de perto fica onde ele cai, então ganha mais aviso e mais brecha. */
@@ -71,13 +71,9 @@ export interface KingPace {
   hopAimMs: number;
   hopAirMs: number;
   hops: number;
-  /** Se cada pulinho também abre uma onda. */
-  hopWaves: boolean;
   /** Descanso depois da queda e dos pulinhos: a hora de bater. */
   crashRestMs: number;
   hopRestMs: number;
-  /** Ondas depois da queda grande. */
-  crashWaves: number;
   /** Multiplica o dano de ser esmagado. */
   crush: number;
 }
@@ -91,10 +87,8 @@ export const KING_PACE: Record<'near' | 'far', KingPace> = {
     hopAimMs: 640,
     hopAirMs: 620,
     hops: 2,
-    hopWaves: false,
     crashRestMs: 2500,
     hopRestMs: 2100,
-    crashWaves: 1,
     crush: 0.75,
   },
   far: {
@@ -105,10 +99,8 @@ export const KING_PACE: Record<'near' | 'far', KingPace> = {
     hopAimMs: 420,
     hopAirMs: 520,
     hops: 3,
-    hopWaves: true,
     crashRestMs: 1500,
     hopRestMs: 1200,
-    crashWaves: 2,
     crush: 1,
   },
 };
