@@ -46,6 +46,17 @@ export const sounds = {
     tones: [{ wave: 'sine', from: 125, to: 36, ms: 380, gain: 0.95 }],
     hisses: [{ from: 520, to: 70, ms: 300, gain: 0.8, filter: 'lowpass' }],
   },
+  breeze: { hisses: [{ from: 500, to: 1500, ms: 1400, gain: 0.3, q: 3, attack: 0.9 }] },
+  wind: {
+    hisses: [
+      { from: 420, to: 760, ms: 2800, gain: 0.7, q: 1.4, attack: 0.35 },
+      { from: 1500, to: 900, ms: 2600, gain: 0.3, q: 4, attack: 0.6 },
+    ],
+  },
+  sink: {
+    tones: [{ wave: 'sine', from: 240, to: 50, ms: 620, gain: 0.5 }],
+    hisses: [{ from: 900, to: 140, ms: 700, gain: 0.6, filter: 'lowpass' }],
+  },
   bounce: { tones: [{ wave: 'sine', from: 170, to: 680, ms: 230, gain: 0.46 }] },
   pop: {
     tones: [{ wave: 'sine', from: 480, to: 110, ms: 170, gain: 0.42 }],

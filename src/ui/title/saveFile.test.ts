@@ -26,6 +26,7 @@ const save: SaveData = {
     song: 'unseen',
     verses: [],
     mother: 'asleep',
+    ambarra: 'unseen',
     guide: null,
   },
 };

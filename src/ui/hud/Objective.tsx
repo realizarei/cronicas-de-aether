@@ -38,11 +38,24 @@ const MOTHER_STEPS: Record<ProgressState['mother'], string | null> = {
   open: 'Atravesse a porta atrás do trono',
   met: 'Faça a árvore-mãe dormir',
   lulled: 'Volte à Rainha Ysolde',
-  farewell: NEXT_UPDATE.objective,
+  farewell: null,
+};
+
+const AMBARRA_STEPS: Record<ProgressState['ambarra'], string> = {
+  unseen: 'Voe na semente de vento, na entrada de Raizalta',
+  crossing: 'Atravesse o deserto até Âmbarra, ao sul',
+  arrived: 'Fale com o Sultão Kadir, no palácio',
+  heard: 'Leve a luz até a porta do templo, a oeste',
+  prayed: 'Volte ao Sultão Kadir',
+  finished: NEXT_UPDATE.objective,
 };
 
 /** Atrás da canção de ninar, da vila até a volta à rainha. */
-function songStep({ song, verses, mother }: ProgressState, area: string | null): string | null {
+function songStep(
+  { song, verses, mother, ambarra }: ProgressState,
+  area: string | null,
+): string | null {
+  if (mother === 'farewell') return AMBARRA_STEPS[ambarra];
   if (song === 'told') return MOTHER_STEPS[mother];
   if (song === 'sung') return 'Leve a canção à Rainha Ysolde';
   if (area !== CANTIGA.name) return 'Desça pelo cipó até Cantiga, no leste de Raizalta';

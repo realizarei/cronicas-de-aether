@@ -8,7 +8,7 @@ export interface Voice {
 }
 
 /** Narração e coisas que não falam. */
-export const SILENT = ['Silêncio', 'O lago', 'Portão', 'Você', 'Templo de Mirwen'];
+export const SILENT = ['Silêncio', 'O lago', 'Portão', 'Você', 'Templo de Mirwen', 'Estátua'];
 
 /** Como cada um soa. Quem não está aqui ganha uma voz tirada do próprio nome. */
 export const voices: Record<string, Voice> = {
@@ -33,6 +33,13 @@ export const voices: Record<string, Voice> = {
   'Árvore-mãe': { pitch: 58, mouth: 0.68, rough: 0.6 },
   'Gosma gigante': { pitch: 70, mouth: 0.72, rough: 0.6 },
   '???': { pitch: 62, mouth: 0.7, rough: 0.7 },
+  'Sultão Kadir': { pitch: 138, mouth: 0.95 },
+  Zuri: { pitch: 150, mouth: 0.86, rough: 0.45 },
+  Farah: { pitch: 222, mouth: 1.04 },
+  'Mestra Dorna': { pitch: 166, mouth: 0.9, rough: 0.4 },
+  Nuri: { pitch: 338, mouth: 1.24 },
+  'Velho Samir': { pitch: 88, mouth: 0.8, rough: 0.55 },
+  Ameth: { pitch: 232, mouth: 0.98 },
   Faísca: { pitch: 372, mouth: 1.3 },
   Nino: { pitch: 262, mouth: 1.2 },
   Lua: { pitch: 226, mouth: 1.12 },

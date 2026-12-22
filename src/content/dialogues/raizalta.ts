@@ -43,6 +43,7 @@ export const ysoldeTalks = {
     'Eu ouvi o que ela disse a você. \u201cVocê prometeu que voltava.\u201d',
     'Não vou perguntar. Mas alguém antes de você teve essa mesma luz, e o caminho dessa pessoa não acabou aqui.',
     'Os outros pedaços caíram longe. O mais perto está em \u00c2mbarra, depois das areias.',
+    'Uma semente de vento brotou na entrada da cidade. Segure firme nela, que ela conhece o caminho.',
     'Raizalta vai lembrar do seu nome, {nome}. Mesmo se um dia você esquecer.',
   ],
   peace: ['Ela está sonhando com a gente. Dá para sentir daqui.'],

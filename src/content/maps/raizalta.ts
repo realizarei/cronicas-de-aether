@@ -16,6 +16,8 @@ export const RAIZALTA = {
   /** Poste do cipó que desce até Cantiga, no mirante. */
   vinePost: { x: 894, y: 430 } as Point,
   vineSpawn: { x: 866, y: 432 } as Point,
+  /** Semente de vento que leva a Âmbarra, na chegada. */
+  seed: { x: 566, y: 948 } as Point,
   /** Onde se sai ao subir das raízes. */
   wellSpawn: { x: 500, y: 604 } as Point,
 };

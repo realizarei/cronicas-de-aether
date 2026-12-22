@@ -29,8 +29,8 @@ export const KYLURI = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Raizalta está em paz, e a sua história chegou até onde o mundo já existe.',
-    'O próximo reino é Âmbarra, depois das areias.',
+    'Os anões estão abrindo a mina debaixo de Âmbarra, e o que dorme lá embaixo já se mexeu.',
+    'A próxima atualização desce até ele.',
   ],
-  objective: 'Atualização em breve: Âmbarra, o reino do deserto',
+  objective: 'Atualização em breve: a mina debaixo de Âmbarra',
 };

@@ -22,6 +22,7 @@ const save: SaveData = {
     song: 'searching',
     verses: ['lume'],
     mother: 'asleep',
+    ambarra: 'heard',
     guide: 'gato',
   },
 };
@@ -43,6 +44,7 @@ describe('parseSave', () => {
       verses: [],
       mother: 'asleep',
       lesson: 0,
+      ambarra: 'unseen',
       guide: null,
     });
   });

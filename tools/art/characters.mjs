@@ -2,6 +2,7 @@
 // Com --so-previa, refaz só os moradores e os bonecos dos altares.
 import { mkdirSync } from 'node:fs';
 import { classes } from '../../src/content/classes.ts';
+import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
@@ -68,7 +69,7 @@ classes.forEach(({ id }, column) => {
 });
 weapons.save(`${OUT}/weapons.png`);
 
-for (const { id } of [...auroraNpcs, ...raizaltaNpcs, ...guards, ...cantigaNpcs]) {
+for (const { id } of [...auroraNpcs, ...raizaltaNpcs, ...guards, ...cantigaNpcs, ...ambarraNpcs]) {
   const { body, outfit } = look(NPC_ART, id);
   saveSheet(`npc-${id}`, body, outfit);
 }

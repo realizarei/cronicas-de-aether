@@ -49,6 +49,7 @@ export const PROJECTILES = {
       return u > 3 ? '#ffe27a' : v < 0 ? '#d9a578' : '#855650';
     },
   },
+  areia: { ink: true, at: orb(4.6, ['#fff3c4', '#f8c66e', '#c97a4a', '#985449'], 9) },
   brasa: {
     ink: true,
     at: (u, v, frame) => {

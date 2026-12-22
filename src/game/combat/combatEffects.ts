@@ -24,7 +24,7 @@ export function preloadCombat(scene: Phaser.Scene): void {
     if (scene.textures.exists(asset(name))) return;
     scene.load.spritesheet(asset(name), `assets/combat/${name}.png`, { frameWidth, frameHeight });
   };
-  const shots = new Set(['gosma', 'espinho', 'agulha', 'brasa']);
+  const shots = new Set(['gosma', 'espinho', 'agulha', 'brasa', 'areia']);
   for (const [id, { attack }] of Object.entries(classCombat)) {
     if (attack.kind === 'melee') sheet(`slash-${id}`, 104);
     else shots.add(attack.shot.look);

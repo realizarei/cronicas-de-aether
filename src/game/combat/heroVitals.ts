@@ -7,6 +7,7 @@ import { heroStore } from '@/shared/stores/heroStore';
 import { showNotice } from '@/shared/stores/noticeStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import {
+  isBlessedByAmeth,
   isBlessedByMirwen,
   isMotherLulled,
   knowsClassSkill,
@@ -16,6 +17,7 @@ import {
 const SKILL_STEPS = 24;
 /** Bênção de Mirwen: tempo sem apanhar até a vida voltar, e a parte dela que volta por segundo. */
 const CALM_MS = 5000;
+const AMETH_AGILITY = 0.65;
 const STAR_RECHARGE = 0.75;
 const MIRWEN_REGEN = 0.02;
 
@@ -35,7 +37,7 @@ export const heroMoveSpeed = () => heroBlessing()?.moveSpeed ?? 1;
 /** Vida, mana e nível do jogador. Continua valendo ao trocar de cena. */
 class HeroVitals {
   stats!: CombatStats;
-  private health = 0;
+  private current = 0;
   private mana = 0;
   private calm = 0;
 
@@ -60,13 +62,17 @@ class HeroVitals {
   }
 
   restore(): void {
-    this.health = this.stats.maxHealth;
+    this.current = this.stats.maxHealth;
     this.mana = this.stats.maxMana;
     this.publish();
   }
 
+  get health(): number {
+    return this.current;
+  }
+
   get isDown(): boolean {
-    return this.health <= 0;
+    return this.current <= 0;
   }
 
   /** A habilidade da classe é a última lição do Mestre Ivo. */
@@ -76,7 +82,7 @@ class HeroVitals {
 
   hurt(damage: number): number {
     const taken = Math.max(1, Math.round(damage * this.stats.damageTaken));
-    this.health = Math.max(0, this.health - taken);
+    this.current = Math.max(0, this.current - taken);
     this.calm = 0;
     this.publish();
     return taken;
@@ -84,10 +90,10 @@ class HeroVitals {
 
   /** Devolve quanto de vida voltou de fato. */
   heal(amount: number): number {
-    const before = this.health;
-    this.health = Math.min(this.stats.maxHealth, this.health + amount);
+    const before = this.current;
+    this.current = Math.min(this.stats.maxHealth, this.current + amount);
     this.publish();
-    return Math.round(this.health - before);
+    return Math.round(this.current - before);
   }
 
   spendMana(amount: number): boolean {
@@ -100,7 +106,7 @@ class HeroVitals {
   regenerate(deltaMs: number): void {
     this.calm += deltaMs;
     const { isDown, stats } = this;
-    if (isBlessedByMirwen() && this.calm > CALM_MS && !isDown && this.health < stats.maxHealth)
+    if (isBlessedByMirwen() && this.calm > CALM_MS && !isDown && this.current < stats.maxHealth)
       this.heal((stats.maxHealth * MIRWEN_REGEN * deltaMs) / 1000);
     if (this.mana >= this.stats.maxMana) return;
     const regained = (this.stats.manaRegen * deltaMs) / 1000;
@@ -111,6 +117,11 @@ class HeroVitals {
   /** A segunda habilidade vem do pedaço da Estrela que estava no Rei Gosma. */
   get knowsStarSkill(): boolean {
     return progressStore.getState().king === 'defeated';
+  }
+
+  /** Quanto do descanso normal leva até rolar de novo. A bênção de Ameth encurta. */
+  get agility(): number {
+    return isBlessedByAmeth() ? AMETH_AGILITY : 1;
   }
 
   /** Quanto da recarga normal as habilidades levam. O pedaço da árvore-mãe acelera. */
@@ -149,7 +160,7 @@ class HeroVitals {
   /** Publica só números inteiros, para a interface não redesenhar a cada quadro. */
   private publish(): void {
     const next = {
-      health: Math.ceil(this.health),
+      health: Math.ceil(this.current),
       maxHealth: this.stats.maxHealth,
       mana: Math.floor(this.mana),
       maxMana: this.stats.maxMana,

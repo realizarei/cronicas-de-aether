@@ -334,6 +334,104 @@ export const NPC_ART = {
       pack: true,
     },
   },
+  // Âmbarra.
+  kadir: {
+    body: {
+      skin: ['#e0a878', '#b87c52', '#8c5840', '#633c36'],
+      hair: ['#6b4a5c', '#48324c', '#30233c', '#20182c'],
+      style: 'short',
+      eye: '#23909e',
+      beard: true,
+      bulk: 1.12,
+    },
+    outfit: {
+      cloth: ['#f1d2ff', '#c492ee', '#9160c6', '#643f98'],
+      trim: GOLD,
+      robe: true,
+      hat: 'bandana',
+      hatRamp: ['#fffbd0', '#ffe07a', '#f6b13f', '#c97b34'],
+    },
+  },
+  zuri: {
+    body: {
+      skin: ['#a9d06b', '#7fae4f', '#5a8541', '#3d5f38'],
+      hair: ['#6b4a5c', '#48324c', '#30233c', '#20182c'],
+      style: 'topknot',
+      eye: '#c43d2f',
+      ears: 'short',
+      tusks: true,
+    },
+    outfit: {
+      cloth: ['#ffc9a0', '#ff8a63', '#e24f4c', '#a93350'],
+      trim: ['#fff4d8', '#fbdcae', '#e9b987', '#c98f6e'],
+      robe: true,
+    },
+  },
+  farah: {
+    body: {
+      skin: ['#e0a878', '#b87c52', '#8c5840', '#633c36'],
+      hair: ['#8a5a44', '#5f3b34', '#432a2c', '#2d1d25'],
+      style: 'long',
+      eye: '#5a4a3a',
+    },
+    outfit: {
+      cloth: ['#d6fff2', '#7ff0dc', '#35c4c0', '#23909e'],
+      trim: ROSE,
+      robe: true,
+      hat: 'hood',
+      hatRamp: ['#7ff0dc', '#35c4c0', '#23909e', '#1f6480'],
+    },
+  },
+  dorna: {
+    body: {
+      skin: ['#ffcfa4', '#e8a77c', '#c57b5a', '#965243'],
+      hair: ['#f2795a', '#cc4a42', '#96313d', '#662338'],
+      style: 'long',
+      eye: '#5a4a3a',
+      drop: 3,
+      bulk: 1.14,
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: LEATHER,
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  nuri: {
+    body: {
+      skin: ['#e0a878', '#b87c52', '#8c5840', '#633c36'],
+      hair: ['#6b4a5c', '#48324c', '#30233c', '#20182c'],
+      style: 'wild',
+      eye: '#4aa63c',
+      drop: 4,
+    },
+    outfit: {
+      cloth: ['#fff4d8', '#fbdcae', '#e9b987', '#c98f6e'],
+      trim: ['#7ff0dc', '#35c4c0', '#23909e', '#1f6480'],
+      legs: LEATHER,
+      pack: true,
+    },
+  },
+  samir: {
+    body: {
+      skin: ['#8fdcc0', '#4fae9c', '#35837f', '#255c66'],
+      hair: WHITE_HAIR,
+      style: 'crest',
+      eye: '#ffc83d',
+      horns: ['#ffe9b5', '#b98a4e'],
+      tail: 'thick',
+      snout: true,
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#ffe9a8', '#f5c668', '#c98d4e', '#8a5c48'],
+      trim: ['#ff8a63', '#e24f4c', '#a93350', '#6f264c'],
+      robe: true,
+    },
+  },
   // Aurora.
   maelis: {
     body: {

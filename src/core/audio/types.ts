@@ -20,4 +20,5 @@ export interface Hiss {
   delay?: number;
   q?: number;
   filter?: BiquadFilterType;
+  attack?: number;
 }

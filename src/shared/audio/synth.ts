@@ -55,7 +55,7 @@ export function playHiss(rig: Rig, hiss: Hiss, at = rig.context.currentTime): vo
   });
   filter.frequency.setValueAtTime(hiss.from, start);
   filter.frequency.exponentialRampToValueAtTime(hiss.to, start + seconds);
-  source.connect(filter).connect(envelope(rig, start, seconds, hiss.gain));
+  source.connect(filter).connect(envelope(rig, start, seconds, hiss.gain, hiss.attack));
   source.start(start, Math.random() * 0.8);
   source.stop(start + seconds + 0.02);
 }

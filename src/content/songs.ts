@@ -190,6 +190,45 @@ export const songs = {
     },
     drums: { kick: 'x..x..x.', snare: '....x...', hat: '..x...x.' },
   },
+  dunes: {
+    bpm: 74,
+    bar: 8,
+    chords: ['D3 F#3 A3', 'D#3 G3 A#3', 'D3 F#3 A3', 'C3 D#3 G3'],
+    pad: 0.1,
+    bass: { pattern: 'r..r..f.', gain: 0.24 },
+    melody: {
+      notes:
+        'A4 - A#4 A4 F#4 - D4 - - - - - . . . . A#4 - C5 D5 - - C5 - A#4 - - - . . . . ' +
+        'D5 - D#5 D5 C5 - A#4 - A4 - - - . . . . G4 - A4 A#4 A4 - G4 - F#4 - - - . . . .',
+      voice: 'flute',
+      gain: 0.12,
+    },
+    drums: { kick: 'x.....x.', hat: '..x...x.' },
+  },
+  ambarra: {
+    bpm: 112,
+    bar: 8,
+    chords: [
+      'D3 F#3 A3',
+      'D3 F#3 A3',
+      'D#3 G3 A#3',
+      'D3 F#3 A3',
+      'G3 A#3 D4',
+      'D3 F#3 A3',
+      'C3 D#3 G3',
+      'D3 F#3 A3',
+    ],
+    bass: { pattern: 'r.rf..r.', gain: 0.26 },
+    arp: { pattern: '.1.2.1.0', voice: 'pluck', octave: 1, gain: 0.09 },
+    melody: {
+      notes:
+        'D5 - D#5 D5 C5 D5 A#4 C5 A4 - - - . . . . A#4 - C5 D5 D#5 D5 C5 A#4 A4 - - - . . . . ' +
+        'G4 A4 A#4 C5 D5 - G5 - F#5 - D5 - . . . . D#5 - D5 C5 A#4 - G4 - A4 - F#4 - D4 - . .',
+      voice: 'pluck',
+      gain: 0.17,
+    },
+    drums: { kick: 'x..x..x.', snare: '...x...x', hat: 'x.x.x.x.' },
+  },
   lullaby: {
     bpm: 88,
     bar: 6,
@@ -231,6 +270,8 @@ export const sceneSongs: Record<string, SongId> = {
   Theater: 'roots',
   Cantiga: 'cantiga',
   Heartwood: 'sanctuary',
+  Dunes: 'dunes',
+  Ambarra: 'ambarra',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */

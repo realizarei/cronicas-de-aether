@@ -169,7 +169,7 @@ export class HeroController implements Target {
     const angle = move.x || move.y ? Math.atan2(move.y, move.x) : this.angleTo(this.input.aim());
     this.rollDirection = { x: Math.cos(angle), y: Math.sin(angle) };
     this.rolling = ROLL_MS;
-    this.rollCooldown = ROLL_COOLDOWN;
+    this.rollCooldown = ROLL_COOLDOWN * heroVitals.agility;
     this.attacking = 0;
     this.ghostIn = 0;
     this.push.reset();

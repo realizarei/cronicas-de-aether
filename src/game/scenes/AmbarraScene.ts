@@ -1,0 +1,287 @@
+import * as Phaser from 'phaser';
+import { AMETH_GIFT, amethPrayer, kadirTalks, statueLines } from '@/content/dialogues/ambarra';
+import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
+import { ambarraNpcs } from '@/content/npcs/ambarra';
+import type { Point } from '@/core/movement/ellipse';
+import { type Mirror, traceBeam } from '@/core/puzzle/beam';
+import { playBell, playSound } from '@/shared/audio/playSound';
+import { showNotice } from '@/shared/stores/noticeStore';
+import { isBlessedByAmeth, progressStore } from '@/shared/stores/progressStore';
+import { sessionStore } from '@/shared/stores/sessionStore';
+import { ambarraArt, SAND_COLORS } from '../ambarra/art';
+import { playSparks } from '../combat/combatEffects';
+import { heroVitals } from '../combat/heroVitals';
+import type { Target } from '../combat/target';
+import { addGlow, addPulse, GOLD } from '../effects/light';
+import { pixelTexture } from '../effects/textures';
+import { Villager } from '../entities/Villager';
+import { openPanel } from '../systems/openPanel';
+import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
+import { MIRROR_FOOT, resolveAmbarraCollision } from './ambarraLayout';
+
+const FIRE = 0xffab45;
+const BEAM_RANGE = 190;
+const CANOPY = { half: 104, up: 64, down: 20, hidden: 0.2 };
+const flip = (tilt: Mirror['tilt']) => (tilt === '/' ? '\\' : '/');
+const mirrorArt = (tilt: Mirror['tilt']) => ambarraArt(tilt === '/' ? 'mirror-up' : 'mirror-down');
+/** Uma nota mais alta a cada espelho que a luz alcança. */
+const NOTES = [392, 440, 493.88, 587.33, 659.25, 783.99];
+
+/** Âmbarra, a cidade-bazar: panos sobre as ruas, um sultão falante e um templo que se abre com luz. */
+export class AmbarraScene extends AdventureScene {
+  protected readonly area = AMBARRA;
+  private canopies: { image: Phaser.GameObjects.Image; x: number; y: number }[] = [];
+  private mirrors: Mirror[] = [];
+  private beam!: Phaser.GameObjects.Graphics;
+  private sparkle!: Phaser.GameObjects.Image;
+  private temple!: Phaser.GameObjects.Image;
+  private solved = false;
+  private time0 = 0;
+
+  constructor() {
+    super('Ambarra');
+  }
+
+  override preload(): void {
+    super.preload();
+    const kinds = new Set([...AMBARRA_PROPS, ...CANOPIES].map(({ kind }) => kind));
+    for (const kind of ['city', 'temple-lit', 'mirror-up', 'mirror-down', ...kinds])
+      this.load.image(ambarraArt(kind), `assets/ambarra/${kind}.png`);
+    for (const npc of ambarraNpcs) Villager.preload(this, npc);
+  }
+
+  protected spawnPoint(_arrival: Arrival): Point {
+    return AMBARRA.spawn;
+  }
+
+  protected resolveCollision(point: Point): Point {
+    return resolveAmbarraCollision(point);
+  }
+
+  protected blocksShot(): boolean {
+    return false;
+  }
+
+  protected targets(): readonly Target[] {
+    return [];
+  }
+
+  protected buildWorld(): void {
+    heroVitals.restore();
+    const { ambarra } = progressStore.getState();
+    if (ambarra === 'unseen' || ambarra === 'crossing')
+      progressStore.setState({ ambarra: 'arrived' });
+    this.solved = isBlessedByAmeth();
+    this.add.image(0, 0, ambarraArt('city')).setOrigin(0);
+    for (const { kind, x, y } of AMBARRA_PROPS) {
+      const lit = kind === 'temple' && this.solved ? 'temple-lit' : kind;
+      const image = this.add.image(x, y, ambarraArt(lit)).setOrigin(0.5, 1).setDepth(y);
+      if (kind === 'temple') this.temple = image;
+      if (kind === 'brazier') this.addFire(x, y - 44, y);
+      if (kind === 'stall-lamp')
+        addGlow(this, x, y - 32, { radius: 44, alpha: 0.4, depth: y + 1, color: FIRE });
+    }
+    this.canopies = CANOPIES.map(({ kind, x, y }) => ({
+      x,
+      y,
+      image: this.add
+        .image(x, y, ambarraArt(kind))
+        .setOrigin(0.5, 1)
+        .setDepth(y + CANOPY.down),
+    }));
+    const turning = this.addMirrors();
+    this.interactions = [
+      ...ambarraNpcs.map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
+      ...turning,
+      {
+        x: AMBARRA.statue.x,
+        y: AMBARRA.statue.y + 16,
+        label: 'Olhar a estátua',
+        run: () => this.talk('Estátua', statueLines),
+      },
+    ];
+    this.createAir();
+  }
+
+  protected tick(deltaMs: number): void {
+    if (this.hero.y > AMBARRA.exitY) this.leaveTo('Dunes', 'returned');
+    this.settle(deltaMs);
+  }
+
+  protected override settle(deltaMs: number): void {
+    this.time0 += deltaMs;
+    this.sparkle.setAlpha(0.55 + Math.sin(this.time0 / 140) * 0.25);
+    const { x, y } = this.hero;
+    for (const canopy of this.canopies) {
+      const under =
+        Math.abs(x - canopy.x) < CANOPY.half &&
+        y > canopy.y - CANOPY.up &&
+        y < canopy.y + CANOPY.down;
+      const wanted = under ? CANOPY.hidden : 1;
+      canopy.image.alpha += (wanted - canopy.image.alpha) * Math.min(1, deltaMs / 110);
+      canopy.image.y =
+        canopy.y + Math.round(Math.sin(this.time0 / 900 + canopy.x + canopy.y) * 1.4);
+    }
+  }
+
+  private speechOf(id: string): ((usual: () => Promise<void>) => Promise<void>) | undefined {
+    if (id === 'kadir') return () => this.talkToKadir();
+    if (id === 'luri')
+      return async (usual) => {
+        await usual();
+        await openPanel('support');
+      };
+    return undefined;
+  }
+
+  private async talkToKadir(): Promise<void> {
+    const { ambarra } = progressStore.getState();
+    if (ambarra === 'unseen' || ambarra === 'crossing') return;
+    await this.talk('Sultão Kadir', kadirTalks[ambarra]);
+    if (ambarra === 'arrived') progressStore.setState({ ambarra: 'heard' });
+    if (ambarra !== 'prayed') return;
+    await this.tremble();
+    progressStore.setState({ ambarra: 'finished' });
+    await openPanel('ending');
+  }
+
+  /** O chão sobe e desce, como se alguém respirasse lá embaixo. */
+  private async tremble(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    playSound('stomp');
+    this.cameras.main.shake(1500, 0.006);
+    for (const x of [380, 500, 620]) playSparks(this, { x, y: 340 }, SAND_COLORS, 18, this.front);
+    await this.wait(1700);
+  }
+
+  // Espelhos.
+
+  private addMirrors(): Interaction[] {
+    this.beam = this.add.graphics().setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
+    this.sparkle = addGlow(this, 0, 0, { radius: 34, alpha: 0.7, depth: 4, color: GOLD });
+    const { lens } = SUN_BEAM;
+    addGlow(this, lens.x, lens.y - 40, { radius: 40, alpha: 0.6, depth: lens.y + 1, color: GOLD });
+    // Resolvido, cada espelho fica na posição certa, a contrária da inicial.
+    this.mirrors = MIRRORS.map((mirror) =>
+      this.solved ? { ...mirror, tilt: flip(mirror.tilt) } : { ...mirror },
+    );
+    this.drawBeam();
+    return this.mirrors.map((mirror) => {
+      const foot = mirror.y + MIRROR_FOOT;
+      const image = this.add
+        .image(mirror.x, foot, mirrorArt(mirror.tilt))
+        .setOrigin(0.5, 1)
+        .setDepth(foot);
+      return {
+        x: mirror.x,
+        y: foot,
+        label: 'Girar o espelho',
+        isActive: () => !this.solved && progressStore.getState().ambarra === 'heard',
+        run: () => this.turn(mirror, image),
+      };
+    });
+  }
+
+  private async turn(mirror: Mirror, image: Phaser.GameObjects.Image): Promise<void> {
+    mirror.tilt = flip(mirror.tilt);
+    image.setTexture(mirrorArt(mirror.tilt)).setScale(0.3, 1);
+    this.tweens.add({ targets: image, scaleX: 1, duration: 260, ease: 'Back.easeOut' });
+    const { path, arrived } = this.drawBeam();
+    playBell(NOTES[Math.min(NOTES.length - 1, path.length - 2)] ?? 440);
+    if (!arrived) return;
+    this.solved = true;
+    await this.openTemple();
+  }
+
+  private drawBeam() {
+    const { lens, direction, door } = SUN_BEAM;
+    const result = traceBeam(lens, direction, this.mirrors, door, BEAM_RANGE);
+    this.beam.clear();
+    for (const [width, alpha] of [
+      [13, 0.16],
+      [7, 0.32],
+      [3, 0.95],
+    ] as const) {
+      this.beam.lineStyle(width, width === 3 ? 0xfffbd0 : 0xffc861, alpha).beginPath();
+      result.path.forEach(({ x, y }, i) => {
+        if (i) this.beam.lineTo(x, y);
+        else this.beam.moveTo(x, y);
+      });
+      this.beam.strokePath();
+    }
+    const end = result.path.at(-1) ?? lens;
+    this.sparkle.setPosition(end.x, end.y);
+    return result;
+  }
+
+  /** A luz chega à porta, o templo acende e Ameth fala. */
+  private async openTemple(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    const { x, y } = AMBARRA.temple;
+    this.focus = { x, y: y - 60 };
+    await this.wait(700);
+    this.temple.setTexture(ambarraArt('temple-lit'));
+    playSound('notice');
+    this.cameras.main.flash(500, 255, 240, 190);
+    const sun = addGlow(this, x, y - 118, { radius: 150, alpha: 0, depth: y + 2, color: GOLD });
+    this.tweens.add({ targets: sun, alpha: 0.85, duration: 900 });
+    for (const radius of [70, 130, 200]) {
+      addPulse(this, x, y - 118, { radius, depth: this.front, color: GOLD });
+      await this.wait(260);
+    }
+    await this.wait(700);
+    await this.talk('Ameth', amethPrayer);
+    sessionStore.setState({ phase: 'cutscene' });
+    this.focus = undefined;
+    this.tweens.add({ targets: sun, alpha: 0.35, duration: 900 });
+    await this.wait(700);
+    addPulse(this, this.hero.x, this.hero.y - 14, {
+      radius: 110,
+      depth: this.front,
+      color: GOLD,
+    });
+    progressStore.setState({ ambarra: 'prayed' });
+    sessionStore.setState({ phase: 'playing' });
+    showNotice(AMETH_GIFT.name, AMETH_GIFT.description);
+  }
+
+  private addFire(x: number, y: number, depth: number): void {
+    const fire = addGlow(this, x, y, { radius: 46, alpha: 0.5, depth: depth + 1, color: FIRE });
+    this.tweens.add({
+      targets: fire,
+      alpha: 0.78,
+      duration: 240,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Stepped',
+      easeParams: [3],
+    });
+    this.add
+      .particles(x, y + 6, pixelTexture(this), {
+        x: { min: -7, max: 7 },
+        speedY: { min: -34, max: -16 },
+        lifespan: { min: 400, max: 900 },
+        scale: { start: 2, end: 1 },
+        tint: [0xfffbe0, 0xffe27a, 0xffab45],
+        frequency: 70,
+      })
+      .setDepth(depth + 1);
+  }
+
+  private createAir(): void {
+    this.add
+      .particles(0, 0, pixelTexture(this), {
+        x: { min: -30, max: AMBARRA.width },
+        y: { min: 0, max: AMBARRA.height },
+        speedX: { min: 6, max: 18 },
+        speedY: { min: -7, max: 5 },
+        lifespan: { min: 3000, max: 6000 },
+        alpha: { values: [0, 1, 0.4, 1, 0] },
+        scale: { min: 1, max: 2 },
+        tint: [0xfffbd0, 0xffe29a, 0xf8c66e],
+        frequency: 60,
+        advance: 6000,
+      })
+      .setDepth(this.front);
+  }
+}

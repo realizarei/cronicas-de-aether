@@ -17,6 +17,7 @@ import { playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 import { addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
+import type { Foe } from '../entities/Foe';
 import { Villager } from '../entities/Villager';
 import {
   FUNGUS_LIGHTS,
@@ -29,7 +30,7 @@ import {
 } from '../roots/art';
 import { Cravo } from '../roots/Cravo';
 import { Espinheiro } from '../roots/Espinheiro';
-import type { RootFoe, RootWorld } from '../roots/RootFoe';
+import type { RootWorld } from '../roots/RootFoe';
 import { SapBulb } from '../roots/SapBulb';
 import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { isGateOpen, isRootsBlocked, resolveRootsCollision } from './rootsLayout';
@@ -41,7 +42,7 @@ const done = () => progressStore.getState().roots;
 export class RootsScene extends AdventureScene {
   protected readonly area = ROOTS;
   protected override readonly respawn = 'Roots';
-  private foes: RootFoe[] = [];
+  private foes: Foe[] = [];
   private bulbs: SapBulb[] = [];
   private readonly gates = new Map<string, Phaser.GameObjects.Image>();
   private heroGlow!: Phaser.GameObjects.Image;

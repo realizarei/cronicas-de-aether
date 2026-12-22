@@ -22,6 +22,8 @@ export interface ProgressState {
   verses: readonly string[];
   /** Árvore-mãe: dormindo, com a porta aberta, já enfrentada, ninada ou com a despedida feita. */
   mother: 'asleep' | 'open' | 'met' | 'lulled' | 'farewell';
+  /** Âmbarra: não visitada, na travessia, à espera do sultão, atrás dos espelhos, abençoado ou à espera da mina. */
+  ambarra: 'unseen' | 'crossing' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
   guide: string | null;
 }
@@ -39,6 +41,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   song: 'unseen',
   verses: [],
   mother: 'asleep',
+  ambarra: 'unseen',
   guide: null,
 }));
 
@@ -50,6 +53,9 @@ export function learnVerse(id: string): void {
   const { verses } = progressStore.getState();
   if (!verses.includes(id)) progressStore.setState({ verses: [...verses, id] });
 }
+
+export const isBlessedByAmeth = () =>
+  ['prayed', 'finished'].includes(progressStore.getState().ambarra);
 
 export const isMotherLulled = () =>
   ['lulled', 'farewell'].includes(progressStore.getState().mother);

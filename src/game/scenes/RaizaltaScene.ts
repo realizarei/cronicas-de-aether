@@ -31,6 +31,7 @@ import { AdventureScene, type Arrival } from './AdventureScene';
 import { PRAYER_SPOT, resolveRaizaltaCollision } from './raizaltaLayout';
 
 const key = (kind: string) => `raizalta-${kind}`;
+const WIND_SEED = 'ambarra-wind-seed';
 const VINE_POST = 'cantiga-vine-post';
 const LANTERN = 0xffc070;
 const LEAF = 0xa3d168;
@@ -54,6 +55,7 @@ export class RaizaltaScene extends AdventureScene {
     const kinds = new Set(RAIZALTA_PROPS.map(({ kind }) => kind));
     for (const kind of ['ground', 'pad', 'mother-awake', ...kinds])
       this.load.image(key(kind), `assets/raizalta/${kind}.png`);
+    this.load.image(WIND_SEED, 'assets/ambarra/wind-seed.png');
     this.load.image(VINE_POST, 'assets/cantiga/vine-post.png');
     for (const npc of [...raizaltaNpcs, ...guards]) Villager.preload(this, npc);
   }
@@ -91,6 +93,7 @@ export class RaizaltaScene extends AdventureScene {
       pad: new BouncePad(this, { x, y }, key('pad'), PAD_REACH),
       landing,
     }));
+    if (progressStore.getState().mother === 'farewell') this.growSeed();
     this.wayDown = new BouncePad(this, RAIZALTA_WAY_DOWN, key('pad'), PAD_REACH);
     this.createLights();
     this.createParticles();
@@ -125,6 +128,13 @@ export class RaizaltaScene extends AdventureScene {
         label: 'Atravessar a porta',
         isActive: () => ['open', 'met'].includes(progressStore.getState().mother),
         run: async () => this.leaveTo('Heartwood'),
+      },
+      {
+        x: RAIZALTA.seed.x,
+        y: RAIZALTA.seed.y + 4,
+        label: 'Voar na semente até Âmbarra',
+        isActive: () => progressStore.getState().mother === 'farewell',
+        run: async () => this.flyTo('Dunes'),
       },
       { ...PRAYER_SPOT, label: 'Rezar para Mirwen', run: () => this.pray() },
     ];
@@ -207,8 +217,15 @@ export class RaizaltaScene extends AdventureScene {
     } else if (mother === 'lulled') {
       await this.talk(name, ysoldeTalks.farewell);
       progressStore.setState({ mother: 'farewell' });
-      await openPanel('ending');
+      this.growSeed();
     } else await this.talk(name, mother === 'farewell' ? ysoldeTalks.peace : ysoldeTalks.open);
+  }
+
+  /** A semente gigante brota na chegada quando a história do reino termina. */
+  private growSeed(): void {
+    const { x, y } = RAIZALTA.seed;
+    this.add.image(x, y, WIND_SEED).setOrigin(0.5, 1).setDepth(y);
+    addGlow(this, x, y - 56, { radius: 46, alpha: 0.4, depth: y + 1 });
   }
 
   /** Com a porta aberta, ela fica de olhos abertos sobre a cidade. */
