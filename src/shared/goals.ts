@@ -1,0 +1,76 @@
+import { azharLabels } from '@/content/dialogues/azhar';
+import { banquetLabels } from '@/content/dialogues/banquet';
+import { caravanLabels } from '@/content/dialogues/caravan';
+import { oasisLabels } from '@/content/dialogues/oasis';
+import type { ProgressState } from './stores/progressStore';
+
+/** Para onde a história manda ir agora: um morador, pelo id, ou uma ação, pelo que ela diz. */
+export interface Goal {
+  scene: string;
+  who?: string;
+  label?: string;
+}
+
+const RAIZALTA: Partial<Record<ProgressState['raizalta'], Omit<Goal, 'scene'>>> = {
+  arrived: { who: 'ysolde' },
+  heard: { label: 'Rezar para Mirwen' },
+  prayed: { who: 'ysolde' },
+  finished: { who: 'toren' },
+};
+const MOTHER: Record<ProgressState['mother'], Omit<Goal, 'scene'> | null> = {
+  asleep: { who: 'ysolde' },
+  open: { label: 'Atravessar a porta' },
+  met: { label: 'Atravessar a porta' },
+  lulled: { who: 'ysolde' },
+  farewell: null,
+};
+const VERSES = ['lume', 'joca', 'nere'];
+
+const inRaizalta = (goal: Omit<Goal, 'scene'>): Goal => ({ scene: 'Raizalta', ...goal });
+const inAmbarra = (goal: Omit<Goal, 'scene'>): Goal => ({ scene: 'Ambarra', ...goal });
+
+function forestGoal(progress: ProgressState): Goal | null {
+  const { raizalta, puppeteer, song, verses, mother } = progress;
+  if (raizalta === 'descending')
+    return inRaizalta(puppeteer === 'defeated' ? { who: 'ysolde' } : { label: 'Pular no poço' });
+  if (raizalta !== 'saved') {
+    const goal = RAIZALTA[raizalta];
+    return goal ? inRaizalta(goal) : null;
+  }
+  if (song === 'unseen') return inRaizalta({ label: 'Descer pelo cipó até Cantiga' });
+  if (song === 'searching') {
+    const who = VERSES.find((id) => !verses.includes(id));
+    return { scene: 'Cantiga', ...(who ? { who } : { label: 'Começar a canção' }) };
+  }
+  if (song === 'sung') return inRaizalta({ who: 'ysolde' });
+  const goal = MOTHER[mother];
+  return goal ? inRaizalta(goal) : null;
+}
+
+function desertGoal(progress: ProgressState): Goal | null {
+  const { ambarra, mine, oasis, treasures, gula, caravan, azhar } = progress;
+  if (ambarra === 'unseen') return inRaizalta({ label: 'Voar na semente até Âmbarra' });
+  if (ambarra === 'arrived' || ambarra === 'prayed') return inAmbarra({ who: 'kadir' });
+  if (ambarra !== 'finished') return null;
+  if (mine === 'sealed' || mine === 'defeated') return inAmbarra({ who: 'kadir' });
+  if (mine !== 'told') return inAmbarra({ label: 'Descer para a mina' });
+  if (oasis === 'unseen') return inAmbarra({ label: oasisLabels.board });
+  if (oasis === 'arrived') return { scene: 'Oasis', who: 'salina' };
+  // Achar os reflexos é a graça da busca: só a volta ganha marcador.
+  if (oasis === 'asked') return treasures.length > 2 ? { scene: 'Oasis', who: 'salina' } : null;
+  if (gula !== 'told') return { scene: 'Oasis', label: banquetLabels.enter };
+  if (caravan === 'unseen') return { scene: 'Oasis', label: caravanLabels.climb };
+  if (caravan === 'arrived') return { scene: 'Caravan', who: 'jasmim' };
+  if (caravan === 'asked') return { scene: 'Caravan', label: caravanLabels.guide };
+  return azhar === 'asleep' || azhar === 'climbing'
+    ? { scene: 'Caravan', label: azharLabels.go }
+    : null;
+}
+
+/** O próximo passo da história, quando ele é alguém ou alguma coisa em que dá para mexer. */
+export function goalOf(progress: ProgressState): Goal | null {
+  const { training, king, mother } = progress;
+  if (training === 'new' || training === 'done') return { scene: 'Village', who: 'ivo' };
+  if (training !== 'finished' || king !== 'defeated') return null;
+  return mother === 'farewell' ? desertGoal(progress) : forestGoal(progress);
+}

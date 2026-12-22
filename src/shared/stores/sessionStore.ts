@@ -1,7 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 
-/** `starting` é a transição da tela inicial; em `cutscene` o jogador não controla ninguém. */
-export type SessionPhase = 'booting' | 'title' | 'starting' | 'cutscene' | 'playing';
+/** `starting` é a transição da tela inicial; em `cutscene` o jogador não controla ninguém e em `paused` o jogo está parado. */
+export type SessionPhase = 'booting' | 'title' | 'starting' | 'cutscene' | 'playing' | 'paused';
 
 export interface SessionState {
   phase: SessionPhase;

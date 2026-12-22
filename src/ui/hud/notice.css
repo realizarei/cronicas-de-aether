@@ -20,6 +20,12 @@
   text-shadow: 0 calc(var(--px) * 2) 0 #0d0a22;
 }
 
+/* Com alguém falando, o aviso sobe para não ficar atrás da caixa. */
+.ui-root:has(.action-panel) .notice {
+  top: calc(var(--px) * 72);
+  bottom: auto;
+}
+
 @keyframes notice {
   0%,
   100% {

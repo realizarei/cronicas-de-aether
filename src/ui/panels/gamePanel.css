@@ -41,6 +41,38 @@
   width: calc(var(--px) * 190);
 }
 
+/* A pausa aparece na hora e cabe inteira na tela. */
+.game-panel[data-panel="pause"] {
+  animation: none;
+}
+
+.game-panel[data-panel="pause"] .game-panel-menu {
+  gap: calc(var(--px) * 2);
+  margin-top: calc(var(--px) * 4);
+}
+
+.pause-controls {
+  display: grid;
+  gap: calc(var(--px) * 2);
+  margin: 0;
+}
+
+.pause-controls div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--px) * 12);
+}
+
+.pause-controls dt {
+  color: #6ef3e0;
+  text-align: right;
+}
+
+.pause-controls dd {
+  margin: 0;
+  text-align: left;
+}
+
 @keyframes game-panel-in {
   from {
     opacity: 0;

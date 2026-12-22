@@ -86,6 +86,7 @@ Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, 
 |                      <kbd>Espaço</kbd>                       | Rolar, sem levar dano |
 |                  <kbd>Q</kbd> <kbd>R</kbd>                   | Habilidades           |
 |                         <kbd>E</kbd>                         | Conversar e interagir |
+|                <kbd>Esc</kbd> ou <kbd>P</kbd>                | Pausar                |
 
 Feito para computador. O jogo salva sozinho no navegador, e o menu exporta o save para um arquivo.
 

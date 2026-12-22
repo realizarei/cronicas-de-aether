@@ -10,6 +10,10 @@ export interface GameCommands {
   'name:confirm': string;
   /** Larga a cutscene no meio. */
   'cutscene:skip': undefined;
+  /** Para o jogo e abre o menu de pausa. */
+  'game:pause': undefined;
+  /** Sai da pausa para a tela inicial. */
+  'game:quit': undefined;
   /** Fecha o painel que cobre o jogo. */
   'panel:close': undefined;
   /** Faz o que o aviso de ação mostra. */

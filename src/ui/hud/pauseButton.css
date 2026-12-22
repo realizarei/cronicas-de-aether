@@ -1,0 +1,30 @@
+.pause-button {
+  position: absolute;
+  right: calc(var(--px) * 5);
+  bottom: calc(var(--px) * 5);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+  padding: 0 calc(var(--px) * 5) calc(var(--px) * 1);
+  border: 0;
+  outline: none;
+  background: rgb(18 14 43 / 62%);
+  color: #b4aed8;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* As duas barrinhas da pausa. */
+.pause-button span {
+  box-sizing: content-box;
+  width: calc(var(--px) * 2);
+  height: calc(var(--px) * 8);
+  border: solid currentcolor;
+  border-width: 0 calc(var(--px) * 2);
+  translate: 0 calc(var(--px) * 1);
+}
+
+.pause-button:hover {
+  color: #fff3cf;
+}

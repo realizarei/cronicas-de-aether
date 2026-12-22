@@ -1,22 +1,29 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useStore } from 'zustand';
 import { type Donation, GAME, KYLURI, NEXT_UPDATE } from '@/content/credits';
 import { commands } from '@/shared/commands';
-import { panelStore } from '@/shared/stores/panelStore';
+import { type PanelId, panelStore } from '@/shared/stores/panelStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
 import './gamePanel.css';
+import { PauseMenu } from './PauseMenu';
 
 const close = () => commands.emit('panel:close', undefined);
 const visit = (url: string) => window.open(url, '_blank', 'noopener');
 
-/** Painéis que cobrem o jogo: o fim do que já existe e o apoio ao autor. */
+const PANELS: Record<PanelId, ReactNode> = {
+  ending: <Ending />,
+  support: <Support />,
+  pause: <PauseMenu />,
+};
+
+/** Painéis que cobrem o jogo: o fim do que já existe, o apoio ao autor e a pausa. */
 export function GamePanel() {
   const panel = useStore(panelStore, (state) => state.panel);
   if (!panel) return null;
   return (
-    <section className="game-panel" aria-label="Aviso">
-      <div className="game-panel-box">{panel === 'ending' ? <Ending /> : <Support />}</div>
+    <section className="game-panel" data-panel={panel} aria-label="Aviso">
+      <div className="game-panel-box">{PANELS[panel]}</div>
     </section>
   );
 }

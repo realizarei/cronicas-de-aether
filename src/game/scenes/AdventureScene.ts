@@ -18,6 +18,7 @@ import { commands } from '@/shared/commands';
 import type { SaveArea } from '@/shared/save';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { interactionStore } from '@/shared/stores/interactionStore';
+import { panelStore } from '@/shared/stores/panelStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { keepMemory, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
@@ -33,6 +34,7 @@ import { Hero, SOUL_BODY } from '../entities/Hero';
 import { Villager } from '../entities/Villager';
 import { Companion } from '../systems/Companion';
 import { fillNames } from '../systems/fillNames';
+import { GoalMarker } from '../systems/GoalMarker';
 import { HeroController } from '../systems/HeroController';
 import { cancelDialogue, playDialogue } from '../systems/playDialogue';
 import { saveOnArrival } from '../systems/saveGame';
@@ -88,6 +90,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   protected companion: Companion | undefined;
   private heroShadow!: Phaser.GameObjects.Ellipse;
   private near: Interaction | undefined;
+  private marker!: GoalMarker;
   private readonly villagers = new Map<string, Villager>();
   private frozen = 0;
   /** No ar, a sombra some e o personagem passa por cima de tudo. */
@@ -156,11 +159,15 @@ export abstract class AdventureScene extends Phaser.Scene {
     setSceneSong(sceneSongs[this.scene.key]);
     saveOnArrival(this.scene.key as SaveArea);
 
+    this.marker = new GoalMarker(this, this.front);
+    const offPause = commands.on('game:pause', () => this.pause());
     const offInteract = commands.on('interact', () => {
       if (sessionStore.getState().phase === 'playing') void this.near?.run();
     });
     const cleanUp = () => {
       offInteract();
+      offPause();
+      this.marker.destroy();
       cancelDialogue();
       this.companion?.hush();
       interactionStore.setState({ label: null });
@@ -187,7 +194,32 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.heroShadow.setPosition(x, y).setVisible(!this.airborne);
     this.companion?.update(delta, { x, y }, playing, this.guideTarget());
     this.moveCamera(this.focus ?? { x, y: y + CAMERA_OFFSET_Y });
-    this.updateInteraction(sessionStore.getState().phase === 'playing');
+    const free = sessionStore.getState().phase === 'playing';
+    this.updateInteraction(free);
+    if (free) this.marker.update(this.interactions, this.hero);
+    else this.marker.hide();
+  }
+
+  /** Para tudo, inclusive golpes no ar, até a pausa fechar. A música continua. */
+  private pause(): void {
+    if (sessionStore.getState().phase !== 'playing' || panelStore.getState().panel) return;
+    sessionStore.setState({ phase: 'paused' });
+    panelStore.setState({ panel: 'pause' });
+    this.scene.pause();
+    const close = () => {
+      offClose();
+      offQuit();
+      panelStore.setState({ panel: null });
+    };
+    const offClose = commands.on('panel:close', () => {
+      close();
+      this.scene.resume();
+      sessionStore.setState({ phase: 'playing' });
+    });
+    const offQuit = commands.on('game:quit', () => {
+      close();
+      this.scene.start('Title');
+    });
   }
 
   /** Para onde a setinha do guia aponta. */

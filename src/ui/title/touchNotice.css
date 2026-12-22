@@ -1,0 +1,46 @@
+/* Medidas próprias: no celular a tela do jogo fica pequena demais para seguir o tamanho do pixel. */
+.touch-notice {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 30%, #3a2f7a, #1a1440 46%, #0b0820 78%);
+  color: #d9d6ff;
+  font-size: 21.3333px;
+  line-height: 26px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.touch-notice h1 {
+  margin: 0;
+  color: #ffc861;
+  font-weight: normal;
+  font-size: 37.3333px;
+  line-height: 36px;
+}
+
+.touch-notice p {
+  max-width: 340px;
+  margin: 0;
+}
+
+.touch-notice button {
+  min-height: 52px;
+  padding: 8px 24px;
+  border: 2px solid #ffc861;
+  background: #4a2f9a;
+  color: #fff3cf;
+  font: inherit;
+}
+
+.touch-notice .touch-notice-skip {
+  border: 0;
+  background: none;
+  color: #8f86ae;
+}

@@ -141,3 +141,9 @@ Capital do primeiro reino.
 - `Thorn` é a farpa, `Hands` são os tapas, `RockSlide` são as pedras que rolam e `Gaze` é o olhar. O vento é o mesmo `Storm` do Mar de Areia.
 - A chuva em Âmbarra e a lembrança da água começam em `AmbarraScene.welcomeRain`.
 - A caixa de fala cresce para cima quando o texto passa de duas linhas.
+
+## Pausa, objetivo e celular
+
+- Esc ou P emitem `game:pause`. `AdventureScene` congela a cena e abre o painel `pause`, em `src/ui/panels/PauseMenu.tsx`.
+- `src/shared/goals.ts` diz quem ou o que é o próximo passo da história. Ao criar um passo novo, acrescente ali: o losango e a seta de `GoalMarker` aparecem sozinhos.
+- `TouchNotice` cobre a tela em aparelhos sem mouse.

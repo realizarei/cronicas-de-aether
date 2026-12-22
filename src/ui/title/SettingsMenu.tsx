@@ -13,7 +13,12 @@ const CHANNELS: readonly (readonly [Channel, string])[] = [
 /** Cada clique abaixa um quarto e, do mudo, volta ao máximo. */
 const nextVolume = (value: number) => (value > 0 ? Math.max(0, value - 0.25) : 1);
 
-export function SettingsMenu({ onClose }: { onClose: () => void }) {
+interface SettingsMenuProps {
+  onClose: () => void;
+  className?: string;
+}
+
+export function SettingsMenu({ onClose, className = 'title-menu' }: SettingsMenuProps) {
   const volumes = useStore(audioStore);
   const [isFullscreen, toggleFullscreen] = useFullscreen();
 
@@ -26,7 +31,7 @@ export function SettingsMenu({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <ButtonMenu label="Configurações" className="title-menu">
+    <ButtonMenu label="Configurações" className={className}>
       <PixelButton onClick={toggleFullscreen}>
         Tela cheia: {isFullscreen ? 'sim' : 'não'}
       </PixelButton>

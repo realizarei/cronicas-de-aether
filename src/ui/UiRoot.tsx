@@ -9,9 +9,11 @@ import { ControlsHint } from './hud/ControlsHint';
 import { HeroStatus } from './hud/HeroStatus';
 import { Notice } from './hud/Notice';
 import { Objective } from './hud/Objective';
+import { PauseButton } from './hud/PauseButton';
 import { NamePrompt } from './name/NamePrompt';
 import { GamePanel } from './panels/GamePanel';
 import { TitleScreen } from './title/TitleScreen';
+import { TouchNotice } from './title/TouchNotice';
 import './ui.css';
 
 export function UiRoot() {
@@ -25,12 +27,14 @@ export function UiRoot() {
       <Notice />
       <ControlsHint />
       <ActionHint />
+      <PauseButton />
       <ChoicePanel />
       <NamePrompt />
       <GuideBubble />
       <DialogueBox />
       <CutsceneOverlay />
       <GamePanel />
+      <TouchNotice />
     </div>
   );
 }
