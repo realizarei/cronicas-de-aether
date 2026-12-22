@@ -31,7 +31,7 @@ export class Director {
   /** Roda o roteiro com as barras na tela. Termina quando ele acaba ou é pulado. */
   async play(script: () => Promise<void>): Promise<void> {
     sessionStore.setState({ phase: 'cutscene' });
-    cutsceneStore.setState({ active: true, subtitle: null });
+    cutsceneStore.setState({ active: true, subtitle: null, canSkip: true });
     try {
       await script();
     } catch (reason) {

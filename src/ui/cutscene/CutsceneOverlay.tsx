@@ -10,11 +10,11 @@ const HOLD_MS = 800;
 
 /** Barras de cinema, legenda e o aviso de pular. */
 export function CutsceneOverlay() {
-  const { active, subtitle } = useStore(cutsceneStore);
+  const { active, subtitle, canSkip } = useStore(cutsceneStore);
   if (!active) return null;
   return (
     <div className="cutscene">
-      <SkipButton />
+      {canSkip && <SkipButton />}
       {subtitle && <SubtitleLine key={subtitle.text} subtitle={subtitle} />}
     </div>
   );

@@ -97,7 +97,10 @@ export class AmbarraScene extends AdventureScene {
         x: AMBARRA.statue.x,
         y: AMBARRA.statue.y + 16,
         label: 'Olhar a estátua',
-        run: () => this.talk('Estátua', statueLines),
+        run: async () => {
+          await this.talk('Estátua', statueLines);
+          await this.glimpse('statue');
+        },
       },
     ];
     this.createAir();

@@ -109,4 +109,4 @@ Capital do primeiro reino.
 - `src/game/cutscene/Director.ts`: dirige uma cutscene. Espera, legenda e movimento, com tudo largado na hora se o jogador pular.
 - `src/ui/cutscene/`: barras de cinema, legenda e o "segure para pular".
 - `src/content/dialogues/memories.ts`: falas das lembranças do Viajante. `MemoryScene` tem os planos de cada uma, e o desenho sai de `tools/art/opening.mjs`.
-- Para o herói lembrar no meio de uma área, chame `await this.remember('...', pessoas)`. Ele sente a dor, desmaia, lembra e acorda com essas pessoas em volta. As falas ficam em `awakenings`.
+- Para o herói lembrar no meio de uma área, chame `await this.remember('...', pessoas)`. Ele sente a dor, desmaia, lembra e acorda com essas pessoas em volta. As falas ficam em `awakenings`. Com a lista vazia, ele acorda sozinho. Para uma lembrança pequena, sem desmaio, use `await this.glimpse('...')`: ela mostra uma frase e acontece uma vez só.

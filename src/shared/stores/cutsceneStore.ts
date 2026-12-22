@@ -14,10 +14,13 @@ export interface CutsceneState {
   /** Barras de cinema na tela. */
   active: boolean;
   subtitle: Subtitle | null;
+  /** Falso nas cenas curtas demais para valer a pena pular. */
+  canSkip: boolean;
 }
 
 /** Escrita pelo jogo e lida pela interface, que pede para pular com `cutscene:skip`. */
 export const cutsceneStore = createStore<CutsceneState>()(() => ({
   active: false,
   subtitle: null,
+  canSkip: true,
 }));

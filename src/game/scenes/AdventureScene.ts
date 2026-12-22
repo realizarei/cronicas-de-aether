@@ -1,5 +1,12 @@
 import * as Phaser from 'phaser';
-import { awakenings, faintLines, type MemoryId } from '@/content/dialogues/memories';
+import {
+  awakenings,
+  faintLines,
+  type GlimpseId,
+  glimpses,
+  type MemoryId,
+  TRAVELER,
+} from '@/content/dialogues/memories';
 import type { Npc } from '@/content/npcs/types';
 import { sceneSongs } from '@/content/songs';
 import { nearestWithin } from '@/core/movement/arc';
@@ -9,8 +16,10 @@ import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { commands } from '@/shared/commands';
 import type { SaveArea } from '@/shared/save';
+import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { interactionStore } from '@/shared/stores/interactionStore';
 import { playerStore } from '@/shared/stores/playerStore';
+import { keepMemory, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks, preloadCombat } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
@@ -305,11 +314,12 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   /**
    * O herói sente a cabeça doer, desmaia e lembra de um pedaço da vida do Viajante. Acorda no
-   * chão, com `people` em volta. A área dorme enquanto isso e continua do mesmo ponto.
+   * chão, com `people` em volta ou sozinho, e sempre se levanta falando. A área dorme enquanto isso e continua do mesmo ponto.
    */
   protected async remember(memory: MemoryId, people: readonly Npc[]): Promise<void> {
     await this.faint();
     await this.watchMemory(memory);
+    keepMemory(memory);
     setSceneSong(sceneSongs[this.scene.key]);
     const awakening = awakenings[memory];
     const helpers = people.map((npc, i) => {
@@ -320,12 +330,35 @@ export abstract class AdventureScene extends Phaser.Scene {
       return villager;
     });
     await this.openEyes();
+    // Sem ninguém para acudir, ele fica um tempo no chão.
+    if (!helpers.length) await this.wait(1200);
     for (const { id, text } of awakening?.helpers ?? []) {
       const helper = helpers.find(({ npc }) => npc.id === id);
       if (helper) await this.sayInScene(helper.npc.name, [text]);
     }
     await this.standUp();
     await this.sayInScene(playerStore.getState().name ?? 'Você', awakening?.reply ?? []);
+  }
+
+  /** Uma frase do Viajante atravessa a cabeça do herói. Cada uma acontece uma vez só. */
+  protected async glimpse(id: GlimpseId): Promise<void> {
+    if (progressStore.getState().memories.includes(id)) return;
+    sessionStore.setState({ phase: 'cutscene' });
+    playSound('flicker');
+    const camera = this.cameras.main;
+    camera.shake(260, 0.002);
+    camera.flash(900, 201, 255, 248);
+    const text = glimpses[id];
+    cutsceneStore.setState({
+      active: true,
+      canSkip: false,
+      subtitle: { text, voice: TRAVELER },
+    });
+    await this.wait(1500 + text.length * 50);
+    camera.flash(500, 201, 255, 248);
+    cutsceneStore.setState({ active: false, subtitle: null });
+    keepMemory(id);
+    sessionStore.setState({ phase: 'playing' });
   }
 
   /** Fala no meio de uma cena, sem devolver o controle ao jogador. */

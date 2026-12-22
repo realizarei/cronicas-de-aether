@@ -1,12 +1,13 @@
 /** Vozes de quem ainda não tem nome na tela. */
 export const TRAVELER = 'Viajante';
 export const GIRL = 'Menina';
+export const GODDESS = 'Deusa';
 
 /**
  * As lembranças do Viajante. A história dele volta aos poucos, uma por vez, e o herói só entende
  * de quem são na última batalha.
  */
-export type MemoryId = 'farewell' | 'hunger' | 'gate';
+export type MemoryId = 'farewell' | 'calling' | 'hunger' | 'gate';
 
 export const memoryLines = {
   /** A abertura do jogo: ele parte e promete voltar. */
@@ -18,6 +19,16 @@ export const memoryLines = {
     promise: 'Promete?',
     promised: 'Prometo. Guarda um pedaço de bolo para mim.',
   },
+  /** Depois do Rei Gosma: ele era só um padeiro quando a luz caiu no quintal. */
+  calling: {
+    burnt: 'Queimou de novo!',
+    crust: 'Não queimou. É casquinha crocante.',
+    what: 'O que é isso?',
+    anyone: 'Alguém me ouve?',
+    closed: 'Moça, a padaria já fechou.',
+    kind: 'Preciso de alguém gentil.',
+    only: 'Gentil eu sou. Só não sei fazer mais nada.',
+  },
   /** Depois da árvore-mãe: a primeira vez que ele não quis soltar a luz. */
   hunger: { more: 'Só mais um pouco...' },
   /** Na metade do jogo: a porta onde tudo termina. Corta antes de ela abrir. */
@@ -28,14 +39,21 @@ export const memoryLines = {
 export const faintLines = ['Ah... minha cabeça dói...', 'Acho que eu vou...'] as const;
 
 export interface Awakening {
-  /** Quem está em volta quando ele acorda, pelo id do morador, e o que diz. */
+  /** Quem está em volta quando ele acorda, pelo id do morador, e o que diz. Vazio, ele acorda sozinho. */
   helpers: readonly { id: string; text: string }[];
-  /** A resposta do herói. */
+  /** O que o herói diz ao se levantar. */
   reply: readonly string[];
 }
 
 /** Como o herói acorda de cada lembrança. A abertura fica de fora: nela ele ainda nem existe. */
 export const awakenings: Partial<Record<MemoryId, Awakening>> = {
+  calling: {
+    helpers: [],
+    reply: [
+      'Cheiro de pão queimado...',
+      'Ei, você também viu is... Ah. É verdade. Não tem mais ninguém aqui.',
+    ],
+  },
   hunger: {
     helpers: [
       { id: 'tico', text: 'Abriu os olhos! {nome}! Está me ouvindo? Quantos dedos tem aqui?' },
@@ -48,3 +66,12 @@ export const awakenings: Partial<Record<MemoryId, Awakening>> = {
     ],
   },
 };
+
+/**
+ * Lembranças pequenas, sem desmaio: uma frase do Viajante que atravessa a cabeça do herói e some.
+ */
+export const glimpses = {
+  statue: 'Uma estátua? Minha? Olha só, fizeram o nariz torto!',
+} as const;
+
+export type GlimpseId = keyof typeof glimpses;

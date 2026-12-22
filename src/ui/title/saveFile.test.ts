@@ -27,6 +27,7 @@ const save: SaveData = {
     verses: [],
     mother: 'asleep',
     ambarra: 'unseen',
+    memories: [],
     guide: null,
   },
 };

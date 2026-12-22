@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { GIRL, type MemoryId, memoryLines, TRAVELER } from '@/content/dialogues/memories';
+import { GIRL, GODDESS, type MemoryId, memoryLines, TRAVELER } from '@/content/dialogues/memories';
 import { sceneSongs } from '@/content/songs';
 import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
@@ -16,12 +16,14 @@ const IMAGES = [
   'grass',
   'hold-light',
   'hug-light',
+  'yard',
   'gate',
   'clouds',
 ] as const;
 const SHEETS = {
   traveler: { frameWidth: 92, frameHeight: 112 },
   'traveler-far': { frameWidth: 33, frameHeight: 40 },
+  baker: { frameWidth: 120, frameHeight: 129 },
   girl: { frameWidth: 99, frameHeight: 144 },
 };
 const NIGHT = [6, 4, 15] as const;
@@ -100,6 +102,7 @@ export class MemoryScene extends Phaser.Scene {
         await this.walkAway();
         await this.sayGoodbye();
       },
+      calling: () => this.answerCall(),
       hunger: () => this.holdLights(),
       gate: () => this.reachGate(),
     };
@@ -208,6 +211,92 @@ export class MemoryScene extends Phaser.Scene {
       ease: 'Linear',
       onUpdate: follow,
     });
+  }
+
+  /** O quintal da padaria, na noite em que a Estrela se partiu. */
+  private async answerCall(): Promise<void> {
+    const { director } = this;
+    const lines = memoryLines.calling;
+    this.cut();
+    this.image('sky', 0, 0);
+    const oven = addGlow(this, 330, 186, { radius: 110, alpha: 0.5, depth: 0, color: 0xff9340 });
+    this.image('yard', 0, 0);
+    this.shot.add(oven);
+    this.shot.add(
+      this.add.particles(330, 96, pixelTexture(this), {
+        x: { min: -5, max: 5 },
+        speedY: { min: -20, max: -9 },
+        speedX: { min: 2, max: 10 },
+        lifespan: { min: 1800, max: 3400 },
+        scale: { start: 2, end: 6 },
+        alpha: { start: 0.45, end: 0 },
+        tint: [0xb9b4ee, 0x8f8ad0],
+        frequency: 130,
+        advance: 3400,
+      }),
+    );
+    this.tweens.add({
+      targets: oven,
+      alpha: 0.75,
+      duration: 420,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+    const baker = this.sprite('baker', 270, 252);
+    const girl = this.sprite('girl', 92, 262);
+    const kneading = this.time.addEvent({
+      delay: 620,
+      loop: true,
+      callback: () => baker.setFrame(Number(baker.frame.name) ? 0 : 1),
+    });
+    void director.fade('in', 1600, WHITE);
+    await director.wait(2200);
+    girl.setFrame(2);
+    await director.say({ text: lines.burnt, voice: GIRL });
+    girl.setFrame(1);
+    await director.say({ text: lines.crust, voice: TRAVELER }, 300);
+
+    // A Estrela estala no céu, e um pedaço cai no quintal.
+    this.cameras.main.flash(500, ...WHITE);
+    this.cameras.main.shake(500, 0.006);
+    playSound('critical');
+    const halo = addGlow(this, 312, 92, { radius: 54, alpha: 0.9, depth: 0, color: 0x6ef3e0 });
+    const light = this.add
+      .polygon(312, 92, [5, 0, 10, 8, 5, 16, 0, 8], 0xffffff)
+      .setStrokeStyle(1, 0x6ef3e0);
+    this.shot.add([halo, light]);
+    await director.move({
+      targets: [light, halo],
+      x: 178,
+      y: 226,
+      duration: 850,
+      ease: 'Quad.easeIn',
+    });
+    kneading.remove();
+    playSound('stomp');
+    this.cameras.main.shake(260, 0.008);
+    baker.setFrame(2);
+    await director.move({ targets: [light, halo], y: 192, duration: 900, ease: 'Sine.easeOut' });
+    this.tweens.add({
+      targets: [light, halo],
+      y: 186,
+      duration: 900,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+    girl.setFrame(2);
+    await director.say({ text: lines.what, voice: GIRL });
+    girl.setFrame(0);
+    await director.say({ text: lines.anyone, voice: GODDESS }, 300);
+    await director.say({ text: lines.closed, voice: TRAVELER }, 200);
+    await director.say({ text: lines.kind, voice: GODDESS }, 500);
+    baker.setFrame(3);
+    this.tweens.add({ targets: baker, x: 252, duration: 700, ease: 'Sine.easeOut' });
+    await director.say({ text: lines.only, voice: TRAVELER }, 500);
+    playSound('shimmer');
+    await director.move({ targets: halo, scale: 7, duration: 900, ease: 'Quad.easeIn' });
   }
 
   /** As luzes nas mãos. Uma falha, e ele abraça as outras com força. */

@@ -38,6 +38,7 @@ const ADDED_LATER = {
   mother: 'asleep',
   lesson: 0,
   ambarra: 'unseen',
+  memories: [],
   guide: null,
 } as const;
 
@@ -71,6 +72,7 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.raizalta, RAIZALTA_STEPS) &&
     isTextList(progress?.roots) &&
     isTextList(progress?.verses) &&
+    isTextList(progress?.memories) &&
     isOneOf(progress?.song, ['unseen', 'searching', 'sung', 'told']) &&
     isOneOf(progress?.mother, ['asleep', 'open', 'met', 'lulled', 'farewell']) &&
     isOneOf(progress?.ambarra, AMBARRA_STEPS) &&

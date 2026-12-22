@@ -328,6 +328,8 @@ export class KingScene extends AdventureScene {
     star.destroy();
     progressStore.setState({ king: 'defeated' });
     await this.sayGoodbye();
+    // O guia acabou de ir embora: desta vez, ninguém acode.
+    await this.remember('calling', []);
     this.moveGate(0);
     this.place = 'open';
     sessionStore.setState({ phase: 'playing' });

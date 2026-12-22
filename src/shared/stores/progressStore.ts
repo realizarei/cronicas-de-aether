@@ -24,6 +24,8 @@ export interface ProgressState {
   mother: 'asleep' | 'open' | 'met' | 'lulled' | 'farewell';
   /** Âmbarra: não visitada, na travessia, à espera do sultão, atrás dos espelhos, abençoado ou à espera da mina. */
   ambarra: 'unseen' | 'crossing' | 'arrived' | 'heard' | 'prayed' | 'finished';
+  /** Lembranças do Viajante que já voltaram, pelo id. */
+  memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
   guide: string | null;
 }
@@ -42,6 +44,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   verses: [],
   mother: 'asleep',
   ambarra: 'unseen',
+  memories: [],
   guide: null,
 }));
 
@@ -52,6 +55,11 @@ export const knowsClassSkill = ({ training, lesson }: ProgressState) =>
 export function learnVerse(id: string): void {
   const { verses } = progressStore.getState();
   if (!verses.includes(id)) progressStore.setState({ verses: [...verses, id] });
+}
+
+export function keepMemory(id: string): void {
+  const { memories } = progressStore.getState();
+  if (!memories.includes(id)) progressStore.setState({ memories: [...memories, id] });
 }
 
 export const isBlessedByAmeth = () =>
