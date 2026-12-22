@@ -17,6 +17,7 @@ const IMAGES = [
   'hold-light',
   'hug-light',
   'yard',
+  'rain-city',
   'gate',
   'clouds',
 ] as const;
@@ -24,6 +25,7 @@ const SHEETS = {
   traveler: { frameWidth: 92, frameHeight: 112 },
   'traveler-far': { frameWidth: 33, frameHeight: 40 },
   baker: { frameWidth: 120, frameHeight: 129 },
+  dancer: { frameWidth: 51, frameHeight: 78 },
   girl: { frameWidth: 99, frameHeight: 144 },
 };
 const NIGHT = [6, 4, 15] as const;
@@ -104,6 +106,7 @@ export class MemoryScene extends Phaser.Scene {
       },
       calling: () => this.answerCall(),
       hunger: () => this.holdLights(),
+      water: () => this.danceInRain(),
       gate: () => this.reachGate(),
     };
     await this.director.play(shots[memory]);
@@ -211,6 +214,82 @@ export class MemoryScene extends Phaser.Scene {
       ease: 'Linear',
       onUpdate: follow,
     });
+  }
+
+  /** A praça de Âmbarra, no dia em que a água voltou pela primeira vez. */
+  private async danceInRain(): Promise<void> {
+    const { director } = this;
+    const lines = memoryLines.water;
+    this.cut();
+    this.image('rain-city', 0, 0);
+    const crowd = [
+      [52, 224, 0],
+      [104, 238, 2],
+      [396, 226, 4],
+      [446, 240, 6],
+      [158, 218, 6],
+      [348, 216, 2],
+    ].map(([x = 0, y = 0, look = 0], i) => {
+      const dancer = this.sprite('dancer', x, y).setFrame(look);
+      this.time.addEvent({
+        delay: 300 + i * 26,
+        loop: true,
+        callback: () => dancer.setFrame(Number(dancer.frame.name) === look ? look + 1 : look),
+      });
+      this.tweens.add({
+        targets: dancer,
+        y: y - 7,
+        duration: 300 + i * 26,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Quad.easeOut',
+      });
+      return dancer;
+    });
+    const traveler = this.sprite('traveler', 252, 246).setFrame(STILL);
+    const girl = crowd[1];
+    const rain = this.add.particles(0, 0, pixelTexture(this), {
+      x: { min: -20, max: GAME_WIDTH + 60 },
+      y: -10,
+      speedY: { min: 300, max: 430 },
+      speedX: { min: -60, max: -40 },
+      scaleX: 1,
+      scaleY: { min: 7, max: 14 },
+      rotate: 8,
+      lifespan: 950,
+      alpha: { min: 0.35, max: 0.85 },
+      tint: [0xffffff, 0xfff6d0, 0xbfe8ff],
+      frequency: 8,
+      quantity: 2,
+      advance: 950,
+    });
+    this.shot.add(rain);
+    this.addOrbit(46, 2);
+    this.center = { x: 252, y: 184, reach: 46 };
+    playSound('splash');
+    void director.fade('in', 1400, WHITE);
+    await director.wait(1800);
+    await director.say({ text: lines.shout, voice: 'Todo mundo' }, 300);
+    await director.say({ text: lines.statue, voice: GIRL }, 200);
+    traveler.setFrame(WAVING);
+    await director.say({ text: lines.nose, voice: TRAVELER }, 500);
+    // Ele entra na roda, meio sem jeito.
+    playSound('splash');
+    await director.move({
+      targets: traveler,
+      y: 236,
+      duration: 220,
+      yoyo: true,
+      repeat: 3,
+      ease: 'Quad.easeOut',
+    });
+    if (girl) this.tweens.add({ targets: girl, x: 172, duration: 900 });
+    traveler.setFrame(STILL);
+    await director.wait(900);
+    await director.say({ text: lines.crying, voice: GIRL }, 600);
+    await director.say({ text: lines.rain, voice: TRAVELER }, 700);
+    this.tweens.add({ targets: this.shot, y: 14, duration: 5200, ease: 'Sine.easeInOut' });
+    await director.say({ text: lines.keep, voice: TRAVELER }, 1500);
   }
 
   /** O quintal da padaria, na noite em que a Estrela se partiu. */

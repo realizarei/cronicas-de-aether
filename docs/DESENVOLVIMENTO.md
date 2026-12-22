@@ -134,3 +134,10 @@ Capital do primeiro reino.
 
 - O mapa fica em `src/content/maps/caravan.ts`, e o desenho sai de `node tools/art/caravan.mjs`. A areia é um azulejo que emenda nos quatro lados e corre debaixo do casco.
 - `Turtle` mexe as patas, o pescoço e a areia. `MelonRun` é o passeio das melancias, com a quantidade e a velocidade no topo do arquivo.
+
+## Azhar
+
+- O corpo fica em `src/content/maps/azhar.ts`, com as farpas, os trechos de pedras e as pedras que seguram o vento. O desenho sai de `node tools/art/azhar.mjs`.
+- `Thorn` é a farpa, `Hands` são os tapas, `RockSlide` são as pedras que rolam e `Gaze` é o olhar. O vento é o mesmo `Storm` do Mar de Areia.
+- A chuva em Âmbarra e a lembrança da água começam em `AmbarraScene.welcomeRain`.
+- A caixa de fala cresce para cima quando o texto passa de duas linhas.

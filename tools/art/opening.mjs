@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { baker, yard } from './opening/bakery.mjs';
 import { holdLight, hugLight } from './opening/embrace.mjs';
 import { girl, sheet, traveler } from './opening/figures.mjs';
+import { dancer, rainCity } from './opening/rain.mjs';
 import { clouds, gate, grass, hills, plain, sky } from './opening/scenery.mjs';
 
 const OUT = 'public/assets/opening';
@@ -18,6 +19,8 @@ const art = {
   'hug-light': hugLight,
   yard,
   baker: () => sheet(104, 112, 4, 1.15, baker),
+  'rain-city': rainCity,
+  dancer: () => sheet(60, 92, 8, 0.85, dancer),
   gate,
   clouds,
   // Longe, perto e bem perto: cada tamanho é desenhado, e não esticado, para o pixel ficar inteiro.

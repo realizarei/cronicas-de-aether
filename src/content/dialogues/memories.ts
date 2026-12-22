@@ -7,7 +7,7 @@ export const GODDESS = 'Deusa';
  * As lembranças do Viajante. A história dele volta aos poucos, uma por vez, e o herói só entende
  * de quem são na última batalha.
  */
-export type MemoryId = 'farewell' | 'calling' | 'hunger' | 'gate';
+export type MemoryId = 'farewell' | 'calling' | 'hunger' | 'water' | 'gate';
 
 export const memoryLines = {
   /** A abertura do jogo: ele parte e promete voltar. */
@@ -31,6 +31,15 @@ export const memoryLines = {
   },
   /** Depois da árvore-mãe: a primeira vez que ele não quis soltar a luz. */
   hunger: { more: 'Só mais um pouco...' },
+  /** Depois de Azhar: o dia mais feliz da vida dele. */
+  water: {
+    shout: 'CHUVA! ESTÁ CHOVENDO!',
+    statue: 'A gente vai fazer uma estátua sua!',
+    nose: 'Capricha no nariz.',
+    crying: 'Você está chorando?',
+    rain: 'É a chuva, ué.',
+    keep: 'Se desse para guardar um dia só, um, da vida inteira... eu guardava este.',
+  },
   /** Na metade do jogo: a porta onde tudo termina. Corta antes de ela abrir. */
   gate: { here: 'É aqui.' },
 } as const;
@@ -52,6 +61,20 @@ export const awakenings: Partial<Record<MemoryId, Awakening>> = {
     reply: [
       'Cheiro de pão queimado...',
       'Ei, você também viu is... Ah. É verdade. Não tem mais ninguém aqui.',
+    ],
+  },
+  water: {
+    helpers: [
+      { id: 'nuri', text: 'Acordou! Acordou! Você caiu no meio da poça, {nome}!' },
+      { id: 'kadir', text: 'Está tudo bem? Fale comigo. Quer chá? Alguém traga chá!' },
+      {
+        id: 'samir',
+        text: 'Deixem respirar. Eu conheço essa cara. Já vi alguém chorar assim, nesta praça, nesta chuva.',
+      },
+    ],
+    reply: [
+      'Tinha gente dançando. Uma cidade inteira.',
+      'Essa pessoa... era boa. Era boa de verdade. O que foi que aconteceu com ela?',
     ],
   },
   hunger: {

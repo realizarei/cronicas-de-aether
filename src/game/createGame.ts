@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { AmbarraScene } from './scenes/AmbarraScene';
+import { AzharScene } from './scenes/AzharScene';
 import { BanquetScene } from './scenes/BanquetScene';
 import { BootScene } from './scenes/BootScene';
 import { CantigaScene } from './scenes/CantigaScene';
@@ -60,6 +61,7 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       OasisScene,
       BanquetScene,
       CaravanScene,
+      AzharScene,
     ],
   });
 

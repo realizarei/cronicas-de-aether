@@ -32,8 +32,8 @@ export const KYLURI = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'O gigante debaixo de Âmbarra abriu os olhos, e a cidade inteira está em cima dele.',
-    'Na próxima atualização, o deserto se levanta: a luta é subindo pelo corpo de Azhar.',
+    'Âmbarra tem água de novo, e você salvou o segundo reino.',
+    'A próxima atualização vai para o mar: Maravéu, onde a cidade sobe e desce com a maré.',
   ],
-  objective: 'Atualização em breve: Azhar, o gigante de areia',
+  objective: 'Atualização em breve: Maravéu, o reino do mar',
 };

@@ -32,6 +32,8 @@ const save: SaveData = {
     treasures: [],
     gula: 'unseen',
     caravan: 'unseen',
+    azhar: 'asleep',
+    splinters: [],
     memories: [],
     guide: null,
   },

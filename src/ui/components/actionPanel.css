@@ -3,8 +3,12 @@
   bottom: calc(var(--px) * 6);
   left: calc(var(--px) * 60);
   width: calc(var(--px) * 360);
-  height: calc(var(--px) * 58);
-  padding: calc(var(--px) * 5) calc(var(--px) * 22) 0 calc(var(--px) * 8);
+  /* Duas linhas cabem sempre. Com mais texto, a caixa cresce para cima. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: calc(var(--px) * 58);
+  padding: calc(var(--px) * 5) calc(var(--px) * 22) calc(var(--px) * 7) calc(var(--px) * 8);
   border: calc(var(--px) * 6) solid transparent;
   outline: none;
   border-image: url("/assets/ui/panel.png") 6 fill / calc(var(--px) * 6) stretch;
@@ -31,8 +35,7 @@
 }
 
 .action-panel-text {
-  position: absolute;
-  inset: calc(var(--px) * 6) calc(var(--px) * 22) 0 calc(var(--px) * 8);
+  margin-top: var(--px);
 }
 
 .action-panel-key {

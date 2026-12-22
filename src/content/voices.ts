@@ -53,6 +53,7 @@ export const voices: Record<string, Voice> = {
   Jasmim: { pitch: 214, mouth: 1.02 },
   'Velho Omar': { pitch: 90, mouth: 0.84, rough: 0.5 },
   Pingo: { pitch: 326, mouth: 1.22 },
+  Azhar: { pitch: 46, mouth: 0.6, rough: 0.7 },
   Nuri: { pitch: 338, mouth: 1.24 },
   'Velho Samir': { pitch: 88, mouth: 0.8, rough: 0.55 },
   Ameth: { pitch: 232, mouth: 0.98 },

@@ -35,6 +35,10 @@ export interface ProgressState {
   gula: 'unseen' | 'met' | 'defeated' | 'told';
   /** Caravançará: não visitado, a bordo, com a tartaruga assustada ou parada diante de Azhar. */
   caravan: 'unseen' | 'arrived' | 'asked' | 'finished';
+  /** Azhar: dormindo, de pé com as farpas, sem dor ou com a chuva já festejada. */
+  azhar: 'asleep' | 'climbing' | 'calm' | 'told';
+  /** Farpas já tiradas dele, pelo id. */
+  splinters: readonly string[];
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -60,6 +64,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   treasures: [],
   gula: 'unseen',
   caravan: 'unseen',
+  azhar: 'asleep',
+  splinters: [],
   memories: [],
   guide: null,
 }));
@@ -85,6 +91,13 @@ export function findTreasure(id: string): void {
 
 export const hasAllTreasures = () =>
   TREASURES.every(({ id }) => progressStore.getState().treasures.includes(id));
+
+export function pullSplinter(id: string): void {
+  const { splinters } = progressStore.getState();
+  if (!splinters.includes(id)) progressStore.setState({ splinters: [...splinters, id] });
+}
+
+export const isAzharCalm = () => ['calm', 'told'].includes(progressStore.getState().azhar);
 
 export const isGulaBeaten = () => ['defeated', 'told'].includes(progressStore.getState().gula);
 

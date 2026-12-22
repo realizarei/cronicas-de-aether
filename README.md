@@ -69,6 +69,10 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Caravançará**
 
+<img src="docs/imagens/azhar.png" alt="Azhar, um gigante de pedra do tamanho de uma montanha, com o caminho da subida pelo braço, ombro e rosto" width="60%">
+
+**Azhar**
+
 </div>
 
 Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, uma mina que bate como um coração, e uma vila de barcos num lago que virou espelho.
@@ -107,9 +111,9 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 </details>
 
-## 🌵 Atualização em breve
+## 🌊 Atualização em breve
 
-**Azhar**, o gigante que carrega Âmbarra nas costas, abriu os olhos. E vai se levantar.
+**Maravéu**, o reino do mar, onde a cidade sobe e desce com a maré.
 
 ---
 

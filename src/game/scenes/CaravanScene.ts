@@ -1,10 +1,11 @@
+import { azharLabels } from '@/content/dialogues/azhar';
 import { azharLines, caravanLabels, jasmimTalks, runLines } from '@/content/dialogues/caravan';
 import { CARAVAN, CARAVAN_PROPS } from '@/content/maps/caravan';
 import { caravanNpcs } from '@/content/npcs/caravan';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { progressStore } from '@/shared/stores/progressStore';
+import { isAzharCalm, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { caravanArt, DUST_COLORS } from '../caravan/art';
 import { MelonRun } from '../caravan/MelonRun';
@@ -15,7 +16,6 @@ import type { Target } from '../combat/target';
 import { addGlow } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Villager } from '../entities/Villager';
-import { openPanel } from '../systems/openPanel';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { resolveCaravanCollision } from './caravanLayout';
 
@@ -80,7 +80,7 @@ export class CaravanScene extends AdventureScene {
     this.run = undefined;
     if (state() === 'unseen') progressStore.setState({ caravan: 'arrived' });
     this.turtle = new Turtle(this);
-    this.turtle.speed = state() === 'arrived' ? STROLL : 0;
+    this.turtle.speed = state() === 'arrived' || isAzharCalm() ? STROLL : 0;
     this.turtle.hide(state() === 'asked');
     for (const { kind, x, y } of CARAVAN_PROPS) {
       this.add.image(x, y, caravanArt(kind)).setOrigin(0.5, 1).setDepth(y);
@@ -102,6 +102,12 @@ export class CaravanScene extends AdventureScene {
         isActive: () => state() === 'asked',
         run: () => this.guide(),
       },
+      {
+        ...CARAVAN.seat,
+        label: azharLabels.go,
+        isActive: () => state() === 'finished' && !isAzharCalm(),
+        run: async () => this.leaveTo('Azhar'),
+      },
     ];
     this.createAir();
   }
@@ -119,6 +125,7 @@ export class CaravanScene extends AdventureScene {
 
   private async talkToJasmim(): Promise<void> {
     const now = state();
+    if (isAzharCalm()) return this.talk('Jasmim', jasmimTalks.calm);
     if (now === 'finished') return this.talk('Jasmim', jasmimTalks.finished);
     if (now === 'asked') return this.talk('Jasmim', jasmimTalks.asked);
     await this.say('Jasmim', jasmimTalks.arrived);
@@ -222,9 +229,7 @@ export class CaravanScene extends AdventureScene {
     progressStore.setState({ caravan: 'finished' });
     await this.glimpse('turtle');
     this.reward(RUN_XP);
-    showNotice('Azhar abriu os olhos', 'O gigante debaixo de Âmbarra vai se levantar.');
-    await this.wait(3800);
-    await openPanel('ending');
+    showNotice('Azhar abriu os olhos', 'Quando estiver pronto, desça pela almofada da frente.');
   }
 
   private async say(speaker: string, lines: readonly string[]): Promise<void> {

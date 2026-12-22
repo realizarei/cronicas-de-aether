@@ -1,7 +1,7 @@
 export const jasmimTalks = {
   arrived: [
     'Segura firme! O primeiro passo sempre derruba. O segundo também.',
-    'Bem-vindo ao Caravançará, {nome}. A vila que nunca dorme duas noites no mesmo lugar.',
+    'Este é o Caravançará, {nome}. A vila que nunca dorme duas noites no mesmo lugar.',
     'Eu sou Jasmim, a condutora. E quem está carregando você é a Vó Casca. Ela tem mais de quatrocentos anos e odeia pressa.',
     'Você quer saber de onde vem o tremor? Nós também. Faz três noites que a Vó anda em volta dele, sem chegar perto...',
   ],
@@ -15,7 +15,10 @@ export const jasmimTalks = {
   ],
   finished: [
     'Vinte anos conduzindo a Vó, e eu nunca tinha visto ela parar porque quis.',
-    'Ela trouxe a gente até ele, {nome}. Agora, quem desce é você. Quando estiver pronto.',
+    'Ela trouxe a gente até ele, {nome}. Agora, quem desce é você. Quando estiver pronto, vá até a almofada da frente.',
+  ],
+  calm: [
+    'A Vó voltou a andar! E toda noite ela passa perto dele, bem devagar, para dar boa noite.',
   ],
 } as const;
 

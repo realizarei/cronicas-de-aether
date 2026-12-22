@@ -286,6 +286,32 @@ export const songs = {
     },
     drums: { kick: 'x.....', snare: '..x.x.', hat: 'x.x.x.' },
   },
+  /** Largo e enorme, sem raiva. O tema de Âmbarra, visto de cima. */
+  giant: {
+    bpm: 108,
+    bar: 8,
+    chords: [
+      'D2 A2 D3 F#3',
+      'D#2 A#2 D#3 G3',
+      'D2 A2 D3 F#3',
+      'C2 G2 D#3 G3',
+      'G2 D3 A#3 D4',
+      'D#2 A#2 D#3 G3',
+      'A2 E3 A3 C#4',
+      'D2 A2 D3 F#3',
+    ],
+    pad: 0.13,
+    bass: { pattern: 'r..r..r.', gain: 0.3 },
+    arp: { pattern: '0.1.2.3.', voice: 'wood', octave: 1, gain: 0.09 },
+    melody: {
+      notes:
+        'D5 - - - A4 - D5 - D#5 - - - G5 - - - F#5 - - - D5 - A4 - G4 - - - C5 - D5 - ' +
+        'A#4 - - - D5 - G5 - G5 - - - A#5 - - - A5 - - - E5 - C#5 - D5 - - - - - . .',
+      voice: 'flute',
+      gain: 0.15,
+    },
+    drums: { kick: 'x..x..x.', snare: '....x...', hat: 'x.x.x.x.' },
+  },
   /** No passo de quem não tem pressa nenhuma. */
   caravan: {
     bpm: 88,
@@ -427,6 +453,7 @@ export const sceneSongs: Record<string, SongId> = {
   Oasis: 'oasis',
   Banquet: 'dinner',
   Caravan: 'caravan',
+  Azhar: 'giant',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */
@@ -435,6 +462,7 @@ export const bossSongs: Record<string, SongId> = {
   'A Estrela do Espetáculo': 'theater',
   Titereiro: 'theater',
   'Forja Viva': 'forge',
+  'Dor de Azhar': 'giant',
   Gula: 'banquet',
   'Árvore-mãe': 'mother',
   'Sono da árvore-mãe': 'lullaby',

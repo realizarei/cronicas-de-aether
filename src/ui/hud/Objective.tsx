@@ -66,11 +66,18 @@ const CARAVAN_STEPS: Record<ProgressState['caravan'], string> = {
   unseen: 'Suba na tartaruga, na margem do Oásis',
   arrived: 'Fale com Jasmim, na frente do casco',
   asked: 'Sente na almofada da frente e guie a Vó Casca',
-  finished: NEXT_UPDATE.objective,
+  finished: 'Desça até Azhar, pela almofada da frente',
 };
 
-function lakeStep({ oasis, treasures, gula, caravan }: ProgressState): string {
-  if (gula === 'told') return CARAVAN_STEPS[caravan];
+const AZHAR_STEPS: Record<ProgressState['azhar'], string | null> = {
+  asleep: null,
+  climbing: 'Suba por Azhar e tire as farpas',
+  calm: 'Veja a chuva em Âmbarra',
+  told: NEXT_UPDATE.objective,
+};
+
+function lakeStep({ oasis, treasures, gula, caravan, azhar }: ProgressState): string {
+  if (gula === 'told') return AZHAR_STEPS[azhar] ?? CARAVAN_STEPS[caravan];
   if (gula === 'defeated') return 'Volte ao Oásis e veja o Seu Tonho';
   if (gula === 'met') return 'Termine o jantar com Gula';
   if (oasis === 'unseen') return 'Embarque no barco de areia, perto do portão';

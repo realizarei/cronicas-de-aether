@@ -7,6 +7,7 @@ import {
   kadirTalks,
   statueLines,
 } from '@/content/dialogues/ambarra';
+import { rainLines } from '@/content/dialogues/azhar';
 import { barnabeTalks, oasisLabels } from '@/content/dialogues/oasis';
 import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
 import { ambarraNpcs } from '@/content/npcs/ambarra';
@@ -16,6 +17,7 @@ import { type Mirror, traceBeam } from '@/core/puzzle/beam';
 import { playBell, playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
 import {
+  isAzharCalm,
   isBlessedByAmeth,
   isForgeAsleep,
   isMineOpen,
@@ -23,6 +25,7 @@ import {
 } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { ambarraArt, SAND_COLORS } from '../ambarra/art';
+import { Rain } from '../ambarra/Rain';
 import { playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
@@ -36,9 +39,11 @@ import { AdventureScene, type Arrival, type Interaction } from './AdventureScene
 import { MIRROR_FOOT, resolveAmbarraCollision } from './ambarraLayout';
 
 const FIRE = 0xffab45;
+const RAIN_XP = 200;
 /** Dorna está na mina, do dia em que ela abre até a volta. */
 const isDornaBelow = () => isMineOpen() && !isForgeAsleep();
 const BEAM_RANGE = 190;
+const CITY = { x: AMBARRA.width / 2, y: 660, rx: 440, ry: 380 };
 const CANOPY = { half: 104, up: 64, down: 20, hidden: 0.2 };
 const flip = (tilt: Mirror['tilt']) => (tilt === '/' ? '\\' : '/');
 const mirrorArt = (tilt: Mirror['tilt']) => ambarraArt(tilt === '/' ? 'mirror-up' : 'mirror-down');
@@ -54,6 +59,9 @@ export class AmbarraScene extends AdventureScene {
   private sparkle!: Phaser.GameObjects.Image;
   private temple!: Phaser.GameObjects.Image;
   private solved = false;
+  /** A festa da chuva, esperando o jogador poder andar. */
+  private isRainDue = false;
+  private cistern!: Phaser.GameObjects.Image;
   private rubble!: Phaser.GameObjects.Image;
   private time0 = 0;
 
@@ -64,7 +72,7 @@ export class AmbarraScene extends AdventureScene {
   override preload(): void {
     super.preload();
     const kinds = new Set([...AMBARRA_PROPS, ...CANOPIES].map(({ kind }) => kind));
-    for (const kind of ['city', 'temple-lit', 'mirror-up', 'mirror-down', ...kinds])
+    for (const kind of ['city', 'temple-lit', 'cistern-full', 'mirror-up', 'mirror-down', ...kinds])
       this.load.image(ambarraArt(kind), `assets/ambarra/${kind}.png`);
     for (const kind of ['gate', 'gate-shut'])
       this.load.image(mineArt(kind), `assets/mine/${kind}.png`);
@@ -73,6 +81,7 @@ export class AmbarraScene extends AdventureScene {
   }
 
   protected spawnPoint(arrival: Arrival): Point {
+    if (arrival === 'lowered') return { x: AMBARRA.plaza.x, y: AMBARRA.plaza.y + 68 };
     if (arrival === 'sailed') return { x: barnabe.x + 34, y: barnabe.y - 6 };
     if (arrival === 'returned') return { x: AMBARRA.mine.x, y: AMBARRA.mine.y + 22 };
     return AMBARRA.spawn;
@@ -98,9 +107,15 @@ export class AmbarraScene extends AdventureScene {
     this.solved = isBlessedByAmeth();
     this.add.image(0, 0, ambarraArt('city')).setOrigin(0);
     for (const { kind, x, y } of AMBARRA_PROPS) {
-      const lit = kind === 'temple' && this.solved ? 'temple-lit' : kind;
-      const image = this.add.image(x, y, ambarraArt(lit)).setOrigin(0.5, 1).setDepth(y);
+      const look =
+        kind === 'temple' && this.solved
+          ? 'temple-lit'
+          : kind === 'cistern' && progressStore.getState().azhar === 'told'
+            ? 'cistern-full'
+            : kind;
+      const image = this.add.image(x, y, ambarraArt(look)).setOrigin(0.5, 1).setDepth(y);
       if (kind === 'temple') this.temple = image;
+      if (kind === 'cistern') this.cistern = image;
       if (kind === 'brazier') this.addFire(x, y - 44, y);
       if (kind === 'stall-lamp')
         addGlow(this, x, y - 32, { radius: 44, alpha: 0.4, depth: y + 1, color: FIRE });
@@ -150,10 +165,17 @@ export class AmbarraScene extends AdventureScene {
         },
       },
     ];
+    this.isRainDue = progressStore.getState().azhar === 'calm';
+    if (progressStore.getState().azhar === 'told') new Rain(this, CITY, this.front, 0);
     this.createAir();
   }
 
   protected tick(deltaMs: number): void {
+    if (this.isRainDue) {
+      this.isRainDue = false;
+      void this.welcomeRain();
+      return;
+    }
     if (this.hero.y > AMBARRA.exitY) this.leaveTo('Dunes', 'returned');
     this.settle(deltaMs);
   }
@@ -201,11 +223,61 @@ export class AmbarraScene extends AdventureScene {
 
   private async talkAboutMine(): Promise<void> {
     const { mine } = progressStore.getState();
+    if (isAzharCalm()) return this.talk('Sultão Kadir', rainLines.after);
     if (mine === 'told') return this.talk('Sultão Kadir', kadirOnMine.after);
     if (mine !== 'defeated') return this.talk('Sultão Kadir', kadirOnMine.waiting);
     await this.talk('Sultão Kadir', kadirOnMine.back);
     progressStore.setState({ mine: 'told' });
     showNotice('Um convite para jantar', 'Embarque no barco de areia, perto do portão.');
+  }
+
+  /** A mão de Azhar se abriu: chove em Âmbarra pela primeira vez em cem anos. */
+  private async welcomeRain(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    const { plaza } = AMBARRA;
+    const place = (id: string, dx: number, dy: number) => {
+      const villager = this.villagerOf(id);
+      villager?.settleAt({ x: plaza.x + dx, y: plaza.y + dy });
+      villager?.lookAt(this.hero);
+      return villager;
+    };
+    const nuri = place('nuri', 44, 84);
+    await this.wait(900);
+    this.hero.face('up');
+    playSound('splash');
+    playSparks(this, { x: plaza.x + 44, y: plaza.y + 60 }, [0xffffff, 0x9fdcf5], 6, this.front);
+    await this.wait(700);
+    await this.speak('Nuri', rainLines.drop);
+    playSound('gate');
+    new Rain(this, CITY, this.front, 2600);
+    for (let i = 0; i < 5; i++) {
+      playSound('splash');
+      if (nuri) this.tweens.add({ targets: nuri, y: nuri.y - 10, duration: 170, yoyo: true });
+      await this.wait(460);
+    }
+    for (const radius of [120, 200, 300])
+      addPulse(this, plaza.x, plaza.y, { radius, depth: this.front, color: 0x9fdcf5 });
+    this.cistern.setTexture(ambarraArt('cistern-full'));
+    place('kadir', -48, 80);
+    place('samir', -14, 116);
+    await this.wait(1200);
+    await this.speak('Sultão Kadir', rainLines.kadir);
+    const people = ambarraNpcs.filter(({ id }) => ['kadir', 'nuri', 'samir'].includes(id));
+    // Quem vai acudir já está aqui; a lembrança traz cada um de volta para perto.
+    for (const { id } of people) this.villagerOf(id)?.setVisible(false);
+    await this.remember('water', people);
+    progressStore.setState({ azhar: 'told' });
+    this.reward(RAIN_XP);
+    await openPanel('ending');
+    sessionStore.setState({ phase: 'cutscene' });
+    this.cameras.main.fadeOut(500, 13, 10, 34);
+    await this.wait(550);
+    this.scene.restart({ arrival: 'lowered' });
+  }
+
+  private async speak(name: string, lines: readonly string[]): Promise<void> {
+    await this.talk(name, lines);
+    sessionStore.setState({ phase: 'cutscene' });
   }
 
   private addMineGate(): void {

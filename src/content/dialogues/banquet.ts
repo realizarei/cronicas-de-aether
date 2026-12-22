@@ -5,7 +5,7 @@ export const guestLines = {
   ],
   pai: ['Com licença. Tem uma criança chorando em algum lugar. Alguém devia ir ver de quem ela é.'],
   crianca: [
-    'Moço... aquele ali é o meu pai. Eu chamei, e ele disse "que gracinha, você está perdida?".',
+    'Ei... aquele ali é o meu pai. Eu chamei, e ele perguntou se eu estava perdida.',
     'Eu não comi nada. Eu não gosto de comida que brilha.',
   ],
 };

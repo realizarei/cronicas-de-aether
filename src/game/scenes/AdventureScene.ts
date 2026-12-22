@@ -43,8 +43,9 @@ const CAMERA_OFFSET_Y = -14;
 /** Espera antes de aceitar comandos, para a tecla que fecha a conversa não virar rolamento. */
 const SETTLE_MS = 120;
 
-/** Como o jogador chegou: nascendo, andando de outra área, voltando de uma mais funda trazido de volta pela Estrela caindo do alto ou descendo por um cipó ou de barco de areia. */
-export type Arrival = 'born' | 'walked' | 'returned' | 'fallen' | 'flown' | 'slid' | 'sailed';
+/** Como o jogador chegou: nascendo, andando de outra área, voltando de uma mais funda trazido de volta pela Estrela caindo do alto ou descendo por um cipó de barco de areia ou posto no chão pela mão de um gigante. */
+export type Arrival =
+  'born' | 'walked' | 'returned' | 'fallen' | 'flown' | 'slid' | 'sailed' | 'lowered';
 
 /** Altura de um pulo de cogumelo, e de quando ele joga para outra área. */
 const LEAP_HEIGHT = 76;

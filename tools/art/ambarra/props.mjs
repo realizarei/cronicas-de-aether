@@ -495,7 +495,7 @@ function statue() {
   return finish(layer);
 }
 
-function cistern() {
+const cistern = (isFull) => () => {
   const layer = new Layer(104, 62);
   layer.ellipse(52, 38, 50, 22, (x, y, u) =>
     pick(WALL, 1.3 + u * 1.2 + (Math.floor(x / 9 + (y % 2)) % 4 === 0 ? 0.6 : 0)),
@@ -503,11 +503,18 @@ function cistern() {
   layer
     .ellipse(52, 31, 50, 21, (_x, _y, u) => pick(WALL, 0.4 + u))
     .ellipse(52, 32, 42, 16, WALL[4]);
+  if (isFull) {
+    layer.ellipse(52, 33, 41, 15, (x, y, u, v) =>
+      pick(WATER, 1.4 + v + u * 0.5 + (fractalNoise(x / 9, y / 3) - 0.5) * 2.6),
+    );
+    layer.ellipse(36, 28, 10, 2, WATER[0]).ellipse(66, 37, 8, 1.8, WATER[0]);
+    return finish(layer);
+  }
   // Quase seca: só um resto de água no fundo.
   layer.ellipse(52, 36, 38, 12, (x, y) => pick(ROCK, 2 + (fractalNoise(x / 6, y / 4) - 0.5) * 2.4));
   layer.ellipse(48, 38, 17, 5, WATER[2]).ellipse(45, 37, 9, 2, WATER[0]);
   return finish(layer);
-}
+};
 
 function teapot() {
   const layer = new Layer(94, 70);
@@ -659,7 +666,8 @@ export const PROPS = {
   'stall-lamp': stallLamp,
   jars,
   statue,
-  cistern,
+  cistern: cistern(false),
+  'cistern-full': cistern(true),
   teapot,
   brazier,
   lens,

@@ -67,6 +67,16 @@ export class Storm {
     return (WIND.push * force * direction * deltaMs) / 1000;
   }
 
+  /** Sai do vento de uma vez, como quem passa de uma esquina. */
+  hush(): void {
+    this.streaks[1].stop();
+    this.streaks[-1].stop();
+    this.haze.setAlpha(0);
+    this.calm.clear();
+    this.time = 0;
+    this.wind = windAt(0);
+  }
+
   private change(): void {
     const { phase, direction } = this.wind;
     if (phase === 'warn') {

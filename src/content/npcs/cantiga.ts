@@ -21,7 +21,7 @@ export const cantigaNpcs: readonly LakeNpc[] = [
     night: { x: 508, y: 418 },
     talks: [
       [
-        'Bem-vindo à vila mais molhada de Aether! Cuidado com a borda.',
+        'Esta é a vila mais molhada de Aether! Cuidado com a borda.',
         'A gente mora em flor porque flor flutua. Quando a água sobe, a casa sobe junto.',
       ],
       ['Eu e o Bento vamos nos casar quando a flor grande abrir. Faz três anos que ela não abre.'],
