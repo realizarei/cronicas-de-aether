@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { blessings } from '@/content/blessings';
+import { classes } from '@/content/classes';
+import { races } from '@/content/races';
+import type { SaveData } from '@/shared/save';
+import { readSaveFile, saveFileName } from './saveFile';
+
+const save: SaveData = {
+  version: 1,
+  name: 'João Ágil',
+  race: races[0]?.id ?? '',
+  job: classes[0]?.id ?? '',
+  blessing: blessings[0]?.id ?? '',
+  level: 7,
+  xp: 3,
+  area: 'Raizalta',
+  progress: {
+    training: 'finished',
+    lesson: 3,
+    trainingHits: 8,
+    enteredForest: true,
+    king: 'defeated',
+    raizalta: 'heard',
+    roots: [],
+    puppeteer: 'unseen',
+    song: 'unseen',
+    verses: [],
+    mother: 'asleep',
+    guide: null,
+  },
+};
+
+describe('arquivo de salvamento', () => {
+  it('volta igual depois de exportado', () => {
+    expect(readSaveFile(JSON.stringify(save, null, 2))).toEqual(save);
+    expect(saveFileName(save)).toBe('aether-joaoagil-nivel-7.json');
+  });
+
+  it('recusa outro arquivo qualquer e personagem que não existe', () => {
+    expect(readSaveFile('uma foto')).toBeNull();
+    expect(readSaveFile('{}')).toBeNull();
+    expect(readSaveFile(JSON.stringify({ ...save, race: 'dinossauro' }))).toBeNull();
+  });
+});

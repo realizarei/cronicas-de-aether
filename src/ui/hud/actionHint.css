@@ -1,0 +1,20 @@
+.action-hint {
+  position: absolute;
+  bottom: calc(var(--px) * 10);
+  left: 50%;
+  padding: 0 calc(var(--px) * 8) calc(var(--px) * 2);
+  border: calc(var(--px) * 1) solid #c98a3c;
+  outline: none;
+  background: rgb(18 14 43 / 90%);
+  color: #f7eeda;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  translate: -50%;
+}
+
+.action-hint kbd {
+  margin-right: calc(var(--px) * 3);
+  color: #6ef3e0;
+  font: inherit;
+}

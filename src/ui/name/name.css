@@ -1,0 +1,36 @@
+.name-prompt {
+  position: absolute;
+  bottom: calc(var(--px) * 4);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: calc(var(--px) * 220);
+  padding: calc(var(--px) * 4) calc(var(--px) * 10) calc(var(--px) * 6);
+  border: calc(var(--px) * 6) solid transparent;
+  border-image: url("/assets/ui/panel.png") 6 fill / calc(var(--px) * 6) stretch;
+  image-rendering: pixelated;
+  translate: -50%;
+}
+
+.name-prompt label {
+  color: #ffc861;
+}
+
+.name-prompt input {
+  width: 100%;
+  margin: calc(var(--px) * 4) 0 0;
+  padding: calc(var(--px) * 1) 0 calc(var(--px) * 3);
+  border: 0;
+  border-bottom: calc(var(--px) * 1) solid #6ef3e0;
+  outline: none;
+  background: #0d0a22;
+  color: #f7eeda;
+  font: inherit;
+  text-align: center;
+  caret-color: #6ef3e0;
+}
+
+.name-count {
+  justify-self: end;
+  color: #8a7fd0;
+}

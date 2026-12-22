@@ -1,0 +1,27 @@
+.area-banner {
+  position: absolute;
+  top: calc(var(--px) * 26);
+  left: 50%;
+  margin: 0;
+  padding: calc(var(--px) * 1) calc(var(--px) * 26) calc(var(--px) * 4);
+  border: solid #ffd98a;
+  border-width: calc(var(--px) * 1) 0;
+  background: linear-gradient(90deg, transparent, rgb(18 14 43 / 88%) 20% 80%, transparent);
+  color: #fff3cf;
+  text-shadow: 0 var(--px) 0 #0d0a22;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50%;
+  animation: area-banner 4200ms both;
+}
+
+@keyframes area-banner {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+}

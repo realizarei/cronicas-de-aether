@@ -1,0 +1,51 @@
+import * as Phaser from 'phaser';
+import type { Npc } from '@/content/npcs/types';
+import { type Direction, directionFromVector } from '@/core/movement/direction';
+import type { Point } from '@/core/movement/ellipse';
+import { bodyAnimation, createBodyAnimations, loadBodySheet } from './characterBody';
+
+const bodyOf = (npc: Npc) => `npc-${npc.id}`;
+
+/** Morador que fica no lugar e se vira para quem fala com ele. */
+export class Villager extends Phaser.GameObjects.Sprite {
+  private talksHeard = 0;
+  private readonly shadow: Phaser.GameObjects.Ellipse;
+
+  static preload(scene: Phaser.Scene, npc: Npc): void {
+    loadBodySheet(scene, bodyOf(npc));
+  }
+
+  constructor(
+    scene: Phaser.Scene,
+    readonly npc: Npc,
+  ) {
+    super(scene, npc.x, npc.y, bodyOf(npc));
+    createBodyAnimations(scene, bodyOf(npc));
+    this.shadow = scene.add.ellipse(npc.x, npc.y, 17, 6, 0x241b45, 0.4).setDepth(1);
+    scene.add.existing(this);
+    this.setOrigin(0.5, 1).setDepth(npc.y);
+    this.face('down');
+  }
+
+  face(direction: Direction): void {
+    this.play(bodyAnimation(bodyOf(this.npc), 'idle', direction));
+  }
+
+  lookAt(target: Point): void {
+    this.face(directionFromVector(target.x - this.x, target.y - this.y) ?? 'down');
+  }
+
+  /** Sai da cena, com a sombra junto. */
+  leave(): void {
+    this.shadow.destroy();
+    this.destroy();
+  }
+
+  /** Próxima conversa. Depois da última, ela se repete. */
+  nextTalk(): readonly string[] {
+    const { talks } = this.npc;
+    const talk = talks[Math.min(this.talksHeard, talks.length - 1)] ?? [];
+    this.talksHeard += 1;
+    return talk;
+  }
+}

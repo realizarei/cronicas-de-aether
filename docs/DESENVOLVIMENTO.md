@@ -1,0 +1,98 @@
+# Por dentro do código
+
+Phaser 4, React e TypeScript. Precisa do Node 24 ou mais novo. Rode `npm install` e depois `npm run dev`.
+
+## Comandos
+
+- `npm run dev`: abre o jogo em http://localhost:5173
+- `npm run check`: tipos, lint e testes
+- `npm run art`: redesenha os sprites em `public/assets` a partir de `tools/art`
+- `npm run format`: corrige a formatação
+- `npm run build`: gera a versão final em `dist/`
+
+## Organização
+
+| Pasta         | Papel                           | Pode importar    |
+| ------------- | ------------------------------- | ---------------- |
+| `src/app`     | Inicia o React e monta o Phaser | tudo             |
+| `src/game`    | Mundo do jogo, em Phaser        | `core`, `shared` |
+| `src/ui`      | Interface, em React             | `core`, `shared` |
+| `src/core`    | Regras em TypeScript puro       | nada do projeto  |
+| `src/content` | Falas e outros dados do jogo    | `core`           |
+| `src/shared`  | Contratos entre os dois lados   | `core`           |
+
+O lint recusa importações entre `game` e `ui`. A comunicação passa por `shared`:
+
+- `stores`: estado contínuo, escrito pelo jogo e lido pela interface
+- `TypedEmitter`: base das mensagens tipadas. Eventos do jogo para a interface serão declarados
+  quando o primeiro existir
+- `commands`: pedidos da interface para o jogo
+
+O jogo roda em 480×270 e é ampliado só em escalas inteiras. Na interface, use `calc(var(--px) * n)`.
+
+## Combate
+
+- Números de ataques e habilidades: `src/content/combat.ts`. Inimigos: `src/content/enemies.ts`
+- Dano, nível e atributos: `src/core/combat`
+- Uma área nova estende `AdventureScene`, que já traz jogador, conversa e luta
+
+## Rei Gosma
+
+A luta fica em `src/game/king`, um arquivo por ato, e `KingScene.ts` faz a passagem entre eles: gigante, barriga, corte de gosmas e rei pequeno. Vida, dano e viradas de ato estão em `src/content/king.ts`. As habilidades da tecla R estão em `src/content/starSkills.ts`.
+
+## Salvamento
+
+O jogo salva sozinho no navegador ao entrar numa área, ao ganhar experiência e a cada passo da história. Há um personagem salvo por vez.
+
+- `src/shared/save.ts`: formato do salvamento e a conferência ao ler. Mudou o formato? Suba `version` e trate o antigo.
+- `src/shared/stores/saveStore.ts`: guarda, lê e apaga.
+- `src/game/systems/saveGame.ts`: quando salvar e como recriar o personagem.
+- `src/ui/title/saveFile.ts`: exporta e importa o salvamento como arquivo `.json`, pelo menu.
+
+## Raizalta
+
+Capital do primeiro reino.
+
+- `src/content/maps/raizalta.ts`: troncos, pontes, cogumelos e casas. O desenho sai de `tools/art/raizalta.mjs`.
+- `src/content/npcs/` e `src/content/dialogues/raizalta.ts`: moradores e falas. `{nome}`, `{raça}` e `{classe}` viram os do jogador.
+- `src/game/scenes/RaizaltaScene.ts`: a cidade, a rainha e a reza. O pulo de cogumelo está em `AdventureScene.leap`.
+- `raizaltaLayout.test.ts` confere se nenhum cogumelo derruba o jogador num lugar bloqueado.
+
+## Raízes de Raizalta
+
+- `src/content/maps/roots.ts` e `theater.ts`: cavernas, trancas, bulbos, casulos e o teatro. O desenho sai de `tools/art/roots.mjs`.
+- `src/content/rootEnemies.ts` e `src/game/roots/`: Cravo, Espinheiro e bulbos de seiva.
+- `src/content/puppeteer.ts`: vida, dano e tempos do Titereiro, para ajustar a dificuldade.
+- `src/game/theater/`: a luta. `Marionette` é o primeiro ato e `Finale` o segundo, em que ele amarra o jogador (`HeroController.tangle`).
+- `progressStore.roots` guarda bulbos estourados e guardas soltos, pelo id.
+- `rootsLayout.test.ts` anda pelas cavernas e confere se nenhuma tranca dá para furar.
+
+## Vila de Cantiga
+
+- `src/content/maps/cantiga.ts`: ilhas, folhas que levam o jogador, melodias das flores e vaga-lumes. O desenho sai de `tools/art/cantiga.mjs`.
+- `src/content/npcs/cantiga.ts`: cada morador tem o lugar de dia e o da noite da canção.
+- `src/content/dialogues/cantiga.ts`: os versos e as falas.
+- `src/game/cantiga/`: folha, jardim de flores, vaga-lumes e noite. A história está em `CantigaScene`.
+
+## Árvore-mãe
+
+- `src/content/heartwood.ts`: vida, dano e tempos da luta, para ajustar a dificuldade.
+- `src/content/maps/heartwood.ts`: os três troncos, os cogumelos e o lugar de quem canta. O desenho sai de `tools/art/heartwood.mjs`.
+- `src/game/heartwood/`: `Wrath` é a fúria e `Lullaby` é a canção. A história está em `HeartwoodScene`.
+- `AdventureScene.vault` é o pulo de cogumelo que não para a luta. No ar, nada acerta o jogador.
+
+## Som
+
+- `src/content/sounds.ts`, `songs.ts` e `voices.ts`: efeitos, músicas e vozes, escritos como dados.
+- `src/shared/audio/`: transforma esses dados em som, com a Web Audio do navegador. Nenhum arquivo de áudio é carregado.
+- `src/app/soundtrack.ts`: liga a música das lutas e o som dos avisos.
+
+## Guia e treino
+
+- `src/content/guides.ts` e `dialogues/guide.ts`: os quatro guias e as dicas deles. O desenho sai de `tools/art/guides.mjs`.
+- `src/content/dialogues/ivoTraining.ts`: as lições do Mestre Ivo.
+- `KING_PACE`, em `src/content/king.ts`: ritmo do Rei Gosma contra quem luta de perto e de longe.
+
+## Autor e apoio
+
+`src/content/credits.ts` guarda o nome do autor, as formas de doar, o convite da Kyluri e o aviso da próxima atualização.

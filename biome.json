@@ -1,0 +1,146 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["**", "!dist", "!node_modules"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "linter": {
+    "enabled": true
+  },
+  "overrides": [
+    {
+      "includes": ["src/game/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/ui/**", "**/app/**", "react", "react-dom", "react-dom/**"],
+                    "message": "game não pode depender da interface. Use shared."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/game/**", "**/app/**", "phaser"],
+                    "message": "ui não pode depender do Phaser. Use shared."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/game/**",
+                      "**/ui/**",
+                      "**/app/**",
+                      "phaser",
+                      "react",
+                      "react-dom",
+                      "react-dom/**"
+                    ],
+                    "message": "shared não pode depender de game, ui ou app."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/game/**",
+                      "**/ui/**",
+                      "**/app/**",
+                      "**/shared/**",
+                      "phaser",
+                      "react",
+                      "react-dom",
+                      "react-dom/**"
+                    ],
+                    "message": "core é regra pura e não depende de nenhuma outra camada."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/content/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/game/**",
+                      "**/ui/**",
+                      "**/app/**",
+                      "**/shared/**",
+                      "phaser",
+                      "react",
+                      "react-dom"
+                    ],
+                    "message": "content só pode depender de core."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

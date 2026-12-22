@@ -1,0 +1,48 @@
+.game-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(8 5 24 / 74%);
+  pointer-events: auto;
+  animation: game-panel-in 400ms steps(6);
+}
+
+.game-panel-box {
+  width: calc(var(--px) * 372);
+  padding: calc(var(--px) * 6) calc(var(--px) * 14) calc(var(--px) * 10);
+  border: calc(var(--px) * 6) solid transparent;
+  border-image: url("/assets/ui/panel.png") 6 fill / calc(var(--px) * 6) stretch;
+  text-align: center;
+  image-rendering: pixelated;
+}
+
+.game-panel h2 {
+  margin: 0 0 calc(var(--px) * 6);
+  color: #ffd34d;
+  font-weight: normal;
+  font-size: calc(var(--px) * 37.3333);
+  line-height: calc(var(--px) * 32);
+  text-shadow: 0 calc(var(--px) * 2) 0 #0d0a22;
+}
+
+.game-panel p {
+  margin: 0 0 calc(var(--px) * 6);
+}
+
+.game-panel-menu {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--px) * 4);
+  margin-top: calc(var(--px) * 10);
+}
+
+.game-panel-menu .pixel-button {
+  width: calc(var(--px) * 190);
+}
+
+@keyframes game-panel-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,59 @@
+import * as Phaser from 'phaser';
+import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
+import { sessionStore } from '@/shared/stores/sessionStore';
+import { BootScene } from './scenes/BootScene';
+import { CantigaScene } from './scenes/CantigaScene';
+import { ForestScene } from './scenes/ForestScene';
+import { HeartwoodScene } from './scenes/HeartwoodScene';
+import { KingScene } from './scenes/KingScene';
+import { RaizaltaScene } from './scenes/RaizaltaScene';
+import { RootsScene } from './scenes/RootsScene';
+import { SanctuaryScene } from './scenes/SanctuaryScene';
+import { TheaterScene } from './scenes/TheaterScene';
+import { TitleScene } from './scenes/TitleScene';
+import { VillageScene } from './scenes/VillageScene';
+
+export interface GameHandle {
+  setPixelScale(scale: number): void;
+  destroy(): void;
+}
+
+export function createGame(parent: HTMLElement, pixelScale: number): GameHandle {
+  const game = new Phaser.Game({
+    type: Phaser.WEBGL,
+    parent,
+    backgroundColor: '#0d0a22',
+    pixelArt: true,
+    roundPixels: true,
+    banner: false,
+    scale: {
+      mode: Phaser.Scale.NONE,
+      width: GAME_WIDTH,
+      height: GAME_HEIGHT,
+      zoom: pixelScale,
+    },
+    scene: [
+      BootScene,
+      TitleScene,
+      SanctuaryScene,
+      VillageScene,
+      ForestScene,
+      KingScene,
+      RaizaltaScene,
+      RootsScene,
+      TheaterScene,
+      CantigaScene,
+      HeartwoodScene,
+    ],
+  });
+
+  return {
+    setPixelScale: (scale) => {
+      game.scale.setZoom(scale);
+    },
+    destroy: () => {
+      sessionStore.setState({ phase: 'booting' });
+      game.destroy(true);
+    },
+  };
+}

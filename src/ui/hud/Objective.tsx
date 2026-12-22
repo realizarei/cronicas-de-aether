@@ -1,0 +1,81 @@
+import { useStore } from 'zustand';
+import { NEXT_UPDATE } from '@/content/credits';
+import { VERSES } from '@/content/dialogues/cantiga';
+import { LESSONS } from '@/content/dialogues/ivoTraining';
+import { CANTIGA } from '@/content/maps/cantiga';
+import { RAIZALTA } from '@/content/maps/raizalta';
+import { ROOT_GATES } from '@/content/maps/roots';
+import { guards } from '@/content/npcs/guards';
+import { bossStore } from '@/shared/stores/bossStore';
+import { type ProgressState, progressStore } from '@/shared/stores/progressStore';
+import { sessionStore } from '@/shared/stores/sessionStore';
+import './objective.css';
+
+const BULBS = ROOT_GATES.flatMap(({ bulbs }) => bulbs).length;
+const GUARDS = guards.length;
+
+const RAIZALTA_STEPS: Record<ProgressState['raizalta'], string | null> = {
+  unseen: 'Pise no cogumelo gigante, na clareira do Rei',
+  arrived: 'Fale com a Rainha Ysolde, no alto da cidade',
+  heard: 'Reze no templo de Mirwen, a oeste',
+  prayed: 'Volte à Rainha Ysolde',
+  finished: 'Fale com o Capitão Toren, na praça',
+  descending: 'Pule no poço de seiva, na praça',
+  saved: null,
+};
+
+/** O caminho pelas raízes, do poço até o Titereiro. */
+function rootsStep({ roots, puppeteer }: ProgressState): string {
+  if (puppeteer === 'defeated') return 'Volte à Rainha Ysolde';
+  const freed = roots.filter((id) => !id.startsWith('bulbo')).length;
+  const bulbs = roots.length - freed;
+  if (bulbs < BULBS) return `Bulbos de seiva: ${bulbs}/${BULBS} · Guardas: ${freed}/${GUARDS}`;
+  return `Ache quem mexe os fios · Guardas: ${freed}/${GUARDS}`;
+}
+
+const MOTHER_STEPS: Record<ProgressState['mother'], string | null> = {
+  asleep: 'Fale com a Rainha Ysolde quando estiver pronto',
+  open: 'Atravesse a porta atrás do trono',
+  met: 'Faça a árvore-mãe dormir',
+  lulled: 'Volte à Rainha Ysolde',
+  farewell: NEXT_UPDATE.objective,
+};
+
+/** Atrás da canção de ninar, da vila até a volta à rainha. */
+function songStep({ song, verses, mother }: ProgressState, area: string | null): string | null {
+  if (song === 'told') return MOTHER_STEPS[mother];
+  if (song === 'sung') return 'Leve a canção à Rainha Ysolde';
+  if (area !== CANTIGA.name) return 'Desça pelo cipó até Cantiga, no leste de Raizalta';
+  if (verses.length < VERSES.length)
+    return `Aprenda a canção com Lume, Joca e Nerê: ${verses.length}/${VERSES.length}`;
+  return 'Comece a canção, na flor grande';
+}
+
+function objectiveOf(progress: ProgressState, area: string | null): string | null {
+  const { training, lesson, trainingHits, enteredForest, king, raizalta, puppeteer } = progress;
+  switch (training) {
+    case 'new':
+      return 'Fale com o Mestre Ivo, a leste da praça';
+    case 'active':
+      return `${LESSONS[lesson]?.objective}: ${trainingHits}/${LESSONS[lesson]?.goal}`;
+    case 'done':
+      return 'Volte ao Mestre Ivo';
+    case 'finished':
+      if (!enteredForest) return 'Saia pelo portão do sul';
+      if (king === 'sealed') return 'Descubra o que agita as gosmas, ao sul';
+      if (king !== 'defeated') return 'Enfrente o Rei Gosma';
+      if (raizalta === 'descending' && (area !== RAIZALTA.name || puppeteer === 'defeated'))
+        return rootsStep(progress);
+      if (raizalta === 'saved') return songStep(progress, area);
+      return RAIZALTA_STEPS[raizalta];
+  }
+}
+
+/** O próximo passo da história, no canto da tela. */
+export function Objective() {
+  const area = useStore(sessionStore, ({ area }) => area);
+  const text = useStore(progressStore, (progress) => objectiveOf(progress, area));
+  const playing = useStore(sessionStore, ({ phase }) => phase === 'playing') && area !== null;
+  const inFight = useStore(bossStore, ({ name }) => name !== null);
+  return playing && !inFight && text && <p className="objective">{text}</p>;
+}

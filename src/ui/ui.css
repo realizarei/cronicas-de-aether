@@ -1,0 +1,20 @@
+@import "@fontsource/jersey-10/latin-400.css";
+
+/* Medidas em pixels do jogo: calc(var(--px) * n) acompanha a escala do canvas. */
+.ui-root {
+  position: absolute;
+  inset: 0;
+  color: #f7eeda;
+  /* Neste tamanho cada pixel da Jersey 10 ocupa exatamente um pixel do jogo. */
+  font-family: "Jersey 10", monospace;
+  font-size: calc(var(--px) * 18.6667);
+  line-height: calc(var(--px) * 20);
+  -webkit-user-select: none;
+  user-select: none;
+  /* Cliques fora dos controles passam para o jogo. */
+  pointer-events: none;
+}
+
+.ui-root button {
+  pointer-events: auto;
+}

@@ -1,0 +1,59 @@
+import type { Hiss, Tone } from '@/core/audio/types';
+
+export interface Sound {
+  tones?: readonly Tone[];
+  hisses?: readonly Hiss[];
+}
+
+const chime = (notes: readonly number[], gap: number, ms: number, gain: number): Tone[] =>
+  notes.map((from, i) => ({ wave: 'triangle', from, ms, gain, delay: i * gap }));
+
+/** Efeitos do jogo, montados com notas e chiados. */
+export const sounds = {
+  select: { tones: [{ wave: 'triangle', from: 520, ms: 30, gain: 0.12 }] },
+  click: { tones: chime([523, 784], 45, 90, 0.26) },
+  slash: { hisses: [{ from: 3200, to: 900, ms: 120, gain: 0.5, q: 1.2 }] },
+  shoot: {
+    tones: [{ wave: 'triangle', from: 760, to: 300, ms: 130, gain: 0.26 }],
+    hisses: [{ from: 2400, to: 1200, ms: 70, gain: 0.16 }],
+  },
+  hit: {
+    tones: [{ wave: 'square', from: 210, to: 85, ms: 80, gain: 0.18 }],
+    hisses: [{ from: 1500, to: 320, ms: 80, gain: 0.5 }],
+  },
+  critical: {
+    tones: [
+      { wave: 'square', from: 260, to: 80, ms: 110, gain: 0.22 },
+      { wave: 'triangle', from: 990, to: 1480, ms: 150, gain: 0.24, delay: 25 },
+    ],
+    hisses: [{ from: 2200, to: 300, ms: 130, gain: 0.6 }],
+  },
+  roll: { hisses: [{ from: 380, to: 1500, ms: 210, gain: 0.42, q: 0.7 }] },
+  hurt: {
+    tones: [{ wave: 'sawtooth', from: 280, to: 95, ms: 210, gain: 0.24 }],
+    hisses: [{ from: 900, to: 200, ms: 140, gain: 0.4 }],
+  },
+  heal: { tones: chime([523, 659, 784, 1047], 60, 260, 0.2) },
+  skill: {
+    tones: [
+      { wave: 'sine', from: 290, to: 1150, ms: 280, gain: 0.32 },
+      { wave: 'triangle', from: 580, to: 1740, ms: 240, gain: 0.14, delay: 50 },
+    ],
+    hisses: [{ from: 500, to: 3600, ms: 320, gain: 0.26 }],
+  },
+  warn: { tones: [{ wave: 'square', from: 392, to: 370, ms: 85, gain: 0.1 }] },
+  stomp: {
+    tones: [{ wave: 'sine', from: 125, to: 36, ms: 380, gain: 0.95 }],
+    hisses: [{ from: 520, to: 70, ms: 300, gain: 0.8, filter: 'lowpass' }],
+  },
+  bounce: { tones: [{ wave: 'sine', from: 170, to: 680, ms: 230, gain: 0.46 }] },
+  pop: {
+    tones: [{ wave: 'sine', from: 480, to: 110, ms: 170, gain: 0.42 }],
+    hisses: [{ from: 1100, to: 260, ms: 130, gain: 0.3 }],
+  },
+  shimmer: { tones: chime([1319, 1760, 2093], 70, 420, 0.09) },
+  notice: { tones: chime([392, 523, 659, 784, 1047], 85, 380, 0.24) },
+  fall: { tones: [{ wave: 'triangle', from: 440, to: 98, ms: 950, gain: 0.34 }] },
+} satisfies Record<string, Sound>;
+
+export type SoundId = keyof typeof sounds;

@@ -1,0 +1,36 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #06040f;
+  overflow: hidden;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  position: relative;
+}
+
+.game-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.game-canvas canvas {
+  display: block;
+  image-rendering: pixelated;
+}

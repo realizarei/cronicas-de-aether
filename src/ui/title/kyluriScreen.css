@@ -1,0 +1,75 @@
+.kyluri {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 34%, #3a2f7a, #1a1440 46%, #0b0820 78%);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.kyluri-name {
+  margin: 0;
+  color: #fff3cf;
+  font-weight: normal;
+  /* Quatro vezes o tamanho base, para cada pixel da letra continuar inteiro. */
+  font-size: calc(var(--px) * 74.6667);
+  line-height: calc(var(--px) * 64);
+  letter-spacing: calc(var(--px) * 4);
+  text-shadow:
+    0 calc(var(--px) * 3) 0 #36b3ae,
+    0 calc(var(--px) * 6) 0 #24306a;
+  animation: kyluri-rise 900ms steps(12) both;
+}
+
+.kyluri-invite {
+  margin: 0;
+  color: #6ef3e0;
+  animation: kyluri-rise 700ms 350ms steps(8) both;
+}
+
+.kyluri-about {
+  width: calc(var(--px) * 380);
+  margin: calc(var(--px) * 12) 0 calc(var(--px) * 14);
+  color: #d9d6ff;
+  animation: kyluri-rise 700ms 650ms steps(8) both;
+}
+
+.kyluri-menu {
+  display: grid;
+  gap: calc(var(--px) * 4);
+}
+
+.kyluri-menu .pixel-button {
+  width: calc(var(--px) * 142);
+}
+
+.kyluri-star {
+  position: absolute;
+  width: calc(var(--px) * 1);
+  height: calc(var(--px) * 1);
+  background: #ffffff;
+  box-shadow: 0 0 calc(var(--px) * 3) #6ef3e0;
+  animation: kyluri-twinkle 3s steps(4) infinite;
+}
+
+@keyframes kyluri-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--px) * 10);
+  }
+}
+
+@keyframes kyluri-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kyluri * {
+    animation: none;
+  }
+}

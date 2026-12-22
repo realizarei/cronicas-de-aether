@@ -1,0 +1,60 @@
+.action-panel {
+  position: absolute;
+  bottom: calc(var(--px) * 6);
+  left: calc(var(--px) * 60);
+  width: calc(var(--px) * 360);
+  height: calc(var(--px) * 58);
+  padding: calc(var(--px) * 5) calc(var(--px) * 22) 0 calc(var(--px) * 8);
+  border: calc(var(--px) * 6) solid transparent;
+  outline: none;
+  border-image: url("/assets/ui/panel.png") 6 fill / calc(var(--px) * 6) stretch;
+  background: none;
+  color: #f7eeda;
+  font: inherit;
+  line-height: calc(var(--px) * 18);
+  text-align: left;
+  vertical-align: top;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.action-panel-title {
+  position: absolute;
+  top: calc(var(--px) * -17);
+  left: calc(var(--px) * 6);
+  padding: 0 calc(var(--px) * 4) calc(var(--px) * 1);
+  border: calc(var(--px) * 6) solid transparent;
+  border-width: calc(var(--px) * 1) calc(var(--px) * 6);
+  border-image: url("/assets/ui/button-active.png") 6 fill / calc(var(--px) * 6) stretch;
+  color: #fff3cf;
+  text-shadow: 0 var(--px) 0 #0d0a22;
+}
+
+.action-panel-text {
+  position: absolute;
+  inset: calc(var(--px) * 6) calc(var(--px) * 22) 0 calc(var(--px) * 8);
+}
+
+.action-panel-key {
+  position: absolute;
+  right: calc(var(--px) * 5);
+  bottom: 0;
+  color: #6ef3e0;
+  text-align: center;
+  opacity: 0;
+}
+
+.action-panel-key[data-ready="true"] {
+  animation: action-panel-key 900ms steps(2) infinite;
+  opacity: 1;
+}
+
+@keyframes action-panel-key {
+  to {
+    translate: 0 calc(var(--px) * -4);
+  }
+}
+
+.action-panel-label {
+  color: #c5cbfa;
+}

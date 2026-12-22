@@ -1,0 +1,31 @@
+import { createStore } from 'zustand/vanilla';
+
+export interface HeroState {
+  /** Falso até o jogador nascer na vila. */
+  ready: boolean;
+  health: number;
+  maxHealth: number;
+  mana: number;
+  maxMana: number;
+  level: number;
+  xp: number;
+  xpToNext: number;
+  /** Quanto falta da recarga da habilidade, de 0 a 1. */
+  skillCooldown: number;
+  /** O mesmo, para a habilidade da Estrela. */
+  starCooldown: number;
+}
+
+/** Vida, mana e nível. Escrita pelo jogo e lida pela interface. */
+export const heroStore = createStore<HeroState>()(() => ({
+  ready: false,
+  health: 1,
+  maxHealth: 1,
+  mana: 0,
+  maxMana: 1,
+  level: 1,
+  xp: 0,
+  xpToNext: 1,
+  skillCooldown: 0,
+  starCooldown: 0,
+}));

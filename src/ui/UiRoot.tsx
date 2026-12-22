@@ -1,0 +1,34 @@
+import { ChoicePanel } from './choice/ChoicePanel';
+import { DialogueBox } from './dialogue/DialogueBox';
+import { GuideBubble } from './guide/GuideBubble';
+import { ActionHint } from './hud/ActionHint';
+import { AreaBanner } from './hud/AreaBanner';
+import { BossBar } from './hud/BossBar';
+import { ControlsHint } from './hud/ControlsHint';
+import { HeroStatus } from './hud/HeroStatus';
+import { Notice } from './hud/Notice';
+import { Objective } from './hud/Objective';
+import { NamePrompt } from './name/NamePrompt';
+import { GamePanel } from './panels/GamePanel';
+import { TitleScreen } from './title/TitleScreen';
+import './ui.css';
+
+export function UiRoot() {
+  return (
+    <div className="ui-root">
+      <TitleScreen />
+      <HeroStatus />
+      <Objective />
+      <BossBar />
+      <AreaBanner />
+      <Notice />
+      <ControlsHint />
+      <ActionHint />
+      <ChoicePanel />
+      <NamePrompt />
+      <GuideBubble />
+      <DialogueBox />
+      <GamePanel />
+    </div>
+  );
+}

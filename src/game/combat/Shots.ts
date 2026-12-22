@@ -1,0 +1,112 @@
+import type * as Phaser from 'phaser';
+import { angleBetween } from '@/core/combat/damage';
+import type { Shot } from '@/core/combat/types';
+import type { Point } from '@/core/movement/ellipse';
+import { createShotSprite, turnShotSprite } from './combatEffects';
+import type { Target } from './target';
+
+const HOMING_SIGHT = 110;
+/** Quanto um projétil teleguiado vira, em radianos por segundo. */
+const HOMING_TURN = 5;
+/** Altura do voo acima do chão. */
+const FLIGHT = 12;
+
+interface Flying {
+  shot: Shot;
+  sprite: Phaser.GameObjects.Sprite;
+  angle: number;
+  travelled: number;
+  targets: () => readonly Target[];
+  onHit: (target: Target, from: Point) => void;
+  struck: Set<Target>;
+}
+
+/** Projéteis no ar, do jogador e dos inimigos. */
+export class Shots {
+  private flying: Flying[] = [];
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    /** Diz se há algo sólido naquele ponto do chão. */
+    private readonly isBlocked: (point: Point) => boolean,
+  ) {}
+
+  fire(
+    shot: Shot,
+    from: Point,
+    angle: number,
+    targets: () => readonly Target[],
+    onHit: (target: Target, from: Point) => void,
+  ): void {
+    const sprite = createShotSprite(this.scene, shot.look, from, angle);
+    sprite.setDepth(from.y + FLIGHT);
+    const struck = new Set<Target>();
+    this.flying.push({ shot, sprite, angle, travelled: 0, targets, onHit, struck });
+  }
+
+  update(deltaMs: number): void {
+    this.flying = this.flying.filter((flying) => {
+      if (this.advance(flying, deltaMs / 1000)) return true;
+      this.vanish(flying.sprite);
+      return false;
+    });
+  }
+
+  clear(): void {
+    for (const { sprite } of this.flying) this.vanish(sprite);
+    this.flying = [];
+  }
+
+  /** Devolve falso quando o projétil termina. */
+  private advance(flying: Flying, seconds: number): boolean {
+    const { shot, sprite } = flying;
+    if (shot.homing) this.steer(flying, seconds);
+    const step = shot.speed * seconds;
+    sprite.x += Math.cos(flying.angle) * step;
+    sprite.y += Math.sin(flying.angle) * step;
+    sprite.setDepth(sprite.y + FLIGHT);
+    flying.travelled += step;
+
+    for (const target of flying.targets()) {
+      if (!target.alive || flying.struck.has(target)) continue;
+      const { x, y } = target.center;
+      if (Math.hypot(x - sprite.x, y - sprite.y) > shot.radius + target.radius) continue;
+      flying.struck.add(target);
+      // Empurra no sentido do voo, mesmo quando o acerto é de raspão.
+      flying.onHit(target, {
+        x: x - Math.cos(flying.angle) * 10,
+        y: y - Math.sin(flying.angle) * 10,
+      });
+      if (!shot.pierce) return false;
+    }
+    return flying.travelled < shot.range && !this.isBlocked({ x: sprite.x, y: sprite.y + FLIGHT });
+  }
+
+  private steer(flying: Flying, seconds: number): void {
+    const { sprite } = flying;
+    let nearest: Point | undefined;
+    let shortest = HOMING_SIGHT;
+    for (const target of flying.targets()) {
+      if (!target.alive || flying.struck.has(target)) continue;
+      const distance = Math.hypot(target.center.x - sprite.x, target.center.y - sprite.y);
+      if (distance >= shortest) continue;
+      nearest = target.center;
+      shortest = distance;
+    }
+    if (!nearest) return;
+    const wanted = Math.atan2(nearest.y - sprite.y, nearest.x - sprite.x);
+    const limit = HOMING_TURN * seconds;
+    flying.angle += Math.max(-limit, Math.min(limit, angleBetween(wanted, flying.angle)));
+    turnShotSprite(sprite, flying.shot.look, flying.angle);
+  }
+
+  private vanish(sprite: Phaser.GameObjects.Sprite): void {
+    this.scene.tweens.add({
+      targets: sprite,
+      alpha: 0,
+      scale: 0.4,
+      duration: 90,
+      onComplete: () => sprite.destroy(),
+    });
+  }
+}

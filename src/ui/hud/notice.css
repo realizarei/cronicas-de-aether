@@ -1,0 +1,32 @@
+.notice {
+  position: absolute;
+  bottom: calc(var(--px) * 34);
+  left: 50%;
+  padding: calc(var(--px) * 2) calc(var(--px) * 40) calc(var(--px) * 5);
+  background: linear-gradient(90deg, transparent, rgb(18 14 43 / 88%) 20% 80%, transparent);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50%;
+  animation: notice 4600ms both;
+}
+
+.notice-title {
+  display: block;
+  color: #ffc861;
+  font-weight: normal;
+  font-size: calc(var(--px) * 37.3333);
+  line-height: calc(var(--px) * 34);
+  text-shadow: 0 calc(var(--px) * 2) 0 #0d0a22;
+}
+
+@keyframes notice {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  82% {
+    opacity: 1;
+  }
+}

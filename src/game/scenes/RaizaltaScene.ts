@@ -1,0 +1,332 @@
+import type * as Phaser from 'phaser';
+import {
+  faelarMemory,
+  MIRWEN_GIFT,
+  mirwenPrayer,
+  torenTalks,
+  ysoldeTalks,
+} from '@/content/dialogues/raizalta';
+import {
+  RAIZALTA,
+  RAIZALTA_PADS,
+  RAIZALTA_PROPS,
+  RAIZALTA_WAY_DOWN,
+} from '@/content/maps/raizalta';
+import { guards } from '@/content/npcs/guards';
+import { raizaltaNpcs } from '@/content/npcs/raizalta';
+import type { Npc } from '@/content/npcs/types';
+import type { Point } from '@/core/movement/ellipse';
+import { showNotice } from '@/shared/stores/noticeStore';
+import { isBlessedByMirwen, isMotherLulled, progressStore } from '@/shared/stores/progressStore';
+import { sessionStore } from '@/shared/stores/sessionStore';
+import { playSparks } from '../combat/combatEffects';
+import { heroVitals } from '../combat/heroVitals';
+import type { Target } from '../combat/target';
+import { AETHER, addGlow, addPulse } from '../effects/light';
+import { pixelTexture } from '../effects/textures';
+import { BouncePad } from '../entities/BouncePad';
+import { Villager } from '../entities/Villager';
+import { openPanel } from '../systems/openPanel';
+import { AdventureScene, type Arrival } from './AdventureScene';
+import { PRAYER_SPOT, resolveRaizaltaCollision } from './raizaltaLayout';
+
+const key = (kind: string) => `raizalta-${kind}`;
+const VINE_POST = 'cantiga-vine-post';
+const LANTERN = 0xffc070;
+const LEAF = 0xa3d168;
+const PAD_REACH = 13;
+
+/** Capital de Raizalta: uma cidade sobre troncos cortados, onde se anda também pulando em cogumelos. */
+export class RaizaltaScene extends AdventureScene {
+  protected readonly area = RAIZALTA;
+  private jumps: { pad: BouncePad; landing: Point }[] = [];
+  /** Quem só às vezes está na cidade: os guardas já soltos e a Naya, antes de seguir viagem. */
+  private passing: readonly Npc[] = [];
+  private wayDown!: BouncePad;
+  private mother!: Phaser.GameObjects.Image;
+
+  constructor() {
+    super('Raizalta');
+  }
+
+  override preload(): void {
+    super.preload();
+    const kinds = new Set(RAIZALTA_PROPS.map(({ kind }) => kind));
+    for (const kind of ['ground', 'pad', 'mother-awake', ...kinds])
+      this.load.image(key(kind), `assets/raizalta/${kind}.png`);
+    this.load.image(VINE_POST, 'assets/cantiga/vine-post.png');
+    for (const npc of [...raizaltaNpcs, ...guards]) Villager.preload(this, npc);
+  }
+
+  protected spawnPoint(arrival: Arrival): Point {
+    if (arrival === 'slid') return RAIZALTA.vineSpawn;
+    return arrival === 'returned' ? RAIZALTA.wellSpawn : RAIZALTA.spawn;
+  }
+
+  protected resolveCollision(point: Point): Point {
+    return resolveRaizaltaCollision(point, this.passing);
+  }
+
+  /** Os tiros passam por cima do vão. */
+  protected blocksShot(): boolean {
+    return false;
+  }
+
+  protected targets(): readonly Target[] {
+    return [];
+  }
+
+  protected buildWorld(): void {
+    heroVitals.restore();
+    if (progressStore.getState().raizalta === 'unseen')
+      progressStore.setState({ raizalta: 'arrived' });
+    this.add.image(0, 0, key('ground')).setOrigin(0);
+    for (const { kind, x, y } of RAIZALTA_PROPS) {
+      const image = this.add.image(x, y, key(kind)).setOrigin(0.5, 1).setDepth(y);
+      if (kind === 'mother') this.mother = image;
+    }
+    const { vinePost } = RAIZALTA;
+    this.add.image(vinePost.x, vinePost.y, VINE_POST).setOrigin(0.5, 1).setDepth(vinePost.y);
+    this.jumps = RAIZALTA_PADS.map(({ x, y, landing }) => ({
+      pad: new BouncePad(this, { x, y }, key('pad'), PAD_REACH),
+      landing,
+    }));
+    this.wayDown = new BouncePad(this, RAIZALTA_WAY_DOWN, key('pad'), PAD_REACH);
+    this.createLights();
+    this.createParticles();
+    const { roots, raizalta, mother } = progressStore.getState();
+    if (mother === 'open' || mother === 'met') this.wakeMother();
+    const isHere = ({ id }: Npc) => id !== 'naya' || raizalta !== 'saved';
+    this.passing = [
+      ...guards.filter(({ id }) => roots.includes(id)),
+      ...raizaltaNpcs.filter(({ id }) => id === 'naya').filter(isHere),
+    ];
+    this.interactions = [
+      ...raizaltaNpcs
+        .filter(({ id }) => id !== 'naya')
+        .map((npc) => this.addVillager(npc, this.speechOf(npc))),
+      ...this.passing.map((npc) => this.addVillager(npc)),
+      {
+        x: RAIZALTA.vinePost.x,
+        y: RAIZALTA.vinePost.y + 8,
+        label: 'Descer pelo cipó até Cantiga',
+        isActive: () => progressStore.getState().raizalta === 'saved',
+        run: async () => this.leaveTo('Cantiga', 'slid'),
+      },
+      {
+        x: RAIZALTA.well.x,
+        y: RAIZALTA.well.y + 14,
+        label: 'Pular no poço',
+        isActive: () => ['descending', 'saved'].includes(progressStore.getState().raizalta),
+        run: () => this.dive(),
+      },
+      {
+        ...RAIZALTA.door,
+        label: 'Atravessar a porta',
+        isActive: () => ['open', 'met'].includes(progressStore.getState().mother),
+        run: async () => this.leaveTo('Heartwood'),
+      },
+      { ...PRAYER_SPOT, label: 'Rezar para Mirwen', run: () => this.pray() },
+    ];
+  }
+
+  protected tick(): void {
+    if (this.wayDown.steppedBy(this.hero)) {
+      this.wayDown.squash();
+      this.flyTo('King');
+      return;
+    }
+    const jump = this.jumps.find(({ pad }) => pad.steppedBy(this.hero));
+    if (!jump) return;
+    jump.pad.squash();
+    void this.leap(jump.landing);
+  }
+
+  /** Quem tem falas que acompanham a história. Os outros seguem as próprias conversas. */
+  private speechOf({ id, name }: Npc): ((next: () => Promise<void>) => Promise<void>) | undefined {
+    if (id === 'ysolde') return () => this.talkToYsolde(name);
+    if (id === 'faelar')
+      return (next) => (isMotherLulled() ? this.talk(name, faelarMemory) : next());
+    if (id === 'luri')
+      return async (next) => {
+        await next();
+        await openPanel('support');
+      };
+    if (id === 'toren') return (next) => this.talkToToren(name, next);
+    return undefined;
+  }
+
+  private async talkToToren(name: string, usual: () => Promise<void>): Promise<void> {
+    const { raizalta, puppeteer } = progressStore.getState();
+    if (puppeteer === 'defeated') await this.talk(name, torenTalks.defeated);
+    else if (raizalta === 'finished') {
+      await this.talk(name, torenTalks.finished);
+      progressStore.setState({ raizalta: 'descending' });
+    } else if (raizalta === 'descending') await this.talk(name, torenTalks.descending);
+    else await usual();
+  }
+
+  /** Pula no poço de seiva e cai nas raízes. */
+  private async dive(): Promise<void> {
+    const { x, y } = RAIZALTA.well;
+    await this.leap({ x, y: y - 20 });
+    this.hero.setVisible(false);
+    playSparks(this, { x, y: y - 24 }, [0xffffff, 0xa6f4ee, AETHER], 30, y + 2);
+    this.leaveTo('Roots', 'flown');
+  }
+
+  private async talkToYsolde(name: string): Promise<void> {
+    const { raizalta, puppeteer, song } = progressStore.getState();
+    if (raizalta === 'unseen') return;
+    if (raizalta === 'descending' && puppeteer === 'defeated') {
+      await this.talk(name, ysoldeTalks.defeated);
+      progressStore.setState({ raizalta: 'saved' });
+      return;
+    }
+    if (raizalta === 'saved' && song === 'told') {
+      await this.talkAboutMother(name);
+      return;
+    }
+    if (raizalta === 'saved' && song === 'sung') {
+      await this.talk(name, ysoldeTalks.sung);
+      progressStore.setState({ song: 'told' });
+      return;
+    }
+    await this.talk(name, ysoldeTalks[raizalta]);
+    if (raizalta === 'arrived') progressStore.setState({ raizalta: 'heard' });
+    if (raizalta === 'prayed') progressStore.setState({ raizalta: 'finished' });
+  }
+
+  /** Da porta aberta até a despedida. */
+  private async talkAboutMother(name: string): Promise<void> {
+    const { mother } = progressStore.getState();
+    if (mother === 'asleep') {
+      await this.talk(name, ysoldeTalks.opening);
+      progressStore.setState({ mother: 'open' });
+      this.wakeMother();
+    } else if (mother === 'lulled') {
+      await this.talk(name, ysoldeTalks.farewell);
+      progressStore.setState({ mother: 'farewell' });
+      await openPanel('ending');
+    } else await this.talk(name, mother === 'farewell' ? ysoldeTalks.peace : ysoldeTalks.open);
+  }
+
+  /** Com a porta aberta, ela fica de olhos abertos sobre a cidade. */
+  private wakeMother(): void {
+    const { x, y } = RAIZALTA.mother;
+    this.mother.setTexture(key('mother-awake'));
+    this.cameras.main.shake(700, 0.005);
+    for (const side of [-38, 38])
+      addGlow(this, x + side, y - 104, { radius: 36, alpha: 0.7, depth: y + 1, color: 0xff7a3c });
+    addGlow(this, RAIZALTA.door.x, RAIZALTA.door.y - 22, {
+      radius: 40,
+      alpha: 0.7,
+      depth: y + 1,
+      color: 0xffb84d,
+    });
+  }
+
+  /** Mirwen abençoa quem reza, e a árvore-mãe acorda por um instante. */
+  private async pray(): Promise<void> {
+    this.hero.face('up');
+    if (isBlessedByMirwen()) {
+      await this.talk('Templo de Mirwen', mirwenPrayer.again);
+      return;
+    }
+    await this.talk('Templo de Mirwen', mirwenPrayer.hero);
+    sessionStore.setState({ phase: 'cutscene' });
+    const { x, y } = RAIZALTA.shrine;
+    const light = addGlow(this, x, y - 46, {
+      radius: 110,
+      alpha: 0,
+      depth: this.front,
+      color: LEAF,
+    });
+    this.tweens.add({ targets: light, alpha: 0.8, duration: 900 });
+    const petals = this.add
+      .particles(x, y - 80, pixelTexture(this), {
+        x: { min: -50, max: 50 },
+        speedY: { min: 12, max: 30 },
+        speedX: { min: -14, max: 14 },
+        lifespan: 2600,
+        scale: { min: 1, max: 2 },
+        alpha: { start: 1, end: 0 },
+        tint: [0xffffff, 0xffe3ee, 0xf7b4d2],
+        frequency: 28,
+      })
+      .setDepth(this.front);
+    await this.wait(1000);
+    await this.talk('Mirwen', mirwenPrayer.goddess);
+    sessionStore.setState({ phase: 'cutscene' });
+    petals.stop();
+    for (const radius of [60, 110])
+      addPulse(this, this.hero.x, this.hero.y - 14, { radius, depth: this.front, color: LEAF });
+    this.tweens.add({ targets: light, alpha: 0, duration: 700 });
+    await this.wait(900);
+    await this.stirMother();
+    progressStore.setState({ raizalta: 'prayed' });
+    sessionStore.setState({ phase: 'playing' });
+    showNotice(MIRWEN_GIFT.name, MIRWEN_GIFT.description);
+  }
+
+  private async stirMother(): Promise<void> {
+    const { x, y } = RAIZALTA.mother;
+    const camera = this.cameras.main;
+    camera.shake(1600, 0.003);
+    this.focus = { x, y: y - 90 };
+    await this.wait(1500);
+    this.mother.setTexture(key('mother-awake'));
+    const eyes = [-38, 38].map((side) =>
+      addGlow(this, x + side, y - 104, { radius: 34, alpha: 0.7, depth: y + 1, color: 0xffc861 }),
+    );
+    camera.shake(350, 0.008);
+    await this.wait(1500);
+    this.mother.setTexture(key('mother'));
+    for (const eye of eyes) eye.destroy();
+    await this.wait(900);
+    this.focus = undefined;
+    await this.wait(700);
+  }
+
+  private createLights(): void {
+    for (const { kind, x, y } of RAIZALTA_PROPS) {
+      if (kind === 'lantern')
+        addGlow(this, x + 3, y - 31, { radius: 34, alpha: 0.55, depth: y + 1, color: LANTERN });
+      if (kind === 'sap') addGlow(this, x, y - 22, { radius: 62, alpha: 0.5, depth: y + 1 });
+      if (kind === 'shrine')
+        addGlow(this, x, y - 46, { radius: 40, alpha: 0.45, depth: y + 1, color: AETHER });
+    }
+  }
+
+  private createParticles(): void {
+    const { width, height } = RAIZALTA;
+    const pixel = pixelTexture(this);
+    this.add
+      .particles(0, 0, pixel, {
+        x: { min: 0, max: width },
+        y: { min: 0, max: height },
+        speed: { min: 3, max: 12 },
+        lifespan: { min: 2600, max: 5200 },
+        alpha: { values: [0, 1, 0.3, 1, 0] },
+        scale: { min: 1, max: 2 },
+        tint: [0xffe27a, 0x8df3d4, 0xd6ee86],
+        frequency: 45,
+        advance: 5000,
+      })
+      .setDepth(this.front);
+    this.add
+      .particles(0, 0, pixel, {
+        x: { min: -40, max: width },
+        y: { min: -20, max: height },
+        speedX: { min: 5, max: 16 },
+        speedY: { min: 10, max: 24 },
+        lifespan: { min: 4000, max: 7000 },
+        alpha: { values: [0, 0.9, 0.9, 0] },
+        scale: 2,
+        tint: [0xa3d168, 0x6fb25e, 0xd6ee86],
+        frequency: 160,
+        advance: 7000,
+      })
+      .setDepth(this.front);
+  }
+}

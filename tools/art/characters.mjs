@@ -1,0 +1,83 @@
+// Monta todas as combinações de raça e classe. Uso: node tools/art/characters.mjs [prévia] [--so-previa]
+// Com --so-previa, refaz só os moradores e os bonecos dos altares.
+import { mkdirSync } from 'node:fs';
+import { classes } from '../../src/content/classes.ts';
+import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
+import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
+import { guards } from '../../src/content/npcs/guards.ts';
+import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
+import { races } from '../../src/content/races.ts';
+import { CLASS_ART, TRAVELER } from './characters/classes.mjs';
+import { ATTACK_FRAMES, drawCharacter, drawWeapon, FRAMES } from './characters/draw.mjs';
+import { SIZE } from './characters/figure.mjs';
+import { NPC_ART } from './characters/npcs.mjs';
+import { RACE_ART } from './characters/races.mjs';
+import { Canvas } from './png.mjs';
+
+const OUT = 'public/assets/characters';
+const DIRECTIONS = 8;
+const [previewPath, mode] = process.argv.slice(2);
+
+function look(table, id) {
+  const art = table[id];
+  if (!art) throw new Error(`Falta o visual de "${id}"`);
+  return art;
+}
+
+function paste(canvas, pixels, left, top) {
+  for (const [index, { color }] of pixels)
+    canvas.set(left + (index % SIZE), top + Math.floor(index / SIZE), color);
+}
+
+/** Colunas: 8 quadros parado, 8 andando e, para quem luta, 4 de ataque. */
+function saveSheet(name, race, outfit, fights = false) {
+  const columns = FRAMES * 2 + (fights ? ATTACK_FRAMES : 0);
+  const sheet = new Canvas(SIZE * columns, SIZE * DIRECTIONS);
+  for (let direction = 0; direction < DIRECTIONS; direction++) {
+    const yaw = (direction * Math.PI) / 4;
+    for (let column = 0; column < columns; column++) {
+      const action = ['idle', 'move', 'attack'][Math.floor(column / FRAMES)];
+      const pixels = drawCharacter(race, outfit, yaw, column % FRAMES, action);
+      paste(sheet, pixels, column * SIZE, direction * SIZE);
+    }
+  }
+  sheet.save(`${OUT}/${name}.png`);
+}
+
+mkdirSync(OUT, { recursive: true });
+
+// Bonecos dos altares: uma linha por raça; a coluna 0 é sem classe e as outras seguem a lista de classes.
+const outfits = [TRAVELER, ...classes.map(({ id }) => look(CLASS_ART, id))];
+const statues = new Canvas(SIZE * outfits.length, SIZE * races.length);
+races.forEach(({ id }, row) => {
+  outfits.forEach((outfit, column) => {
+    paste(
+      statues,
+      drawCharacter(look(RACE_ART, id), outfit, 0, 0, 'idle'),
+      column * SIZE,
+      row * SIZE,
+    );
+  });
+});
+statues.save(`${OUT}/statues.png`);
+
+// Armas soltas, na ordem da lista de classes.
+const weapons = new Canvas(SIZE * classes.length, SIZE);
+classes.forEach(({ id }, column) => {
+  paste(weapons, drawWeapon(look(CLASS_ART, id).weapon), column * SIZE, 0);
+});
+weapons.save(`${OUT}/weapons.png`);
+
+for (const { id } of [...auroraNpcs, ...raizaltaNpcs, ...guards, ...cantigaNpcs]) {
+  const { body, outfit } = look(NPC_ART, id);
+  saveSheet(`npc-${id}`, body, outfit);
+}
+
+if (mode !== '--so-previa') {
+  for (const { id } of races) {
+    saveSheet(id, look(RACE_ART, id), TRAVELER);
+    for (const job of classes)
+      saveSheet(`${id}-${job.id}`, look(RACE_ART, id), look(CLASS_ART, job.id), true);
+  }
+}
+if (previewPath) statues.scaled(3, '#3a3270').save(previewPath);

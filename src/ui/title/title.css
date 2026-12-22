@@ -1,0 +1,74 @@
+.title {
+  position: absolute;
+  top: calc(var(--px) * 24);
+  left: calc(var(--px) * 20);
+  width: calc(var(--px) * 216);
+  transition: opacity 500ms;
+}
+
+.title[data-leaving="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title h1 {
+  margin: 0;
+  line-height: 0;
+}
+
+.title h1 img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+.title-menu {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--px) * 3);
+  margin-top: calc(var(--px) * 22);
+}
+
+.title-question {
+  margin: calc(var(--px) * 14) 0 calc(var(--px) * -12);
+  padding: calc(var(--px) * 3) calc(var(--px) * 8) calc(var(--px) * 6);
+  background: rgb(18 14 43 / 82%);
+  color: #fff3cf;
+  text-align: center;
+}
+
+/* Cabe no espaço entre o título e o menu, sem empurrar os botões. */
+.title-message {
+  height: calc(var(--px) * 18);
+  margin: calc(var(--px) * 2) 0 calc(var(--px) * -20);
+  color: #fff3cf;
+  line-height: calc(var(--px) * 16);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.title-save-file {
+  display: flex;
+  gap: calc(var(--px) * 4);
+}
+
+.title-save-file .pixel-button {
+  width: calc(var(--px) * 106);
+}
+
+.title-credit {
+  position: absolute;
+  right: calc(var(--px) * 6);
+  bottom: calc(var(--px) * 4);
+  padding: 0 calc(var(--px) * 5) calc(var(--px) * 2);
+  border: 0;
+  outline: none;
+  background: rgb(18 14 43 / 70%);
+  color: #6ef3e0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.title-credit:hover,
+.title-credit:focus-visible {
+  color: #fff3cf;
+}

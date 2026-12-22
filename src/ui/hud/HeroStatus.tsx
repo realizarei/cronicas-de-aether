@@ -1,0 +1,82 @@
+import type { CSSProperties } from 'react';
+import { useStore } from 'zustand';
+import { classes } from '@/content/classes';
+import { races } from '@/content/races';
+import { heroStore } from '@/shared/stores/heroStore';
+import { playerStore } from '@/shared/stores/playerStore';
+import { knowsClassSkill, progressStore } from '@/shared/stores/progressStore';
+import { sessionStore } from '@/shared/stores/sessionStore';
+import './heroStatus.css';
+
+/** Rosto, vida, mana, nível e a habilidade, no canto da tela. */
+export function HeroStatus() {
+  const hero = useStore(heroStore);
+  const { race, job } = useStore(playerStore);
+  const hasStar = useStore(progressStore, ({ king }) => king === 'defeated');
+  const learned = useStore(progressStore, knowsClassSkill);
+  const phase = useStore(sessionStore, (state) => state.phase);
+  if (!hero.ready || !race || !job || (phase !== 'playing' && phase !== 'cutscene')) return null;
+
+  const jobIndex = classes.findIndex(({ id }) => id === job.id);
+  const sprites = {
+    '--race': races.findIndex(({ id }) => id === race.id),
+    '--job': jobIndex,
+  } as CSSProperties;
+  return (
+    <section
+      className="hero-status"
+      style={sprites}
+      aria-label={`Vida ${hero.health} de ${hero.maxHealth}, nível ${hero.level}`}
+    >
+      <div className="hero-face" />
+      <span className="hero-level">{hero.level}</span>
+      <div className="hero-bars">
+        <Bar kind="health" value={hero.health} max={hero.maxHealth} showNumbers />
+        <Bar kind="mana" value={hero.mana} max={hero.maxMana} />
+        <Bar kind="xp" value={hero.xp} max={hero.xpToNext} />
+      </div>
+      <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
+      {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} text="R" />}
+    </section>
+  );
+}
+
+interface SkillSlotProps {
+  icon: 'weapon' | 'star';
+  cooldown: number;
+  locked?: boolean;
+  text: string;
+}
+
+function SkillSlot({ icon, cooldown, locked, text }: SkillSlotProps) {
+  return (
+    <div
+      className="hero-skill"
+      data-icon={icon}
+      data-state={locked ? 'locked' : cooldown > 0 ? 'cooling' : 'ready'}
+      style={{ '--cooldown': cooldown } as CSSProperties}
+    >
+      <span className="hero-skill-icon" />
+      <span className="hero-skill-key">{text}</span>
+    </div>
+  );
+}
+
+interface BarProps {
+  kind: 'health' | 'mana' | 'xp';
+  value: number;
+  max: number;
+  showNumbers?: boolean;
+}
+
+function Bar({ kind, value, max, showNumbers }: BarProps) {
+  return (
+    <div className="hero-bar" data-kind={kind} style={{ '--fill': value / max } as CSSProperties}>
+      {showNumbers && (
+        <span className="hero-bar-numbers">
+          {value}/{max}
+        </span>
+      )}
+    </div>
+  );
+}

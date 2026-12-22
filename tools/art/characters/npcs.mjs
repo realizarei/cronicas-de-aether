@@ -1,0 +1,405 @@
+// Visual dos moradores: a mesma estrutura de raças e classes, com peças próprias.
+const WHITE_HAIR = ['#ffffff', '#e4e1f2', '#bab4d6', '#8d86b3'];
+const GREY_HAIR = ['#dfe3ee', '#aeb4c9', '#7f86a3', '#585e7d'];
+const LEATHER = ['#b98552', '#8b5b3a', '#64402f', '#452b28'];
+const GOLD = ['#fff0a8', '#f2bd4c', '#c08038', '#855034'];
+
+const LEAF = ['#d6ee86', '#8fc760', '#4f9660', '#2f6f5a'];
+const ROSE = ['#ffd3e4', '#f39bbd', '#c0648f', '#7f3f6c'];
+
+export const NPC_ART = {
+  // Raizalta: elfos e bestiais.
+  naya: {
+    body: {
+      skin: ['#eebb8c', '#c98a5e', '#9c6146', '#6e4038'],
+      hair: ['#f59a4e', '#d96f33', '#a84a2a', '#752f28'],
+      style: 'short',
+      eye: '#2f8f7a',
+    },
+    outfit: {
+      cloth: ['#8fd6ee', '#4d9fcf', '#356fa6', '#284b7c'],
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'beret',
+      hatRamp: ['#ffe27a', '#f2ad3f', '#c0703a', '#80473a'],
+      pack: true,
+    },
+  },
+  cado: {
+    body: {
+      skin: ['#f3c78e', '#d29a5f', '#a56f43', '#744a35'],
+      hair: ['#d9c3a8', '#a98d77', '#7a6259', '#533f42'],
+      style: 'wild',
+      eye: '#3a6b3f',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+      bulk: 1.18,
+    },
+    outfit: { cloth: ['#ffd08a', '#f0a052', '#cb743f', '#97503a'], trim: LEAF, legs: LEATHER },
+  },
+  brisa: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#ffe0b8', '#f0a878', '#c46f58', '#874a4c'],
+      style: 'long',
+      eye: '#d98a2b',
+      ears: 'long',
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#fff2a8', '#ffcf5a', '#d98f3c', '#9c613c'],
+      trim: LEATHER,
+      robe: true,
+      hat: 'headband',
+      hatRamp: LEAF,
+    },
+  },
+  olma: {
+    body: {
+      skin: ['#f3c78e', '#d29a5f', '#a56f43', '#744a35'],
+      hair: WHITE_HAIR,
+      style: 'wild',
+      eye: '#7d8fb0',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+      drop: 2,
+    },
+    outfit: { weapon: 'cajado', cloth: ROSE, trim: WHITE_HAIR, robe: true },
+  },
+  tico: {
+    body: {
+      skin: ['#f3c78e', '#d29a5f', '#a56f43', '#744a35'],
+      hair: ['#f7b06a', '#d97a3f', '#a14f35', '#6c3330'],
+      style: 'wild',
+      eye: '#4aa63c',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+      drop: 4,
+    },
+    outfit: {
+      cloth: ['#ff9f8a', '#e2605c', '#a83c50', '#6f2a42'],
+      trim: GOLD,
+      legs: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+    },
+  },
+  toren: {
+    body: {
+      skin: ['#f3c78e', '#d29a5f', '#a56f43', '#744a35'],
+      hair: ['#7c7a96', '#55526e', '#3b384f', '#272538'],
+      style: 'wild',
+      eye: '#ffd34d',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+      bulk: 1.16,
+    },
+    outfit: { weapon: 'martelo', cloth: LEAF, trim: GOLD, legs: LEATHER },
+  },
+  faelar: {
+    body: {
+      skin: ['#f3dcc8', '#dcb99f', '#b48f80', '#856764'],
+      hair: WHITE_HAIR,
+      style: 'long',
+      eye: '#8fa3c9',
+      ears: 'long',
+      beard: true,
+    },
+    outfit: {
+      weapon: 'cajado',
+      cloth: ['#c9cfe6', '#959cc2', '#686f9c', '#474c74'],
+      trim: LEAF,
+      robe: true,
+    },
+  },
+  ysolde: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#d8fff0', '#8fe0c4', '#4fae9c', '#2f7478'],
+      style: 'long',
+      eye: '#e0b030',
+      ears: 'long',
+    },
+    outfit: {
+      cloth: ['#fff6e2', '#e9f0c8', '#a9c98a', '#64905f'],
+      trim: GOLD,
+      robe: true,
+      hat: 'antlers',
+      hatRamp: ['#fff3b0', '#ffd166', '#dd9a45', '#9c613c'],
+    },
+  },
+  lirien: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#ffffff', '#ffd9e8', '#e6a3c4', '#a9688f'],
+      style: 'long',
+      eye: '#3fa65c',
+      ears: 'long',
+    },
+    outfit: {
+      cloth: ['#ffffff', '#e4e1f2', '#bab4d6', '#8d86b3'],
+      trim: ROSE,
+      robe: true,
+      hat: 'circlet',
+      hatRamp: ROSE,
+    },
+  },
+  // Guardas presos nas raízes.
+  elva: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#fff0a8', '#f2c75c', '#cf8f42', '#8f5c38'],
+      style: 'long',
+      eye: '#3fa65c',
+      ears: 'long',
+    },
+    outfit: {
+      weapon: 'arco',
+      cloth: ['#a3d168', '#6fb25e', '#46905c', '#2f6f5a'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  runo: {
+    body: {
+      skin: ['#c98a5e', '#a86a4a', '#7f4c3e', '#593436'],
+      hair: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      style: 'short',
+      eye: '#e0b030',
+      ears: 'long',
+      beard: true,
+      bulk: 1.15,
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: ['#a3d168', '#6fb25e', '#46905c', '#2f6f5a'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  pico: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#ff9a6a', '#d9603f', '#a03c38', '#6a2734'],
+      style: 'short',
+      eye: '#58c0dc',
+      ears: 'long',
+    },
+    outfit: {
+      weapon: 'arco',
+      cloth: ['#a3d168', '#6fb25e', '#46905c', '#2f6f5a'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  sanna: {
+    body: {
+      skin: ['#c98a5e', '#a86a4a', '#7f4c3e', '#593436'],
+      hair: ['#ffffff', '#d8d4e8', '#a9a3c4', '#78719c'],
+      style: 'long',
+      eye: '#6ef3e0',
+      ears: 'long',
+    },
+    outfit: {
+      weapon: 'cajado',
+      cloth: ['#a3d168', '#6fb25e', '#46905c', '#2f6f5a'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  dara: {
+    body: {
+      skin: ['#c98a5e', '#a86a4a', '#7f4c3e', '#593436'],
+      hair: ['#e2557c', '#b0335f', '#7f2450', '#561a42'],
+      style: 'topknot',
+      eye: '#ffd166',
+      ears: 'long',
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: ['#a3d168', '#6fb25e', '#46905c', '#2f6f5a'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  // Cantiga.
+  lume: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#fff6c4', '#ffd95e', '#eda23a', '#a9663a'],
+      style: 'wild',
+      eye: '#38bca8',
+      ears: 'long',
+      drop: 4,
+    },
+    outfit: { cloth: ['#ffd7a0', '#f79a5c', '#d0644c', '#8c3f48'], trim: GOLD, legs: LEATHER },
+  },
+  joca: {
+    body: {
+      skin: ['#c9cfe6', '#98a0c4', '#6c7299', '#4a4d72'],
+      hair: GREY_HAIR,
+      style: 'short',
+      eye: '#f2bd4c',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+      beard: true,
+      bulk: 1.15,
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#8fc8e0', '#5490b8', '#3b688f', '#2b4768'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'bandana',
+      hatRamp: ['#fff6e2', '#e0cba8', '#b0957c', '#7a6259'],
+    },
+  },
+  nere: {
+    body: {
+      skin: ['#f3c78e', '#d29a5f', '#a56f43', '#744a35'],
+      hair: WHITE_HAIR,
+      style: 'long',
+      eye: '#9062d6',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+    },
+    outfit: {
+      weapon: 'cajado',
+      cloth: ['#efd0ff', '#b98ae6', '#8558bd', '#553a84'],
+      trim: ROSE,
+      robe: true,
+      hat: 'circlet',
+      hatRamp: ROSE,
+    },
+  },
+  salvia: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#ffb6a0', '#ee7a6a', '#bd4a5a', '#7f3550'],
+      style: 'long',
+      eye: '#4a7cba',
+      ears: 'long',
+    },
+    outfit: {
+      cloth: ['#ffffff', '#ffe0e8', '#f0a4bc', '#b8668c'],
+      trim: LEAF,
+      robe: true,
+      hat: 'circlet',
+      hatRamp: LEAF,
+    },
+  },
+  bento: {
+    body: {
+      skin: ['#eebb8c', '#c98a5e', '#9c6146', '#6e4038'],
+      hair: ['#8a6a5a', '#5f463f', '#43302f', '#2d2025'],
+      style: 'short',
+      eye: '#3f8f5a',
+      ears: 'wolf',
+      tail: 'fur',
+    },
+    outfit: {
+      cloth: ['#fff6e2', '#e6d2ac', '#b99b7c', '#806658'],
+      trim: ROSE,
+      legs: ['#7eb8a8', '#4f8a86', '#376468', '#27454e'],
+    },
+  },
+  // Fala do autor, em mais de um lugar.
+  luri: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#c4fff0', '#6fe6cf', '#36b3ae', '#24788c'],
+      style: 'long',
+      eye: '#8468c0',
+    },
+    outfit: {
+      cloth: ['#8f7ae0', '#6350b8', '#463a8c', '#302a66'],
+      trim: ['#c4fff0', '#6fe6cf', '#36b3ae', '#24788c'],
+      legs: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      hat: 'beret',
+      hatRamp: ['#fff0a8', '#ffc861', '#e08a3c', '#a8543a'],
+      pack: true,
+    },
+  },
+  // Aurora.
+  maelis: {
+    body: {
+      skin: ['#ffe3c8', '#eec3a0', '#cd9880', '#9c6c64'],
+      hair: WHITE_HAIR,
+      style: 'long',
+      eye: '#7d52b0',
+    },
+    outfit: {
+      weapon: 'cajado',
+      cloth: ['#d9b0f2', '#a877d4', '#7d52b0', '#583a8a'],
+      trim: GOLD,
+      robe: true,
+      hat: 'circlet',
+      hatRamp: GOLD,
+    },
+  },
+  ivo: {
+    body: {
+      skin: ['#f3c795', '#d39a68', '#a8704c', '#79493c'],
+      hair: GREY_HAIR,
+      style: 'topknot',
+      eye: '#3b3a62',
+      beard: true,
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#f08a72', '#c9504c', '#943544', '#65263a'],
+      trim: ['#5a5578', '#38334f', '#262138', '#1a1629'],
+      legs: ['#5a5578', '#38334f', '#262138', '#1a1629'],
+    },
+  },
+  bram: {
+    body: {
+      skin: ['#eebb8c', '#c98a5e', '#9c6146', '#6e4038'],
+      hair: ['#8a5a44', '#5f3b34', '#432a2c', '#2d1d25'],
+      style: 'short',
+      eye: '#3f2322',
+      beard: true,
+      bulk: 1.2,
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: LEATHER,
+      trim: ['#8d93ae', '#636885', '#444862', '#2f3148'],
+      legs: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      bare: true,
+      hat: 'headband',
+      hatRamp: ['#ef7a5c', '#c4463f', '#8f3038', '#60222f'],
+    },
+  },
+  mercador: {
+    body: {
+      skin: ['#5b4a78', '#43365e', '#312748', '#221b34'],
+      hair: ['#43365e', '#312748', '#221b34', '#171226'],
+      style: 'short',
+      eye: '#6ef3e0',
+      hollow: true,
+    },
+    outfit: {
+      cloth: ['#4fb0a2', '#2f7f80', '#245f69', '#1b434f'],
+      trim: GOLD,
+      robe: true,
+      hat: 'hood',
+      hatRamp: ['#4fb0a2', '#2f7f80', '#245f69', '#1b434f'],
+      pack: true,
+    },
+  },
+};

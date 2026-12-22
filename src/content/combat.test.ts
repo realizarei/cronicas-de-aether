@@ -1,0 +1,23 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { classCombat } from './combat';
+import { enemies } from './enemies';
+import { starSkills } from './starSkills';
+
+describe('desenhos do combate', () => {
+  it('existem para cada golpe, projétil, habilidade e inimigo', () => {
+    const names = [...Object.keys(enemies), 'shot-gosma', 'aim'];
+    for (const [id, { attack, skill }] of Object.entries(classCombat)) {
+      names.push(attack.kind === 'melee' ? `slash-${id}` : `shot-${attack.shot.look}`);
+      for (const effect of [
+        ...skill.effects,
+        ...starSkills[id as keyof typeof starSkills].effects,
+      ]) {
+        if (effect.kind === 'burst') names.push(`burst-${effect.look}`);
+        if (effect.kind === 'volley') names.push(`shot-${effect.shot.look}`);
+      }
+    }
+    const missing = names.filter((name) => !existsSync(`public/assets/combat/${name}.png`));
+    expect(missing).toEqual([]);
+  });
+});

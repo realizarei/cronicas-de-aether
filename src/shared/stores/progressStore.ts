@@ -1,0 +1,66 @@
+import { createStore } from 'zustand/vanilla';
+import { SKILL_LESSON } from '@/content/dialogues/ivoTraining';
+
+export interface ProgressState {
+  /** Treino do Mestre Ivo: ainda não pedido, em andamento, cumprido ou entregue. */
+  training: 'new' | 'active' | 'done' | 'finished';
+  /** Lição do treino em andamento, na ordem de dialogues/ivoTraining.ts. */
+  lesson: number;
+  /** Quantas vezes já se cumpriu a lição atual. */
+  trainingHits: number;
+  enteredForest: boolean;
+  /** Rei Gosma: disfarçado de parede, acordado, já enfrentado ou vencido. */
+  king: 'sealed' | 'awake' | 'met' | 'defeated';
+  /** Raizalta: não visitada, à espera da rainha, a caminho do templo, abençoado, à procura de Toren, com o poço aberto ou salva do Titereiro. */
+  raizalta: 'unseen' | 'arrived' | 'heard' | 'prayed' | 'finished' | 'descending' | 'saved';
+  /** O que já foi feito nas raízes: bulbos estourados e guardas soltos, pelo id. */
+  roots: readonly string[];
+  puppeteer: 'unseen' | 'met' | 'defeated';
+  /** Cantiga: não visitada, atrás dos versos, canção cantada ou já contada à rainha. */
+  song: 'unseen' | 'searching' | 'sung' | 'told';
+  /** Quem já ensinou o próprio verso, pelo id do morador. */
+  verses: readonly string[];
+  /** Árvore-mãe: dormindo, com a porta aberta, já enfrentada, ninada ou com a despedida feita. */
+  mother: 'asleep' | 'open' | 'met' | 'lulled' | 'farewell';
+  /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
+  guide: string | null;
+}
+
+/** O que o jogador já fez na história. Escrita pelo jogo e lida pela interface. */
+export const progressStore = createStore<ProgressState>()(() => ({
+  training: 'new',
+  lesson: 0,
+  trainingHits: 0,
+  enteredForest: false,
+  king: 'sealed',
+  raizalta: 'unseen',
+  roots: [],
+  puppeteer: 'unseen',
+  song: 'unseen',
+  verses: [],
+  mother: 'asleep',
+  guide: null,
+}));
+
+/** A habilidade da classe vem na última lição do Mestre Ivo. */
+export const knowsClassSkill = ({ training, lesson }: ProgressState) =>
+  training === 'finished' || (training !== 'new' && lesson >= SKILL_LESSON);
+
+export function learnVerse(id: string): void {
+  const { verses } = progressStore.getState();
+  if (!verses.includes(id)) progressStore.setState({ verses: [...verses, id] });
+}
+
+export const isMotherLulled = () =>
+  ['lulled', 'farewell'].includes(progressStore.getState().mother);
+
+export const isSongSung = () => ['sung', 'told'].includes(progressStore.getState().song);
+
+export function markInRoots(id: string): void {
+  const { roots } = progressStore.getState();
+  if (!roots.includes(id)) progressStore.setState({ roots: [...roots, id] });
+}
+
+/** Quem rezou no templo tem a bênção de Mirwen para sempre. */
+export const isBlessedByMirwen = () =>
+  !['unseen', 'arrived', 'heard'].includes(progressStore.getState().raizalta);

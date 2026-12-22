@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.claude/settings.local.json
+.claude/
+# Conta o final da história.
+docs/jornada.md
