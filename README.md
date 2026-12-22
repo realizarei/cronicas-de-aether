@@ -44,11 +44,11 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 ## 🗺️ Um mundo para explorar
 
-| Âmbarra, a cidade-bazar | Mar de Areia |
-| :---: | :---: |
+|                                                       Âmbarra, a cidade-bazar                                                        |                                            Mar de Areia                                            |
+| :----------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
 | <img src="docs/imagens/ambarra.png" alt="Cidade do deserto com palácio de cúpulas, panos coloridos e pátio de espelhos" width="400"> | <img src="docs/imagens/deserto.png" alt="Rochas firmes entre dunas de areia movediça" width="400"> |
 
-| Vila de Cantiga                                                 |                                     Grande Teatro das Raízes                                      |
+|                                                Vila de Cantiga                                                 |                                     Grande Teatro das Raízes                                      |
 | :------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
 | <img src="docs/imagens/cantiga.png" alt="Ilhas com casas em forma de flor num lago ao pôr do sol" width="400"> | <img src="docs/imagens/teatro.png" alt="Palco subterrâneo com plateia de marionetes" width="400"> |
 
