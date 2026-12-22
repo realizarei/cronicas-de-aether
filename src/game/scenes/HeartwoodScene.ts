@@ -42,6 +42,8 @@ export class HeartwoodScene extends AdventureScene {
   private pads: { pad: BouncePad; plan: (typeof TRUNK_PADS)[number] }[] = [];
   private trunk = MIDDLE;
   private fighting = false;
+  /** Quem subiu para cantar. */
+  private choir: Villager[] = [];
   private embers: Phaser.GameObjects.Particles.ParticleEmitter | undefined;
 
   constructor() {
@@ -81,6 +83,7 @@ export class HeartwoodScene extends AdventureScene {
     this.fighting = false;
     this.trunk = MIDDLE;
     this.embers = undefined;
+    this.choir = [];
     bossStore.setState({ name: null, intro: null });
     this.events.once('shutdown', () => bossStore.setState({ name: null, intro: null }));
     this.add.image(0, 0, heartArt('ground')).setOrigin(0).setDepth(0);
@@ -249,6 +252,7 @@ export class HeartwoodScene extends AdventureScene {
     for (const { id, x, y } of CHOIR) {
       const singer = new Villager(this, { ...singerOf(id), x, y });
       singer.face('up');
+      this.choir.push(singer);
       parts.push(singer);
       parts.push(addGlow(this, x, y - 14, { radius: 30, alpha: 0.4, depth: y + 1, color: GOLD }));
     }
@@ -359,7 +363,10 @@ export class HeartwoodScene extends AdventureScene {
     star.destroy();
     glow.destroy();
     // "Ainda sobra fome?" A pergunta da Estrela puxa a primeira lembrança.
-    await this.remember('hunger');
+    const helpers = ['tico', 'ysolde', 'olma'];
+    // Quem vai acudir sai do coro.
+    for (const singer of this.choir) if (helpers.includes(singer.npc.id)) singer.leave();
+    await this.remember('hunger', helpers.map(singerOf));
     progressStore.setState({ mother: 'lulled' });
     this.focus = undefined;
     this.fighting = false;

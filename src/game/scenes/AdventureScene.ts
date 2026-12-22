@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { afterMemory, type MemoryId } from '@/content/dialogues/memories';
+import { awakenings, faintLines, type MemoryId } from '@/content/dialogues/memories';
 import type { Npc } from '@/content/npcs/types';
 import { sceneSongs } from '@/content/songs';
 import { nearestWithin } from '@/core/movement/arc';
@@ -42,6 +42,16 @@ const LEAP_HEIGHT = 76;
 const SKY_HEIGHT = 230;
 const VAULT_MS = 560;
 const DUST = [0xfff2d6, 0xe3bb82];
+/** Caído de lado. */
+const LYING = 90;
+const BLACKOUT = [6, 4, 15] as const;
+/** Onde fica quem acode o herói desmaiado. */
+const AROUND: readonly Point[] = [
+  { x: -30, y: 6 },
+  { x: 44, y: 4 },
+  { x: 14, y: -28 },
+  { x: 10, y: 30 },
+];
 
 export interface Area {
   name: string;
@@ -294,13 +304,62 @@ export abstract class AdventureScene extends Phaser.Scene {
   }
 
   /**
-   * O herói lembra de um pedaço da vida do Viajante. A área dorme enquanto isso e continua do
-   * mesmo ponto quando a lembrança acaba.
+   * O herói sente a cabeça doer, desmaia e lembra de um pedaço da vida do Viajante. Acorda no
+   * chão, com `people` em volta. A área dorme enquanto isso e continua do mesmo ponto.
    */
-  protected async remember(memory: MemoryId): Promise<void> {
+  protected async remember(memory: MemoryId, people: readonly Npc[]): Promise<void> {
+    await this.faint();
+    await this.watchMemory(memory);
+    setSceneSong(sceneSongs[this.scene.key]);
+    const awakening = awakenings[memory];
+    const helpers = people.map((npc, i) => {
+      const side = AROUND[i % AROUND.length] ?? { x: 0, y: 0 };
+      const spot = this.resolveCollision({ x: this.hero.x + side.x, y: this.hero.y + side.y });
+      const villager = new Villager(this, { ...npc, ...spot });
+      villager.lookAt(this.hero);
+      return villager;
+    });
+    await this.openEyes();
+    for (const { id, text } of awakening?.helpers ?? []) {
+      const helper = helpers.find(({ npc }) => npc.id === id);
+      if (helper) await this.sayInScene(helper.npc.name, [text]);
+    }
+    await this.standUp();
+    await this.sayInScene(playerStore.getState().name ?? 'Você', awakening?.reply ?? []);
+  }
+
+  /** Fala no meio de uma cena, sem devolver o controle ao jogador. */
+  private async sayInScene(speaker: string, texts: readonly string[]): Promise<void> {
+    if (texts.length) await this.talk(speaker, texts);
     sessionStore.setState({ phase: 'cutscene' });
-    this.cameras.main.fadeOut(900, 255, 255, 255);
-    await this.wait(950);
+  }
+
+  private async faint(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    const camera = this.cameras.main;
+    this.hero.face('down');
+    playSound('flicker');
+    camera.shake(500, 0.002);
+    await this.sayInScene(playerStore.getState().name ?? 'Você', faintLines);
+    // Cambaleia para os lados e cai.
+    this.tweens.add({
+      targets: this.hero,
+      angle: { from: -9, to: 9 },
+      duration: 260,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Sine.easeInOut',
+    });
+    await this.wait(1080);
+    this.tweens.add({ targets: this.hero, angle: LYING, duration: 380, ease: 'Quad.easeIn' });
+    await this.wait(380);
+    playSound('sink');
+    playSparks(this, this.hero, DUST, 8, this.hero.y + 1);
+    camera.fadeOut(900, ...BLACKOUT);
+    await this.wait(1100);
+  }
+
+  private async watchMemory(memory: MemoryId): Promise<void> {
     await new Promise<void>((resolve) => {
       const request: MemoryRequest = {
         memory,
@@ -313,12 +372,28 @@ export abstract class AdventureScene extends Phaser.Scene {
       this.scene.launch('Memory', request);
       this.scene.sleep();
     });
-    setSceneSong(sceneSongs[this.scene.key]);
-    this.cameras.main.fadeIn(1200, 255, 255, 255);
-    await this.wait(1300);
-    const thoughts = afterMemory[memory];
-    if (thoughts) await this.talk('Você', thoughts);
-    sessionStore.setState({ phase: 'cutscene' });
+  }
+
+  /** Pisca duas vezes antes de enxergar direito. */
+  private async openEyes(): Promise<void> {
+    const camera = this.cameras.main;
+    for (const [open, close] of [
+      [320, 260],
+      [480, 200],
+    ] as const) {
+      camera.fadeIn(open, ...BLACKOUT);
+      await this.wait(open + 80);
+      camera.fadeOut(close, ...BLACKOUT);
+      await this.wait(close + 60);
+    }
+    camera.fadeIn(900, ...BLACKOUT);
+    await this.wait(950);
+  }
+
+  private async standUp(): Promise<void> {
+    this.tweens.add({ targets: this.hero, angle: 0, duration: 420, ease: 'Back.easeOut' });
+    playSparks(this, this.hero, DUST, 5, this.hero.y + 1);
+    await this.wait(520);
   }
 
   protected wait(ms: number): Promise<void> {

@@ -24,10 +24,27 @@ export const memoryLines = {
   gate: { here: 'É aqui.' },
 } as const;
 
-/** O que o herói sente ao voltar de cada lembrança. */
-export const afterMemory: Partial<Record<MemoryId, readonly string[]>> = {
-  hunger: [
-    'Você abre os olhos. Os braços ainda estão apertados contra o peito.',
-    'Não foi um sonho. Era uma lembrança. Mas de quem?',
-  ],
+/** O que o herói diz antes de toda lembrança, logo antes de desmaiar. */
+export const faintLines = ['Ah... minha cabeça dói...', 'Acho que eu vou...'] as const;
+
+export interface Awakening {
+  /** Quem está em volta quando ele acorda, pelo id do morador, e o que diz. */
+  helpers: readonly { id: string; text: string }[];
+  /** A resposta do herói. */
+  reply: readonly string[];
+}
+
+/** Como o herói acorda de cada lembrança. A abertura fica de fora: nela ele ainda nem existe. */
+export const awakenings: Partial<Record<MemoryId, Awakening>> = {
+  hunger: {
+    helpers: [
+      { id: 'tico', text: 'Abriu os olhos! {nome}! Está me ouvindo? Quantos dedos tem aqui?' },
+      { id: 'ysolde', text: 'Devagar. Você caiu de repente, sem ninguém encostar. Está tudo bem?' },
+      { id: 'olma', text: 'Isso não é doença, minha rainha. Isso é saudade.' },
+    ],
+    reply: [
+      'Eu vi alguém... segurando uma luz. Não queria soltar.',
+      'Parecia uma lembrança. Mas não é minha. Ou é?',
+    ],
+  },
 };
