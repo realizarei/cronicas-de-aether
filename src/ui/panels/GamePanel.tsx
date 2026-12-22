@@ -66,6 +66,9 @@ function Support() {
             {donation.label}
           </PixelButton>
         ))}
+        {GAME.discordInvite && (
+          <PixelButton onClick={() => visit(GAME.discordInvite)}>Entrar no Discord</PixelButton>
+        )}
         <PixelButton onClick={() => visit(GAME.page)}>Dar uma estrela no GitHub</PixelButton>
         <PixelButton onClick={close}>Voltar ao jogo</PixelButton>
       </ButtonMenu>

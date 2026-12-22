@@ -46,6 +46,13 @@ export function TitleScreen() {
         </h1>
         <TitleMenu />
       </div>
+      {GAME.discordInvite && (
+        <div className="title-discord">
+          <PixelButton onClick={() => window.open(GAME.discordInvite, '_blank', 'noopener')}>
+            Discord
+          </PixelButton>
+        </div>
+      )}
       <button type="button" className="title-credit" onClick={() => setShowKyluri(true)}>
         Feito por {GAME.author} · Conheça a {KYLURI.name}
       </button>

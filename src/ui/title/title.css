@@ -55,6 +55,16 @@
   width: calc(var(--px) * 106);
 }
 
+.title-discord {
+  position: absolute;
+  top: calc(var(--px) * 6);
+  right: calc(var(--px) * 6);
+}
+
+.title-discord .pixel-button {
+  width: calc(var(--px) * 74);
+}
+
 .title-credit {
   position: absolute;
   right: calc(var(--px) * 6);

@@ -1,4 +1,5 @@
 // Desenha o logo do jogo: letras próprias, com o fragmento da Estrela no lugar da barra do A.
+import { mkdirSync } from 'node:fs';
 import { insidePolygon, rampColor } from './noise.mjs';
 import { Canvas } from './png.mjs';
 
@@ -248,3 +249,6 @@ for (const [x, y] of small)
 for (const [x, y] of small) canvas.set(x, y, y > smallTop + 4 ? '#8be8e4' : '#dffcf8');
 
 canvas.save('public/assets/title/logo.png');
+// Versão grande e transparente, para divulgação.
+mkdirSync('docs/imagens/logo', { recursive: true });
+canvas.scaled(8).save('docs/imagens/logo/nome.png');
