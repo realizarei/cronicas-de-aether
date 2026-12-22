@@ -8,6 +8,8 @@ export interface GameCommands {
   'dialogue:advance': undefined;
   'choice:confirm': undefined;
   'name:confirm': string;
+  /** Larga a cutscene no meio. */
+  'cutscene:skip': undefined;
   /** Fecha o painel que cobre o jogo. */
   'panel:close': undefined;
   /** Faz o que o aviso de ação mostra. */

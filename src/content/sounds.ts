@@ -57,6 +57,14 @@ export const sounds = {
     tones: [{ wave: 'sine', from: 240, to: 50, ms: 620, gain: 0.5 }],
     hisses: [{ from: 900, to: 140, ms: 700, gain: 0.6, filter: 'lowpass' }],
   },
+  flicker: { tones: [{ wave: 'sine', from: 1175, to: 392, ms: 520, gain: 0.2 }] },
+  gate: {
+    tones: [
+      { wave: 'sine', from: 74, to: 110, ms: 2600, gain: 0.6, attack: 0.7 },
+      { wave: 'triangle', from: 220, to: 330, ms: 2600, gain: 0.16, attack: 1 },
+    ],
+    hisses: [{ from: 180, to: 2600, ms: 2700, gain: 0.4, attack: 1.4 }],
+  },
   bounce: { tones: [{ wave: 'sine', from: 170, to: 680, ms: 230, gain: 0.46 }] },
   pop: {
     tones: [{ wave: 'sine', from: 480, to: 110, ms: 170, gain: 0.42 }],

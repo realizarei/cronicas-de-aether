@@ -5,3 +5,5 @@ dist/
 .claude/
 # Conta o final da história.
 docs/jornada.md
+docs/historia.md
+docs/mecanicas.md

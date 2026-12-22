@@ -3,11 +3,13 @@ import { sceneSongs } from '@/content/songs';
 import { setSceneSong } from '@/shared/audio/music';
 import { commands } from '@/shared/commands';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
+import { playerStore } from '@/shared/stores/playerStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { pixelTexture } from '../effects/textures';
 import { Hero } from '../entities/Hero';
 import { loadSave } from '../systems/saveGame';
 import type { Arrival } from './AdventureScene';
+import type { MemoryRequest } from './MemoryScene';
 
 const LAYERS = ['sky', 'mountains', 'foreground'] as const;
 const layerKey = (name: string) => `title-${name}`;
@@ -54,7 +56,7 @@ export class TitleScene extends Phaser.Scene {
     new Hero(this, 322, 215).face('up');
     this.createFireflies();
 
-    const offStart = commands.on('game:start', () => this.leaveTo('Sanctuary'));
+    const offStart = commands.on('game:start', () => this.leaveTo('Memory', this.opening()));
     const offContinue = commands.on('game:continue', () => this.continueGame());
     const off = () => {
       offStart();
@@ -81,7 +83,17 @@ export class TitleScene extends Phaser.Scene {
     if (area) this.leaveTo(area, { arrival: area === 'Village' ? 'born' : 'walked' });
   }
 
-  private leaveTo(scene: string, data?: { arrival: Arrival }): void {
+  /** A abertura é a primeira lembrança, e dela o herói acorda no santuário. */
+  private opening(): MemoryRequest {
+    playerStore.setState({ race: null, job: null, blessing: null, name: null });
+    const onEnd = () => {
+      this.scene.stop('Memory');
+      this.scene.start('Sanctuary');
+    };
+    return { memory: 'farewell', onEnd };
+  }
+
+  private leaveTo(scene: string, data?: { arrival: Arrival } | MemoryRequest): void {
     if (sessionStore.getState().phase !== 'title') return;
     sessionStore.setState({ phase: 'starting' });
     this.cameras.main.fadeOut(FADE_MS, 11, 8, 32);

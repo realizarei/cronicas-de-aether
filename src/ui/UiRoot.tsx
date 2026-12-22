@@ -1,4 +1,5 @@
 import { ChoicePanel } from './choice/ChoicePanel';
+import { CutsceneOverlay } from './cutscene/CutsceneOverlay';
 import { DialogueBox } from './dialogue/DialogueBox';
 import { GuideBubble } from './guide/GuideBubble';
 import { ActionHint } from './hud/ActionHint';
@@ -28,6 +29,7 @@ export function UiRoot() {
       <NamePrompt />
       <GuideBubble />
       <DialogueBox />
+      <CutsceneOverlay />
       <GamePanel />
     </div>
   );

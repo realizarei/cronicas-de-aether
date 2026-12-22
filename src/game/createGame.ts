@@ -8,6 +8,7 @@ import { DunesScene } from './scenes/DunesScene';
 import { ForestScene } from './scenes/ForestScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
 import { KingScene } from './scenes/KingScene';
+import { MemoryScene } from './scenes/MemoryScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
@@ -37,6 +38,7 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
     scene: [
       BootScene,
       TitleScene,
+      MemoryScene,
       SanctuaryScene,
       VillageScene,
       ForestScene,

@@ -40,6 +40,24 @@ export const songs = {
       gain: 0.1,
     },
   },
+  /** A canção de ninar, lenta e quase sem nada em volta. */
+  memory: {
+    bpm: 66,
+    bar: 6,
+    chords: [
+      'D3 A3 F#4',
+      'D3 A3 E4',
+      'G2 D3 B3',
+      'D3 A3 F#4',
+      'E3 B3 G4',
+      'B2 F#3 D4',
+      'A2 E3 C#4',
+      'B2 F#3 D4',
+    ],
+    pad: 0.15,
+    arp: { pattern: '0..2..', voice: 'bell', octave: 1, gain: 0.05 },
+    melody: { notes: LULLABY, voice: 'bell', gain: 0.12 },
+  },
   sanctuary: {
     bpm: 58,
     bar: 8,
@@ -261,6 +279,7 @@ export type SongId = keyof typeof songs;
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {
   Title: 'title',
+  Memory: 'memory',
   Sanctuary: 'sanctuary',
   Village: 'aurora',
   Forest: 'forest',

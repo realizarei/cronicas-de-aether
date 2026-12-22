@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { afterMemory, type MemoryId } from '@/content/dialogues/memories';
 import type { Npc } from '@/content/npcs/types';
 import { sceneSongs } from '@/content/songs';
 import { nearestWithin } from '@/core/movement/arc';
@@ -26,6 +27,7 @@ import { fillNames } from '../systems/fillNames';
 import { HeroController } from '../systems/HeroController';
 import { cancelDialogue, playDialogue } from '../systems/playDialogue';
 import { saveOnArrival } from '../systems/saveGame';
+import type { MemoryRequest } from './MemoryScene';
 
 const REACH = 42;
 const CAMERA_OFFSET_Y = -14;
@@ -289,6 +291,34 @@ export abstract class AdventureScene extends Phaser.Scene {
         depth: this.front,
         color: GOLD,
       });
+  }
+
+  /**
+   * O herói lembra de um pedaço da vida do Viajante. A área dorme enquanto isso e continua do
+   * mesmo ponto quando a lembrança acaba.
+   */
+  protected async remember(memory: MemoryId): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    this.cameras.main.fadeOut(900, 255, 255, 255);
+    await this.wait(950);
+    await new Promise<void>((resolve) => {
+      const request: MemoryRequest = {
+        memory,
+        onEnd: () => {
+          this.scene.stop('Memory');
+          this.scene.wake();
+          resolve();
+        },
+      };
+      this.scene.launch('Memory', request);
+      this.scene.sleep();
+    });
+    setSceneSong(sceneSongs[this.scene.key]);
+    this.cameras.main.fadeIn(1200, 255, 255, 255);
+    await this.wait(1300);
+    const thoughts = afterMemory[memory];
+    if (thoughts) await this.talk('Você', thoughts);
+    sessionStore.setState({ phase: 'cutscene' });
   }
 
   protected wait(ms: number): Promise<void> {

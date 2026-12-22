@@ -213,7 +213,8 @@ export class SanctuaryScene extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.setBounds(0, 0, WORLD.width, WORLD.height);
     camera.setScroll((WORLD.width - GAME_WIDTH) / 2, INTRO_SCROLL_Y);
-    camera.fadeIn(1400, 11, 8, 32);
+    // A abertura termina numa luz branca, e é dela que a alma acorda.
+    camera.fadeIn(1800, 255, 255, 255);
 
     await this.wait(2000);
     this.goddess.wake();

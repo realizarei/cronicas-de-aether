@@ -103,3 +103,10 @@ Capital do primeiro reino.
 - `src/core/movement/wind.ts`: ciclo do vento e o abrigo atrás dos pilares. `src/game/ambarra/Storm.ts` mostra a tempestade.
 - `src/core/puzzle/beam.ts`: caminho da luz pelos espelhos.
 - `src/content/desertEnemies.ts` e `src/game/ambarra/`: Escorpião e Rodamoinho. A base deles e a das raízes é `src/game/entities/Foe.ts`.
+
+## Cutscenes e lembranças
+
+- `src/game/cutscene/Director.ts`: dirige uma cutscene. Espera, legenda e movimento, com tudo largado na hora se o jogador pular.
+- `src/ui/cutscene/`: barras de cinema, legenda e o "segure para pular".
+- `src/content/dialogues/memories.ts`: falas das lembranças do Viajante. `MemoryScene` tem os planos de cada uma, e o desenho sai de `tools/art/opening.mjs`.
+- Para o herói lembrar no meio de uma área, chame `await this.remember('...')`: ela dorme e continua do mesmo ponto.

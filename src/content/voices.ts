@@ -8,10 +8,12 @@ export interface Voice {
 }
 
 /** Narração e coisas que não falam. */
-export const SILENT = ['Silêncio', 'O lago', 'Portão', 'Você', 'Templo de Mirwen', 'Estátua'];
+export const SILENT = ['Silêncio', 'O lago', 'Portão', 'Você', 'Templo de Mirwen', 'Estátua', ''];
 
 /** Como cada um soa. Quem não está aqui ganha uma voz tirada do próprio nome. */
 export const voices: Record<string, Voice> = {
+  Viajante: { pitch: 176, mouth: 1 },
+  Menina: { pitch: 344, mouth: 1.24 },
   Deusa: { pitch: 262, mouth: 1.02 },
   'Estrela Mãe': { pitch: 294, mouth: 1.05 },
   Mirwen: { pitch: 247, mouth: 1.04 },

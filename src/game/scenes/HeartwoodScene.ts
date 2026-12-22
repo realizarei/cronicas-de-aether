@@ -358,6 +358,8 @@ export class HeartwoodScene extends AdventureScene {
     await this.wait(1700);
     star.destroy();
     glow.destroy();
+    // "Ainda sobra fome?" A pergunta da Estrela puxa a primeira lembrança.
+    await this.remember('hunger');
     progressStore.setState({ mother: 'lulled' });
     this.focus = undefined;
     this.fighting = false;

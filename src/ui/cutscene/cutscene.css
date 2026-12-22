@@ -1,0 +1,94 @@
+.cutscene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Numa cutscene, só a cena importa. */
+.ui-root:has(.cutscene) :is(.hero-status, .area-banner, .notice, .objective) {
+  display: none;
+}
+
+/* As barras de cinema entram de fora da tela. */
+.cutscene::before,
+.cutscene::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: calc(var(--px) * 28);
+  background: #06040f;
+  content: "";
+  animation: cutscene-bar 700ms steps(14) both;
+}
+
+.cutscene::before {
+  top: 0;
+  --from: -100%;
+}
+
+.cutscene::after {
+  bottom: 0;
+  --from: 100%;
+}
+
+.cutscene-subtitle,
+.cutscene-caption {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  margin: 0;
+  text-align: center;
+  text-shadow:
+    0 var(--px) 0 #06040f,
+    var(--px) 0 0 #06040f,
+    calc(var(--px) * -1) 0 0 #06040f,
+    0 calc(var(--px) * -1) 0 #06040f;
+}
+
+.cutscene-subtitle {
+  bottom: calc(var(--px) * 34);
+  color: #fff3cf;
+}
+
+.cutscene-caption {
+  top: calc(var(--px) * 112);
+  color: #c9fff8;
+  font-size: calc(var(--px) * 37.3333);
+  line-height: calc(var(--px) * 40);
+}
+
+.cutscene-caption[data-on-light="true"] {
+  color: #2a2560;
+  text-shadow: none;
+}
+
+.cutscene-hidden {
+  visibility: hidden;
+}
+
+.ui-root .cutscene-skip {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--px) * 8);
+  bottom: calc(var(--px) * 4);
+  padding: 0 calc(var(--px) * 5) calc(var(--px) * 2);
+  border: 0;
+  outline: none;
+  background: linear-gradient(#36b3ae, #36b3ae) no-repeat left / 0 100%;
+  color: #8f8ad0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-root .cutscene-skip[data-holding="true"] {
+  background-size: 100% 100%;
+  color: #ffffff;
+  transition: background-size var(--hold) linear;
+}
+
+@keyframes cutscene-bar {
+  from {
+    translate: 0 var(--from);
+  }
+}
