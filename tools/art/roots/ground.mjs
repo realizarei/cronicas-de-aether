@@ -13,7 +13,7 @@ const segment = ([ax, ay], [bx, by], x, y) => {
 };
 
 /** Distância até o chão de cada pixel; negativa do lado de dentro. */
-function measure(width, height, rooms, tunnels) {
+export function measure(width, height, rooms, tunnels) {
   const field = new Float32Array(width * height);
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
@@ -31,7 +31,7 @@ function measure(width, height, rooms, tunnels) {
 }
 
 /** Fio de raiz que serpenteia pela pedra: 0 no meio dele, 1 longe. */
-const strand = (x, y, scale, seed) =>
+export const strand = (x, y, scale, seed) =>
   Math.min(1, Math.abs(fractalNoise(x / scale + seed, y / (scale * 0.7) + seed) - 0.5) * 9);
 
 /** Desenha cavernas vistas de cima, com a parede do fundo de cada sala à mostra. */

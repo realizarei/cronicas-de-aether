@@ -6,9 +6,11 @@ import { BootScene } from './scenes/BootScene';
 import { CantigaScene } from './scenes/CantigaScene';
 import { DunesScene } from './scenes/DunesScene';
 import { ForestScene } from './scenes/ForestScene';
+import { ForgeScene } from './scenes/ForgeScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
 import { KingScene } from './scenes/KingScene';
 import { MemoryScene } from './scenes/MemoryScene';
+import { MineScene } from './scenes/MineScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
@@ -50,6 +52,8 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       HeartwoodScene,
       DunesScene,
       AmbarraScene,
+      MineScene,
+      ForgeScene,
     ],
   });
 

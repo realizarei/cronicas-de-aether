@@ -110,3 +110,10 @@ Capital do primeiro reino.
 - `src/ui/cutscene/`: barras de cinema, legenda e o "segure para pular".
 - `src/content/dialogues/memories.ts`: falas das lembranças do Viajante. `MemoryScene` tem os planos de cada uma, e o desenho sai de `tools/art/opening.mjs`.
 - Para o herói lembrar no meio de uma área, chame `await this.remember('...', pessoas)`. Ele sente a dor, desmaia, lembra e acorda com essas pessoas em volta. As falas ficam em `awakenings`. Com a lista vazia, ele acorda sozinho. Para uma lembrança pequena, sem desmaio, use `await this.glimpse('...')`: ela mostra uma frase e acontece uma vez só.
+
+## Mina do Coração
+
+- O mapa, os trilhos e os respiros ficam em `src/content/maps/mine.ts`. Depois de mexer, rode `node tools/art/mine.mjs`.
+- `src/core/rhythm/heartbeat.ts` marca o tempo das batidas. Cada respiro vale numa batida sim, outra não, conforme o `turn`.
+- `Fires` cuida de todo o fogo da mina, `Heartbeat` acende as fendas e os respiros, e `Cart` leva o carrinho.
+- A Forja Viva fica em `src/game/mine/Forja.ts`, com os números em `src/content/forge.ts`.

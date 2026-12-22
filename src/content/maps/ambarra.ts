@@ -14,6 +14,8 @@ export const AMBARRA = {
   plaza: { x: 500, y: 520, rx: 150, ry: 92 } as Ellipse,
   statue: { x: 500, y: 512 } as Point,
   temple: { x: 178, y: 376 } as Point,
+  /** Entrada da mina, num canto da rua de cima. */
+  mine: { x: 742, y: 780 } as Point,
   /** Onde se reza, no pé do templo. */
   prayer: { x: 178, y: 402 } as Point,
 };

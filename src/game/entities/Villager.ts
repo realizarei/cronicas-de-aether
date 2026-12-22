@@ -35,6 +35,12 @@ export class Villager extends Phaser.GameObjects.Sprite {
     this.face(directionFromVector(target.x - this.x, target.y - this.y) ?? 'down');
   }
 
+  /** Depois de andar, a sombra e a ordem de desenho acompanham. */
+  settleShadow(): void {
+    this.shadow.setPosition(this.x, this.y);
+    this.setDepth(this.y);
+  }
+
   /** Sai da cena, com a sombra junto. */
   leave(): void {
     this.shadow.destroy();

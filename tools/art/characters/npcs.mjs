@@ -400,6 +400,23 @@ export const NPC_ART = {
       hatRamp: GOLD,
     },
   },
+  // Rival: a mesma luz do herói, com roupa de quem já andou demais.
+  vesper: {
+    body: {
+      skin: ['#ffe3d6', '#e0b4ac', '#ac8090', '#765a74'],
+      hair: ['#b9c4ff', '#7482d6', '#4a549c', '#2f366c'],
+      style: 'long',
+      eye: '#6ef3e0',
+    },
+    outfit: {
+      weapon: 'adagas',
+      cloth: ['#5a64a8', '#3a4080', '#282c60', '#1a1c44'],
+      trim: ['#e6ecff', '#a9b6f0', '#6c78c4', '#444c90'],
+      legs: ['#4a4470', '#343054', '#24213e', '#18162c'],
+      hat: 'circlet',
+      hatRamp: ['#f0fffb', '#a6fff0', '#4fe3dc', '#2aa3b8'],
+    },
+  },
   nuri: {
     body: {
       skin: ['#e0a878', '#b87c52', '#8c5840', '#633c36'],

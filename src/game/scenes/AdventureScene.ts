@@ -70,6 +70,8 @@ export interface Area {
 
 export interface Interaction extends Point {
   label: string;
+  /** Id do morador, quando é uma conversa. */
+  who?: string;
   /** Deixe de fora quando valer sempre. */
   isActive?: () => boolean;
   run: () => Promise<void>;
@@ -85,6 +87,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   protected companion: Companion | undefined;
   private heroShadow!: Phaser.GameObjects.Ellipse;
   private near: Interaction | undefined;
+  private readonly villagers = new Map<string, Villager>();
   private frozen = 0;
   /** No ar, a sombra some e o personagem passa por cima de tudo. */
   private airborne = false;
@@ -131,6 +134,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.focus = undefined;
     this.gliding = false;
     this.interactions = [];
+    this.villagers.clear();
     const { x, y } = this.spawnPoint(arrival);
     this.heroShadow = this.add.ellipse(x, y, 17, 6, 0x241b45, 0.4).setDepth(1);
     this.hero = new Hero(this, x, y);
@@ -514,10 +518,12 @@ export abstract class AdventureScene extends Phaser.Scene {
     speak?: (usual: () => Promise<void>) => Promise<void>,
   ): Interaction {
     const villager = new Villager(this, npc);
+    this.villagers.set(npc.id, villager);
     const usual = () => this.talk(npc.name, villager.nextTalk());
     return {
       x: npc.x,
       y: npc.y,
+      who: npc.id,
       label: `Falar com ${npc.name.replace(/^O /, 'o ')}`,
       run: async () => {
         villager.lookAt(this.hero);
@@ -527,6 +533,13 @@ export abstract class AdventureScene extends Phaser.Scene {
         villager.face('down');
       },
     };
+  }
+
+  /** O morador vai embora no meio da visita. */
+  protected dismissVillager(id: string): void {
+    this.villagers.get(id)?.leave();
+    this.villagers.delete(id);
+    this.interactions = this.interactions.filter(({ who }) => who !== id);
   }
 
   protected async talk(speaker: string, texts: readonly string[]): Promise<void> {

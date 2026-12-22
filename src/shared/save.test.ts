@@ -23,6 +23,7 @@ const save: SaveData = {
     verses: ['lume'],
     mother: 'asleep',
     ambarra: 'heard',
+    mine: 'switched',
     memories: ['hunger'],
     guide: 'gato',
   },
@@ -46,6 +47,7 @@ describe('parseSave', () => {
       mother: 'asleep',
       lesson: 0,
       ambarra: 'unseen',
+      mine: 'sealed',
       memories: [],
       guide: null,
     });

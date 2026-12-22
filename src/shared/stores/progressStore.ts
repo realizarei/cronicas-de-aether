@@ -24,6 +24,8 @@ export interface ProgressState {
   mother: 'asleep' | 'open' | 'met' | 'lulled' | 'farewell';
   /** Âmbarra: não visitada, na travessia, à espera do sultão, atrás dos espelhos, abençoado ou à espera da mina. */
   ambarra: 'unseen' | 'crossing' | 'arrived' | 'heard' | 'prayed' | 'finished';
+  /** Mina do Coração: fechada, aberta, com o trilho virado, com a Forja já enfrentada, desligada ou já contada ao sultão. */
+  mine: 'sealed' | 'open' | 'switched' | 'met' | 'defeated' | 'told';
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -44,6 +46,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   verses: [],
   mother: 'asleep',
   ambarra: 'unseen',
+  mine: 'sealed',
   memories: [],
   guide: null,
 }));
@@ -64,6 +67,12 @@ export function keepMemory(id: string): void {
 
 export const isBlessedByAmeth = () =>
   ['prayed', 'finished'].includes(progressStore.getState().ambarra);
+
+export const isMineOpen = () => progressStore.getState().mine !== 'sealed';
+
+export const isRailSwitched = () => !['sealed', 'open'].includes(progressStore.getState().mine);
+
+export const isForgeAsleep = () => ['defeated', 'told'].includes(progressStore.getState().mine);
 
 export const isMotherLulled = () =>
   ['lulled', 'farewell'].includes(progressStore.getState().mother);

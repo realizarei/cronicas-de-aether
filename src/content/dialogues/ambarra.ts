@@ -16,13 +16,35 @@ export const kadirTalks = {
     'Então é verdade. Existe alguém debaixo da areia.',
     'Meus avós ergueram esta cidade em cima dele, para ninguém cavar.',
     'É por isso que eu sirvo chá a todo mundo, {nome}. Quem está bebendo não faz pergunta.',
-    'A mina dos anões desce até lá. Está fechada desde a noite da Estrela. Vou mandar abrir.',
+    'A mina dos anões desce até lá. Está fechada desde a noite da Estrela.',
   ],
   finished: [
-    'Os anões estão tirando as pedras da entrada da mina. Vai levar um tempo.',
-    'Descanse, coma, compre um tapete. E, se o chão respirar, finja que não percebeu.',
+    'Os anões tiraram as pedras. A mina está aberta, a leste da rua do bazar.',
+    'Dorna desceu na frente. Disse que ia só dar uma olhadinha. Dorna não dá olhadinhas.',
+    'Vá com cuidado, {nome}. E, se o chão respirar, respire junto.',
   ],
 } as const;
+
+/** O que o sultão diz enquanto o jogador está na mina, e na volta. */
+export const kadirOnMine = {
+  waiting: [
+    'A entrada da mina fica a leste da rua do bazar. Eu iria com você, mas alguém precisa cuidar do chá.',
+  ],
+  back: [
+    'Um peito. Um peito de pedra, batendo. Então a história da minha avó era verdade.',
+    'O nome dele é Azhar. Ele carrega esta cidade nas costas há cem anos, e nós fingimos que era só areia.',
+    'E alguém levou o pedaço... Vésper, você disse? Já ouvi esse nome. De quem eu ouvi, prefiro não dizer.',
+    'Uma pergunta para a Deusa, hein? Cuidado, {nome}. Pergunta é igual visita: depois que entra, não vai embora.',
+    'Ah! Chegou isto para você. Um convite para jantar. Cheira a bolo, a carne assada e a tudo o que eu já gostei na vida.',
+    'Está assinado com uma letra só: G.',
+  ],
+  after: ['O convite não diz o dia. Só diz "quando a fome apertar". Eu não gosto disso, {nome}.'],
+} as const;
+
+export const dornaBack = [
+  'Eu desci. EU desci! Contei para a cidade inteira, e o Samir me deu chá de graça.',
+  'Ela está dormindo lá embaixo. Vou levar óleo toda semana. Máquina também sente falta de gente.',
+] as const;
 
 export const amethPrayer = [
   'Quem é que vira a luz para fora, em vez de guardar para si?',

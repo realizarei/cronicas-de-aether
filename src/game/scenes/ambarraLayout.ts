@@ -48,15 +48,21 @@ const walls: Rect[] = AMBARRA_PROPS.flatMap(({ kind, x, y }) => {
     ? [{ left: x - box.half, right: x + box.half, top: y - box.back, bottom: y + box.front }]
     : [];
 });
+walls.push({
+  left: AMBARRA.mine.x - 48,
+  right: AMBARRA.mine.x + 48,
+  top: AMBARRA.mine.y - 34,
+  bottom: AMBARRA.mine.y + 3,
+});
 const cityRounds: Ellipse[] = [
   ...roundsOf(AMBARRA_PROPS),
-  ...ambarraNpcs.map(feetOf),
   ...MIRRORS.map(({ x, y }) => ({ x, y: y + MIRROR_FOOT - 4, rx: 14, ry: 6 })),
 ];
 
-/** Mantém o jogador nas ruas de Âmbarra. */
-export function resolveAmbarraCollision(point: Point): Point {
+/** Mantém o jogador nas ruas de Âmbarra. `away` é o morador que saiu da cidade. */
+export function resolveAmbarraCollision(point: Point, away?: string): Point {
   let position = keepInsideRect(point, AMBARRA.bounds);
+  for (const npc of ambarraNpcs) if (npc.id !== away) position = keepOutside(position, feetOf(npc));
   for (const wall of walls) position = keepOutsideRect(position, wall);
   for (const round of cityRounds) position = keepOutside(position, round);
   return position;

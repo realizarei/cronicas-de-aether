@@ -1,12 +1,24 @@
 import * as Phaser from 'phaser';
-import { AMETH_GIFT, amethPrayer, kadirTalks, statueLines } from '@/content/dialogues/ambarra';
+import {
+  AMETH_GIFT,
+  amethPrayer,
+  dornaBack,
+  kadirOnMine,
+  kadirTalks,
+  statueLines,
+} from '@/content/dialogues/ambarra';
 import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
 import { ambarraNpcs } from '@/content/npcs/ambarra';
 import type { Point } from '@/core/movement/ellipse';
 import { type Mirror, traceBeam } from '@/core/puzzle/beam';
 import { playBell, playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { isBlessedByAmeth, progressStore } from '@/shared/stores/progressStore';
+import {
+  isBlessedByAmeth,
+  isForgeAsleep,
+  isMineOpen,
+  progressStore,
+} from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { ambarraArt, SAND_COLORS } from '../ambarra/art';
 import { playSparks } from '../combat/combatEffects';
@@ -15,11 +27,14 @@ import type { Target } from '../combat/target';
 import { addGlow, addPulse, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Villager } from '../entities/Villager';
+import { mineArt } from '../mine/art';
 import { openPanel } from '../systems/openPanel';
 import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { MIRROR_FOOT, resolveAmbarraCollision } from './ambarraLayout';
 
 const FIRE = 0xffab45;
+/** Dorna está na mina, do dia em que ela abre até a volta. */
+const isDornaBelow = () => isMineOpen() && !isForgeAsleep();
 const BEAM_RANGE = 190;
 const CANOPY = { half: 104, up: 64, down: 20, hidden: 0.2 };
 const flip = (tilt: Mirror['tilt']) => (tilt === '/' ? '\\' : '/');
@@ -36,6 +51,7 @@ export class AmbarraScene extends AdventureScene {
   private sparkle!: Phaser.GameObjects.Image;
   private temple!: Phaser.GameObjects.Image;
   private solved = false;
+  private rubble!: Phaser.GameObjects.Image;
   private time0 = 0;
 
   constructor() {
@@ -47,15 +63,18 @@ export class AmbarraScene extends AdventureScene {
     const kinds = new Set([...AMBARRA_PROPS, ...CANOPIES].map(({ kind }) => kind));
     for (const kind of ['city', 'temple-lit', 'mirror-up', 'mirror-down', ...kinds])
       this.load.image(ambarraArt(kind), `assets/ambarra/${kind}.png`);
+    for (const kind of ['gate', 'gate-shut'])
+      this.load.image(mineArt(kind), `assets/mine/${kind}.png`);
     for (const npc of ambarraNpcs) Villager.preload(this, npc);
   }
 
-  protected spawnPoint(_arrival: Arrival): Point {
+  protected spawnPoint(arrival: Arrival): Point {
+    if (arrival === 'returned') return { x: AMBARRA.mine.x, y: AMBARRA.mine.y + 22 };
     return AMBARRA.spawn;
   }
 
   protected resolveCollision(point: Point): Point {
-    return resolveAmbarraCollision(point);
+    return resolveAmbarraCollision(point, isDornaBelow() ? 'dorna' : undefined);
   }
 
   protected blocksShot(): boolean {
@@ -89,10 +108,20 @@ export class AmbarraScene extends AdventureScene {
         .setOrigin(0.5, 1)
         .setDepth(y + CANOPY.down),
     }));
+    this.addMineGate();
     const turning = this.addMirrors();
     this.interactions = [
-      ...ambarraNpcs.map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
+      ...ambarraNpcs
+        .filter(({ id }) => id !== 'dorna' || !isDornaBelow())
+        .map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
       ...turning,
+      {
+        x: AMBARRA.mine.x,
+        y: AMBARRA.mine.y + 8,
+        label: 'Descer para a mina',
+        isActive: isMineOpen,
+        run: async () => this.leaveTo('Mine'),
+      },
       {
         x: AMBARRA.statue.x,
         y: AMBARRA.statue.y + 16,
@@ -129,6 +158,7 @@ export class AmbarraScene extends AdventureScene {
 
   private speechOf(id: string): ((usual: () => Promise<void>) => Promise<void>) | undefined {
     if (id === 'kadir') return () => this.talkToKadir();
+    if (id === 'dorna' && isForgeAsleep()) return () => this.talk('Mestra Dorna', dornaBack);
     if (id === 'luri')
       return async (usual) => {
         await usual();
@@ -138,14 +168,44 @@ export class AmbarraScene extends AdventureScene {
   }
 
   private async talkToKadir(): Promise<void> {
-    const { ambarra } = progressStore.getState();
+    const { ambarra, mine } = progressStore.getState();
     if (ambarra === 'unseen' || ambarra === 'crossing') return;
+    if (mine !== 'sealed') return this.talkAboutMine();
     await this.talk('Sultão Kadir', kadirTalks[ambarra]);
+    if (ambarra === 'finished') this.openMine();
     if (ambarra === 'arrived') progressStore.setState({ ambarra: 'heard' });
     if (ambarra !== 'prayed') return;
     await this.tremble();
     progressStore.setState({ ambarra: 'finished' });
+    await this.talk('Sultão Kadir', kadirTalks.finished);
+    this.openMine();
+  }
+
+  private async talkAboutMine(): Promise<void> {
+    const { mine } = progressStore.getState();
+    if (mine === 'told') return this.talk('Sultão Kadir', kadirOnMine.after);
+    if (mine !== 'defeated') return this.talk('Sultão Kadir', kadirOnMine.waiting);
+    await this.talk('Sultão Kadir', kadirOnMine.back);
+    progressStore.setState({ mine: 'told' });
     await openPanel('ending');
+  }
+
+  private addMineGate(): void {
+    const { x, y } = AMBARRA.mine;
+    this.add.image(x, y, mineArt('gate')).setOrigin(0.5, 1).setDepth(y);
+    this.rubble = this.add
+      .image(x, y + 2, mineArt('gate-shut'))
+      .setOrigin(0.5, 1)
+      .setDepth(y + 1)
+      .setVisible(!isMineOpen());
+    addGlow(this, x, y - 66, { radius: 40, alpha: 0.5, depth: y + 2, color: FIRE });
+  }
+
+  private openMine(): void {
+    progressStore.setState({ mine: 'open' });
+    this.rubble.setVisible(false);
+    this.dismissVillager('dorna');
+    showNotice('A mina abriu', 'Desça pela entrada a leste da rua do bazar.');
   }
 
   /** O chão sobe e desce, como se alguém respirasse lá embaixo. */

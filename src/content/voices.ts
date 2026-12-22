@@ -39,6 +39,8 @@ export const voices: Record<string, Voice> = {
   Zuri: { pitch: 150, mouth: 0.86, rough: 0.45 },
   Farah: { pitch: 222, mouth: 1.04 },
   'Mestra Dorna': { pitch: 166, mouth: 0.9, rough: 0.4 },
+  'Forja Viva': { pitch: 54, mouth: 0.66, rough: 0.9 },
+  Vésper: { pitch: 196, mouth: 1.02, rough: 0.12 },
   Nuri: { pitch: 338, mouth: 1.24 },
   'Velho Samir': { pitch: 88, mouth: 0.8, rough: 0.55 },
   Ameth: { pitch: 232, mouth: 0.98 },

@@ -65,6 +65,20 @@ export const sounds = {
     ],
     hisses: [{ from: 180, to: 2600, ms: 2700, gain: 0.4, attack: 1.4 }],
   },
+  heart: {
+    tones: [
+      { wave: 'sine', from: 78, to: 42, ms: 190, gain: 0.5 },
+      { wave: 'sine', from: 70, to: 36, ms: 260, gain: 0.62, delay: 280 },
+    ],
+  },
+  rail: {
+    tones: [{ wave: 'square', from: 210, to: 150, ms: 45, gain: 0.07 }],
+    hisses: [{ from: 2600, to: 1500, ms: 60, gain: 0.2, q: 4 }],
+  },
+  drill: {
+    tones: [{ wave: 'sawtooth', from: 90, to: 170, ms: 900, gain: 0.16, attack: 0.1 }],
+    hisses: [{ from: 900, to: 2200, ms: 900, gain: 0.3, q: 3, attack: 0.1 }],
+  },
   bounce: { tones: [{ wave: 'sine', from: 170, to: 680, ms: 230, gain: 0.46 }] },
   pop: {
     tones: [{ wave: 'sine', from: 480, to: 110, ms: 170, gain: 0.42 }],

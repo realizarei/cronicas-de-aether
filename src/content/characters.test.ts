@@ -5,6 +5,7 @@ import { ambarraNpcs } from './npcs/ambarra';
 import { auroraNpcs } from './npcs/aurora';
 import { cantigaNpcs } from './npcs/cantiga';
 import { guards } from './npcs/guards';
+import { mineDorna, vesper } from './npcs/mine';
 import { raizaltaNpcs } from './npcs/raizalta';
 import { races } from './races';
 
@@ -12,9 +13,15 @@ describe('visual dos personagens', () => {
   it('existe para cada raça , combinação com classe e morador', () => {
     const names = races.flatMap(({ id }) => [id, ...classes.map((job) => `${id}-${job.id}`)]);
     names.push(
-      ...[...auroraNpcs, ...raizaltaNpcs, ...guards, ...cantigaNpcs, ...ambarraNpcs].map(
-        ({ id }) => `npc-${id}`,
-      ),
+      ...[
+        ...auroraNpcs,
+        ...raizaltaNpcs,
+        ...guards,
+        ...cantigaNpcs,
+        ...ambarraNpcs,
+        mineDorna,
+        vesper,
+      ].map(({ id }) => `npc-${id}`),
     );
     const missing = names.filter((name) => !existsSync(`public/assets/characters/${name}.png`));
     expect(missing).toEqual([]);

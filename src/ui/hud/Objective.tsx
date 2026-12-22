@@ -3,6 +3,7 @@ import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
 import { LESSONS } from '@/content/dialogues/ivoTraining';
 import { CANTIGA } from '@/content/maps/cantiga';
+import { MINE } from '@/content/maps/mine';
 import { RAIZALTA } from '@/content/maps/raizalta';
 import { ROOT_GATES } from '@/content/maps/roots';
 import { guards } from '@/content/npcs/guards';
@@ -47,15 +48,28 @@ const AMBARRA_STEPS: Record<ProgressState['ambarra'], string> = {
   arrived: 'Fale com o Sultão Kadir, no palácio',
   heard: 'Leve a luz até a porta do templo, a oeste',
   prayed: 'Volte ao Sultão Kadir',
-  finished: NEXT_UPDATE.objective,
+  finished: 'Fale com o Sultão Kadir',
 };
 
+const MINE_STEPS: Record<ProgressState['mine'], string | null> = {
+  sealed: null,
+  open: 'Desça à mina, a leste da rua do bazar',
+  switched: 'Siga as batidas até o fundo da mina',
+  met: 'Desligue a Forja Viva, no fundo da mina',
+  defeated: 'Volte ao Sultão Kadir',
+  told: NEXT_UPDATE.objective,
+};
+
+function desertStep({ ambarra, mine }: ProgressState, area: string | null): string | null {
+  if (mine === 'open' && area === MINE.name)
+    return 'Pegue o carrinho e ache a alavanca dos trilhos';
+  return MINE_STEPS[mine] ?? AMBARRA_STEPS[ambarra];
+}
+
 /** Atrás da canção de ninar, da vila até a volta à rainha. */
-function songStep(
-  { song, verses, mother, ambarra }: ProgressState,
-  area: string | null,
-): string | null {
-  if (mother === 'farewell') return AMBARRA_STEPS[ambarra];
+function songStep(progress: ProgressState, area: string | null): string | null {
+  const { song, verses, mother } = progress;
+  if (mother === 'farewell') return desertStep(progress, area);
   if (song === 'told') return MOTHER_STEPS[mother];
   if (song === 'sung') return 'Leve a canção à Rainha Ysolde';
   if (area !== CANTIGA.name) return 'Desça pelo cipó até Cantiga, no leste de Raizalta';

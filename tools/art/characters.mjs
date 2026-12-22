@@ -6,6 +6,7 @@ import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
+import { vesper } from '../../src/content/npcs/mine.ts';
 import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
 import { races } from '../../src/content/races.ts';
 import { CLASS_ART, TRAVELER } from './characters/classes.mjs';
@@ -69,7 +70,14 @@ classes.forEach(({ id }, column) => {
 });
 weapons.save(`${OUT}/weapons.png`);
 
-for (const { id } of [...auroraNpcs, ...raizaltaNpcs, ...guards, ...cantigaNpcs, ...ambarraNpcs]) {
+for (const { id } of [
+  ...auroraNpcs,
+  ...raizaltaNpcs,
+  ...guards,
+  ...cantigaNpcs,
+  ...ambarraNpcs,
+  vesper,
+]) {
   const { body, outfit } = look(NPC_ART, id);
   saveSheet(`npc-${id}`, body, outfit);
 }

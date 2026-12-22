@@ -11,6 +11,8 @@ export const SAVE_AREAS = [
   'Heartwood',
   'Dunes',
   'Ambarra',
+  'Mine',
+  'Forge',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -29,6 +31,7 @@ export interface SaveData {
 
 const RAIZALTA_STEPS = ['unseen', 'arrived', 'heard', 'prayed', 'finished', 'descending', 'saved'];
 const AMBARRA_STEPS = ['unseen', 'crossing', 'arrived', 'heard', 'prayed', 'finished'];
+const MINE_STEPS = ['sealed', 'open', 'switched', 'met', 'defeated', 'told'];
 const ADDED_LATER = {
   raizalta: 'unseen',
   roots: [],
@@ -38,6 +41,7 @@ const ADDED_LATER = {
   mother: 'asleep',
   lesson: 0,
   ambarra: 'unseen',
+  mine: 'sealed',
   memories: [],
   guide: null,
 } as const;
@@ -76,6 +80,7 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.song, ['unseen', 'searching', 'sung', 'told']) &&
     isOneOf(progress?.mother, ['asleep', 'open', 'met', 'lulled', 'farewell']) &&
     isOneOf(progress?.ambarra, AMBARRA_STEPS) &&
+    isOneOf(progress?.mine, MINE_STEPS) &&
     isOneOf(progress?.puppeteer, ['unseen', 'met', 'defeated']) &&
     isCount(progress?.trainingHits) &&
     isCount(progress?.lesson) &&

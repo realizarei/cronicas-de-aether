@@ -247,6 +247,47 @@ export const songs = {
     },
     drums: { kick: 'x..x..x.', snare: '...x...x', hat: 'x.x.x.x.' },
   },
+  /** Grave e em compasso de martelo, com os mesmos acordes da cidade lá em cima. */
+  mine: {
+    bpm: 70,
+    bar: 8,
+    chords: ['D2 A2 D3', 'D2 A2 D#3', 'C2 G2 D#3', 'D2 A2 F#3'],
+    pad: 0.12,
+    bass: { pattern: 'r.r.....', gain: 0.3 },
+    arp: { pattern: '....2..1', voice: 'wood', octave: 1, gain: 0.08 },
+    melody: {
+      notes:
+        'D4 - - - - - F#4 - G4 - - - F#4 - - - D#4 - - - - - D4 - - - - - . . . . ' +
+        'A4 - - - - - G4 - F#4 - - - D#4 - - - D4 - - - - - - - . . . . . . . .',
+      voice: 'flute',
+      gain: 0.08,
+    },
+    drums: { kick: 'x.x.....', hat: '......x.' },
+  },
+  forge: {
+    bpm: 138,
+    bar: 8,
+    chords: [
+      'D3 F#3 A3',
+      'D3 F#3 A3',
+      'D#3 G3 A#3',
+      'D3 F#3 A3',
+      'G2 A#2 D3',
+      'D#3 G3 A#3',
+      'C3 D#3 G3',
+      'D3 F#3 A3',
+    ],
+    bass: { pattern: 'rrfrrrfr', gain: 0.26 },
+    arp: { pattern: '0.1.2.1.', voice: 'wood', octave: 1, gain: 0.1 },
+    melody: {
+      notes:
+        'D5 - D5 D#5 - D5 A4 - F#4 - A4 - D5 - - - D#5 - D#5 G5 - D#5 D5 - A4 - A#4 - A4 - - - ' +
+        'G4 - A#4 - D5 - G5 - F#5 - D#5 - A#4 - - - C5 - D#5 - D5 - C5 - A4 - F#4 - D4 - - -',
+      voice: 'pluck',
+      gain: 0.16,
+    },
+    drums: { kick: 'x..xx..x', snare: '..x...x.', hat: 'xxxxxxxx' },
+  },
   lullaby: {
     bpm: 88,
     bar: 6,
@@ -291,6 +332,8 @@ export const sceneSongs: Record<string, SongId> = {
   Heartwood: 'sanctuary',
   Dunes: 'dunes',
   Ambarra: 'ambarra',
+  Mine: 'mine',
+  Forge: 'mine',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */
@@ -298,6 +341,7 @@ export const bossSongs: Record<string, SongId> = {
   'Rei Gosma': 'king',
   'A Estrela do Espetáculo': 'theater',
   Titereiro: 'theater',
+  'Forja Viva': 'forge',
   'Árvore-mãe': 'mother',
   'Sono da árvore-mãe': 'lullaby',
 };

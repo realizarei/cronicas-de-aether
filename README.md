@@ -52,7 +52,14 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 | :------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
 | <img src="docs/imagens/cantiga.png" alt="Ilhas com casas em forma de flor num lago ao pôr do sol" width="400"> | <img src="docs/imagens/teatro.png" alt="Palco subterrâneo com plateia de marionetes" width="400"> |
 
-Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, e um deserto em que o vento decide por onde você anda.
+<div align="center">
+<img src="docs/imagens/mina.png" alt="Mina do Coração: trilhos suspensos sobre um abismo em brasa" width="80%">
+
+**Mina do Coração**
+
+</div>
+
+Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, e uma mina que bate como um coração.
 
 ## 🎮 Controles
 
@@ -90,7 +97,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌵 Atualização em breve
 
-A mina debaixo de **Âmbarra**. Alguma coisa lá embaixo está respirando.
+O **Oásis de Sal**, uma vila de barcos num lago que secou. E um convite para jantar, assinado só com a letra G.
 
 ---
 

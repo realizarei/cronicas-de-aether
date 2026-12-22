@@ -32,8 +32,8 @@ export const KYLURI = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Os anões estão abrindo a mina debaixo de Âmbarra, e o que dorme lá embaixo já se mexeu.',
-    'A próxima atualização desce até ele.',
+    'Alguém mandou um convite para jantar, assinado só com a letra G.',
+    'A próxima atualização atravessa o deserto até o Oásis de Sal, e põe a mesa.',
   ],
-  objective: 'Atualização em breve: a mina debaixo de Âmbarra',
+  objective: 'Atualização em breve: o Oásis de Sal',
 };
