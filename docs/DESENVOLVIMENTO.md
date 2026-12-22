@@ -129,3 +129,8 @@ Capital do primeiro reino.
 - A mesa fica em `src/content/maps/banquet.ts`, e os números da luta, em `src/content/gula.ts`. O desenho sai de `node tools/art/banquet.mjs`.
 - `Host` é Gula. `Dishes` cuida dos pratos, que quicam na borda e podem ser rebatidos. `Cutlery` cuida dos garfos e das rosquinhas.
 - A entrada é a porta que só aparece no espelho do Oásis, em `OasisScene.openDoor`.
+
+## Caravançará
+
+- O mapa fica em `src/content/maps/caravan.ts`, e o desenho sai de `node tools/art/caravan.mjs`. A areia é um azulejo que emenda nos quatro lados e corre debaixo do casco.
+- `Turtle` mexe as patas, o pescoço e a areia. `MelonRun` é o passeio das melancias, com a quantidade e a velocidade no topo do arquivo.

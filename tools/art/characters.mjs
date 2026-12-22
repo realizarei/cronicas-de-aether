@@ -5,6 +5,7 @@ import { classes } from '../../src/content/classes.ts';
 import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
+import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
 import { vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
@@ -80,6 +81,7 @@ for (const { id } of [
   vesper,
   barnabe,
   smallGula,
+  ...caravanNpcs,
   ...oasisNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);

@@ -33,6 +33,8 @@ export interface ProgressState {
   treasures: readonly string[];
   /** Gula: não visto, já enfrentado, vencido ou com o reencontro do Oásis já visto. */
   gula: 'unseen' | 'met' | 'defeated' | 'told';
+  /** Caravançará: não visitado, a bordo, com a tartaruga assustada ou parada diante de Azhar. */
+  caravan: 'unseen' | 'arrived' | 'asked' | 'finished';
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -57,6 +59,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   oasis: 'unseen',
   treasures: [],
   gula: 'unseen',
+  caravan: 'unseen',
   memories: [],
   guide: null,
 }));

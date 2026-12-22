@@ -27,6 +27,7 @@ const save: SaveData = {
     oasis: 'asked',
     treasures: ['sino'],
     gula: 'met',
+    caravan: 'arrived',
     memories: ['hunger'],
     guide: 'gato',
   },
@@ -54,6 +55,7 @@ describe('parseSave', () => {
       oasis: 'unseen',
       treasures: [],
       gula: 'unseen',
+      caravan: 'unseen',
       memories: [],
       guide: null,
     });

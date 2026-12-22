@@ -286,6 +286,32 @@ export const songs = {
     },
     drums: { kick: 'x.....', snare: '..x.x.', hat: 'x.x.x.' },
   },
+  /** No passo de quem não tem pressa nenhuma. */
+  caravan: {
+    bpm: 88,
+    bar: 8,
+    chords: [
+      'D3 F#3 A3',
+      'G2 B2 D3',
+      'A2 C#3 E3',
+      'D3 F#3 A3',
+      'B2 D3 F#3',
+      'G2 B2 D3',
+      'E3 G3 B3',
+      'A2 C#3 E3',
+    ],
+    pad: 0.07,
+    bass: { pattern: 'r...f...', gain: 0.26 },
+    arp: { pattern: '..1...2.', voice: 'wood', octave: 1, gain: 0.12 },
+    melody: {
+      notes:
+        'D5 - F#5 - A5 - F#5 - G5 - - F#5 E5 - D5 - E5 - C#5 - E5 - A4 - D5 - - - . . . . ' +
+        'F#5 - D5 - F#5 - A5 - B5 - - A5 G5 - F#5 - G5 - E5 - G5 - F#5 - E5 - - - . . . .',
+      voice: 'flute',
+      gain: 0.12,
+    },
+    drums: { kick: 'x...x...', hat: '..x...x.' },
+  },
   /** Cantiga de barco, em valsa, com saudade de água. */
   oasis: {
     bpm: 84,
@@ -400,6 +426,7 @@ export const sceneSongs: Record<string, SongId> = {
   Forge: 'mine',
   Oasis: 'oasis',
   Banquet: 'dinner',
+  Caravan: 'caravan',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */

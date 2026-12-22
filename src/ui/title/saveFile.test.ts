@@ -31,6 +31,7 @@ const save: SaveData = {
     oasis: 'unseen',
     treasures: [],
     gula: 'unseen',
+    caravan: 'unseen',
     memories: [],
     guide: null,
   },

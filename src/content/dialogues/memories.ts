@@ -71,6 +71,7 @@ export const awakenings: Partial<Record<MemoryId, Awakening>> = {
  * Lembranças pequenas, sem desmaio: uma frase do Viajante que atravessa a cabeça do herói e some.
  */
 export const glimpses = {
+  turtle: 'Devagar também chega, viu? Só não conta para ninguém que eu dormi no caminho.',
   bread: 'Não queimou. É casquinha crocante.',
   mirror: 'Volto com a chuva. Prometo. Eu sempre volto.',
   statue: 'Uma estátua? Minha? Olha só, fizeram o nariz torto!',

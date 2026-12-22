@@ -62,8 +62,15 @@ const MINE_STEPS: Record<ProgressState['mine'], string | null> = {
 };
 
 /** O Oásis de Sal, do barco até a festa. */
-function lakeStep({ oasis, treasures, gula }: ProgressState): string {
-  if (gula === 'told') return NEXT_UPDATE.objective;
+const CARAVAN_STEPS: Record<ProgressState['caravan'], string> = {
+  unseen: 'Suba na tartaruga, na margem do Oásis',
+  arrived: 'Fale com Jasmim, na frente do casco',
+  asked: 'Sente na almofada da frente e guie a Vó Casca',
+  finished: NEXT_UPDATE.objective,
+};
+
+function lakeStep({ oasis, treasures, gula, caravan }: ProgressState): string {
+  if (gula === 'told') return CARAVAN_STEPS[caravan];
   if (gula === 'defeated') return 'Volte ao Oásis e veja o Seu Tonho';
   if (gula === 'met') return 'Termine o jantar com Gula';
   if (oasis === 'unseen') return 'Embarque no barco de areia, perto do portão';

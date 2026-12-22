@@ -65,6 +65,10 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Banquete de Gula**
 
+<img src="docs/imagens/caravancara.png" alt="Caravançará: tendas coloridas e uma árvore florida em cima do casco de uma tartaruga gigante" width="80%">
+
+**Caravançará**
+
 </div>
 
 Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, uma mina que bate como um coração, e uma vila de barcos num lago que virou espelho.
@@ -105,7 +109,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌵 Atualização em breve
 
-Uma vila nas costas de uma tartaruga. E **Azhar**, o gigante que carrega Âmbarra nas costas.
+**Azhar**, o gigante que carrega Âmbarra nas costas, abriu os olhos. E vai se levantar.
 
 ---
 

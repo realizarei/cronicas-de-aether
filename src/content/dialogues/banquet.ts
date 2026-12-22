@@ -63,6 +63,7 @@ export const reunionLines = {
   salina: [
     'Um chefão descascando batata no meu convés. Eu já vi de tudo, {nome}. Agora, sim, eu vi de tudo.',
     'O chão anda tremendo de noite, lá para os lados da cidade. Não é medo. Parece alguém acordando.',
+    'O Caravançará encostou na margem hoje cedo. É uma vila que anda, ali embaixo, perto do barco. Se alguém sabe de onde vem o tremor, são eles.',
   ],
 };
 

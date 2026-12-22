@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { banquetLabels, reunionLines } from '@/content/dialogues/banquet';
+import { caravanLabels } from '@/content/dialogues/caravan';
 import {
   barnabeTalks,
   festivalLines,
@@ -21,6 +22,7 @@ import {
 } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { banquetArt } from '../banquet/art';
+import { caravanArt } from '../caravan/art';
 import { floatText, playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
@@ -30,7 +32,6 @@ import { Villager } from '../entities/Villager';
 import { oasisArt, SALT_COLORS, WATER_COLORS } from '../oasis/art';
 import { Dusk } from '../oasis/Dusk';
 import { Reflections } from '../oasis/Reflections';
-import { openPanel } from '../systems/openPanel';
 import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { resolveOasisCollision } from './oasisLayout';
 
@@ -61,11 +62,14 @@ export class OasisScene extends AdventureScene {
     ];
     for (const kind of new Set(kinds)) this.load.image(oasisArt(kind), `assets/oasis/${kind}.png`);
     this.load.image(banquetArt('door'), 'assets/banquet/door.png');
+    for (const kind of ['leg', 'ladder'])
+      this.load.image(caravanArt(kind), `assets/caravan/${kind}.png`);
     for (const npc of [...oasisNpcs, smallGula]) Villager.preload(this, npc);
   }
 
   protected spawnPoint(arrival: Arrival): Point {
     const { x, y } = OASIS.door;
+    if (arrival === 'slid') return { x: OASIS.climb.x - 6, y: OASIS.climb.y + 5 };
     return arrival === 'returned' ? { x, y: y - 26 } : OASIS.spawn;
   }
 
@@ -129,6 +133,7 @@ export class OasisScene extends AdventureScene {
       if (isFound(treasure.id)) this.showHome(treasure);
       else this.interactions.push(this.hide(treasure));
     if (isOver() && !isGulaBeaten()) this.openDoor();
+    if (isGulaBeaten()) this.dockTurtle();
     this.createAir();
   }
 
@@ -385,6 +390,24 @@ export class OasisScene extends AdventureScene {
     });
   }
 
+  /** Uma pata do tamanho de uma casa, com uma escada pendurada. */
+  private dockTurtle(): void {
+    const { x, y } = OASIS.climb;
+    this.add
+      .image(x + 78, y + 84, caravanArt('leg'))
+      .setOrigin(0.5, 1)
+      .setFlipX(true)
+      .setDepth(y - 8);
+    this.add.image(x, y, caravanArt('ladder')).setOrigin(0.5, 1).setDepth(y);
+    this.interactions.push({
+      x: x - 4,
+      y: y - 14,
+      label: caravanLabels.climb,
+      isActive: () => progressStore.getState().gula === 'told',
+      run: async () => this.leaveTo('Caravan'),
+    });
+  }
+
   /** Tonho encontra a mulher de novo. */
   private async reunite(): Promise<void> {
     const tonho = this.villagerOf('tonho');
@@ -423,7 +446,7 @@ export class OasisScene extends AdventureScene {
     this.focus = undefined;
     progressStore.setState({ gula: 'told' });
     sessionStore.setState({ phase: 'playing' });
-    await openPanel('ending');
+    showNotice('Uma vila que anda', 'Suba na tartaruga, na margem perto do barco de areia.');
   }
 
   /** Todos se juntam diante do barco, menos Tonho, que foi jantar. */

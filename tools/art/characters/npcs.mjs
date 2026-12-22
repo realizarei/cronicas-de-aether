@@ -502,6 +502,57 @@ export const NPC_ART = {
       hatRamp: ['#ffffff', '#fff3e4', '#ffd9d2', '#f3a9b6'],
     },
   },
+  // Caravançará.
+  jasmim: {
+    body: {
+      skin: ['#d9a077', '#b0744f', '#83503f', '#5b3936'],
+      hair: ['#6b4a5c', '#48324c', '#30233c', '#20182c'],
+      style: 'long',
+      eye: '#4f9c56',
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#dcf59a', '#8fcf62', '#4f9c56', '#2f6f52'],
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: ['#ffc9dc', '#f58fb4', '#c75f92', '#8a4078'],
+    },
+  },
+  omar: {
+    body: {
+      skin: ['#c98f68', '#a06a4e', '#754a40', '#513436'],
+      hair: WHITE_HAIR,
+      style: 'short',
+      eye: '#e4e1f2',
+      drop: 1,
+    },
+    outfit: {
+      weapon: 'cajado',
+      cloth: ['#ffb59a', '#f2695f', '#bf3f58', '#842d52'],
+      trim: GOLD,
+      robe: true,
+      hat: 'hood',
+      hatRamp: ['#fffaf0', '#f7e3d6', '#dcbdc4', '#ab8dab'],
+    },
+  },
+  pingo: {
+    body: {
+      skin: ['#ffe0b0', '#f0b878', '#c98552', '#965a42'],
+      hair: ['#ffd9a0', '#e08a4e', '#a8583c', '#743a34'],
+      style: 'wild',
+      eye: '#2fb0b3',
+      ears: 'wolf',
+      tail: 'fur',
+      drop: 4,
+    },
+    outfit: {
+      cloth: ['#d2fff2', '#6fe3d3', '#2fb0b3', '#247b91'],
+      trim: GOLD,
+      legs: LEATHER,
+      pack: true,
+    },
+  },
   // Rival: a mesma luz do herói, com roupa de quem já andou demais.
   vesper: {
     body: {

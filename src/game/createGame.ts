@@ -5,6 +5,7 @@ import { AmbarraScene } from './scenes/AmbarraScene';
 import { BanquetScene } from './scenes/BanquetScene';
 import { BootScene } from './scenes/BootScene';
 import { CantigaScene } from './scenes/CantigaScene';
+import { CaravanScene } from './scenes/CaravanScene';
 import { DunesScene } from './scenes/DunesScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
@@ -58,6 +59,7 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       ForgeScene,
       OasisScene,
       BanquetScene,
+      CaravanScene,
     ],
   });
 
