@@ -96,3 +96,10 @@ Capital do primeiro reino.
 ## Autor e apoio
 
 `src/content/credits.ts` guarda o nome do autor, as formas de doar, o convite da Kyluri e o aviso da próxima atualização.
+
+## Âmbarra
+
+- `src/content/maps/dunes.ts` e `ambarra.ts`: rochas, pilares, cidade, panos e espelhos. O desenho sai de `tools/art/ambarra.mjs`.
+- `src/core/movement/wind.ts`: ciclo do vento e o abrigo atrás dos pilares. `src/game/ambarra/Storm.ts` mostra a tempestade.
+- `src/core/puzzle/beam.ts`: caminho da luz pelos espelhos.
+- `src/content/desertEnemies.ts` e `src/game/ambarra/`: Escorpião e Rodamoinho. A base deles e a das raízes é `src/game/entities/Foe.ts`.
