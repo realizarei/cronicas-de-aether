@@ -98,6 +98,10 @@ A mina debaixo de **Âmbarra**. Alguma coisa lá embaixo está respirando.
 
 **Gostou?** Deixe uma ⭐ no repositório. Ajuda muito!
 
+O jogo é de graça. Se quiser dar uma força para ele crescer, dá para doar qualquer valor:
+
+[![Doar pelo Pix](https://img.shields.io/badge/DOAR%20PELO%20PIX-36b3ae?style=for-the-badge&logo=pix&logoColor=white&labelColor=241b45)](https://livepix.gg/frimu)
+
 Feito por **Frosty**, por diversão · Discord: `realizar`
 
 Conheça também o outro projeto de Frosty: **[Kyluri](https://kyluri.com)**

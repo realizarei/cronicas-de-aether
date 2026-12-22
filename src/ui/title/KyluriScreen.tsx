@@ -1,4 +1,4 @@
-import { KYLURI } from '@/content/credits';
+import { GAME, KYLURI } from '@/content/credits';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
 import './kyluriScreen.css';
@@ -24,6 +24,13 @@ export function KyluriScreen({ onClose }: { onClose: () => void }) {
         <PixelButton onClick={() => window.open(KYLURI.page, '_blank', 'noopener')}>
           Visitar {KYLURI.site}
         </PixelButton>
+        {GAME.donations.map(({ label, url }) =>
+          url ? (
+            <PixelButton key={label} onClick={() => window.open(url, '_blank', 'noopener')}>
+              {label}
+            </PixelButton>
+          ) : null,
+        )}
       </ButtonMenu>
     </section>
   );
