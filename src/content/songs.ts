@@ -247,6 +247,45 @@ export const songs = {
     },
     drums: { kick: 'x..x..x.', snare: '...x...x', hat: 'x.x.x.x.' },
   },
+  /** Música de salão, bonita demais para ser sincera. */
+  dinner: {
+    bpm: 96,
+    bar: 6,
+    chords: ['D3 F#3 A3', 'A2 C#3 E3', 'B2 D3 F#3', 'G2 B2 D3'],
+    pad: 0.09,
+    bass: { pattern: 'r.....', gain: 0.2 },
+    arp: { pattern: '..1.2.', voice: 'pluck', octave: 1, gain: 0.1 },
+    melody: {
+      notes: 'A5 - F#5 - D5 - C#5 - E5 - A4 - D5 - F#5 - B4 - G4 - B4 - D5 -',
+      voice: 'bell',
+      gain: 0.09,
+    },
+  },
+  /** A mesma valsa, com fome. */
+  banquet: {
+    bpm: 176,
+    bar: 6,
+    chords: [
+      'D3 F#3 A3',
+      'D3 F#3 A3',
+      'D#3 G3 A#3',
+      'D3 F#3 A3',
+      'G3 A#3 D4',
+      'D#3 G3 A#3',
+      'A2 C#3 E3',
+      'D3 F#3 A3',
+    ],
+    bass: { pattern: 'r.f.f.', gain: 0.28 },
+    arp: { pattern: '0.1.2.', voice: 'pluck', octave: 1, gain: 0.1 },
+    melody: {
+      notes:
+        'A5 - F#5 - D5 - A4 - D5 - F#5 - A#5 - G5 - D#5 - D5 - - - - - ' +
+        'D5 - G5 - A#5 - A5 - G5 - D#5 - E5 - C#5 - A4 - D5 - - - . .',
+      voice: 'pluck',
+      gain: 0.17,
+    },
+    drums: { kick: 'x.....', snare: '..x.x.', hat: 'x.x.x.' },
+  },
   /** Cantiga de barco, em valsa, com saudade de água. */
   oasis: {
     bpm: 84,
@@ -360,6 +399,7 @@ export const sceneSongs: Record<string, SongId> = {
   Mine: 'mine',
   Forge: 'mine',
   Oasis: 'oasis',
+  Banquet: 'dinner',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */
@@ -368,6 +408,7 @@ export const bossSongs: Record<string, SongId> = {
   'A Estrela do Espetáculo': 'theater',
   Titereiro: 'theater',
   'Forja Viva': 'forge',
+  Gula: 'banquet',
   'Árvore-mãe': 'mother',
   'Sono da árvore-mãe': 'lullaby',
 };

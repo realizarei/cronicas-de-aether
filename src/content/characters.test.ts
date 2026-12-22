@@ -6,7 +6,7 @@ import { auroraNpcs } from './npcs/aurora';
 import { cantigaNpcs } from './npcs/cantiga';
 import { guards } from './npcs/guards';
 import { mineDorna, vesper } from './npcs/mine';
-import { barnabe, oasisNpcs } from './npcs/oasis';
+import { barnabe, oasisNpcs, smallGula } from './npcs/oasis';
 import { raizaltaNpcs } from './npcs/raizalta';
 import { races } from './races';
 
@@ -23,6 +23,7 @@ describe('visual dos personagens', () => {
         mineDorna,
         vesper,
         barnabe,
+        smallGula,
         ...oasisNpcs,
       ].map(({ id }) => `npc-${id}`),
     );

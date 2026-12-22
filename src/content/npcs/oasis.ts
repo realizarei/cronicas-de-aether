@@ -4,11 +4,29 @@ import type { Npc } from './types';
 /** Moradores do Oásis. Depois da festa, alguns falam de outro jeito. */
 export interface LakeFolk extends Npc {
   later?: readonly (readonly string[])[];
+  /** Depois que as lembranças voltaram. */
+  healed?: { x: number; y: number; talks: readonly (readonly string[])[] };
   /** Onde fica durante a festa. */
   party: Point;
 }
 
 export const barnabe: Npc = { id: 'barnabe', name: 'Barnabé', x: 392, y: 1018, talks: [] };
+
+/** O cozinheiro, já do tamanho de gente. */
+export const smallGula: LakeFolk = {
+  id: 'gula',
+  name: 'Gula',
+  x: 676,
+  y: 330,
+  party: { x: 676, y: 330 },
+  talks: [
+    ['Hoje tem sopa de pedra com UMA cenoura. A cenoura é nova. Eu estou muito nervoso.'],
+    [
+      'O patrão tinha mais três na mesa dele, {nome}. A de mil rostos. O das vitrines. E o educado, que é o pior.',
+      'Eu era o mais bonzinho. Pense nisso.',
+    ],
+  ],
+};
 
 export const oasisNpcs: readonly LakeFolk[] = [
   // As falas da capitã acompanham a história, em dialogues/oasis.ts.
@@ -50,6 +68,16 @@ export const oasisNpcs: readonly LakeFolk[] = [
       ['Boa noite. Bonita aquela senhora ali, não é? Fico com vontade de sentar perto dela.'],
       ['Ela me trouxe uma sopa. Não estava boa como a do jantar. Mas eu chorei. Estranho, né?'],
     ],
+    healed: {
+      x: 566,
+      y: 372,
+      talks: [
+        [
+          'Shhh. Olha os peixes. Um dedinho de água, e já veio um. Desse tamanhinho. A Ondina deu nome.',
+        ],
+        ['Quarenta e dois anos e um dia, {nome}. Eu contei o dia que eu esqueci. Vou compensar.'],
+      ],
+    },
   },
   {
     id: 'ondina',
@@ -71,5 +99,13 @@ export const oasisNpcs: readonly LakeFolk[] = [
       ],
       ['Guardei todas as pedrinhas. Vou mostrar uma por dia, até ele lembrar.'],
     ],
+    healed: {
+      x: 604,
+      y: 366,
+      talks: [
+        ['Ele me trouxe outra pedrinha hoje. Eu disse que era o peixe mais lindo do mundo. E é.'],
+        ['O cozinheiro? Deixa ele. Todo mundo que tem fome merece uma cadeira.'],
+      ],
+    },
   },
 ];

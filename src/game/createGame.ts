@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { AmbarraScene } from './scenes/AmbarraScene';
+import { BanquetScene } from './scenes/BanquetScene';
 import { BootScene } from './scenes/BootScene';
 import { CantigaScene } from './scenes/CantigaScene';
 import { DunesScene } from './scenes/DunesScene';
@@ -56,6 +57,7 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       MineScene,
       ForgeScene,
       OasisScene,
+      BanquetScene,
     ],
   });
 

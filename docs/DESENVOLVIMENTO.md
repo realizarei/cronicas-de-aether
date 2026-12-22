@@ -123,3 +123,9 @@ Capital do primeiro reino.
 - O mapa e as peças perdidas ficam em `src/content/maps/oasis.ts`. Depois de mexer, rode `node tools/art/oasis.mjs`, que também pinta o reflexo dos barcos no chão.
 - `Reflections` reflete quem anda sobre o sal molhado, e `Dusk` cuida da noite e do dedo de água.
 - A festa e as peças ficam em `OasisScene`, com as falas em `dialogues/oasis.ts`.
+
+## Banquete de Gula
+
+- A mesa fica em `src/content/maps/banquet.ts`, e os números da luta, em `src/content/gula.ts`. O desenho sai de `node tools/art/banquet.mjs`.
+- `Host` é Gula. `Dishes` cuida dos pratos, que quicam na borda e podem ser rebatidos. `Cutlery` cuida dos garfos e das rosquinhas.
+- A entrada é a porta que só aparece no espelho do Oásis, em `OasisScene.openDoor`.

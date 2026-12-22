@@ -62,10 +62,13 @@ const MINE_STEPS: Record<ProgressState['mine'], string | null> = {
 };
 
 /** O Oásis de Sal, do barco até a festa. */
-function lakeStep({ oasis, treasures }: ProgressState): string {
+function lakeStep({ oasis, treasures, gula }: ProgressState): string {
+  if (gula === 'told') return NEXT_UPDATE.objective;
+  if (gula === 'defeated') return 'Volte ao Oásis e veja o Seu Tonho';
+  if (gula === 'met') return 'Termine o jantar com Gula';
   if (oasis === 'unseen') return 'Embarque no barco de areia, perto do portão';
   if (oasis === 'arrived') return 'Fale com a capitã Salina, no barco grande';
-  if (oasis === 'finished') return NEXT_UPDATE.objective;
+  if (oasis === 'finished') return 'Entre na porta que só existe no reflexo';
   if (treasures.length < TREASURES.length)
     return `Ache os reflexos sem dono no espelho: ${treasures.length}/${TREASURES.length}`;
   return 'Volte à capitã Salina';

@@ -486,6 +486,22 @@ export const NPC_ART = {
       hatRamp: ['#ff8a63', '#e24f4c', '#a93350', '#6f264c'],
     },
   },
+  gula: {
+    body: {
+      skin: ['#ffe6d2', '#ffc6a8', '#ec9a86', '#c06d76'],
+      hair: ['#8a5a78', '#643c60', '#452848', '#2e1b36'],
+      style: 'short',
+      eye: '#452848',
+      bulk: 1.24,
+    },
+    outfit: {
+      cloth: ['#ffffff', '#fff3e4', '#ffd9d2', '#f3a9b6'],
+      trim: ['#ff9bab', '#d84a6c', '#a42a56', '#741e48'],
+      robe: true,
+      hat: 'mitre',
+      hatRamp: ['#ffffff', '#fff3e4', '#ffd9d2', '#f3a9b6'],
+    },
+  },
   // Rival: a mesma luz do herói, com roupa de quem já andou demais.
   vesper: {
     body: {

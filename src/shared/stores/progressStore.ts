@@ -31,6 +31,8 @@ export interface ProgressState {
   oasis: 'unseen' | 'arrived' | 'asked' | 'finished';
   /** Peças da festa já tiradas do espelho, pelo id. */
   treasures: readonly string[];
+  /** Gula: não visto, já enfrentado, vencido ou com o reencontro do Oásis já visto. */
+  gula: 'unseen' | 'met' | 'defeated' | 'told';
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -54,6 +56,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   mine: 'sealed',
   oasis: 'unseen',
   treasures: [],
+  gula: 'unseen',
   memories: [],
   guide: null,
 }));
@@ -79,6 +82,8 @@ export function findTreasure(id: string): void {
 
 export const hasAllTreasures = () =>
   TREASURES.every(({ id }) => progressStore.getState().treasures.includes(id));
+
+export const isGulaBeaten = () => ['defeated', 'told'].includes(progressStore.getState().gula);
 
 export const isBlessedByAmeth = () =>
   ['prayed', 'finished'].includes(progressStore.getState().ambarra);

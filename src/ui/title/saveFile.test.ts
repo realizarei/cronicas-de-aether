@@ -30,6 +30,7 @@ const save: SaveData = {
     mine: 'sealed',
     oasis: 'unseen',
     treasures: [],
+    gula: 'unseen',
     memories: [],
     guide: null,
   },

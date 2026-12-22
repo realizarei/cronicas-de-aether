@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { banquetLabels, reunionLines } from '@/content/dialogues/banquet';
 import {
   barnabeTalks,
   festivalLines,
@@ -8,12 +9,18 @@ import {
   treasureLines,
 } from '@/content/dialogues/oasis';
 import { OASIS, OASIS_PROPS, TREASURES, type Treasure } from '@/content/maps/oasis';
-import { type LakeFolk, oasisNpcs } from '@/content/npcs/oasis';
+import { type LakeFolk, oasisNpcs, smallGula } from '@/content/npcs/oasis';
 import type { Point } from '@/core/movement/ellipse';
 import { playBell, playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { findTreasure, hasAllTreasures, progressStore } from '@/shared/stores/progressStore';
+import {
+  findTreasure,
+  hasAllTreasures,
+  isGulaBeaten,
+  progressStore,
+} from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { banquetArt } from '../banquet/art';
 import { floatText, playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
@@ -53,11 +60,13 @@ export class OasisScene extends AdventureScene {
       ...TREASURES.map(({ id }) => id),
     ];
     for (const kind of new Set(kinds)) this.load.image(oasisArt(kind), `assets/oasis/${kind}.png`);
-    for (const npc of oasisNpcs) Villager.preload(this, npc);
+    this.load.image(banquetArt('door'), 'assets/banquet/door.png');
+    for (const npc of [...oasisNpcs, smallGula]) Villager.preload(this, npc);
   }
 
-  protected spawnPoint(_arrival: Arrival): Point {
-    return OASIS.spawn;
+  protected spawnPoint(arrival: Arrival): Point {
+    const { x, y } = OASIS.door;
+    return arrival === 'returned' ? { x, y: y - 26 } : OASIS.spawn;
   }
 
   protected resolveCollision(point: Point): Point {
@@ -85,9 +94,19 @@ export class OasisScene extends AdventureScene {
       this.dusk.fall(0);
       this.dusk.flood(0);
     }
-    this.people = oasisNpcs.map((npc) =>
-      isOver() ? { ...npc, ...npc.party, talks: npc.later ?? npc.talks } : npc,
-    );
+    this.people = isGulaBeaten()
+      ? [
+          ...oasisNpcs.map((npc) => ({
+            ...npc,
+            ...npc.party,
+            talks: npc.later ?? npc.talks,
+            ...npc.healed,
+          })),
+          smallGula,
+        ]
+      : oasisNpcs.map((npc) =>
+          isOver() ? { ...npc, ...npc.party, talks: npc.later ?? npc.talks } : npc,
+        );
     this.interactions = [
       ...this.people.map((npc) =>
         this.addVillager(npc, npc.id === 'salina' ? () => this.talkToSalina() : undefined),
@@ -109,11 +128,13 @@ export class OasisScene extends AdventureScene {
     for (const treasure of TREASURES)
       if (isFound(treasure.id)) this.showHome(treasure);
       else this.interactions.push(this.hide(treasure));
+    if (isOver() && !isGulaBeaten()) this.openDoor();
     this.createAir();
   }
 
   protected tick(deltaMs: number): void {
     this.reflections.update(deltaMs);
+    if (progressStore.getState().gula === 'defeated') void this.reunite();
   }
 
   protected override settle(deltaMs: number): void {
@@ -260,6 +281,7 @@ export class OasisScene extends AdventureScene {
 
   private async talkToSalina(): Promise<void> {
     const { oasis } = progressStore.getState();
+    if (isGulaBeaten()) return this.talk('Capitã Salina', reunionLines.salina);
     if (oasis === 'finished') return this.talk('Capitã Salina', salinaTalks.finished);
     if (oasis === 'asked') {
       if (!hasAllTreasures()) return this.talk('Capitã Salina', salinaTalks.asked);
@@ -325,8 +347,82 @@ export class OasisScene extends AdventureScene {
     progressStore.setState({ oasis: 'finished' });
     sessionStore.setState({ phase: 'playing' });
     this.reward(FESTIVAL_XP);
-    showNotice('Um dedo de água', 'O lago lembrou o caminho de casa.');
-    await this.wait(4200);
+    showNotice('Um dedo de água', 'E, no meio do espelho, o reflexo de uma porta.');
+    this.openDoor();
+  }
+
+  /** A porta do banquete se abre de cabeça para baixo, só no espelho. */
+  private openDoor(): void {
+    const { x, y } = OASIS.door;
+    const door = this.add
+      .image(x, y, banquetArt('door'))
+      .setOrigin(0.5, 0)
+      .setFlipY(true)
+      .setDepth(0.9)
+      .setAlpha(0);
+    const glow = addGlow(this, x, y + 54, {
+      radius: 90,
+      alpha: 0,
+      depth: this.front - 1,
+      color: 0xffd9a0,
+    });
+    this.tweens.add({ targets: door, alpha: 0.85, duration: 1400 });
+    this.tweens.add({ targets: glow, alpha: 0.55, duration: 1400, yoyo: true, repeat: -1 });
+    this.time.addEvent({
+      delay: 1900,
+      loop: true,
+      callback: () => this.ripple({ x, y: y + 40 }, 60),
+    });
+    this.interactions.push({
+      x,
+      y: y + 8,
+      label: banquetLabels.enter,
+      run: async () => {
+        playSound('splash');
+        for (const reach of [30, 60, 90]) this.ripple({ x, y }, reach);
+        this.leaveTo('Banquet');
+      },
+    });
+  }
+
+  /** Tonho encontra a mulher de novo. */
+  private async reunite(): Promise<void> {
+    const tonho = this.villagerOf('tonho');
+    const ondina = this.villagerOf('ondina');
+    if (!tonho || !ondina) return;
+    sessionStore.setState({ phase: 'cutscene' });
+    const seat = { x: tonho.x, y: tonho.y };
+    tonho.settleAt({ x: 610, y: 470 });
+    ondina.face('up');
+    this.hero.face('right');
+    this.focus = { x: 580, y: 400 };
+    await this.wait(900);
+    tonho.face('up');
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: tonho,
+        ...seat,
+        duration: 1700,
+        onUpdate: () => tonho.settleShadow(),
+        onComplete: () => resolve(),
+      });
+    });
+    tonho.lookAt(ondina);
+    ondina.lookAt(tonho);
+    await this.wait(500);
+    await this.say('Seu Tonho', reunionLines.tonho);
+    await this.wait(1000);
+    await this.say('Dona Ondina', reunionLines.ondina);
+    addPulse(this, seat.x + 18, seat.y - 18, { radius: 80, depth: this.front, color: GOLD });
+    this.hop('mare');
+    await this.wait(1200);
+    this.focus = { x: smallGula.x - 30, y: smallGula.y + 16 };
+    await this.wait(900);
+    await this.say('Gula', reunionLines.gula);
+    await this.say('Capitã Salina', reunionLines.salina);
+    this.focus = undefined;
+    progressStore.setState({ gula: 'told' });
+    sessionStore.setState({ phase: 'playing' });
     await openPanel('ending');
   }
 

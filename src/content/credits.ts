@@ -32,8 +32,8 @@ export const KYLURI = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Alguém serve um jantar no meio do deserto, e quem come esquece de quem gosta.',
-    'A próxima atualização senta à mesa: o Banquete de Gula.',
+    'O chão treme de noite, para os lados de Âmbarra. Alguém está acordando debaixo da cidade.',
+    'A próxima atualização leva a uma vila nas costas de uma tartaruga e, depois dela, a Azhar.',
   ],
-  objective: 'Atualização em breve: o Banquete de Gula',
+  objective: 'Atualização em breve: Azhar, o gigante de areia',
 };

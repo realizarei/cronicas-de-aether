@@ -11,6 +11,8 @@ export const OASIS = {
   shore: { x: 500, y: 450, rx: 432, ry: 306 } as Ellipse,
   /** Onde o sal está molhado o bastante para refletir. */
   mirror: { x: 500, y: 452, rx: 344, ry: 226 } as Ellipse,
+  /** Porta do banquete, que só aparece no reflexo. */
+  door: { x: 500, y: 500 } as Point,
   ship: { x: 500, y: 256 } as Point,
   /** Barco de areia que volta para Âmbarra. */
   sandBoat: { x: 560, y: 748 } as Point,

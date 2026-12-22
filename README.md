@@ -61,6 +61,10 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Oásis de Sal**
 
+<img src="docs/imagens/banquete.png" alt="Gula, um cozinheiro enorme de bigode, debruçado sobre uma mesa sem fim cheia de bolos e assados" width="80%">
+
+**Banquete de Gula**
+
 </div>
 
 Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, uma mina que bate como um coração, e uma vila de barcos num lago que virou espelho.
@@ -101,7 +105,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌵 Atualização em breve
 
-O **Banquete de Gula**. Quem senta à mesa esquece de quem gosta.
+Uma vila nas costas de uma tartaruga. E **Azhar**, o gigante que carrega Âmbarra nas costas.
 
 ---
 
