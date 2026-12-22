@@ -102,6 +102,8 @@ O jogo é de graça. Se quiser dar uma força para ele crescer, dá para doar qu
 
 [![Doar pelo Pix](https://img.shields.io/badge/DOAR%20PELO%20PIX-36b3ae?style=for-the-badge&logo=pix&logoColor=white&labelColor=241b45)](https://livepix.gg/frimu)
 
+Entre no **[servidor do Discord](https://discord.gg/xWcuCmRXyC)** para dar ideias e avisar de bugs.
+
 Feito por **Frosty**, por diversão · Discord: `realizar`
 
 Conheça também o outro projeto de Frosty: **[Kyluri](https://kyluri.com)**

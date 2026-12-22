@@ -12,7 +12,7 @@ export const GAME = {
   /** Usuário no Discord, para falar com o autor. */
   discord: 'realizar',
   /** Convite do servidor. Enquanto estiver vazio, o botão do Discord não aparece. */
-  discordInvite: '',
+  discordInvite: 'https://discord.gg/xWcuCmRXyC',
   about: 'Crônicas de Aether é feito por Frosty, por diversão.',
   donations: [
     { label: 'Apoiar o jogo (Pix)', url: 'https://livepix.gg/frimu' },
