@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { guideName, guides } from '@/content/guides';
+import { GULA } from '@/content/gula';
 import { defaultLook } from '@/content/looks';
 import { scarredVesper } from '@/content/npcs/mine';
 import { portraitSheets } from '@/content/portraits';
@@ -12,7 +13,7 @@ import { Figure } from '../look/Figure';
 import './portrait.css';
 
 /** Rosto de quem fala, ou nada para vozes, narração e coisas. */
-export function Portrait({ speaker }: { speaker: string }) {
+export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?: boolean }) {
   const { name, race, job, look } = useStore(playerStore);
   const isHero = speaker !== '' && speaker === name;
   const who = useMemo(
@@ -21,6 +22,7 @@ export function Portrait({ speaker }: { speaker: string }) {
   );
   const guide = guides.findIndex((kind) => guideName(kind) === speaker);
   const isMarked = useStore(progressStore, ({ mine }) => mine === 'defeated' || mine === 'told');
+  const isHungry = useStore(progressStore, ({ gula }) => gula === 'unseen' || gula === 'met');
   const sheet =
     speaker === scarredVesper.name && isMarked
       ? `npc-${scarredVesper.id}`
@@ -46,11 +48,21 @@ export function Portrait({ speaker }: { speaker: string }) {
         />
       </span>
     );
+  if (speaker === GULA.name && isHungry)
+    return (
+      <span className="portrait">
+        <span
+          className="portrait-face"
+          style={{ backgroundImage: `url(${base}assets/banquet/gula-face.png)` }}
+        />
+      </span>
+    );
   if (!sheet) return null;
   return (
     <span className="portrait">
       <span
         className="portrait-sheet"
+        data-stranger={isStranger || undefined}
         style={{ backgroundImage: `url(${base}assets/characters/${sheet}.png)` }}
       />
     </span>

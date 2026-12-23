@@ -127,7 +127,8 @@ Capital do primeiro reino.
 ## Banquete de Gula
 
 - A mesa fica em `src/content/maps/banquet.ts`, e os números da luta, em `src/content/gula.ts`. O desenho sai de `node tools/art/banquet.mjs`.
-- `Host` é Gula. `Dishes` cuida dos pratos, que quicam na borda e podem ser rebatidos. `Cutlery` cuida dos garfos e das rosquinhas.
+- `Host` é Gula. `Dishes` cuida dos pratos, que quicam na borda e podem ser rebatidos. `Cutlery` cuida do garfo que varre e das rosquinhas. `Diners` são os convidados, que ele engole. `Tilt` é a mesa inclinada, e `Offer`, as três ofertas do fim.
+- Os doces apagam nomes: a lista e as falas ficam em `SWEET_NAMES`, em `dialogues/banquet.ts`, e o save guarda em `forgotten` e `hurtByForgetting`.
 - A entrada é a porta que só aparece no espelho do Oásis, em `OasisScene.openDoor`.
 
 ## Caravançará

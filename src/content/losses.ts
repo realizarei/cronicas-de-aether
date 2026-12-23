@@ -19,8 +19,13 @@ export const hasLost = (id: LossId, cravings: number): boolean =>
 const FORGOTTEN = 'Tico';
 
 /** Nome de alguém como o jogador ainda o conhece. */
-export const nameAs = (name: string, cravings: number): string =>
-  name === FORGOTTEN && hasLost('nome', cravings) ? '???' : name;
+export const nameAs = (
+  name: string,
+  cravings: number,
+  /** Nomes que os doces de Gula levaram. */
+  eaten: readonly string[] = [],
+): string =>
+  eaten.includes(name) || (name === FORGOTTEN && hasLost('nome', cravings)) ? '???' : name;
 
 export const CRAVING = {
   /** Só aparece com a vida no fim. */

@@ -61,31 +61,6 @@ export const songs = {
       gain: 0.09,
     },
   },
-  /** A mesma valsa, com fome. */
-  banquet: {
-    bpm: 176,
-    bar: 6,
-    chords: [
-      'D3 F#3 A3',
-      'D3 F#3 A3',
-      'D#3 G3 A#3',
-      'D3 F#3 A3',
-      'G3 A#3 D4',
-      'D#3 G3 A#3',
-      'A2 C#3 E3',
-      'D3 F#3 A3',
-    ],
-    bass: { pattern: 'r.f.f.', gain: 0.28 },
-    arp: { pattern: '0.1.2.', voice: 'pluck', octave: 1, gain: 0.1 },
-    melody: {
-      notes:
-        'A5 - F#5 - D5 - A4 - D5 - F#5 - A#5 - G5 - D#5 - D5 - - - - - ' +
-        'D5 - G5 - A#5 - A5 - G5 - D#5 - E5 - C#5 - A4 - D5 - - - . .',
-      voice: 'pluck',
-      gain: 0.17,
-    },
-    drums: { kick: 'x.....', snare: '..x.x.', hat: 'x.x.x.' },
-  },
   /** Vai e volta, como a água. */
   reef: {
     bpm: 100,
@@ -295,7 +270,8 @@ export type SongId =
   | keyof typeof songs
   | keyof typeof chapterOne
   | keyof typeof chapterTwo
-  | keyof typeof chapterThree;
+  | keyof typeof chapterThree
+  | 'banquet';
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {

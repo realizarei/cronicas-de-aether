@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { gulaLines } from '@/content/dialogues/banquet';
 import { GULA } from '@/content/gula';
 import { BANQUET } from '@/content/maps/banquet';
 import type { Hit } from '@/core/combat/types';
@@ -8,41 +9,69 @@ import { flash, floatText, playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 import { banquetArt, CRUMB_COLORS, LIGHT_COLORS } from './art';
 import type { Cutlery } from './Cutlery';
+import type { Diners } from './Diners';
 import type { Dishes } from './Dishes';
 
-const FRAME = { laugh: 0, plate: 2, fork: 3, suck: 4, bite: 6, choke: 7, tired: 9 };
+const FRAME = {
+  idle: [0, 1, 2, 3, 2, 1],
+  plate: [4, 5],
+  sweep: [6, 7],
+  suck: [8, 9, 10, 9],
+  bite: 11,
+  choke: [12, 13],
+  tired: 14,
+  offer: [15, 16],
+  smile: 17,
+} as const;
 const STROLL = 62;
-const BITE_REACH = 70;
+const BITE_REACH = 76;
 /** Com que força a boca puxa, em pixels por segundo. Correr para longe vence. */
 const PULL = { from: 26, to: 70 };
 
-type State = 'rest' | 'plates' | 'forks' | 'donuts' | 'suck' | 'bite' | 'choke' | 'done';
-const TIMES: Record<Exclude<State, 'done'>, number> = {
-  rest: 1050,
+type State =
+  | 'rest'
+  | 'plates'
+  | 'sweep'
+  | 'donuts'
+  | 'swallow'
+  | 'suck'
+  | 'bite'
+  | 'choke'
+  | 'tilt'
+  | 'burn'
+  | 'offer'
+  | 'done';
+const TIMES = {
+  rest: 1000,
   plates: 1500,
-  forks: 2300,
+  sweep: 2700,
   donuts: 2600,
+  swallow: GULA.swallow.ms,
   suck: 2500,
   bite: 500,
   choke: 3300,
-};
-const MENU = ['plates', 'forks', 'donuts', 'plates', 'suck'] as const;
+  tilt: Number.POSITIVE_INFINITY,
+  burn: 1500,
+  offer: Number.POSITIVE_INFINITY,
+} satisfies Record<Exclude<State, 'done'>, number>;
+const MENU = ['plates', 'sweep', 'swallow', 'donuts', 'plates', 'suck', 'sweep'] as const;
 
 export interface Dinner {
   scene: Phaser.Scene;
   hero: Target;
   dishes: Dishes;
   cutlery: Cutlery;
+  diners: Diners;
   /** Puxa o jogador na direção do ponto. */
   drag: (to: Point, step: number) => void;
-  /** Muda a vida de Gula e diz se acabou. */
-  wound: (damage: number) => boolean;
-  onEnd: () => void;
+  /** Muda a vida de Gula. */
+  wound: (damage: number) => void;
+  say: (text: string) => void;
 }
 
-/** Gula, debruçado do outro lado da mesa: serve pratos, garfos e rosquinhas, e tenta morder. */
+/** Gula, debruçado do outro lado da mesa: joga pratos, varre, engole convidados e tenta morder. */
 export class Host implements Target {
-  readonly radius = 44;
+  readonly radius = 46;
   isFurious = false;
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly wind: Phaser.GameObjects.Graphics;
@@ -53,18 +82,21 @@ export class Host implements Target {
   private clock = 0;
   private turn = 0;
   private served = 0;
+  /** Dano que ainda falta para ele cuspir quem está engolindo. */
+  private rescue = 0;
+  private meals = 0;
 
   constructor(private readonly dinner: Dinner) {
     const { scene } = dinner;
     this.wind = scene.add.graphics().setDepth(3);
     this.sprite = scene.add
-      .sprite(this.x, BANQUET.host.y, banquetArt('gula'), FRAME.laugh)
+      .sprite(this.x, BANQUET.host.y, banquetArt('gula'), 0)
       .setOrigin(0.5, 1)
       .setDepth(BANQUET.host.y);
   }
 
   get center(): Point {
-    return { x: this.x, y: BANQUET.host.y - 22 };
+    return { x: this.x, y: BANQUET.host.y - 24 };
   }
 
   get mouth(): Point {
@@ -72,13 +104,17 @@ export class Host implements Target {
   }
 
   get alive(): boolean {
-    return this.state !== 'done';
+    return this.state !== 'done' && this.state !== 'offer';
   }
 
   hurt({ damage, critical }: Hit): void {
     if (!this.alive || !damage) return;
-    const isOpen = this.state === 'choke';
-    this.lose(Math.round(damage * (isOpen ? GULA.weakness : 1)), isOpen, critical);
+    const isOpen = this.state === 'choke' || this.state === 'burn';
+    const dealt = Math.round(damage * (isOpen ? GULA.weakness : 1));
+    this.lose(dealt, isOpen, critical);
+    if (this.state !== 'swallow') return;
+    this.rescue -= dealt;
+    if (this.rescue <= 0) this.spit();
   }
 
   /** Um prato que voltou acerta em cheio, e atrapalha o que ele estava fazendo. */
@@ -87,6 +123,7 @@ export class Host implements Target {
     this.dinner.scene.cameras.main.shake(160, 0.006);
     this.lose(GULA.returned, true, true);
     if (this.state === 'suck') this.enter('choke');
+    if (this.state === 'swallow') this.spit();
   }
 
   heal(amount: number): void {
@@ -110,12 +147,26 @@ export class Host implements Target {
     this.draw();
   }
 
+  /** Larga o que estava fazendo e muda de fase. */
+  become(state: 'tilt' | 'offer' | 'rest'): void {
+    this.dinner.diners.spit();
+    this.enter(state);
+  }
+
+  /** Pimenta na língua: solta a mesa e fica de guarda aberta. */
+  burn(): void {
+    this.lose(GULA.tilt.burn, true, true);
+    this.enter('burn');
+  }
+
   tire(): void {
+    this.state = 'done';
+    this.wind.clear();
     this.sprite.setFrame(FRAME.tired);
   }
 
   smile(): void {
-    this.sprite.setFrame(FRAME.laugh);
+    this.sprite.setFrame(FRAME.smile);
   }
 
   /** Volta para o meio da mesa. */
@@ -157,10 +208,15 @@ export class Host implements Target {
       BANQUET.host.y + 2,
     );
     flash(this.sprite);
-    if (!this.dinner.wound(damage)) return;
-    this.state = 'done';
-    this.wind.clear();
-    this.dinner.onEnd();
+    this.dinner.wound(damage);
+  }
+
+  /** Alguém bateu forte o bastante: a pessoa volta para a cadeira. */
+  private spit(): void {
+    const { diners, scene } = this.dinner;
+    diners.spit();
+    floatText(scene, { x: this.x, y: 150 }, gulaLines.spits, '#8dff9a', true);
+    this.enter('choke');
   }
 
   private enter(state: Exclude<State, 'done'>): void {
@@ -169,6 +225,7 @@ export class Host implements Target {
     this.served = 0;
     if (state === 'suck') playSound('wind');
     if (state === 'choke') playSound('critical');
+    if (state === 'swallow') this.rescue = GULA.swallow.rescue;
   }
 
   private act(ms: number): void {
@@ -176,14 +233,22 @@ export class Host implements Target {
       case 'rest':
         this.stroll(ms);
         if (this.timer > 0) return;
-        this.enter(MENU[this.turn % MENU.length] ?? 'plates');
-        this.turn += 1;
+        this.order();
+        return;
+      case 'tilt':
+      case 'offer':
+        return;
+      case 'burn':
+        if (this.timer <= 0) this.enter('tilt');
+        return;
+      case 'swallow':
+        this.swallow();
         return;
       case 'plates':
         this.serve(this.isFurious ? 5 : 3, () => this.throwPlate());
         break;
-      case 'forks':
-        this.serve(this.isFurious ? 5 : 3, () => this.dropFork());
+      case 'sweep':
+        this.serve(1, () => this.sweep());
         break;
       case 'donuts':
         this.serve(this.isFurious ? 2 : 1, () => this.rollDonuts());
@@ -196,6 +261,36 @@ export class Host implements Target {
     if (this.state === 'suck') this.bite();
     else if (this.state === 'bite' && this.served) this.enter('choke');
     else this.enter('rest');
+  }
+
+  private order(): void {
+    const next = MENU[this.turn % MENU.length] ?? 'plates';
+    this.turn += 1;
+    if (next !== 'swallow' || !this.dinner.diners.take({ x: this.x, y: 0 })) {
+      this.enter(next === 'swallow' ? 'plates' : next);
+      return;
+    }
+    this.dinner.say(gulaLines.swallow[this.meals % gulaLines.swallow.length] ?? '');
+    this.meals += 1;
+    this.enter('swallow');
+  }
+
+  /** Quem bate forte nele, ou devolve um prato, salva a pessoa. */
+  private swallow(): void {
+    const { diners, scene } = this.dinner;
+    const share = 1 - Math.max(0, this.timer) / TIMES.swallow;
+    diners.fly(share, this.mouth);
+    this.wind
+      .fillStyle(0x100c20, 0.8)
+      .fillRect(this.x - 32, 236, 64, 6)
+      .fillStyle(0x8dff9a)
+      .fillRect(this.x - 31, 237, 62 * Math.max(0, this.rescue / GULA.swallow.rescue), 4);
+    if (this.timer > 0) return;
+    diners.swallow();
+    playSound('stomp');
+    scene.cameras.main.shake(260, 0.009);
+    this.heal(GULA.swallow.heals);
+    this.enter('bite');
   }
 
   private stroll(ms: number): void {
@@ -229,17 +324,10 @@ export class Host implements Target {
     playSound('shoot');
   }
 
-  private dropFork(): void {
-    const { center } = this.dinner.hero;
-    const { floor } = BANQUET;
-    const scatter = this.isFurious && this.served % 2 ? 58 : 0;
-    this.dinner.cutlery.stab({
-      x: Math.max(
-        floor.left,
-        Math.min(floor.right, center.x + (Math.random() - 0.5) * 2 * scatter),
-      ),
-      y: Math.max(floor.top + 14, Math.min(floor.bottom, center.y + 13)),
-    });
+  private sweep(): void {
+    const side = this.dinner.hero.center.x < BANQUET.host.x ? -1 : 1;
+    this.dinner.cutlery.sweep(side);
+    if (this.isFurious) this.dinner.cutlery.sweep(side > 0 ? -1 : 1, 1500);
     playSound('warn');
   }
 
@@ -285,16 +373,22 @@ export class Host implements Target {
   private draw(): void {
     this.sprite.setX(Math.round(this.x));
     if (this.state === 'done') return;
-    const beat = Math.floor(this.clock / 190) % 2;
-    const frames: Record<Exclude<State, 'done'>, number> = {
-      rest: FRAME.laugh + beat,
-      plates: FRAME.plate,
-      forks: FRAME.fork,
-      donuts: FRAME.laugh + beat,
-      suck: FRAME.suck + beat,
-      bite: FRAME.bite,
-      choke: FRAME.choke + beat,
+    const beat = (frames: readonly number[], ms: number) =>
+      frames[Math.floor(this.clock / ms) % frames.length] ?? 0;
+    const windup = (frames: readonly number[]) => frames[this.served ? 1 : 0] ?? 0;
+    const frame: Record<Exclude<State, 'done'>, () => number> = {
+      rest: () => beat(FRAME.idle, 170),
+      plates: () => beat(FRAME.plate, 250),
+      sweep: () => (TIMES.sweep - this.timer > 900 ? windup(FRAME.sweep) : FRAME.sweep[0]),
+      donuts: () => beat(FRAME.idle, 110),
+      swallow: () => beat(FRAME.suck, 120),
+      suck: () => beat(FRAME.suck, 120),
+      bite: () => FRAME.bite,
+      choke: () => beat(FRAME.choke, 190),
+      tilt: () => beat(FRAME.suck, 150),
+      burn: () => beat(FRAME.choke, 90),
+      offer: () => beat(FRAME.offer, 420),
     };
-    this.sprite.setFrame(frames[this.state]);
+    this.sprite.setFrame(frame[this.state]());
   }
 }

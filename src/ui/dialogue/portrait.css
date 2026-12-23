@@ -33,6 +33,17 @@
   background-size: calc(var(--px) * 1792) calc(var(--px) * 896);
 }
 
+/* O herói olha e não reconhece: sobra só o contorno. */
+.portrait-sheet[data-stranger] {
+  filter: brightness(0.12) saturate(0);
+}
+
+.portrait-face {
+  position: absolute;
+  inset: calc(var(--px) * 4);
+  background-size: 100% 100%;
+}
+
 .portrait-guide {
   position: absolute;
   inset: calc(var(--px) * 4);

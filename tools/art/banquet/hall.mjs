@@ -14,11 +14,13 @@ export function paintHall({ width, height, table }) {
     for (let x = 0; x < width; x++) {
       const cloud = fractalNoise(x / 130, y / 60);
       const warm = Math.max(0, 1 - Math.hypot((x - width / 2) / 430, (y - table.top) / 210));
-      canvas.set(x, y, rampColor(NIGHT, 4.6 - cloud * 2.2 - warm * 2.4, x, y));
+      canvas.set(x, y, rampColor(NIGHT, 5.3 - cloud * 1.7 - warm * 1.9, x, y));
     }
-  for (let i = 0; i < 170; i++) {
+  paintTowers(canvas, width, table.top);
+  paintWatchers(canvas, random, width, table.top);
+  for (let i = 0; i < 60; i++) {
     const [x, y] = [Math.floor(random() * width), Math.floor(random() * table.top)];
-    canvas.set(x, y, i % 4 ? '#c9b8f5' : '#ffffff');
+    canvas.set(x, y, i % 4 ? '#5b4c86' : '#8f7ac8');
     if (i % 11 === 0)
       for (const [dx, dy] of [
         [1, 0],
@@ -39,7 +41,7 @@ export function paintHall({ width, height, table }) {
       const fold = Math.sin(x / 13 + Math.sin(x / 47) * 2);
       const hem = DROP - 12 + Math.sin(x / 13) * 6;
       if (fall > hem) continue;
-      const tone = 1.6 + fold * 1.3 + (fall / DROP) * 1.8;
+      const tone = 2.6 + fold * 1.3 + (fall / DROP) * 1.8;
       const border = fall > hem - 10;
       canvas.set(
         x,
@@ -50,17 +52,17 @@ export function paintHall({ width, height, table }) {
   for (const [x, y, r] of [
     [312, 276, 17],
     [648, 278, 17],
-    [404, 392, 15],
-    [566, 390, 16],
-    [276, 392, 13],
-    [730, 392, 14],
+    [404, 374, 15],
+    [566, 372, 16],
+    [276, 374, 13],
+    [730, 374, 14],
   ])
     paintPlate(canvas, x, y, r);
   for (const [x, y, flip] of [
     [282, 278, 1],
     [678, 280, -1],
-    [380, 392, 1],
-    [592, 390, -1],
+    [380, 374, 1],
+    [592, 372, -1],
   ])
     paintCutlery(canvas, x, y, flip);
   // Migalhas e pingos de vinho.
@@ -96,11 +98,60 @@ function paintCloth(canvas, x, y, table, width) {
         ? GOLD[mid > 29 ? 1 : 3]
         : stitched
           ? GOLD[2]
-          : rampColor(WINE, 1.6 + soft + light * 1.4, x, y),
+          : rampColor(WINE, 2.4 + soft + light * 1.4, x, y),
     );
   }
+  // Vinho derramado, velho e novo.
+  const spill = fractalNoise(x / 46 + 9, y / 24 + 3);
+  if (spill > 0.67) return canvas.set(x, y, rampColor(WINE, 3 + (0.74 - spill) * 12, x, y));
+  if (spill > 0.655) return canvas.set(x, y, CLOTH[4]);
   const check = (Math.floor(x / 24) + Math.floor(y / 24)) % 2 ? 0.28 : 0;
-  return canvas.set(x, y, rampColor(CLOTH, 0.3 + check + soft * 0.5 + light * 1.7 + crease, x, y));
+  return canvas.set(x, y, rampColor(CLOTH, 1.25 + check + soft * 0.5 + light * 1.7 + crease, x, y));
+}
+
+/** Torres de louça suja, altas demais, sumindo no escuro. */
+function paintTowers(canvas, width, floor) {
+  for (const [cx, tall, wide] of [
+    [40, 190, 34],
+    [118, 128, 27],
+    [186, 82, 22],
+    [778, 90, 23],
+    [846, 146, 28],
+    [926, 204, 35],
+  ])
+    for (let i = 0; i * 7 < tall; i++) {
+      const lean = Math.sin(i * 0.35 + cx) * 4;
+      const half = Math.round(wide * (0.82 + ((i * 5) % 4) * 0.07));
+      const y = floor - 4 - i * 7;
+      const fade = (i * 7) / 210;
+      for (let dy = 0; dy < 6; dy++)
+        for (let dx = -half + dy; dx <= half - dy; dx++) {
+          const x = Math.round(cx + lean + dx);
+          if (x < 0 || x >= width) continue;
+          canvas.set(
+            x,
+            y + dy,
+            rampColor(NIGHT, 0.7 + dy * 0.55 + (dx / half) * 0.9 + fade * 2.6, x, y),
+          );
+        }
+    }
+}
+
+/** Olhos no escuro: quem ele já comeu continua olhando. */
+function paintWatchers(canvas, random, width, floor) {
+  for (let i = 0; i < 26; i++) {
+    const x = Math.floor(30 + random() * (width - 60));
+    const y = Math.floor(24 + random() * (floor - 80));
+    const color = ['#38b6cf', '#1f6f96', '#1f6f96'][i % 3];
+    for (const side of [-4, 4])
+      for (const [dx, dy] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ])
+        canvas.set(x + side + dx, y + dy, dy ? color : '#6ef3e0');
+  }
 }
 
 function paintPlate(canvas, cx, cy, r) {

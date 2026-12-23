@@ -79,6 +79,8 @@ const ADDED_LATER = {
   ambarra: 'unseen',
   mine: 'sealed',
   tea: 'before',
+  forgotten: [],
+  hurtByForgetting: [],
   oasis: 'unseen',
   treasures: [],
   gula: 'unseen',
@@ -153,6 +155,8 @@ export function parseSave(text: string | null): SaveData | null {
     isCount(progress?.lesson) &&
     isCount(progress?.practice) &&
     isTextList(progress?.items) &&
+    isTextList(progress?.forgotten) &&
+    isTextList(progress?.hurtByForgetting) &&
     isTextList(progress?.promised) &&
     isTextList(progress?.kept) &&
     isCount(progress?.guidePoints) &&

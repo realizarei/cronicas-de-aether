@@ -184,25 +184,60 @@ function plate() {
   return finish(layer);
 }
 
-function fork() {
-  const layer = new ScaledLayer(46, 180, 0.62);
-  block(layer, 19, 2, 27, 112, (x, y) => pick(STEEL, 0.6 + (x - 19) * 0.4 + (y < 22 ? 0.6 : 0)));
-  layer.ellipse(23, 10, 9, 10, round(STEEL, 1));
+/** O garfo de varrer: do tamanho da mesa, deitado, com os dentes para a frente. */
+function rake() {
+  const layer = new Layer(96, 172);
   layer.polygon(
     [
-      [14, 108],
-      [32, 108],
-      [40, 130],
-      [6, 130],
+      [0, 78],
+      [44, 74],
+      [44, 96],
+      [0, 92],
     ],
-    (x) => pick(STEEL, 0.6 + (x - 8) / 11),
+    (_x, y) => pick(STEEL, 0.8 + (y - 74) / 8),
   );
-  for (const x of [6, 16, 26, 36])
-    for (let y = 128; y < 178; y++) {
-      const half = y > 164 ? Math.max(0, 2.6 - (y - 164) / 5) : 2.6;
-      for (let i = -Math.round(half); i <= half; i++)
-        layer.dot(x + i, y, pick(STEEL, 1.2 + i * 0.7));
-    }
+  layer.polygon(
+    [
+      [40, 8],
+      [58, 4],
+      [62, 166],
+      [40, 162],
+    ],
+    (x, y) => pick(STEEL, 0.6 + (x - 40) / 7 + (fractalNoise(x / 5, y / 9) > 0.62 ? 1.4 : 0)),
+  );
+  for (let i = 0; i < 6; i++) {
+    const y = 14 + i * 28.6;
+    layer.polygon(
+      [
+        [56, y - 6],
+        [94, y],
+        [56, y + 6],
+      ],
+      (x, py) => (x > 84 ? WINE[2] : pick(STEEL, 1 + (py - y) / 4)),
+    );
+  }
+  return finish(layer);
+}
+
+/** A pimenta do bazar da Zuri. Ele não aguenta. */
+function pepper() {
+  const layer = new Layer(30, 34);
+  layer.stroke(
+    (t) => [9 + t * 12 + Math.sin(t * 3) * 3, 10 + t * 20],
+    (t) => 7.5 - t * 6,
+    (t, u) =>
+      pick(['#ffe07a', '#ff7a3c', '#e2382e', '#9c1f38', '#5e1634'], 1.6 + u * 1.3 + t * 0.4),
+  );
+  layer.ellipse(9, 8, 6, 3.4, LEAF[2]).ellipse(10, 4, 1.6, 4, LEAF[1]);
+  return finish(layer);
+}
+
+/** Metade de um pão comum, queimado de um lado. */
+function bread() {
+  const layer = new Layer(26, 20);
+  layer.ellipse(13, 11, 11, 7, (x, _y, u, v) =>
+    x > 17 ? '#2f1c28' : x > 14 ? '#6b3d38' : pick(['#ffe3b0', '#e6b072', '#b87848'], 1 + u + v),
+  );
   return finish(layer);
 }
 
@@ -295,9 +330,11 @@ export const FOOD_ART = {
   fruit,
   roast,
   plate,
-  fork,
   donut,
   treat,
+  rake,
+  pepper,
+  bread,
   door,
   'guest-a': guest(['#6fe3d3', '#2fb0b3', '#247b91', '#234f70'], CHOCO.slice(2), 1, 'bun'),
   'guest-b': guest(WINE, ['#fff4d8', '#fbdcae', '#e9b987', '#c98f6e'], 1.06, 'turban'),

@@ -58,6 +58,9 @@ export interface ProgressState {
   mine: 'sealed' | 'open' | 'switched' | 'met' | 'quiet' | 'defeated' | 'told';
   /** A tarde com Naya e o chá do Samir. */
   tea: 'before' | 'done';
+  /** Nomes que os doces de Gula levaram, e quem ainda lembra de ter sido esquecido. */
+  forgotten: readonly string[];
+  hurtByForgetting: readonly string[];
   /** Oásis de Sal: não visitado, à espera da capitã, atrás das peças da festa ou com a festa feita. */
   oasis: 'unseen' | 'arrived' | 'asked' | 'finished';
   /** Peças da festa já tiradas do espelho, pelo id. */
@@ -108,6 +111,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   ambarra: 'unseen',
   mine: 'sealed',
   tea: 'before',
+  forgotten: [],
+  hurtByForgetting: [],
   oasis: 'unseen',
   treasures: [],
   gula: 'unseen',

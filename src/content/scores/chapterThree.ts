@@ -292,7 +292,79 @@ const afternoon: Score = {
   },
 };
 
+const [EM, FN, B7, AMI, CJ] = ['E3 G3 B3', 'F3 A3 C4', 'B2 D#3 F#3', 'A2 C3 E3', 'C3 E3 G3'];
+/** Oom-pá-pá de quem mastiga: o prato bate no tempo dois. */
+const chewing: readonly Part[] = [
+  { voice: 'bass', gain: 0.32, pattern: 'r.....', octave: -1 },
+  { voice: 'marimba', gain: 0.2, pattern: '..1.2.', pan: -0.3 },
+  { voice: 'taiko', gain: 0.32, hits: 'X.....' },
+  { voice: 'snap', gain: 0.1, hits: '..x.x.', pan: 0.35 },
+  { voice: 'drum', gain: 0.22, hits: 'x..xxx', heat: 1 },
+  { voice: 'cello', gain: 0.2, pattern: 'rrfrrf', octave: -1, heat: 2 },
+  { voice: 'taiko', gain: 0.4, hits: '..X.XX', heat: 2 },
+];
+
+/** Uma valsa de jantar, bonita e com fome. No fim, sobra só a caixinha. */
+const banquet: Score = {
+  bpm: 168,
+  bar: 6,
+  form: 'IABAC',
+  sections: {
+    I: { chords: c(EM, FN), parts: chewing },
+    A: {
+      chords: c(EM, EM, FN, EM, AMI, FN, B7, EM),
+      parts: [
+        {
+          voice: 'musicbox',
+          gain: 0.2,
+          pan: 0.2,
+          tune:
+            'B4 - E5 - G5 - F#5 - E5 - B4 - C5 - F5 - A5 - G5 - - - E5 - ' +
+            'C5 - E5 - A5 - G#5 - A5 - F5 - F#5 - D#5 - B4 - E5 - - - - .',
+        },
+        {
+          voice: 'fiddle',
+          gain: 0.17,
+          heat: 1,
+          tune:
+            'B4 - E5 - G5 - F#5 - E5 - B4 - C5 - F5 - A5 - G5 - - - E5 - ' +
+            'C5 - E5 - A5 - G#5 - A5 - F5 - F#5 - D#5 - B4 - E5 - - - - .',
+        },
+        ...chewing,
+      ],
+    },
+    B: {
+      chords: c(AMI, EM, FN, CJ, AMI, EM, B7, B7),
+      parts: [
+        {
+          voice: 'cello',
+          gain: 0.3,
+          tune:
+            'A4 - - - C5 - B4 - G4 - E4 - F4 - - - A4 - G4 - - - - - ' +
+            'E4 - A4 - C5 - B4 - - - G4 - F#4 - - - A4 - D#4 - - - - .',
+        },
+        { voice: 'harp', gain: 0.17, pattern: '0.1.2.', octave: 1, pan: -0.35 },
+        { voice: 'choir', gain: 0.2, hold: true, heat: 1 },
+        ...chewing,
+      ],
+    },
+    C: {
+      chords: c(FN, EM, FN, EM, B7, B7),
+      parts: [
+        { voice: 'choir', gain: 0.24, hold: true },
+        {
+          voice: 'musicbox',
+          gain: 0.17,
+          tune: 'A5 - - F5 - - G5 - - E5 - - A5 - - F5 - - G5 - - E5 - - F#5 - - D#5 - - B4 - - - - .',
+        },
+        ...chewing,
+      ],
+    },
+  },
+};
+
 export const chapterThree = {
+  banquet,
   ambarra,
   dunes,
   mine,

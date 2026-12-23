@@ -25,6 +25,7 @@ function DialogueLineView({ line }: { line: DialogueLine }) {
   const options = useStore(answerStore, (state) => state.options);
   const hero = useStore(playerStore, (state) => state.name);
   const cravings = useStore(progressStore, (state) => state.cravings);
+  const forgotten = useStore(progressStore, (state) => state.forgotten);
   const [visible, showAll] = useTypewriter(text, line.speaker);
   const done = visible >= text.length;
 
@@ -36,9 +37,13 @@ function DialogueLineView({ line }: { line: DialogueLine }) {
   return (
     <>
       <ActionPanel
-        title={nameAs(line.speaker, cravings)}
+        title={nameAs(line.speaker, cravings, forgotten)}
         ready={done && !options}
-        face={hasPortrait(line.speaker, hero) && <Portrait speaker={line.speaker} />}
+        face={
+          hasPortrait(line.speaker, hero) && (
+            <Portrait speaker={line.speaker} isStranger={forgotten.includes(line.speaker)} />
+          )
+        }
         onAction={advance}
       >
         {/* O texto inteiro já ocupa seu espaço, para as palavras não pularem de linha. */}

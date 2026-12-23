@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { SWEET_NAMES } from '@/content/dialogues/banquet';
 import { GUIDE, HERO } from '@/content/dialogues/chapterOne';
 import { firstCraving } from '@/content/dialogues/craving';
 import {
@@ -105,6 +106,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   protected wind!: Wind;
   private darkness: Darkness | undefined;
   private readonly villagers = new Map<string, Villager>();
+  private readonly greeted = new Set<string>();
   private frozen = 0;
   /** No ar, a sombra some e o personagem passa por cima de tudo. */
   private airborne = false;
@@ -151,6 +153,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.gliding = false;
     this.interactions = [];
     this.villagers.clear();
+    this.greeted.clear();
     const { x, y } = this.spawnPoint(arrival);
     this.heroShadow = this.add.ellipse(x, y, 17, 6, 0x241b45, 0.4).setDepth(1);
     this.hero = new Hero(this, x, y);
@@ -628,17 +631,35 @@ export abstract class AdventureScene extends Phaser.Scene {
       x: npc.x,
       y: npc.y,
       who: npc.id,
-      label: `Falar com ${nameAs(npc.name, progressStore.getState().cravings).replace(/^O /, 'o ')}`,
+      label: `Falar com ${nameAs(npc.name, progressStore.getState().cravings, progressStore.getState().forgotten).replace(/^O /, 'o ')}`,
       run: async () => {
         villager.lookAt(this.hero);
         this.hero.face(
           directionFromVector(villager.x - this.hero.x, villager.y - this.hero.y) ?? 'up',
         );
+        if (await this.talkAsStranger(npc.name)) return void villager.face('down');
         if (speak) await speak(usual);
         else await usual();
         villager.face('down');
       },
     };
+  }
+
+  /** Quem os doces de Gula apagaram vira gente estranha. Depois, volta, mas guarda distância. */
+  private async talkAsStranger(name: string): Promise<boolean> {
+    const { forgotten, hurtByForgetting } = progressStore.getState();
+    const person = SWEET_NAMES.find((sweet) => sweet.name === name);
+    if (!person) return false;
+    if (forgotten.includes(name)) {
+      await this.talk(playerStore.getState().name ?? 'Você', [person.asks]);
+      await this.talk(name, person.answers);
+      return true;
+    }
+    if (!hurtByForgetting.includes(name) || this.greeted.has(name)) return false;
+    // Uma vez por visita, antes da conversa de sempre.
+    this.greeted.add(name);
+    await this.talk(name, person.distant);
+    return false;
   }
 
   protected villagerOf(id: string): Villager | undefined {
