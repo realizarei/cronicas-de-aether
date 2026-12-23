@@ -26,6 +26,7 @@ import { playSparks, preloadCombat } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
+import { Darkness } from '../effects/Darkness';
 import { DAWN } from '../effects/dawn';
 import { addPulse, GOLD } from '../effects/light';
 import { Guide } from '../entities/Guide';
@@ -91,6 +92,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   private heroShadow!: Phaser.GameObjects.Ellipse;
   private near: Interaction | undefined;
   private marker!: GoalMarker;
+  private darkness: Darkness | undefined;
   private readonly villagers = new Map<string, Villager>();
   private frozen = 0;
   /** No ar, a sombra some e o personagem passa por cima de tudo. */
@@ -154,6 +156,7 @@ export abstract class AdventureScene extends Phaser.Scene {
       onMove: (move) => this.onHeroMove(move),
     });
     this.buildWorld();
+    this.darkness = Darkness.create(this, this.front);
     this.companion = Companion.create(this, this.hero);
     setSceneSong(sceneSongs[this.scene.key]);
     saveOnArrival(this.scene.key as SaveArea);
@@ -195,6 +198,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.heroShadow.setPosition(x, y).setVisible(!this.airborne);
     this.companion?.update(delta, { x, y }, playing, this.guideTarget());
     this.moveCamera(this.focus ?? { x, y: y + CAMERA_OFFSET_Y });
+    this.darkness?.update(delta, { x, y }, this.targets(), this.shots.points);
     const free = sessionStore.getState().phase === 'playing';
     this.updateInteraction(free);
     if (free) this.marker.update(this.interactions, this.hero);

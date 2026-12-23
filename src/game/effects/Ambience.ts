@@ -19,6 +19,16 @@ export interface Mood {
   rays: number;
 }
 
+/** Luar entrando pelas frestas: pouca cor, muita sombra. */
+export const MOONLIGHT: Mood = {
+  sun: 0xb9c8ff,
+  sunAlpha: 0.2,
+  edge: 0x0c0a26,
+  edgeAlpha: 0.2,
+  clouds: 0.16,
+  rays: 0.06,
+};
+
 export const MORNING: Mood = {
   sun: 0xffe6bd,
   sunAlpha: 0.45,

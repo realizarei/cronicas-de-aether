@@ -1,0 +1,34 @@
+/** O clima de cada lugar: quão escuro é, de que cor é a sombra e quanta névoa passa. */
+export interface PlaceMood {
+  /** Cor que multiplica tudo o que está longe de uma luz. Quanto mais escura, mais noite. */
+  dark: number;
+  /** Névoa: cor e força, de 0 a 1. */
+  mist?: { color: number; alpha: number };
+  /** Clarão em volta do herói. */
+  hero?: { radius: number; color: number };
+}
+
+const TORCH = { radius: 104, color: 0xb98a5c };
+const MOON = { radius: 104, color: 0x7f92b8 };
+
+/** Pelo nome da cena. Quem não está aqui fica com a própria luz. */
+export const moods: Record<string, PlaceMood> = {
+  Village: { dark: 0x4a5296, mist: { color: 0x8f9ee0, alpha: 0.1 }, hero: MOON },
+  Forest: { dark: 0x4c6594, mist: { color: 0x86b8c8, alpha: 0.18 }, hero: MOON },
+  King: { dark: 0x566a92, mist: { color: 0x8fbf8a, alpha: 0.16 }, hero: MOON },
+  Raizalta: { dark: 0x55748c, mist: { color: 0x9fd0c0, alpha: 0.12 }, hero: MOON },
+  Roots: { dark: 0x4a4468, mist: { color: 0xa090c8, alpha: 0.14 }, hero: TORCH },
+  Theater: { dark: 0x594a70, hero: TORCH },
+  Heartwood: { dark: 0x55567c, mist: { color: 0xc8b0a0, alpha: 0.12 }, hero: TORCH },
+  Dunes: { dark: 0xa87a78, mist: { color: 0xe8b080, alpha: 0.12 }, hero: TORCH },
+  Ambarra: { dark: 0x94707e, mist: { color: 0xe0a878, alpha: 0.08 }, hero: TORCH },
+  Mine: { dark: 0x453a5c, mist: { color: 0x9a80b0, alpha: 0.14 }, hero: TORCH },
+  Forge: { dark: 0x5a4058, hero: TORCH },
+  Oasis: { dark: 0x7c74a0, mist: { color: 0xc8a8e0, alpha: 0.12 }, hero: TORCH },
+  Banquet: { dark: 0x6e5474, hero: TORCH },
+  Caravan: { dark: 0x8c7890, mist: { color: 0xe8c090, alpha: 0.08 }, hero: TORCH },
+  Azhar: { dark: 0x94788c, mist: { color: 0xe0b890, alpha: 0.16 }, hero: TORCH },
+  Reef: { dark: 0x567aa4, mist: { color: 0x9fd8e0, alpha: 0.12 }, hero: MOON },
+  Maraveu: { dark: 0x506c9c, mist: { color: 0xa0c8e8, alpha: 0.14 }, hero: MOON },
+  Coral: { dark: 0x4a64a0, mist: { color: 0xb0b8f0, alpha: 0.14 }, hero: MOON },
+};

@@ -11,19 +11,47 @@ export interface LightOptions {
   color?: number;
 }
 
-/** Halo que soma luz à cena. */
+export interface Lamp {
+  image: Phaser.GameObjects.Image;
+  radius: number;
+  color: number;
+}
+
+const lamps = new WeakMap<Phaser.Scene, Lamp[]>();
+
+/** Tudo o que brilha na cena agora. */
+export const lightsOf = (scene: Phaser.Scene): readonly Lamp[] => lamps.get(scene) ?? [];
+
+function register(scene: Phaser.Scene, lamp: Lamp): void {
+  let list = lamps.get(scene);
+  if (!list) {
+    list = [];
+    lamps.set(scene, list);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => lamps.delete(scene));
+  }
+  const all = list;
+  all.push(lamp);
+  lamp.image.once(Phaser.GameObjects.Events.DESTROY, () => {
+    const at = all.indexOf(lamp);
+    if (at >= 0) all.splice(at, 1);
+  });
+}
+
+/** Halo que soma luz à cena e abre um clarão na escuridão. */
 export function addGlow(
   scene: Phaser.Scene,
   x: number,
   y: number,
   { radius, alpha, depth, color = AETHER }: LightOptions,
 ): Phaser.GameObjects.Image {
-  return scene.add
+  const image = scene.add
     .image(x, y, glowTexture(scene, radius))
     .setBlendMode(Phaser.BlendModes.ADD)
     .setTint(color)
     .setAlpha(alpha)
     .setDepth(depth);
+  register(scene, { image, radius, color });
+  return image;
 }
 
 /** Onda de luz que cresce e some. */

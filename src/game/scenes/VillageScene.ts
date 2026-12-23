@@ -1,6 +1,14 @@
 import type * as Phaser from 'phaser';
 import { ivoTraining, LESSONS, type LessonId } from '@/content/dialogues/ivoTraining';
-import { AURORA, BUILDINGS, CRITTERS, FOREST, PROPS } from '@/content/maps/aurora';
+import {
+  AURORA,
+  BUILDINGS,
+  CRITTERS,
+  FOREST,
+  GARLANDS,
+  PROPS,
+  WINDOWS,
+} from '@/content/maps/aurora';
 import { auroraNpcs, IVO } from '@/content/npcs/aurora';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
@@ -8,7 +16,7 @@ import { showNotice } from '@/shared/stores/noticeStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { heroClass, heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
-import { Ambience, MORNING } from '../effects/Ambience';
+import { Ambience, MOONLIGHT } from '../effects/Ambience';
 import { addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { CrateDrill } from '../entities/CrateDrill';
@@ -18,6 +26,7 @@ import { openPanel } from '../systems/openPanel';
 import { Butterfly } from '../village/Butterfly';
 import { Chicken } from '../village/Chicken';
 import { addFalls } from '../village/Falls';
+import { hangGarland } from '../village/Garland';
 import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { isVillageBlocked, resolveVillageCollision } from './villageLayout';
 
@@ -95,7 +104,7 @@ export class VillageScene extends AdventureScene {
     this.createParticles();
     this.createCritters();
     addFalls(this, AURORA.waterfall, AURORA.creek.width);
-    this.ambience = new Ambience(this, this.front - 1, MORNING);
+    this.ambience = new Ambience(this, this.front - 1, MOONLIGHT);
     this.interactions = [
       ...auroraNpcs.map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
       this.gateInteraction(),
@@ -227,6 +236,10 @@ export class VillageScene extends AdventureScene {
       if (kind !== 'lamp') continue;
       addGlow(this, x, y - 55, { radius: 40, alpha: 0.42, depth: y + 1, color: WARM });
     }
+    for (const { kind, x, y } of BUILDINGS)
+      for (const [dx, dy] of WINDOWS[kind] ?? [])
+        addGlow(this, x + dx, y + dy, { radius: 26, alpha: 0.34, depth: y + 1, color: WARM });
+    for (const [from, to] of GARLANDS) hangGarland(this, from, to, this.front);
     const forge = BUILDINGS.find(({ kind }) => kind === 'house-forge');
     if (!forge) return;
     const fire = addGlow(this, forge.x - 34, forge.y - 20, {
@@ -300,8 +313,9 @@ export class VillageScene extends AdventureScene {
         lifespan: { min: 4000, max: 7000 },
         alpha: { values: [0, 1, 1, 0] },
         scale: { min: 1, max: 2 },
-        tint: [0xffcfe2, 0xf9a3c6, 0xffffff],
-        frequency: 70,
+        tint: [0xffb45c, 0xffe27a, 0x9fb4ff],
+        blendMode: 'ADD',
+        frequency: 90,
         advance: 7000,
       })
       .setDepth(this.front);

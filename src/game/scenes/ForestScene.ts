@@ -6,7 +6,7 @@ import { progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
-import { AETHER, addGlow } from '../effects/light';
+import { AETHER, addGlow, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Slime } from '../entities/Slime';
 import { GOO_COLORS } from '../king/fight';
@@ -109,7 +109,7 @@ export class ForestScene extends AdventureScene {
     sessionStore.setState({ phase: 'cutscene' });
     const { x, y } = WHISPERS.barrier;
     const camera = this.cameras.main;
-    this.focus = { x, y: y - 40 };
+    this.focus = { x, y: y - 50 };
     camera.shake(900, 0.002);
     await this.wait(900);
     wall.setTexture(key('goo-wall-half'));
@@ -167,13 +167,18 @@ export class ForestScene extends AdventureScene {
 
   private createLights(): void {
     for (const { kind, x, y } of WHISPER_PROPS) {
-      if (kind === 'mushroom') addGlow(this, x, y - 18, { radius: 30, alpha: 0.4, depth: y + 1 });
+      if (kind === 'mushroom') addGlow(this, x, y - 34, { radius: 46, alpha: 0.42, depth: y + 1 });
       if (kind === 'mushroom-small')
-        addGlow(this, x, y - 8, { radius: 18, alpha: 0.35, depth: y + 1 });
+        addGlow(this, x, y - 12, { radius: 28, alpha: 0.36, depth: y + 1, color: 0xc27af0 });
     }
     const { x, y } = WHISPERS.barrier;
     if (isPassageOpen()) return;
-    const heart = addGlow(this, x, y - 34, { radius: 48, alpha: 0.35, depth: y + 1 });
+    const heart = addGlow(this, x, y - 40, {
+      radius: 60,
+      alpha: 0.35,
+      depth: y + 1,
+      color: GOLD,
+    });
     this.wallGlow = heart;
     this.tweens.add({
       targets: heart,

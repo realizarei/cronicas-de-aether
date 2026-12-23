@@ -2,11 +2,10 @@ import { BELLY } from '../../../src/content/maps/throne.ts';
 import { Layer } from '../layer.mjs';
 import { createRandom, dither, fractalNoise, rampColor } from '../noise.mjs';
 import { Canvas } from '../png.mjs';
-import { AETHER } from '../world/palette.mjs';
 import { shard } from './body.mjs';
 
-const WALL = ['#8fe27c', '#52b069', '#2f8160', '#1f5b54', '#173f47', '#112c39'];
-const FLOOR = ['#c9f58c', '#9be276', '#6fc968', '#4caa60', '#378759'];
+const WALL = ['#7a8c4c', '#5a3c4a', '#46283f', '#331c36', '#23142b', '#150d1f'];
+const FLOOR = ['#c06a62', '#8a4452', '#683449', '#4c2740', '#351c33'];
 
 /** A barriga do Rei: chão mole, costelas de gosma e bolhas. */
 export function drawBelly() {
@@ -40,7 +39,7 @@ export function drawBelly() {
         const reach = Math.hypot(x - bubble.x, y - bubble.y);
         if (reach > bubble.r) continue;
         const shine = Math.hypot(x - bubble.x + bubble.r * 0.4, y - bubble.y + bubble.r * 0.4);
-        if (shine < bubble.r * 0.25) color = '#eaffd0';
+        if (shine < bubble.r * 0.25) color = '#c8d878';
         else if (reach > bubble.r - 1.1) color = WALL[1];
         break;
       }
@@ -69,12 +68,12 @@ export function drawHeart() {
     layer.ellipse(cx, 48, 23 + beat, 24 + beat, (x, y, u, v) => {
       const light = -(u * 0.55 + v * 0.75) + (fractalNoise(x / 6, y / 6) - 0.5) * 0.6;
       if (Math.abs(fractalNoise(x / 9 + 3, y / 7) - 0.5) < 0.03) return '#ffb8a0';
-      return ['#ff9f8f', '#e8627a', '#b93f63', '#7d2c56'][
-        light > 0.55 ? 0 : light > 0 ? 1 : light > -0.5 ? 2 : 3
+      return ['#e87868', '#b23c4c', '#7c2640', '#481a34'][
+        light > 0.7 ? 0 : light > 0.2 ? 1 : light > -0.35 ? 2 : 3
       ];
     });
     layer.ellipse(cx, 49, 12, 17, (x, y, u, v) =>
-      Math.hypot(u, v) > 0.86 ? '#5a2149' : (x + y) % 2 ? AETHER[3] : AETHER[4],
+      Math.hypot(u, v) > 0.86 ? '#5a2149' : (x + y) % 2 ? '#8a3a24' : '#5a2020',
     );
     shard(layer, cx, 49, 7, 14);
     layer.outline('#2c1638').drawTo(canvas, frame * w);
@@ -87,6 +86,6 @@ export function drawStarPiece() {
   const layer = new Layer(26, 38);
   shard(layer, 13, 19, 9, 16);
   const canvas = new Canvas(26, 38);
-  layer.outline('#23648c').drawTo(canvas);
+  layer.outline('#6a3a1c').drawTo(canvas);
   return canvas;
 }

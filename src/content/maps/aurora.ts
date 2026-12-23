@@ -186,6 +186,62 @@ export const PROPS: readonly Prop[] = [
   { kind: 'tree-pine', x: 220, y: 282 },
 ];
 
+/** Varais de lanternas da festa, de poste a poste. */
+export const GARLANDS: readonly (readonly [Point, Point])[] = [
+  [
+    { x: 446, y: 488 },
+    { x: 600, y: 440 },
+  ],
+  [
+    { x: 600, y: 440 },
+    { x: 754, y: 488 },
+  ],
+  [
+    { x: 446, y: 664 },
+    { x: 446, y: 488 },
+  ],
+  [
+    { x: 754, y: 488 },
+    { x: 754, y: 664 },
+  ],
+  [
+    { x: 534, y: 392 },
+    { x: 446, y: 488 },
+  ],
+  [
+    { x: 666, y: 392 },
+    { x: 754, y: 488 },
+  ],
+  [
+    { x: 446, y: 664 },
+    { x: 548, y: 836 },
+  ],
+];
+
+/** Janelas e portas acesas, medidas a partir do pé de cada casa. */
+export const WINDOWS: Record<string, readonly (readonly [number, number])[]> = {
+  'house-maelis': [
+    [-53, -34],
+    [53, -34],
+    [0, -84],
+  ],
+  'house-forge': [[54, -30]],
+  'house-dojo': [
+    [0, -24],
+    [-38, -30],
+    [38, -30],
+  ],
+  'house-orange': [
+    [26, -32],
+    [-8, -34],
+  ],
+  'house-teal': [
+    [-30, -32],
+    [8, -34],
+  ],
+  stall: [[0, -46]],
+};
+
 /** Bichos da vila: onde vivem e até onde passeiam. */
 export const CRITTERS = {
   chickens: { x: 946, y: 648, reach: 42, count: 3 },

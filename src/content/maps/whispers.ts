@@ -1,6 +1,6 @@
 import type { Ellipse, Point } from '../../core/movement/ellipse';
 import type { EnemyId } from '../enemies';
-import { plantTrees } from './plantTrees.ts';
+import { plantDeepWoods } from './deepWoods.ts';
 import type { Path, Prop } from './types';
 
 /** Primeiro pedaço da Floresta Sussurrante, usado pelo jogo e por tools/art/forest.mjs. */
@@ -116,6 +116,14 @@ export const WHISPER_PROPS: readonly Prop[] = [
   { kind: 'fern', x: 418, y: 930 },
   { kind: 'mushroom', x: 590, y: 942 },
   { kind: 'rock', x: 592, y: 1004 },
+  { kind: 'roots', x: 420, y: 238 },
+  { kind: 'roots', x: 786, y: 584 },
+  { kind: 'roots', x: 330, y: 560 },
+  { kind: 'bones', x: 420, y: 1010 },
+  { kind: 'bones', x: 256, y: 838 },
+  { kind: 'bones', x: 640, y: 470 },
+  { kind: 'fern', x: 570, y: 880 },
+  { kind: 'mushroom-small', x: 398, y: 980 },
 ];
 
 /** Onde cada inimigo vive. Os perto da entrada são só gosmas verdes. */
@@ -137,16 +145,15 @@ export const WHISPER_ENEMIES: readonly (Point & { enemy: EnemyId })[] = [
   { enemy: 'gosma-azul', x: 536, y: 980 },
 ];
 
-const isClear = ({ x, y }: Point) =>
+const isOpen = ({ x, y }: Point) =>
   CLEARINGS.some(
-    (area) => Math.hypot((x - area.x) / (area.rx + 10), (y - 6 - area.y) / (area.ry + 12)) < 1,
+    (area) => Math.hypot((x - area.x) / (area.rx + 14), (y - 6 - area.y) / (area.ry + 12)) < 1,
   ) ||
-  (Math.abs(x - 500) < 70 && y > 1000);
+  (Math.abs(x - 500) < 84 && y > 1000);
 
-export const WHISPER_TREES = plantTrees({
+export const WHISPER_TREES = plantDeepWoods({
   width: WHISPERS.width,
   height: WHISPERS.height,
   seed: 11,
-  isClear,
-  pick: (roll) => (roll < 0.4 ? 'dark-pine' : roll < 0.84 ? 'dark-oak' : 'teal-oak'),
+  isOpen,
 });

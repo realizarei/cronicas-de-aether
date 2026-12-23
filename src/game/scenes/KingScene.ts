@@ -11,7 +11,7 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroClass, heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
-import { addGlow, addPulse } from '../effects/light';
+import { AETHER, addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { BouncePad } from '../entities/BouncePad';
 import { Belly } from '../king/Belly';
@@ -103,7 +103,12 @@ export class KingScene extends AdventureScene {
     for (const { kind, x, y } of SCENERY) {
       this.add.image(x, y, forest(kind)).setOrigin(0.5, 1).setDepth(y);
       if (kind.startsWith('mushroom'))
-        addGlow(this, x, y - 14, { radius: 28, alpha: 0.4, depth: y + 1 });
+        addGlow(this, x, y - (kind === 'mushroom' ? 34 : 12), {
+          radius: kind === 'mushroom' ? 46 : 28,
+          alpha: 0.42,
+          depth: y + 1,
+          color: kind === 'mushroom' ? AETHER : 0xc27af0,
+        });
     }
     this.gate = this.add
       .image(GATE.x, GATE.y, forest('goo-gate'))
@@ -401,7 +406,7 @@ export class KingScene extends AdventureScene {
         lifespan: { min: 1800, max: 3600 },
         alpha: { values: [0, 0.8, 0.8, 0] },
         scale: { min: 1, max: 3 },
-        tint: [0xeaffd0, 0xb4ee7a],
+        tint: [0xc8e868, 0x8a4452],
         frequency: 50,
         advance: 3600,
       })

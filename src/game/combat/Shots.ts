@@ -31,6 +31,11 @@ export class Shots {
     private readonly isBlocked: (point: Point) => boolean,
   ) {}
 
+  /** Onde está cada tiro no ar. */
+  get points(): readonly Point[] {
+    return this.flying.map(({ sprite }) => sprite);
+  }
+
   fire(
     shot: Shot,
     from: Point,

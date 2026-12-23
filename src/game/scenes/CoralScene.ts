@@ -169,6 +169,8 @@ export class CoralScene extends AdventureScene {
       const image = this.add.image(x, y, seaArt(kind)).setOrigin(0.5, 1).setDepth(y);
       if (kind === 'bulb')
         addGlow(this, x, y - 57, { radius: 46, alpha: 0.5, depth: y + 1, color: WARM });
+      if (kind.startsWith('house'))
+        addGlow(this, x, y - 22, { radius: 40, alpha: 0.4, depth: y + 1, color: WARM });
       // Casa viva respira.
       if (kind.startsWith('house'))
         this.tweens.add({

@@ -169,3 +169,8 @@ Capital do primeiro reino.
 - `settingsStore` guarda as opções, e `applySettings` as liga ao Phaser: tremor, clarão e partículas passam por ali, sem cada efeito precisar conhecê-las. O som fica em `audioStore`.
 - `Ambience` cuida do sol, das nuvens e dos raios de um lugar. Por enquanto só Aurora usa.
 - Aurora sai de `node tools/art/village.mjs`: casas em `cottages.mjs`, árvores em `bigTrees.mjs`, objetos em `things.mjs` e chão em `aurora.mjs`.
+
+## Luz e clima
+
+- `src/content/moods.ts` diz a cor da noite, a névoa e o clarão do herói de cada cena. `Darkness` pinta a escuridão e abre um clarão em cada brilho criado com `addGlow`, em cada inimigo vivo e em cada tiro.
+- A floresta sai de `node tools/art/forest.mjs`, com o desenho em `forest/deep.mjs` e o chão em `forest/floor.mjs`. `plantDeepWoods` planta árvore grande só onde a copa não tapa o caminho.

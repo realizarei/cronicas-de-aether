@@ -1,5 +1,5 @@
 import type { Ellipse, Point } from '../../core/movement/ellipse';
-import { plantTrees } from './plantTrees.ts';
+import { plantDeepWoods } from './deepWoods.ts';
 import type { Path, Prop } from './types';
 
 /** Clareira onde o Rei Gosma espera, usada pelo jogo e por tools/art/king.mjs. */
@@ -40,17 +40,19 @@ export const THRONE_PROPS: readonly Prop[] = [
   { kind: 'mushroom', x: 484, y: 408 },
   { kind: 'rock', x: 236, y: 172 },
   { kind: 'fern', x: 408, y: 172 },
+  { kind: 'bones', x: 214, y: 402 },
+  { kind: 'bones', x: 432, y: 196 },
+  { kind: 'roots', x: 506, y: 330 },
 ];
 
-export const THRONE_TREES = plantTrees({
+export const THRONE_TREES = plantDeepWoods({
   width: THRONE.width,
   height: THRONE.height,
   seed: 29,
-  isClear: ({ x, y }) =>
+  isOpen: ({ x, y }) =>
     [THRONE.arena, THRONE.entrance].some(
-      (area) => Math.hypot((x - area.x) / (area.rx + 12), (y - 6 - area.y) / (area.ry + 14)) < 1,
+      (area) => Math.hypot((x - area.x) / (area.rx + 14), (y - 6 - area.y) / (area.ry + 14)) < 1,
     ),
-  pick: (roll) => (roll < 0.45 ? 'dark-pine' : roll < 0.8 ? 'dark-oak' : 'teal-oak'),
 });
 
 /** Por dentro do Rei. `x` é a distância até a clareira, já que os dois ficam na mesma cena. */

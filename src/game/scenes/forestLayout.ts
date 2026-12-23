@@ -4,10 +4,11 @@ import { keepOutsideRect, type Rect } from '@/core/movement/rect';
 
 /** Bases redondas das coisas do chão, com o centro um pouco acima do pé do desenho. */
 const ROUNDS: Record<string, { rx: number; ry: number; up: number }> = {
-  rock: { rx: 18, ry: 9, up: 6 },
-  stump: { rx: 15, ry: 8, up: 5 },
-  log: { rx: 26, ry: 9, up: 6 },
-  mushroom: { rx: 9, ry: 5, up: 3 },
+  rock: { rx: 25, ry: 12, up: 9 },
+  stump: { rx: 20, ry: 10, up: 6 },
+  log: { rx: 38, ry: 11, up: 9 },
+  mushroom: { rx: 14, ry: 6, up: 4 },
+  bones: { rx: 24, ry: 8, up: 6 },
   signpost: { rx: 8, ry: 4, up: 2 },
 };
 

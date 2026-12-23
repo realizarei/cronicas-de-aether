@@ -3,10 +3,11 @@ import { Layer } from '../layer.mjs';
 import { Canvas } from '../png.mjs';
 
 const SIZE = 36;
-const INK = '#1c2a45';
+const INK = '#0b1220';
+const BONE = ['#d8dcb8', '#8a9a7c'];
 const RAMPS = {
-  'gosma-verde': ['#f0ffc4', '#b4ee7a', '#79d36a', '#46a45c', '#2c7455'],
-  'gosma-azul': ['#e4fbff', '#a4e6ff', '#5fb8ee', '#3b82cc', '#30579c'],
+  'gosma-verde': ['#f0ff9c', '#a4d850', '#5fa040', '#35703e', '#1f4a3e'],
+  'gosma-azul': ['#e0f4ff', '#84b8f4', '#4a78c4', '#30508e', '#213562'],
 };
 /** 4 parada, 2 armando o pulo, 2 no ar, 2 caindo, 4 derretendo. */
 const POSES = SLIME_POSES;
@@ -36,17 +37,28 @@ export function drawSlime(kind) {
         '#ffffff',
       );
       layer.set(Math.round(SIZE / 2 + half * 0.35), Math.round(cy - tall * 0.6), ramp[0]);
-      const eye = Math.round(cy + tall * 0.08);
+      // Um osso boiando no meio: ela já comeu alguém.
+      const bone = Math.round(cy + tall * 0.5);
+      for (let i = -3; i <= 3; i++)
+        layer.set(SIZE / 2 + 3 + i, bone - Math.round(i * 0.4), BONE[1]);
+      for (const [dx, dy] of [
+        [-4, 1],
+        [-3, 2],
+        [4, -1],
+        [3, -2],
+      ])
+        layer.set(SIZE / 2 + 3 + dx, bone + dy, BONE[0]);
+      // Olhos acesos: apertados quando vai atacar.
+      const eye = Math.round(cy - tall * 0.02);
       const angry = frame >= 4 && frame <= 9;
-      for (const side of [-1, 1]) {
-        const x = SIZE / 2 - 1 + side * 4 - (side < 0 ? 0 : 0);
-        for (let dy = angry ? 1 : 0; dy < 3; dy++)
-          layer.set(x, eye + dy, INK).set(x + 1, eye + dy, INK);
-        if (!angry) layer.set(x, eye, '#ffffff');
-        else layer.set(x + (side < 0 ? 1 : 0), eye, INK);
-        layer.set(x + side * 3, eye + 3, '#ff9fc4');
+      for (const [x, r] of [
+        [SIZE / 2 - 4, 2.7],
+        [SIZE / 2 + 4, 2.1],
+      ]) {
+        layer.ellipse(x, eye + 0.5, r + 1, r + 0.8, INK);
+        layer.ellipse(x, eye + 0.5, r, angry ? r * 0.55 : r, angry ? '#ff9a3c' : '#ffe45c');
+        layer.set(Math.floor(x), eye, INK).set(Math.floor(x), eye + 1, INK);
       }
-      layer.set(SIZE / 2 - 1, eye + 3, INK).set(SIZE / 2, eye + 3, INK);
     }
     if (kind === 'gosma-azul' && frame < 10) {
       // Topete em forma de gota: é ela que cospe.
