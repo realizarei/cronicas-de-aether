@@ -192,7 +192,7 @@ export class BrasaforteScene extends AdventureScene {
 
   protected tick(deltaMs: number): void {
     this.partner?.update(deltaMs, this.hero, []);
-    this.growlTarget = this.partner?.villager;
+    this.growlTarget = this.partner?.suspect;
     this.porter?.breathe(deltaMs);
     const { oldForge } = BRASAFORTE;
     const near = Math.hypot(this.hero.x - oldForge.x, this.hero.y - oldForge.y - 40) < GATE_REACH;

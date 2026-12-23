@@ -926,6 +926,89 @@ export const NPC_ART = {
       legs: LEATHER,
     },
   },
+  brunna: {
+    body: {
+      skin: ['#ffe4d8', '#e8b8b0', '#b48490', '#7c5870'],
+      hair: ['#fff0b8', '#e8c878', '#b08c58', '#785c4c'],
+      style: 'long',
+      eye: '#3a90c8',
+      bulk: 1.14,
+    },
+    outfit: {
+      weapon: 'machado',
+      cloth: ['#74a4e0', '#4870b4', '#304c84', '#20325c'],
+      trim: ['#ffffff', '#d4dcec', '#a0acc8', '#70789c'],
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+      scarf: true,
+    },
+  },
+  neva: {
+    body: {
+      skin: ['#ffe4d8', '#e8b8b0', '#b48490', '#7c5870'],
+      hair: WHITE_HAIR,
+      style: 'curly',
+      eye: '#5a7ab0',
+      drop: 3,
+    },
+    outfit: {
+      robe: true,
+      weapon: 'cajado',
+      cloth: ['#e8b0a0', '#b86c70', '#84445c', '#562c48'],
+      trim: WHITE_HAIR,
+      legs: LEATHER,
+      hat: 'hood',
+      hatRamp: ['#e8b0a0', '#b86c70', '#84445c', '#562c48'],
+    },
+  },
+  floco: {
+    body: {
+      skin: ['#ffe4d8', '#e8b8b0', '#b48490', '#7c5870'],
+      hair: ['#ffffff', '#d8ecf8', '#a4c4e0', '#7090b8'],
+      style: 'wild',
+      eye: '#3a90c8',
+      drop: 5,
+      freckles: true,
+    },
+    outfit: {
+      cloth: ['#fff2dc', '#e0c4a4', '#b08c7c', '#785c60'],
+      trim: ['#74e4f8', '#3aa0e8', '#3c5cc8', '#2c3c8c'],
+      legs: LEATHER,
+      scarf: true,
+    },
+  },
+  geada: {
+    body: {
+      skin: ['#e8c8b8', '#c09890', '#8c6c78', '#5c4858'],
+      hair: GREY_HAIR,
+      style: 'short',
+      eye: '#4a6a8a',
+      beard: true,
+      bulk: 1.16,
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: ['#8fc4c0', '#4e8c98', '#33627c', '#234560'],
+      trim: LEATHER,
+      legs: LEATHER,
+    },
+  },
+  teo: {
+    body: {
+      skin: ['#ffd0ac', '#e0a084', '#a86e64', '#704a4c'],
+      hair: ['#a86c48', '#7c4838', '#54302e', '#382024'],
+      style: 'wild',
+      eye: '#c8783a',
+      drop: 4,
+      freckles: true,
+    },
+    outfit: {
+      cloth: ['#bcc8e4', '#8490b8', '#565f8a', '#383e62'],
+      trim: GOLD,
+      legs: ['#7a5a9a', '#553c78', '#382858', '#241a3c'],
+    },
+  },
   conselho: {
     body: {
       skin: ['#e8d0c0', '#c0a098', '#8c7078', '#5c4a58'],

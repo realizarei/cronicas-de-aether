@@ -13,6 +13,7 @@ import { heroStore } from '@/shared/stores/heroStore';
 import {
   canGlide,
   canRewind,
+  hasReflection,
   hasSeaBreath,
   knowsSunBlow,
   progressStore,
@@ -30,6 +31,7 @@ import { AETHER, addGlow, addPulse, GOLD } from '../effects/light';
 import type { Hero } from '../entities/Hero';
 import { skyArt } from '../sky/art';
 import { CombatInput } from './CombatInput';
+import { ALLY, MirrorAlly } from './MirrorAlly';
 import { MoveInput } from './MoveInput';
 
 const ROLL_MS = 260;
@@ -127,6 +129,8 @@ export class HeroController implements Target {
   /** Os últimos segundos, para voltar uma vez por luta. */
   private past: { ago: number; x: number; y: number; health: number }[] = [];
   private hasRewound = false;
+  private ally: MirrorAlly | undefined;
+  private allyIn = 0;
   private kite: Phaser.GameObjects.Image | undefined;
   /** Caindo de propósito, com a arma na frente. */
   private slamming = 0;
@@ -194,6 +198,8 @@ export class HeroController implements Target {
     this.remember(deltaMs);
     const pressed = this.input.presses();
     if (pressed.rewind) this.rewind();
+    if (pressed.mirror) this.callAlly();
+    this.guideAlly(deltaMs);
     const move = this.readMove();
     const length = Math.hypot(move.x, move.y);
     if (length) this.heading = { x: move.x / length, y: move.y / length };
@@ -380,6 +386,26 @@ export class HeroController implements Target {
     for (const spot of this.past) spot.ago += deltaMs;
     this.past = this.past.filter(({ ago }) => ago <= REWIND_MS);
     this.past.push({ ago: 0, x, y, health: heroVitals.health });
+  }
+
+  /** O reflexo sai do espelho e luta junto por um tempo. */
+  private callAlly(): void {
+    if (this.allyIn > 0 || !hasReflection(progressStore.getState())) return;
+    this.allyIn = ALLY.cooldownMs;
+    this.ally = new MirrorAlly(
+      this.scene,
+      this.options.hero,
+      () => this.options.targets(),
+      (target, from) => this.strike(target, from, { damage: ALLY.damage, knockback: 40 }),
+    );
+  }
+
+  private guideAlly(deltaMs: number): void {
+    this.allyIn = Math.max(0, this.allyIn - deltaMs);
+    const share = this.allyIn / ALLY.cooldownMs;
+    if (heroStore.getState().mirrorCooldown !== share)
+      heroStore.setState({ mirrorCooldown: share });
+    if (this.ally && !this.ally.update(deltaMs)) this.ally = undefined;
   }
 
   /** Dois segundos atrás: o mesmo lugar e a vida que ainda tinha. */

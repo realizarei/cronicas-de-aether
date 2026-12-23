@@ -42,8 +42,8 @@ export const BIG_UPDATE = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'O Carvão rosna para a mesma pessoa todas as noites. Ninguém sabe por quê.',
-    'O capítulo 7 sobe até Altoraio, onde quem chega precisa ser julgado.',
+    'Depois do que você lembrou, só dá vontade de dormir.',
+    'O capítulo 10 desce até Soníria, o reino dos sonhos. Ele deixa.',
   ],
-  objective: 'Atualização em breve: Altoraio',
+  objective: 'Atualização em breve: Soníria',
 };

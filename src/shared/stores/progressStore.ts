@@ -101,6 +101,17 @@ export interface ProgressState {
     | 'unmasked'
     | 'calm'
     | 'told';
+  /** Cristalys: não visitada, com a estátua por ver, com o portão aberto, diante do Guardião, com ele dispensado, com a Naya de volta, diante do Reflexo, sabendo a verdade ou depois do mapa a dois. */
+  cristalys:
+    | 'unseen'
+    | 'statue'
+    | 'inside'
+    | 'guardian'
+    | 'freed'
+    | 'found'
+    | 'mirror'
+    | 'known'
+    | 'told';
   hydra: 'unseen' | 'met' | 'defeated' | 'told';
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
@@ -153,6 +164,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   brasa: 'unseen',
   altoraio: 'unseen',
   horava: 'unseen',
+  cristalys: 'unseen',
   beira: 'whole',
   hydra: 'unseen',
   coral: 'unseen',
@@ -173,6 +185,9 @@ export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || az
 
 /** A quarta habilidade, forjada com o fogo velho de Brasaforte. */
 export const knowsForgeSkill = ({ brasa }: ProgressState) => brasa === 'told';
+
+/** Prêmio de Cristalys: o próprio reflexo luta junto. */
+export const hasReflection = ({ cristalys }: ProgressState) => cristalys === 'told';
 
 /** Prêmio de Horavã: voltar dois segundos, uma vez por luta. */
 export const canRewind = ({ horava }: ProgressState) => horava === 'told';

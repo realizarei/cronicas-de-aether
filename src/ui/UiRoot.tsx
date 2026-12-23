@@ -9,6 +9,7 @@ import { ControlsHint } from './hud/ControlsHint';
 import { CravingKey } from './hud/CravingKey';
 import { FpsMeter } from './hud/FpsMeter';
 import { HeroStatus } from './hud/HeroStatus';
+import { MirrorKey } from './hud/MirrorKey';
 import { Notice } from './hud/Notice';
 import { Objective } from './hud/Objective';
 import { PauseButton } from './hud/PauseButton';
@@ -34,6 +35,7 @@ export function UiRoot() {
       <ScoreBoard />
       <CravingKey />
       <RewindKey />
+      <MirrorKey />
       <BossBar />
       <AreaBanner />
       <Notice />

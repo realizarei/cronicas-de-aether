@@ -20,6 +20,8 @@ export interface HeroState {
   forgeCooldown: number;
   /** Ainda dá para voltar dois segundos nesta luta. */
   canRewind: boolean;
+  /** Parte que falta para chamar o reflexo de novo, de 0 a 1. */
+  mirrorCooldown: number;
 }
 
 /** Vida, mana e nível. Escrita pelo jogo e lida pela interface. */
@@ -37,4 +39,5 @@ export const heroStore = createStore<HeroState>()(() => ({
   bondCooldown: 0,
   forgeCooldown: 0,
   canRewind: false,
+  mirrorCooldown: 0,
 }));

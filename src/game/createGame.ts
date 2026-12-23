@@ -14,6 +14,7 @@ import { CantigaScene } from './scenes/CantigaScene';
 import { CaravanScene } from './scenes/CaravanScene';
 import { CoralScene } from './scenes/CoralScene';
 import { CraterScene } from './scenes/CraterScene';
+import { CristalysScene } from './scenes/CristalysScene';
 import { DunesScene } from './scenes/DunesScene';
 import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
@@ -28,7 +29,9 @@ import { MemoryScene } from './scenes/MemoryScene';
 import { MidnightScene } from './scenes/MidnightScene';
 import { MimicScene } from './scenes/MimicScene';
 import { MineScene } from './scenes/MineScene';
+import { MirrorScene } from './scenes/MirrorScene';
 import { OasisScene } from './scenes/OasisScene';
+import { PrisonScene } from './scenes/PrisonScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
 import { ReefScene } from './scenes/ReefScene';
 import { RootsScene } from './scenes/RootsScene';
@@ -87,6 +90,9 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       MimicScene,
       MidnightScene,
       AtticScene,
+      CristalysScene,
+      PrisonScene,
+      MirrorScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

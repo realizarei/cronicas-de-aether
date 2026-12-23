@@ -37,6 +37,9 @@ export const SAVE_AREAS = [
   'Mimic',
   'Midnight',
   'Attic',
+  'Cristalys',
+  'Prison',
+  'Mirror',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -59,6 +62,17 @@ const RAIZALTA_STEPS = ['unseen', 'arrived', 'heard', 'prayed', 'finished', 'des
 const AMBARRA_STEPS = ['unseen', 'crossing', 'arrived', 'heard', 'prayed', 'finished'];
 const MINE_STEPS = ['sealed', 'open', 'switched', 'met', 'quiet', 'defeated', 'told'];
 const MARAVEU_STEPS = ['unseen', 'adrift', 'arrived', 'heard', 'prayed', 'finished'];
+const CRISTALYS_STEPS = [
+  'unseen',
+  'statue',
+  'inside',
+  'guardian',
+  'freed',
+  'found',
+  'mirror',
+  'known',
+  'told',
+];
 const HORAVA_STEPS = [
   'unseen',
   'first',
@@ -112,6 +126,7 @@ const ADDED_LATER = {
   brasa: 'unseen',
   altoraio: 'unseen',
   horava: 'unseen',
+  cristalys: 'unseen',
   beira: 'whole',
   hydra: 'unseen',
   forgotten: [],
@@ -185,6 +200,7 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.brasa, BRASA_STEPS) &&
     isOneOf(progress?.altoraio, ALTORAIO_STEPS) &&
     isOneOf(progress?.horava, HORAVA_STEPS) &&
+    isOneOf(progress?.cristalys, CRISTALYS_STEPS) &&
     isOneOf(progress?.beira, ['whole', 'broken']) &&
     isOneOf(progress?.hydra, ['unseen', 'met', 'defeated', 'told']) &&
     isOneOf(progress?.naya, ['friend', 'found', 'gone', 'saved']) &&

@@ -45,6 +45,7 @@ const save: SaveData = {
     brasa: 'unseen',
     altoraio: 'unseen',
     horava: 'unseen',
+    cristalys: 'unseen',
     beira: 'whole',
     hydra: 'unseen',
     forgotten: [],

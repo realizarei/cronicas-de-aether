@@ -1,0 +1,56 @@
+.mirror-key {
+  position: absolute;
+  top: calc(var(--px) * 34);
+  right: calc(var(--px) * 52);
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 30);
+  height: calc(var(--px) * 30);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  cursor: pointer;
+}
+
+.mirror-glass {
+  position: relative;
+  overflow: hidden;
+  width: calc(var(--px) * 20);
+  height: calc(var(--px) * 27);
+  border: calc(var(--px) * 2) solid #bcc8e4;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f0fdff 0 22%, #74c4ea 23% 48%, #b4ecfa 49% 58%, #2c619c 59%);
+  box-shadow: 0 0 calc(var(--px) * 8) rgb(116 196 234 / 60%);
+}
+
+/* O vidro embaça e vai limpando de cima para baixo. */
+.mirror-glass::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--cooldown) * 100%);
+  background: rgb(10 12 28 / 82%);
+  content: "";
+}
+
+.mirror-key[data-cooling="true"] .mirror-glass {
+  box-shadow: none;
+}
+
+.mirror-key kbd {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--px) * -4);
+  padding: 0 calc(var(--px) * 3);
+  background: #e9dcc4;
+  color: #1a1426;
+  font: inherit;
+  font-size: calc(var(--px) * 13.3333);
+  line-height: calc(var(--px) * 12);
+}
+
+.ui-root[data-touch="true"] .mirror-key {
+  right: calc(var(--px) * 58);
+  min-width: 48px;
+  min-height: 48px;
+}

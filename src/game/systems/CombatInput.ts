@@ -29,6 +29,7 @@ export class CombatInput {
   private readonly bond: Phaser.Input.Keyboard.Key;
   private readonly forge: Phaser.Input.Keyboard.Key;
   private readonly rewind: Phaser.Input.Keyboard.Key;
+  private readonly mirror: Phaser.Input.Keyboard.Key;
   private readonly cursor: Phaser.GameObjects.Image;
 
   constructor(
@@ -37,7 +38,7 @@ export class CombatInput {
   ) {
     const keyboard = scene.input.keyboard;
     if (!keyboard) throw new Error('Teclado indisponível');
-    const { SPACE, Q, R, F, C, T, G, Z } = Phaser.Input.Keyboard.KeyCodes;
+    const { SPACE, Q, R, F, C, T, G, Z, X } = Phaser.Input.Keyboard.KeyCodes;
     this.roll = keyboard.addKey(SPACE, false);
     this.skill = keyboard.addKey(Q, false);
     this.star = keyboard.addKey(R, false);
@@ -46,6 +47,7 @@ export class CombatInput {
     this.bond = keyboard.addKey(T, false);
     this.forge = keyboard.addKey(G, false);
     this.rewind = keyboard.addKey(Z, false);
+    this.mirror = keyboard.addKey(X, false);
     this.cursor = scene.add
       .image(0, 0, aimTexture)
       .setScrollFactor(0)
@@ -113,6 +115,7 @@ export class CombatInput {
     bond: boolean;
     forge: boolean;
     rewind: boolean;
+    mirror: boolean;
   } {
     const { JustDown } = Phaser.Input.Keyboard;
     // As duas leituras sempre acontecem, para nenhuma ficar guardada para depois.
@@ -129,6 +132,7 @@ export class CombatInput {
       bond: read(this.bond, 'bond'),
       forge: read(this.forge, 'forge'),
       rewind: read(this.rewind, 'rewind'),
+      mirror: read(this.mirror, 'mirror'),
     };
   }
 

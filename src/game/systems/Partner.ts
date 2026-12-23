@@ -35,7 +35,8 @@ export class Partner {
 
   /** Nada, se ela ainda não voltou. */
   static join(scene: Phaser.Scene, hero: Point, barks: Barks): Partner | undefined {
-    return progressStore.getState().naya === 'found' ? new Partner(scene, hero, barks) : undefined;
+    const { naya } = progressStore.getState();
+    return naya === 'found' || naya === 'saved' ? new Partner(scene, hero, barks) : undefined;
   }
 
   private constructor(
@@ -44,6 +45,11 @@ export class Partner {
     private readonly barks: Barks,
   ) {
     this.villager = new Villager(scene, { ...NAYA, x: hero.x - 26, y: hero.y - 6 });
+  }
+
+  /** Em quem o Carvão nunca confiou. Da verdadeira, ele gosta. */
+  get suspect(): Villager | undefined {
+    return progressStore.getState().naya === 'found' ? this.villager : undefined;
   }
 
   /** Uma cena vai mexer nela. */
@@ -60,7 +66,8 @@ export class Partner {
       .filter(({ alive, center }) => alive && this.farFrom(center) < SIGHT)
       .sort((a, b) => this.farFrom(a.center) - this.farFrom(b.center))[0];
     if (foe && this.throwIn <= 0) this.throwAt(foe);
-    if (this.talkIn > 0 || this.barks.isBusy) return;
+    // Depois do gelo, nenhuma piada. Por enquanto.
+    if (this.talkIn > 0 || this.barks.isBusy || !this.suspect) return;
     this.talkIn = TALK.every;
     const lines = foe ? nayaReturns.cheers : nayaReturns.jokes;
     const text = lines[(foe ? this.cheers++ : this.jokes++) % lines.length] ?? '';

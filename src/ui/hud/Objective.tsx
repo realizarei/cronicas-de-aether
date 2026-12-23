@@ -6,6 +6,7 @@ import { ALTORAIO, SKYFALL } from '@/content/maps/altoraio';
 import { BRASAFORTE } from '@/content/maps/brasaforte';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { KNOTS } from '@/content/maps/coralVillage';
+import { CRISTALYS } from '@/content/maps/cristalys';
 import { MASK_HALL } from '@/content/maps/horava';
 import { MINE } from '@/content/maps/mine';
 import { TREASURES } from '@/content/maps/oasis';
@@ -129,6 +130,18 @@ const BRASA_STEPS: Record<ProgressState['brasa'], string | null> = {
   told: NEXT_UPDATE.objective,
 };
 
+const CRISTALYS_STEPS: Record<ProgressState['cristalys'], string | null> = {
+  unseen: 'Siga na balsa até Cristalys, no cais de Horavã',
+  statue: 'Olhe quem está na frente do portão',
+  inside: 'Desça pelo alçapão, a leste',
+  guardian: 'Passe pelo Guardião',
+  freed: 'Atravesse a porta',
+  found: 'Fale com a Jarl Brunna',
+  mirror: 'Pise no lago congelado, a oeste',
+  known: null,
+  told: NEXT_UPDATE.objective,
+};
+
 const HORAVA_STEPS: Record<ProgressState['horava'], string | null> = {
   unseen: 'Siga na balsa até Horavã, no cais de Altoraio',
   first: 'Conheça Otto, o relojoeiro, a oeste, e a Regente, na torre',
@@ -151,9 +164,11 @@ const ALTORAIO_STEPS: Record<ProgressState['altoraio'], string | null> = {
 };
 
 function seaStep(progress: ProgressState, area: string | null): string | null {
-  const { maraveu, coral, knots, hydra, aurora, brasa, altoraio, horava } = progress;
+  const { maraveu, coral, knots, hydra, aurora, brasa, altoraio, horava, cristalys } = progress;
   // No cais, antes do julgamento, ninguém sabe o que fazer.
   if (area === ALTORAIO.name && altoraio === 'unseen') return null;
+  if (area === CRISTALYS.name && cristalys === 'unseen') return 'Bata no portão de Cristalys';
+  if (horava === 'told') return CRISTALYS_STEPS[cristalys];
   if (altoraio === 'told') return HORAVA_STEPS[horava];
   if (brasa === 'told') return ALTORAIO_STEPS[altoraio];
   if (brasa !== 'unseen' || area === BRASAFORTE.name) return BRASA_STEPS[brasa];

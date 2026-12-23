@@ -201,7 +201,7 @@ export class AltoraioScene extends AdventureScene {
 
   protected tick(deltaMs: number): void {
     this.partner?.update(deltaMs, this.followed, []);
-    this.growlTarget = this.partner?.villager;
+    this.growlTarget = this.partner?.suspect;
     if (step() === 'unseen' && !this.isBusy) void this.judge();
   }
 

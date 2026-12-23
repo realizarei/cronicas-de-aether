@@ -91,7 +91,7 @@ export class BeiraScene extends AdventureScene {
 
   protected tick(deltaMs: number): void {
     this.partner?.update(deltaMs, this.hero, []);
-    this.growlTarget = this.partner?.villager;
+    this.growlTarget = this.partner?.suspect;
     if (progressStore.getState().altoraio === 'defeated' && !this.isBusy) void this.celebrate();
   }
 

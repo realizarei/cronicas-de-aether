@@ -3,6 +3,7 @@ import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
 import { clockLabels } from '@/content/dialogues/chapterEight';
 import { ashLabels } from '@/content/dialogues/chapterFive';
+import { iceLabels } from '@/content/dialogues/chapterNine';
 import { skyLabels } from '@/content/dialogues/chapterSeven';
 import { brasaLabels } from '@/content/dialogues/chapterSix';
 import { coralLabels } from '@/content/dialogues/coral';
@@ -84,6 +85,18 @@ const CORAL: Record<ProgressState['coral'], Goal | null> = {
   told: null,
 };
 
+const CRISTALYS: Record<ProgressState['cristalys'], Goal | null> = {
+  unseen: { scene: 'Horava', label: iceLabels.travel },
+  statue: { scene: 'Cristalys', label: iceLabels.statue },
+  inside: { scene: 'Cristalys', label: iceLabels.hatch },
+  guardian: { scene: 'Cristalys', label: iceLabels.hatch },
+  freed: { scene: 'Prison', label: iceLabels.naya },
+  found: { scene: 'Cristalys', who: 'brunna' },
+  mirror: { scene: 'Cristalys', label: iceLabels.lake },
+  known: null,
+  told: null,
+};
+
 const HORAVA: Record<ProgressState['horava'], Goal | null> = {
   unseen: { scene: 'Altoraio', label: clockLabels.climb },
   first: { scene: 'Horava', who: 'otto' },
@@ -114,7 +127,9 @@ function seaGoal({
   brasa,
   altoraio,
   horava,
+  cristalys,
 }: ProgressState): Goal | null {
+  if (horava === 'told') return CRISTALYS[cristalys];
   if (altoraio === 'told') return HORAVA[horava];
   if (brasa === 'told') return ALTORAIO[altoraio];
   if (brasa === 'dog') return { scene: 'Brasaforte', who: 'cinira' };

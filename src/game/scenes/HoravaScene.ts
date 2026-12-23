@@ -14,6 +14,7 @@ import {
   townTalks,
   warnings,
 } from '@/content/dialogues/chapterEight';
+import { iceLabels } from '@/content/dialogues/chapterNine';
 import { CLOCK_PROPS, HORAVA } from '@/content/maps/horava';
 import { horavaNpcs, mimica } from '@/content/npcs/horava';
 import type { DialogueLine } from '@/core/dialogue/types';
@@ -167,6 +168,13 @@ export class HoravaScene extends AdventureScene {
         run: async () => this.leaveTo('Altoraio'),
       },
       {
+        x: BOAT.x + 60,
+        y: BOAT.y - 40,
+        label: iceLabels.travel,
+        isActive: () => step() === 'told',
+        run: async () => this.leaveTo('Cristalys'),
+      },
+      {
         x: 640,
         y: 316,
         label: clockLabels.breakfast,
@@ -182,7 +190,7 @@ export class HoravaScene extends AdventureScene {
   protected tick(deltaMs: number): void {
     this.drawHands();
     this.partner?.update(deltaMs, this.hero, []);
-    this.growlTarget = this.partner?.villager;
+    this.growlTarget = this.partner?.suspect;
     if (this.isBusy) return;
     if (!this.hasWoken) {
       this.hasWoken = true;

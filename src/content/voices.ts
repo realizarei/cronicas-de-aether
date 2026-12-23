@@ -73,6 +73,13 @@ export const voices: Record<string, Voice> = {
   Faísca: { pitch: 372, mouth: 1.3 },
   Nino: { pitch: 262, mouth: 1.2 },
   Lua: { pitch: 226, mouth: 1.12 },
+  'Jarl Brunna': { pitch: 158, mouth: 0.9, rough: 0.3 },
+  'Vó Neva': { pitch: 192, mouth: 1.02, rough: 0.5 },
+  Floco: { pitch: 362, mouth: 1.28 },
+  'Mestre Geada': { pitch: 86, mouth: 0.82, rough: 0.5 },
+  Téo: { pitch: 304, mouth: 1.18, rough: 0.1 },
+  // A voz do próprio herói, mais velha e cansada.
+  Reflexo: { pitch: 148, mouth: 0.96, rough: 0.35 },
   'Regente Hora': { pitch: 346, mouth: 1.22 },
   Otto: { pitch: 128, mouth: 0.94, rough: 0.35 },
   'Seu Pêndulo': { pitch: 112, mouth: 0.9, rough: 0.4 },
