@@ -963,6 +963,10 @@ function drawFace(figure, race, outfit, { head }, mood) {
         [1, 2],
       ])
         mark(left + dx, FACE.cheek + y, race.skin[3]);
+    // Corte recente: atravessa da testa à bochecha, na cor pedida.
+    if (race.cut && side < 0)
+      for (let y = 0; y < 10; y++)
+        if (y < 3 || y > 5) mark(left + 2 - Math.floor(y / 3), FACE.brow - 1 + y, race.cut);
     if (race.scar && side < 0)
       for (let y = 0; y < 8; y++)
         if (y < 2 || y > 5) mark(left + 1, FACE.brow - 1 + y, race.skin[0]);

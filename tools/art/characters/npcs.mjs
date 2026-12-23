@@ -838,5 +838,5 @@ export const NPC_ART = {
 /** A mesma Vésper, com o corte do duelo. */
 NPC_ART['vesper-marcada'] = {
   ...NPC_ART.vesper,
-  body: { ...NPC_ART.vesper.body, scar: true },
+  body: { ...NPC_ART.vesper.body, cut: '#c22d4a' },
 };

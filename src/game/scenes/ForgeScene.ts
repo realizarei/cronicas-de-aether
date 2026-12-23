@@ -69,6 +69,8 @@ export class ForgeScene extends AdventureScene {
     ]);
     this.load.spritesheet(mineArt('grinder'), 'assets/mine/grinder.png', GRINDER_FRAME);
     for (const npc of [mineDorna, vesper, scarredVesper]) Villager.preload(this, npc);
+    // O retrato com o corte só aparece no fim do duelo: já deixa pronto.
+    new Image().src = `${import.meta.env.BASE_URL}assets/characters/npc-${scarredVesper.id}.png`;
   }
 
   protected spawnPoint(_arrival: Arrival): Point {
