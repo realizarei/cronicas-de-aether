@@ -176,6 +176,9 @@ export const progressStore = createStore<ProgressState>()(() => ({
 /** O golpe da classe acorda na última lição do Mestre Ivo. */
 export const knowsClassSkill = ({ training }: ProgressState) => training !== 'new';
 
+/** A segunda vem do pedaço da Estrela que estava no Rei Gosma. */
+export const knowsStarSkill = ({ king }: ProgressState) => king === 'defeated';
+
 /** A terceira habilidade acorda na madrugada depois da melhor noite. */
 export const knowsBondSkill = ({ night, mother }: ProgressState) =>
   night === 'after' || mother === 'farewell';

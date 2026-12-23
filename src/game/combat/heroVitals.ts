@@ -15,6 +15,7 @@ import {
   knowsBondSkill,
   knowsClassSkill,
   knowsForgeSkill,
+  knowsStarSkill,
   progressStore,
 } from '@/shared/stores/progressStore';
 
@@ -136,7 +137,7 @@ class HeroVitals {
 
   /** A segunda habilidade vem do pedaço da Estrela que estava no Rei Gosma. */
   get knowsStarSkill(): boolean {
-    return progressStore.getState().king === 'defeated';
+    return knowsStarSkill(progressStore.getState());
   }
 
   /** A terceira nasce na noite em que o guia é levado. */

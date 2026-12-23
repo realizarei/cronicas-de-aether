@@ -10,6 +10,7 @@ import {
   knowsBondSkill,
   knowsClassSkill,
   knowsForgeSkill,
+  knowsStarSkill,
   progressStore,
 } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
@@ -24,7 +25,7 @@ export function HeroStatus() {
     () => race && dressed(race.id, job?.id ?? null, look ?? defaultLook(race.id)),
     [race, job, look],
   );
-  const hasStar = useStore(progressStore, ({ king }) => king === 'defeated');
+  const hasStar = useStore(progressStore, knowsStarSkill);
   const hasBond = useStore(progressStore, knowsBondSkill);
   const hasForge = useStore(progressStore, knowsForgeSkill);
   const learned = useStore(progressStore, knowsClassSkill);

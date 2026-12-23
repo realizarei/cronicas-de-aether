@@ -7,6 +7,7 @@ import {
   knowsBondSkill,
   knowsClassSkill,
   knowsForgeSkill,
+  knowsStarSkill,
   progressStore,
 } from '@/shared/stores/progressStore';
 import { type TouchPress, touchInput } from '@/shared/touchInput';
@@ -18,7 +19,7 @@ const AIM_DRAG = 26;
 export function TouchButtons() {
   const { skillCooldown, starCooldown, bondCooldown, forgeCooldown } = useStore(heroStore);
   const learned = useStore(progressStore, knowsClassSkill);
-  const hasStar = useStore(progressStore, ({ king }) => king === 'defeated');
+  const hasStar = useStore(progressStore, knowsStarSkill);
   const hasBond = useStore(progressStore, knowsBondSkill);
   const hasForge = useStore(progressStore, knowsForgeSkill);
   return (
