@@ -8,6 +8,7 @@ import { MINE } from '@/content/maps/mine';
 import { TREASURES } from '@/content/maps/oasis';
 import { RAIZALTA } from '@/content/maps/raizalta';
 import { ROOT_GATES } from '@/content/maps/roots';
+import { VOYAGE } from '@/content/maps/voyage';
 import { WHISPERS } from '@/content/maps/whispers';
 import { guards } from '@/content/npcs/guards';
 import { bossStore } from '@/shared/stores/bossStore';
@@ -169,7 +170,8 @@ function lessonStep({ lesson, practice }: ProgressState): string | null {
 
 function objectiveOf(progress: ProgressState, area: string | null): string | null {
   const { prologue, king, raizalta, puppeteer } = progress;
-  if (prologue === 'fight') return null;
+  // No fundo do mar, só existe a mão dela.
+  if (prologue === 'fight' || area === VOYAGE.name) return null;
   if (prologue === 'training') return lessonStep(progress);
   if (prologue === 'leaving' && area === WHISPERS.name) return 'Siga o guia para o sul';
   const step = PROLOGUE_STEPS[prologue];

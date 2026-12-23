@@ -10,10 +10,13 @@ export const maraveuNpcs: readonly Npc[] = [
     y: 512,
     talks: [
       [
-        'O meu mapa velho mostra uma cidade INTEIRA onde hoje só tem água. A letra é a mesma dos outros.',
-        'No cantinho está escrito: "Falei que estava tudo bem." Não sei para quem.',
+        'Mapas! Mapas novos! Todos certos! Pode conferir, pode medir, não tem um erro!',
+        'Vendi três hoje. Um freguês chorou. Disse que a rua dele estava do tamanho exato.',
       ],
-      ['Vendi um mapa! O freguês queria embrulhar peixe. Mas vendi!'],
+      [
+        'Em Aurora, a padaria fica do lado esquerdo da fonte ou do direito? É para o mapa.',
+        'E de noite, ela brilha igual? Que bom. Que bom.',
+      ],
     ],
   },
   {

@@ -1,4 +1,6 @@
 import type * as Phaser from 'phaser';
+import { nacarAsks } from '@/content/dialogues/chapterFour';
+import { PROMISE } from '@/content/dialogues/chapterOne';
 import {
   coralLabels,
   HOUSE,
@@ -23,7 +25,12 @@ import { coralNpcs, nacar } from '@/content/npcs/coralVillage';
 import type { Ellipse, Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { breakKnot, isBlessedByMaresia, progressStore } from '@/shared/stores/progressStore';
+import {
+  breakKnot,
+  isBlessedByMaresia,
+  progressStore,
+  promise,
+} from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
@@ -36,6 +43,7 @@ import { Swimmer } from '../sea/Swimmer';
 import { Tide } from '../sea/Tide';
 import { Urchin } from '../sea/Urchin';
 import { openPanel } from '../systems/openPanel';
+import { Partner } from '../systems/Partner';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { BUMPERS, isOnTerrace, resolveCoralCollision, URCHIN_TABLE } from './coralLayout';
 
@@ -52,6 +60,8 @@ export class CoralScene extends AdventureScene {
   protected override readonly respawn = 'Coral';
   private tide!: Tide;
   private swimmer!: Swimmer;
+  private partner: Partner | undefined;
+  private partnerSwim: Swimmer | undefined;
   private house!: Phaser.GameObjects.Image;
   private knots: CoralKnot[] = [];
   private urchins: Urchin[] = [];
@@ -77,6 +87,7 @@ export class CoralScene extends AdventureScene {
       ...[...CORAL_FLOOR, ...CORAL_PROPS].map(({ kind }) => kind),
     ];
     for (const kind of new Set(kinds)) this.load.image(seaArt(kind), `assets/sea/${kind}.png`);
+    Partner.preload(this);
     this.load.spritesheet(seaArt('urchin'), 'assets/sea/urchin.png', Urchin.FRAME);
     this.load.spritesheet(seaArt('anemone'), 'assets/sea/anemone.png', ANEMONE_FRAME);
     for (const npc of [...coralNpcs, nacar]) Villager.preload(this, npc);
@@ -105,6 +116,8 @@ export class CoralScene extends AdventureScene {
     this.drawVillage();
     this.tide = new Tide(this, CORAL_VILLAGE, 0, this.front);
     this.swimmer = new Swimmer(this, this.hero);
+    this.partner = Partner.join(this, this.hero, this.barks);
+    this.partnerSwim = this.partner && new Swimmer(this, this.partner.villager);
     this.placeKnots();
     const { house, sprout } = CORAL_VILLAGE;
     const isTold = state() === 'told';
@@ -147,6 +160,9 @@ export class CoralScene extends AdventureScene {
     this.swimmer.update(deltaMs, depth);
     this.controller.wading = depth > 0.5 && !isBlessedByMaresia() ? SWIM_SPEED : 1;
     this.moveUrchins(deltaMs);
+    this.partner?.update(deltaMs, this.hero, []);
+    if (this.partner)
+      this.partnerSwim?.update(deltaMs, isOnTerrace(this.partner.villager) ? 0 : this.tide.level);
     if (this.hero.y < CORAL_VILLAGE.exitY) this.leaveTo('Maraveu', 'returned');
   }
 
@@ -297,7 +313,8 @@ export class CoralScene extends AdventureScene {
     await this.say(nacar.name, houseLines.truth);
     await this.bloom();
     boy.lookAt(this.hero);
-    await this.say(nacar.name, houseLines.ask);
+    this.partner?.hold(true);
+    await this.tell(nacarAsks.question);
     this.focus = undefined;
     // Quem vai acudir já está aqui; a lembrança traz cada um de volta para perto.
     boy.leave();
@@ -307,7 +324,15 @@ export class CoralScene extends AdventureScene {
     ];
     for (const { id } of helpers) this.dismissVillager(id);
     await this.remember('lie', helpers);
-    await this.say(nacar.name, houseLines.after);
+    // A lembrança acabou. Ela responde, e já está indo embora.
+    await this.tell(nacarAsks.naya);
+    const naya = this.partner?.villager;
+    if (naya) await naya.walkTo({ x: naya.x - 8, y: naya.y - 54 });
+    naya?.face('up');
+    await this.wait(700);
+    const answer = await this.choose(nacarAsks.sister, PROMISE);
+    if (answer === 0) promise('nacar');
+    await this.tell(nacarAsks.thanks);
     progressStore.setState({ coral: 'told' });
     this.reward(TRUTH_XP);
     await openPanel('ending');

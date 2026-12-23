@@ -47,7 +47,6 @@ export const houseLines = {
     'Não está tudo bem. Eu estou com saudade dela. E com medo.',
     'Pronto. Falei. Nossa. Pesa menos.',
   ],
-  ask: ['E você, {nome}? Veio de tão longe, ajudando todo mundo. Você está bem?'],
   after: [
     'Você me assustou! Mas falou a verdade. A minha casa até cresceu mais um pouquinho.',
     'Toma. É o caminho velho até o Farol, que a minha irmã desenhou. Passa pelo fundo, onde a correnteza dorme.',

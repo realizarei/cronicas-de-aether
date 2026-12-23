@@ -360,8 +360,6 @@ export class AmbarraScene extends AdventureScene {
     await this.remember('water', people);
     progressStore.setState({ azhar: 'told' });
     this.reward(RAIN_XP);
-    await openPanel('ending');
-    sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(500, 13, 10, 34);
     await this.wait(550);
     this.scene.restart({ arrival: 'lowered' });
@@ -376,7 +374,7 @@ export class AmbarraScene extends AdventureScene {
   private async sail(): Promise<void> {
     await this.talk('Naya', nayaInvites);
     playSound('wave');
-    this.leaveTo('Reef', 'sailed');
+    this.leaveTo('Voyage', 'sailed');
   }
 
   private addMineGate(): void {

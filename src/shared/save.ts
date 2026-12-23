@@ -23,6 +23,7 @@ export const SAVE_AREAS = [
   'Coral',
   'Woodlot',
   'Escape',
+  'Voyage',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -79,6 +80,7 @@ const ADDED_LATER = {
   ambarra: 'unseen',
   mine: 'sealed',
   tea: 'before',
+  naya: 'friend',
   forgotten: [],
   hurtByForgetting: [],
   oasis: 'unseen',
@@ -145,6 +147,7 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.ambarra, AMBARRA_STEPS) &&
     isOneOf(progress?.mine, MINE_STEPS) &&
     isOneOf(progress?.tea, ['before', 'done']) &&
+    isOneOf(progress?.naya, ['friend', 'found']) &&
     isOneOf(progress?.oasis, ['unseen', 'arrived', 'asked', 'finished']) &&
     isTextList(progress?.treasures) &&
     isOneOf(progress?.gula, ['unseen', 'met', 'defeated', 'told']) &&

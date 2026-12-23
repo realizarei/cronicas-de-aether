@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { DECKS, MARAVEU, MARAVEU_FLOOR, MARAVEU_PROPS } from '../../src/content/maps/maraveu.ts';
 import { BARRIERS, REEF, REEF_FLOOR, REEF_PROPS, SLABS } from '../../src/content/maps/reef.ts';
+import { VOYAGE } from '../../src/content/maps/voyage.ts';
 import { SEA_CREATURES } from './sea/creatures.mjs';
 import {
   paintCoralWall,
@@ -13,6 +14,7 @@ import {
 } from './sea/ground.mjs';
 import { GOLD, PINK, RED, TEAL } from './sea/palette.mjs';
 import { SEA_ART } from './sea/props.mjs';
+import { paintDeep, VOYAGE_ART } from './sea/voyage.mjs';
 import { composeMap, saveArt } from './world/compose.mjs';
 
 const OUT = 'public/assets/sea';
@@ -25,6 +27,8 @@ const images = saveArt(OUT, SEA_ART, [
   ...MARAVEU_FLOOR,
   ...MARAVEU_PROPS,
 ]);
+const voyage = saveArt(OUT, VOYAGE_ART, []);
+paintDeep(VOYAGE.height - VOYAGE.surface).save(`${OUT}/deep.png`);
 const creatures = saveArt(OUT, SEA_CREATURES, []);
 const reef = paintReef(REEF, BARRIERS);
 reef.save(`${OUT}/reef.png`);
@@ -48,6 +52,7 @@ const decks = DECKS.map((deck) => {
 });
 
 if (preview) {
+  for (const name of ['boat', 'pale', 'table', 'gull']) voyage[name].save(`${preview}/${name}.png`);
   composeMap(reef, REEF_FLOOR, extras);
   composeMap(reef, slabs, extras);
   composeMap(

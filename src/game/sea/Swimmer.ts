@@ -1,5 +1,4 @@
 import type * as Phaser from 'phaser';
-import type { Hero } from '../entities/Hero';
 import { Tide } from './Tide';
 
 const FRAME = 56;
@@ -8,14 +7,14 @@ const SUNK = 21;
 const DIP = 10;
 const RING_MS = 620;
 
-/** Mostra o herói afundado até o peito, com anéis em volta, quando ele está na água. */
+/** Mostra quem nada afundado até o peito, com anéis em volta, quando ele está na água. */
 export class Swimmer {
   private rest = 0;
   private wasIn = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly hero: Hero,
+    private readonly hero: Phaser.GameObjects.Sprite,
   ) {}
 
   /** `depth` vai de 0, no seco, a 1, na água cheia. */

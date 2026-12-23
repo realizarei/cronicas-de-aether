@@ -76,6 +76,8 @@ export interface ProgressState {
   /** Casas de Âmbarra que caíram enquanto o jogador subia. */
   fallenHouses: number;
   /** Maravéu: não visitado, náufrago no recife, à espera da capitã, atrás de Maresia, abençoado ou à espera do barco. */
+  /** Antes do naufrágio, e depois que ela volta. */
+  naya: 'friend' | 'found';
   maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Vila de Coral: não visitada, à espera de Madrepérola, atrás dos nós, com a casa solta ou com Nácar bem. */
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
@@ -122,6 +124,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   azhar: 'asleep',
   splinters: [],
   fallenHouses: 0,
+  naya: 'friend',
   maraveu: 'unseen',
   coral: 'unseen',
   knots: [],

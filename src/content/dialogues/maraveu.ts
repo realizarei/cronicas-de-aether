@@ -4,17 +4,6 @@ export const nayaInvites = [
   'Maravéu fica logo ali. Um dia de viagem. Vem comigo, {nome}? Eu dirijo. Barco se dirige, né?',
 ];
 
-export const shipwreckLines = {
-  sailing: [
-    'Está vendo aquela linha azul? É Maravéu! Eu falei que sabia chegar!',
-    'Engraçado. O mapa tem uma caveirinha desenhada bem aqui. O que será que quer d...',
-  ],
-  alone: [
-    'Areia na boca. Um pedaço de barco. Nenhuma Naya.',
-    'Na areia molhada, pegadas pequenas vão até a água e somem.',
-  ],
-};
-
 export const tideTips = {
   first: {
     title: 'A maré manda aqui',
@@ -23,12 +12,6 @@ export const tideTips = {
   coral: { title: 'Coral alto demais', text: 'Espere a maré encher para nadar por cima.' },
   current: { title: 'Correnteza!', text: 'Forte demais para nadar. Espere a maré secar.' },
 };
-
-export const nayaFound = [
-  '{nome}! Você está vivendo! Quer dizer, vivo! Quer dizer... que bom te ver!',
-  'Eu acordei na rede de um pescador. Ele achou que eu fosse um peixe com chapéu.',
-  'Perdi o barco. Mas salvei os mapas! Estou vendendo este aqui, de uma ilha linda. Pena que ela afundou faz oitenta anos.',
-];
 
 export const marinaTalks = {
   arrived: [
@@ -41,12 +24,6 @@ export const marinaTalks = {
   heard: [
     'A concha de Maresia fica no fundo da praça. Só abre na maré cheia.',
     'Ela vai prender a respiração junto com você. Não ria. Ninguém nunca conseguiu não rir.',
-  ],
-  prayed: [
-    'Você fez MARESIA rir primeiro? Quarenta anos eu tento! QUARENTA!',
-    'Então tem alguma coisa presa no fundo, comendo as marés... E ela tem mais de uma cabeça. Que notícia horrível.',
-    'Vamos precisar de quem conhece o mar aberto. A Vila de Coral guarda os caminhos velhos, e o Farol enxerga longe.',
-    'Vou procurar um barco que não vaze. Enquanto isso, vá até a Vila de Coral. É só seguir as boias, ao sul daqui.',
   ],
   finished: [
     'Os carpinteiros estão tapando os buracos do barco. São muitos. Um deles é a porta.',

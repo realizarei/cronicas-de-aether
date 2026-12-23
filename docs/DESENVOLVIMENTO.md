@@ -211,3 +211,9 @@ Capital do primeiro reino.
 - `progress.night` conta a melhor noite. `Feast` monta a festa em Raizalta, `WoodlotScene` tem o lugar da lenha, e `Devourer` é a luta que não se ganha: `HeroController.crush` sempre deixa um fio de vida.
 - Depois dela, `Companion.create` não devolve mais guia nenhum, e o placar fica parado e cinza.
 - A terceira habilidade (T) está em `content/bondSkills.ts`. Os efeitos que duram (`orbit`, `hunt`, `zone`, `ward`, `power`, `chain`) rodam em `game/combat/Lasting.ts`.
+
+## O capítulo do mar
+
+- `VoyageScene` é a viagem, o naufrágio e o mergulho. O mapa fica em `src/content/maps/voyage.ts`, e o desenho, em `tools/art/sea/voyage.mjs`.
+- `Partner` faz a Naya andar junto e ajudar nas lutas. `Supper` é o jantar, e `HarborLife`, as gaivotas, os peixes e as bandeirinhas.
+- As falas novas ficam em `dialogues/chapterFour.ts`.

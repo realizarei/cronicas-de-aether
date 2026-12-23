@@ -101,11 +101,7 @@ export const awakenings: Partial<Record<MemoryId, Awakening>> = {
         text: 'Respire devagar. Agora me diga, sem pressa. Está tudo bem?',
       },
     ],
-    reply: [
-      '...Não. Acho que não está.',
-      'Alguém fez essa mesma pergunta, uma vez. E a pessoa sorriu. Eu conheço esse sorriso.',
-      'Ela só precisava ter dito a verdade. Só isso.',
-    ],
+    reply: ['Ele não estava bem.'],
   },
   hunger: {
     helpers: [

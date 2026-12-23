@@ -1,3 +1,4 @@
+import type { chapterFour } from './scores/chapterFour';
 import type { chapterOne } from './scores/chapterOne';
 import type { chapterThree } from './scores/chapterThree';
 import type { chapterTwo } from './scores/chapterTwo';
@@ -60,83 +61,6 @@ export const songs = {
       voice: 'bell',
       gain: 0.09,
     },
-  },
-  /** Vai e volta, como a água. */
-  reef: {
-    bpm: 100,
-    bar: 6,
-    chords: [
-      'A2 E3 C4',
-      'F2 C3 A3',
-      'G2 D3 B3',
-      'E3 G3 B3',
-      'A2 E3 C4',
-      'F2 C3 A3',
-      'D3 F3 A3',
-      'E3 G#3 B3',
-    ],
-    pad: 0.11,
-    bass: { pattern: 'r..f..', gain: 0.22 },
-    arp: { pattern: '012212', voice: 'pluck', octave: 1, gain: 0.08 },
-    melody: {
-      notes:
-        'E5 - - C5 - - A4 - - C5 - - D5 - - B4 - - B4 - - - . . ' +
-        'E5 - - G5 - - A5 - - F5 - - D5 - - F5 - - E5 - - - . .',
-      voice: 'flute',
-      gain: 0.12,
-    },
-    drums: { kick: 'x.....', hat: '..x..x' },
-  },
-  /** Caixinha de música debaixo d'água. */
-  coral: {
-    bpm: 92,
-    bar: 6,
-    chords: [
-      'F2 C3 A3',
-      'C3 G3 E4',
-      'D3 A3 F4',
-      'A2 E3 C4',
-      'A#2 F3 D4',
-      'F2 C3 A3',
-      'G2 D3 A#3',
-      'C3 G3 E4',
-    ],
-    pad: 0.1,
-    bass: { pattern: 'r.....', gain: 0.2 },
-    arp: { pattern: '012.21', voice: 'wood', octave: 1, gain: 0.1 },
-    melody: {
-      notes:
-        'A5 - - C6 - - G5 - - E5 - - F5 - G5 A5 - - E5 - - - . . ' +
-        'D5 - F5 A#5 - - A5 - G5 F5 - - G5 - - A#5 - A5 G5 - - - . .',
-      voice: 'bell',
-      gain: 0.1,
-    },
-    drums: { hat: '...x..' },
-  },
-  /** Marujada: todo mundo bate o pé no convés. */
-  maraveu: {
-    bpm: 126,
-    bar: 8,
-    chords: [
-      'C3 E3 G3',
-      'G2 B2 D3',
-      'A2 C3 E3',
-      'F2 A2 C3',
-      'C3 E3 G3',
-      'G2 B2 D3',
-      'F2 A2 C3',
-      'C3 E3 G3',
-    ],
-    bass: { pattern: 'r.f.r.f.', gain: 0.24 },
-    arp: { pattern: '.1.2.1.2', voice: 'pluck', octave: 1, gain: 0.09 },
-    melody: {
-      notes:
-        'G5 - E5 G5 C6 - G5 - D5 - B4 D5 G5 - - - E5 - C5 E5 A5 - E5 - F5 - A5 G5 F5 - - - ' +
-        'G5 - E5 G5 C6 - G5 - D5 E5 D5 B4 G4 - - - A4 - C5 F5 E5 - D5 - C5 - - - - - . .',
-      voice: 'flute',
-      gain: 0.12,
-    },
-    drums: { kick: 'x...x...', snare: '..x...x.', hat: 'x.x.x.x.' },
   },
   /** No passo de quem não tem pressa nenhuma. */
   caravan: {
@@ -244,7 +168,8 @@ export type SongId =
   | keyof typeof songs
   | keyof typeof chapterOne
   | keyof typeof chapterTwo
-  | keyof typeof chapterThree;
+  | keyof typeof chapterThree
+  | keyof typeof chapterFour;
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {
@@ -268,6 +193,7 @@ export const sceneSongs: Record<string, SongId> = {
   Banquet: 'dinner',
   Caravan: 'caravan',
   Azhar: 'giant',
+  Voyage: 'voyage',
   Reef: 'reef',
   Maraveu: 'maraveu',
   Coral: 'coral',

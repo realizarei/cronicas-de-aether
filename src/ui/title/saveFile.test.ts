@@ -39,6 +39,7 @@ const save: SaveData = {
     ambarra: 'unseen',
     mine: 'sealed',
     tea: 'before',
+    naya: 'friend',
     forgotten: [],
     hurtByForgetting: [],
     oasis: 'unseen',

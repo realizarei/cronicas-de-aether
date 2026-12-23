@@ -1,18 +1,13 @@
 import type * as Phaser from 'phaser';
+import { nayaReturns, supper } from '@/content/dialogues/chapterFour';
 import { coralLabels } from '@/content/dialogues/coral';
-import {
-  MARESIA_GIFT,
-  maresiaLines,
-  marinaTalks,
-  nayaFound,
-  seaLabels,
-} from '@/content/dialogues/maraveu';
+import { MARESIA_GIFT, maresiaLines, marinaTalks, seaLabels } from '@/content/dialogues/maraveu';
 import { DECKS, MARAVEU, MARAVEU_FLOOR, MARAVEU_PROPS } from '@/content/maps/maraveu';
 import { maraveuNpcs } from '@/content/npcs/maraveu';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { isBlessedByMaresia, progressStore } from '@/shared/stores/progressStore';
+import { gainItem, isBlessedByMaresia, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
@@ -22,6 +17,9 @@ import { Villager } from '../entities/Villager';
 import { FOAM_COLORS, seaArt } from '../sea/art';
 import { BreathGame } from '../sea/BreathGame';
 import { FACE_FRAME } from '../sea/face';
+import { HarborLife } from '../sea/HarborLife';
+import { laughTogether } from '../sea/laughter';
+import { haveSupper } from '../sea/Supper';
 import { Swimmer } from '../sea/Swimmer';
 import { Tide } from '../sea/Tide';
 import { AdventureScene, type Arrival } from './AdventureScene';
@@ -41,7 +39,9 @@ export class MaraveuScene extends AdventureScene {
   private shell!: Phaser.GameObjects.Image;
   private breath: BreathGame | undefined;
   private hasLost = false;
-  private hasGreeted = false;
+  private life!: HarborLife;
+  /** Falta ela vir correndo. */
+  private isNayaDue = false;
 
   constructor() {
     super('Maraveu');
@@ -58,6 +58,9 @@ export class MaraveuScene extends AdventureScene {
       ...[...MARAVEU_FLOOR, ...MARAVEU_PROPS].map(({ kind }) => kind),
     ];
     for (const kind of new Set(kinds)) this.load.image(seaArt(kind), `assets/sea/${kind}.png`);
+    for (const name of ['table', 'dish-full', 'dish-empty'])
+      this.load.image(seaArt(name), `assets/sea/${name}.png`);
+    HarborLife.preload(this);
     this.load.spritesheet(seaArt('maresia'), 'assets/sea/maresia.png', FACE_FRAME);
     for (const npc of maraveuNpcs) Villager.preload(this, npc);
   }
@@ -83,7 +86,7 @@ export class MaraveuScene extends AdventureScene {
     heroVitals.restore();
     this.breath = undefined;
     this.hasLost = false;
-    this.hasGreeted = false;
+    this.isNayaDue = progressStore.getState().naya !== 'found';
     if (state() === 'unseen' || state() === 'adrift')
       progressStore.setState({ maraveu: 'arrived' });
     this.add.image(0, 0, seaArt('harbor')).setOrigin(0);
@@ -103,6 +106,15 @@ export class MaraveuScene extends AdventureScene {
     this.placeBuoy();
     this.tide = new Tide(this, MARAVEU, 0, this.front);
     this.swimmer = new Swimmer(this, this.hero);
+    this.life = new HarborLife(this, MARAVEU, this.front);
+    for (const [x, y] of [
+      [520, 612],
+      [446, 118],
+      [596, 118],
+      [214, 352],
+      [832, 352],
+    ] as const)
+      this.life.hang(x, y, y + 190);
     const { shell, buoy } = MARAVEU;
     const spot = { x: shell.x, y: shell.y + 14 };
     this.interactions = [
@@ -142,7 +154,13 @@ export class MaraveuScene extends AdventureScene {
   }
 
   protected tick(deltaMs: number): void {
+    if (this.isNayaDue) {
+      this.isNayaDue = false;
+      void this.meetNaya();
+      return;
+    }
     this.tide.update(deltaMs);
+    this.life.update(deltaMs);
     const depth = isOnDeck(this.hero) ? 0 : this.tide.level;
     this.swimmer.update(deltaMs, depth);
     this.controller.wading = depth > 0.5 && !isBlessedByMaresia() ? SWIM_SPEED : 1;
@@ -150,6 +168,7 @@ export class MaraveuScene extends AdventureScene {
   }
 
   protected override settle(deltaMs: number): void {
+    this.life?.update(Math.min(deltaMs, 50));
     if (this.breath && !this.breath.update(Math.min(deltaMs, 50))) this.breath = undefined;
   }
 
@@ -170,22 +189,60 @@ export class MaraveuScene extends AdventureScene {
 
   private speechOf(id: string): ((usual: () => Promise<void>) => Promise<void>) | undefined {
     if (id === 'marina') return () => this.talkToMarina();
-    if (id === 'naya')
-      return async (usual) => {
-        // O reencontro vem primeiro; o resto é conversa de sempre.
-        if (this.hasGreeted || state() === 'finished') return usual();
-        this.hasGreeted = true;
-        return this.talk('Naya', nayaFound);
-      };
     return undefined;
   }
 
   private async talkToMarina(): Promise<void> {
     const now = state();
     if (now === 'unseen' || now === 'adrift') return;
+    if (now === 'prayed') return this.celebrate();
     await this.talk('Capitã Marina', marinaTalks[now]);
     if (now === 'arrived') progressStore.setState({ maraveu: 'heard' });
-    if (now === 'prayed') progressStore.setState({ maraveu: 'finished' });
+  }
+
+  /** Naya aparece correndo, e a cidade inteira ri da frase dela. */
+  private async meetNaya(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    const naya = this.villagerOf('naya');
+    if (!naya) return;
+    const home = { x: naya.x, y: naya.y };
+    const { hero } = this;
+    await this.wait(500);
+    naya.settleAt({ x: hero.x - 104, y: hero.y + 26 });
+    playSound('notice');
+    await naya.walkTo({ x: hero.x - 30, y: hero.y + 6 });
+    naya.lookAt(hero);
+    hero.face('left');
+    await this.tell(nayaReturns.calls);
+    sessionStore.setState({ phase: 'cutscene' });
+    await laughTogether(this, [hero, naya], (ms) => this.wait(ms));
+    await this.tell(nayaReturns.after);
+    gainItem('mapa');
+    playSound('shimmer');
+    showNotice('Mapa novo da Naya', 'Do recife até Aurora.');
+    progressStore.setState({ naya: 'found' });
+    await this.wait(700);
+    await naya.walkTo({ x: hero.x - 120, y: hero.y + 26 });
+    naya.settleAt(home);
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  private async celebrate(): Promise<void> {
+    await this.tell(supper.invite);
+    await haveSupper({
+      scene: this,
+      hero: this.hero,
+      front: this.front,
+      tell: (lines) => this.tell(lines),
+      choose: (line, options) => this.choose(line, options),
+      wait: (ms) => this.wait(ms),
+      villager: (id) => this.villagerOf(id),
+      look: (at) => {
+        this.focus = at;
+      },
+    });
+    progressStore.setState({ maraveu: 'finished' });
+    sessionStore.setState({ phase: 'playing' });
   }
 
   /** Prende a respiração com a deusa, até alguém rir. */

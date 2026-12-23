@@ -78,3 +78,22 @@ for (let x = 7; x < 25; x++) napkin.set(x, 16 + (x % 5 === 0 ? 1 : 0), '#5a64a8'
 napkin.ellipse(22, 21, 3, 1.8, '#e2557c');
 napkin.set(18, 20, '#e2557c').set(18, 22, '#e2557c').set(23, 20, '#ffffff');
 save(napkin, 'guardanapo');
+
+/** O mapa novo da Naya: reto, limpo, sem um rabisco. */
+const chart = new Layer(32, 28);
+chart.polygon(
+  [
+    [3, 4],
+    [29, 4],
+    [29, 25],
+    [3, 25],
+  ],
+  (x, y) => (x === 3 || x === 28 || y === 4 || y === 24 ? '#c48f66' : '#fdf6e6'),
+);
+for (let x = 7; x < 26; x += 6) for (let y = 7; y < 23; y++) chart.set(x, y, '#dcd2c0');
+for (let y = 9; y < 23; y += 5) for (let x = 5; x < 27; x++) chart.set(x, y, '#dcd2c0');
+chart
+  .ellipse(10, 11, 3, 2, '#5a64a8')
+  .ellipse(21, 12, 2, 3, '#5a64a8')
+  .ellipse(15, 19, 4, 2, '#5a64a8');
+save(chart, 'mapa');

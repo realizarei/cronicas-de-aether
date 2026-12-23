@@ -1,9 +1,8 @@
 import { type ReactNode, useState } from 'react';
 import { useStore } from 'zustand';
-import { CHAPTER_THREE_END, type Donation, GAME, KYLURI, NEXT_UPDATE } from '@/content/credits';
+import { type Donation, GAME, KYLURI, NEXT_UPDATE } from '@/content/credits';
 import { commands } from '@/shared/commands';
 import { type PanelId, panelStore } from '@/shared/stores/panelStore';
-import { progressStore } from '@/shared/stores/progressStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
 import './gamePanel.css';
@@ -31,8 +30,7 @@ export function GamePanel() {
 
 function Ending() {
   const [supporting, setSupporting] = useState(false);
-  const isAtSea = useStore(progressStore, ({ maraveu }) => maraveu === 'finished');
-  const { title, lines } = isAtSea ? NEXT_UPDATE : CHAPTER_THREE_END;
+  const { title, lines } = NEXT_UPDATE;
   if (supporting) return <Support />;
   return (
     <>

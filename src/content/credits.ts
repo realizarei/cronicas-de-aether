@@ -39,20 +39,11 @@ export const BIG_UPDATE = {
   ],
 };
 
-/** Depois da chuva em Âmbarra, onde a história refeita acaba por enquanto. */
-export const CHAPTER_THREE_END = {
-  title: 'Fim do capítulo 3',
-  lines: [
-    'A história nova vem até aqui, por enquanto. Obrigado por chegar tão longe!',
-    'Maravéu e a Vila de Coral ainda estão na versão antiga e vão ser refeitos. Dá para seguir jogando.',
-  ],
-};
-
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Nácar falou a verdade, e a casa dele floresceu. Mas a irmã ainda não voltou do Farol.',
-    'A próxima atualização vai até lá: uma luz acesa há sessenta anos, para um navio que não chega.',
+    'Alguma coisa no fundo está bebendo as marés, e ela tem mais de uma cabeça.',
+    'A próxima parte de Maravéu traz a luta contra a Hidra das Marés.',
   ],
-  objective: 'Atualização em breve: a Vila do Farol',
+  objective: 'Atualização em breve: a Hidra das Marés',
 };

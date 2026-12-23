@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
-import { shipwreckLines, tideTips } from '@/content/dialogues/maraveu';
+import { ashore } from '@/content/dialogues/chapterFour';
+import { tideTips } from '@/content/dialogues/maraveu';
 import { BARRIERS, REEF, REEF_ENEMIES, REEF_FLOOR, REEF_PROPS, SLABS } from '@/content/maps/reef';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
@@ -11,10 +12,12 @@ import { addGlow } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import type { Foe, FoeWorld } from '../entities/Foe';
 import { seaArt } from '../sea/art';
+import { HarborLife } from '../sea/HarborLife';
 import { Medusa } from '../sea/Medusa';
 import { Siri } from '../sea/Siri';
 import { Swimmer } from '../sea/Swimmer';
 import { Tide } from '../sea/Tide';
+import { Partner } from '../systems/Partner';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { isBarred, isDryOnReef, resolveReefCollision } from './seaLayout';
 
@@ -29,6 +32,9 @@ export class ReefScene extends AdventureScene {
   protected override readonly respawn = 'Reef';
   private tide!: Tide;
   private swimmer!: Swimmer;
+  private life!: HarborLife;
+  private partner: Partner | undefined;
+  private partnerSwim: Swimmer | undefined;
   private foes: Foe[] = [];
   private currents: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
   private tipped = new Set<string>();
@@ -47,6 +53,8 @@ export class ReefScene extends AdventureScene {
       ...[...REEF_FLOOR, ...REEF_PROPS].map(({ kind }) => kind),
     ];
     for (const kind of new Set(kinds)) this.load.image(seaArt(kind), `assets/sea/${kind}.png`);
+    HarborLife.preload(this);
+    Partner.preload(this);
     for (const id of ['siri', 'medusa'])
       this.load.spritesheet(seaArt(id), `assets/sea/${id}.png`, CREATURE);
   }
@@ -89,8 +97,11 @@ export class ReefScene extends AdventureScene {
     });
     this.addBarriers();
     this.swimmer = new Swimmer(this, this.hero);
+    this.life = new HarborLife(this, REEF, this.front);
+    this.partner = Partner.join(this, this.hero, this.barks);
+    this.partnerSwim = this.partner && new Swimmer(this, this.partner.villager);
     this.addFoes();
-    if (progressStore.getState().maraveu === 'unseen') void this.shipwreck();
+    if (progressStore.getState().maraveu === 'unseen') void this.washAshore();
   }
 
   protected tick(deltaMs: number): void {
@@ -98,6 +109,10 @@ export class ReefScene extends AdventureScene {
     const depth = isDryOnReef(this.hero) ? 0 : this.tide.level;
     this.swimmer.update(deltaMs, depth);
     this.controller.wading = depth > 0.5 && !isBlessedByMaresia() ? SWIM_SPEED : 1;
+    this.life.update(deltaMs);
+    this.partner?.update(deltaMs, this.hero, this.foes);
+    if (this.partner)
+      this.partnerSwim?.update(deltaMs, isDryOnReef(this.partner.villager) ? 0 : this.tide.level);
     for (const foe of this.foes) foe.update(deltaMs);
     this.explain();
     if (this.hero.y > REEF.exitY) this.leaveTo('Maraveu');
@@ -169,26 +184,17 @@ export class ReefScene extends AdventureScene {
     );
   }
 
-  /** A viagem no escuro, a batida e o acordar sozinho na praia. */
-  private async shipwreck(): Promise<void> {
+  /** O herói acorda na praia, sem ninguém. */
+  private async washAshore(): Promise<void> {
     const { width, height } = this.scale;
     const dark = this.add
-      .rectangle(0, 0, width, height, 0x0b1030)
+      .rectangle(0, 0, width, height, 0x02040e)
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(this.front + 9);
     this.hero.setAngle(90);
     await this.wait(1100);
     sessionStore.setState({ phase: 'cutscene' });
-    playSound('wave');
-    await this.wait(700);
-    await this.say('Naya', shipwreckLines.sailing);
-    playSound('stomp');
-    this.cameras.main.shake(700, 0.02);
-    await this.wait(300);
-    playSound('critical');
-    this.cameras.main.flash(260, 255, 255, 255);
-    await this.wait(1500);
     playSound('wave');
     await this.wait(900);
     this.tweens.add({ targets: dark, alpha: 0, duration: 2200 });
@@ -198,13 +204,8 @@ export class ReefScene extends AdventureScene {
     await this.wait(700);
     this.hero.face('left');
     await this.wait(500);
-    await this.say('', shipwreckLines.alone);
+    await this.tell(ashore);
     progressStore.setState({ maraveu: 'adrift' });
     sessionStore.setState({ phase: 'playing' });
-  }
-
-  private async say(speaker: string, lines: readonly string[]): Promise<void> {
-    await this.talk(speaker, lines);
-    sessionStore.setState({ phase: 'cutscene' });
   }
 }

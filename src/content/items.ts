@@ -24,6 +24,11 @@ export const items: readonly Item[] = [
     text: 'Uma mesa, três xícaras e um peixinho no canto. Está tudo fora do lugar.',
   },
   {
+    id: 'mapa',
+    name: 'Mapa novo da Naya',
+    text: 'Do recife até Aurora. Cada ilha, cada estrada e cada casa no lugar certo.',
+  },
+  {
     id: 'claudio',
     name: 'Cláudio',
     text: '"Olha ele! Olha que pedra! Ele tem um jeitinho, não tem?"',
