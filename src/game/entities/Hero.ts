@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { clampToUnit, type Direction, directionFromVector } from '@/core/movement/direction';
-import { bodyAnimation, createBodyAnimations, loadBodySheet } from './characterBody';
+import { bodyAnimation, createBodyAnimations } from './characterBody';
 
 const SOUL = 'soul';
 const SOUL_FRAME = 32;
@@ -86,20 +86,6 @@ export class Hero extends Phaser.GameObjects.Sprite {
           resolve();
         },
       });
-    });
-  }
-
-  /** Carrega um corpo de public/assets/characters, sem vesti-lo ainda. */
-  loadBody(name: string): Promise<void> {
-    const { scene } = this;
-    if (scene.textures.exists(name)) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      loadBodySheet(scene, name);
-      scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
-        if (scene.textures.exists(name)) resolve();
-        else reject(new Error(`Não foi possível carregar o personagem ${name}`));
-      });
-      scene.load.start();
     });
   }
 

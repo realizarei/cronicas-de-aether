@@ -2,10 +2,10 @@ import type * as Phaser from 'phaser';
 import type { Hero } from '../entities/Hero';
 import { Tide } from './Tide';
 
-const FRAME = 40;
+const FRAME = 56;
 /** Quanto do corpo some na água funda. */
-const SUNK = 15;
-const DIP = 7;
+const SUNK = 21;
+const DIP = 10;
 const RING_MS = 620;
 
 /** Mostra o herói afundado até o peito, com anéis em volta, quando ele está na água. */

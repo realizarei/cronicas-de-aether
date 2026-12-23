@@ -2,6 +2,7 @@ import type * as Phaser from 'phaser';
 import type { Point } from '@/core/movement/ellipse';
 import { type Goal, goalOf } from '@/shared/goals';
 import { progressStore } from '@/shared/stores/progressStore';
+import { settingsStore } from '@/shared/stores/settingsStore';
 
 const COLORS: Record<string, string> = {
   '#': '#241b45',
@@ -42,7 +43,7 @@ const ARROW = [
 ];
 /** Perto assim, o aviso da tecla já basta. */
 const NEAR = 48;
-const LIFT = 52;
+const LIFT = 62;
 /** Longe dos avisos do alto e da ação embaixo. */
 const EDGE = { side: 24, top: 66, bottom: 40 };
 
@@ -80,7 +81,7 @@ export class GoalMarker {
   update(spots: readonly Spot[], hero: Point): void {
     this.hide();
     const { goal } = this;
-    if (!goal) return;
+    if (!goal || !settingsStore.getState().goalArrow) return;
     const spot = spots.find(
       ({ who, label, isActive }) =>
         (goal.who ? who === goal.who : label === goal.label) && (isActive?.() ?? true),

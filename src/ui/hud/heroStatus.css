@@ -10,11 +10,16 @@
   height: calc(var(--px) * 26);
   border: calc(var(--px) * 1) solid #ffd98a;
   outline: calc(var(--px) * 1) solid #1a1033;
-  /* Em statues.png cada linha é uma raça e a coluna 0 é sem classe. */
-  background: url("/assets/characters/statues.png") #3a3270;
-  background-position: calc(var(--px) * -40 * (var(--job) + 1) - var(--px) * 7)
-    calc(var(--px) * -40 * var(--race) - var(--px) * 5);
-  background-size: calc(var(--px) * 600) auto;
+  overflow: hidden;
+  background: #3a3270;
+}
+
+/* O retrato mostra só o rosto da figura inteira. */
+.hero-face-figure {
+  display: block;
+  width: calc(var(--px) * 56);
+  height: calc(var(--px) * 56);
+  margin: calc(var(--px) * -11) 0 0 calc(var(--px) * -16);
 }
 
 .hero-level {
@@ -109,8 +114,8 @@
   position: absolute;
   inset: 0;
   background: url("/assets/characters/weapons.png");
-  background-position: calc(var(--px) * -40 * var(--job) - var(--px) * 8) calc(var(--px) * -13);
-  background-size: calc(var(--px) * 560) auto;
+  background-position: calc(var(--px) * -56 * var(--job) - var(--px) * 15) calc(var(--px) * -26);
+  background-size: calc(var(--px) * 784) auto;
 }
 
 .hero-skill[data-icon="star"] {

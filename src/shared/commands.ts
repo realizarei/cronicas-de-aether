@@ -1,3 +1,4 @@
+import type { Look } from '@/core/character/look';
 import { TypedEmitter } from './typedEmitter';
 
 /** Pedidos da interface para o jogo. O jogo decide se e como atender. */
@@ -8,6 +9,10 @@ export interface GameCommands {
   'dialogue:advance': undefined;
   'choice:confirm': undefined;
   'name:confirm': string;
+  /** A aparência escolhida na criação do personagem. */
+  'look:done': Look;
+  /** O jogador trocou de aparência no meio do jogo. */
+  'look:changed': undefined;
   /** Larga a cutscene no meio. */
   'cutscene:skip': undefined;
   /** Para o jogo e abre o menu de pausa. */

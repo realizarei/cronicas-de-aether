@@ -1,25 +1,31 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useMemo } from 'react';
 import { useStore } from 'zustand';
 import { classes } from '@/content/classes';
-import { races } from '@/content/races';
+import { defaultLook } from '@/content/looks';
+import { dressed } from '@/shared/dressed';
 import { heroStore } from '@/shared/stores/heroStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { knowsClassSkill, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { Figure } from '../look/Figure';
 import './heroStatus.css';
 
 /** Rosto, vida, mana, nível e a habilidade, no canto da tela. */
 export function HeroStatus() {
   const hero = useStore(heroStore);
-  const { race, job } = useStore(playerStore);
+  const { race, job, look } = useStore(playerStore);
+  const who = useMemo(
+    () => race && dressed(race.id, job?.id ?? null, look ?? defaultLook(race.id)),
+    [race, job, look],
+  );
   const hasStar = useStore(progressStore, ({ king }) => king === 'defeated');
   const learned = useStore(progressStore, knowsClassSkill);
   const phase = useStore(sessionStore, (state) => state.phase);
-  if (!hero.ready || !race || !job || (phase !== 'playing' && phase !== 'cutscene')) return null;
+  if (!hero.ready || !race || !job || !who || (phase !== 'playing' && phase !== 'cutscene'))
+    return null;
 
   const jobIndex = classes.findIndex(({ id }) => id === job.id);
   const sprites = {
-    '--race': races.findIndex(({ id }) => id === race.id),
     '--job': jobIndex,
   } as CSSProperties;
   return (
@@ -28,7 +34,9 @@ export function HeroStatus() {
       style={sprites}
       aria-label={`Vida ${hero.health} de ${hero.maxHealth}, nível ${hero.level}`}
     >
-      <div className="hero-face" />
+      <div className="hero-face">
+        <Figure who={who} className="hero-face-figure" />
+      </div>
       <span className="hero-level">{hero.level}</span>
       <div className="hero-bars">
         <Bar kind="health" value={hero.health} max={hero.maxHealth} showNumbers />

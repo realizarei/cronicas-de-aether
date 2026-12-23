@@ -2,14 +2,14 @@ import { luriAt } from './luri.ts';
 import type { Npc } from './types';
 
 /** As falas dele acompanham o treino, em dialogues/ivoTraining.ts. */
-export const IVO: Npc = { id: 'ivo', name: 'Mestre Ivo', x: 776, y: 366, talks: [] };
+export const IVO: Npc = { id: 'ivo', name: 'Mestre Ivo', x: 968, y: 548, talks: [] };
 
 export const auroraNpcs: readonly Npc[] = [
   {
     id: 'maelis',
     name: 'Anciã Maelis',
-    x: 446,
-    y: 268,
+    x: 648,
+    y: 320,
     talks: [
       [
         'Então é você, {nome}. Sonhei com uma luz caindo na praça.',
@@ -20,12 +20,12 @@ export const auroraNpcs: readonly Npc[] = [
     ],
   },
   IVO,
-  luriAt({ x: 404, y: 524 }),
+  luriAt({ x: 478, y: 668 }),
   {
     id: 'bram',
     name: 'Bram',
-    x: 280,
-    y: 366,
+    x: 356,
+    y: 540,
     talks: [
       ['Hum. Cara nova.', 'Cada arma que faço, faço como se fosse para o meu filho.'],
       ['O fogo não espera. Fale rápido.'],
@@ -34,8 +34,8 @@ export const auroraNpcs: readonly Npc[] = [
   {
     id: 'mercador',
     name: 'O Mercador',
-    x: 606,
-    y: 540,
+    x: 790,
+    y: 716,
     talks: [
       [
         'Ora, ora... {nome}, não é? Não me pergunte como eu sei.',

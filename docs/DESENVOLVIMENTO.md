@@ -161,3 +161,11 @@ Capital do primeiro reino.
 - Os botões ficam em `src/ui/touch/`. Um minijogo troca os controles com `setTouchLayout('hold')` ou `setTouchLayout('steer')` e devolve com `'hero'`.
 - Texto que ensina controle usa `{com teclado|com toque}`, resolvido por `forDevice`. A mira automática é `nearestTarget`.
 - Todo ajuste de posição só para o celular fica em `touchLayout.css`.
+
+## Personagens, aparência e opções
+
+- `src/art/characters` é o desenhista dos personagens, usado pelo jogo e por `node tools/art/characters.mjs`. As peças vivem numa grade de 40 unidades, e `row` em `figure.mjs` a estica para o quadro de 56 pixels.
+- O herói é desenhado na hora por `heroBody.ts`, a partir de `playerStore.look`. As listas de pele, cabelo, olhos, rosto e roupa ficam em `src/content/looks.ts`: basta acrescentar uma linha.
+- `settingsStore` guarda as opções, e `applySettings` as liga ao Phaser: tremor, clarão e partículas passam por ali, sem cada efeito precisar conhecê-las. O som fica em `audioStore`.
+- `Ambience` cuida do sol, das nuvens e dos raios de um lugar. Por enquanto só Aurora usa.
+- Aurora sai de `node tools/art/village.mjs`: casas em `cottages.mjs`, árvores em `bigTrees.mjs`, objetos em `things.mjs` e chão em `aurora.mjs`.

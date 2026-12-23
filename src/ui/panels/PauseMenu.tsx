@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useStore } from 'zustand';
 import { GAME } from '@/content/credits';
 import { commands } from '@/shared/commands';
+import { playerStore } from '@/shared/stores/playerStore';
 import { saveStore } from '@/shared/stores/saveStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
-import { SettingsMenu } from '../title/SettingsMenu';
+import { useCloseKey } from '../components/useCloseKey';
+import { LookEditor } from '../look/LookEditor';
+import { SettingsMenu } from '../settings/SettingsMenu';
 import { downloadSave } from '../title/saveFile';
 import { useTouch } from '../touch/useTouch';
 
@@ -29,33 +32,27 @@ const TOUCH_CONTROLS: typeof CONTROLS = [
 
 const resume = () => commands.emit('panel:close', undefined);
 
-/** Fecha com Esc ou P, como se abriu. */
-function useCloseKey(close: () => void): void {
-  useEffect(() => {
-    const onKeyDown = ({ code }: KeyboardEvent) => {
-      if (code === 'Escape' || code === 'KeyP') close();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [close]);
-}
-
-/** O jogo parado: volume, controles, save e a saída para o menu. */
+/** O jogo parado: aparência, opções, controles, save e a saída para o menu. */
 export function PauseMenu() {
-  const [page, setPage] = useState<'main' | 'settings' | 'controls'>('main');
+  const [page, setPage] = useState<'main' | 'settings' | 'controls' | 'look'>('main');
   const back = () => setPage('main');
-  if (page === 'settings')
+  if (page === 'settings') return <SettingsMenu onClose={back} />;
+  if (page === 'look')
     return (
-      <>
-        <h2>Configurações</h2>
-        <SettingsMenu onClose={back} className="game-panel-menu" />
-      </>
+      <LookEditor
+        onCancel={back}
+        onDone={(look) => {
+          playerStore.setState({ look });
+          commands.emit('look:changed', undefined);
+          resume();
+        }}
+      />
     );
   if (page === 'controls') return <Controls onClose={back} />;
   return <Main onOpen={setPage} />;
 }
 
-function Main({ onOpen }: { onOpen: (page: 'settings' | 'controls') => void }) {
+function Main({ onOpen }: { onOpen: (page: 'settings' | 'controls' | 'look') => void }) {
   const save = useStore(saveStore, (state) => state.save);
   const [message, setMessage] = useState('O jogo salva sozinho o tempo todo.');
   useCloseKey(resume);
@@ -65,6 +62,7 @@ function Main({ onOpen }: { onOpen: (page: 'settings' | 'controls') => void }) {
       <p role="status">{message}</p>
       <ButtonMenu label="Pausa" className="game-panel-menu">
         <PixelButton onClick={resume}>Continuar</PixelButton>
+        <PixelButton onClick={() => onOpen('look')}>Aparência</PixelButton>
         <PixelButton onClick={() => onOpen('settings')}>Configurações</PixelButton>
         <PixelButton onClick={() => onOpen('controls')}>Controles</PixelButton>
         <PixelButton

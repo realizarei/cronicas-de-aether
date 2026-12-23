@@ -1,6 +1,10 @@
-// Monta todas as combinações de raça e classe. Uso: node tools/art/characters.mjs [prévia] [--so-previa]
-// Com --so-previa, refaz só os moradores e os bonecos dos altares.
+// Desenha os moradores, os bonecos dos altares e as armas. Uso: node tools/art/characters.mjs [prévia]
+// O herói é desenhado dentro do jogo, por src/art/characters/dress.mjs.
 import { mkdirSync } from 'node:fs';
+import { CLASS_ART, TRAVELER } from '../../src/art/characters/classes.mjs';
+import { drawCharacter, drawWeapon, FRAMES } from '../../src/art/characters/draw.mjs';
+import { SIZE } from '../../src/art/characters/figure.mjs';
+import { RACE_ART } from '../../src/art/characters/races.mjs';
 import { classes } from '../../src/content/classes.ts';
 import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
@@ -13,16 +17,12 @@ import { vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
 import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
 import { races } from '../../src/content/races.ts';
-import { CLASS_ART, TRAVELER } from './characters/classes.mjs';
-import { ATTACK_FRAMES, drawCharacter, drawWeapon, FRAMES } from './characters/draw.mjs';
-import { SIZE } from './characters/figure.mjs';
 import { NPC_ART } from './characters/npcs.mjs';
-import { RACE_ART } from './characters/races.mjs';
 import { Canvas } from './png.mjs';
 
 const OUT = 'public/assets/characters';
 const DIRECTIONS = 8;
-const [previewPath, mode] = process.argv.slice(2);
+const [previewPath] = process.argv.slice(2);
 
 function look(table, id) {
   const art = table[id];
@@ -35,14 +35,14 @@ function paste(canvas, pixels, left, top) {
     canvas.set(left + (index % SIZE), top + Math.floor(index / SIZE), color);
 }
 
-/** Colunas: 8 quadros parado, 8 andando e, para quem luta, 4 de ataque. */
-function saveSheet(name, race, outfit, fights = false) {
-  const columns = FRAMES * 2 + (fights ? ATTACK_FRAMES : 0);
+/** Colunas: 8 quadros parado e 8 andando. */
+function saveSheet(name, race, outfit) {
+  const columns = FRAMES * 2;
   const sheet = new Canvas(SIZE * columns, SIZE * DIRECTIONS);
   for (let direction = 0; direction < DIRECTIONS; direction++) {
     const yaw = (direction * Math.PI) / 4;
     for (let column = 0; column < columns; column++) {
-      const action = ['idle', 'move', 'attack'][Math.floor(column / FRAMES)];
+      const action = ['idle', 'move'][Math.floor(column / FRAMES)];
       const pixels = drawCharacter(race, outfit, yaw, column % FRAMES, action);
       paste(sheet, pixels, column * SIZE, direction * SIZE);
     }
@@ -93,11 +93,4 @@ for (const { id } of [
   saveSheet(`npc-${id}`, body, outfit);
 }
 
-if (mode !== '--so-previa') {
-  for (const { id } of races) {
-    saveSheet(id, look(RACE_ART, id), TRAVELER);
-    for (const job of classes)
-      saveSheet(`${id}-${job.id}`, look(RACE_ART, id), look(CLASS_ART, job.id), true);
-  }
-}
 if (previewPath) statues.scaled(3, '#3a3270').save(previewPath);

@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { ivoTraining, LESSONS, type LessonId } from '@/content/dialogues/ivoTraining';
-import { AURORA, BUILDINGS, FOREST, PROPS } from '@/content/maps/aurora';
+import { AURORA, BUILDINGS, CRITTERS, FOREST, PROPS } from '@/content/maps/aurora';
 import { auroraNpcs, IVO } from '@/content/npcs/aurora';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
@@ -8,12 +8,16 @@ import { showNotice } from '@/shared/stores/noticeStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { heroClass, heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
+import { Ambience, MORNING } from '../effects/Ambience';
 import { addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { CrateDrill } from '../entities/CrateDrill';
 import { TrainingDummy } from '../entities/TrainingDummy';
 import { Villager } from '../entities/Villager';
 import { openPanel } from '../systems/openPanel';
+import { Butterfly } from '../village/Butterfly';
+import { Chicken } from '../village/Chicken';
+import { addFalls } from '../village/Falls';
 import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { isVillageBlocked, resolveVillageCollision } from './villageLayout';
 
@@ -29,6 +33,9 @@ export class VillageScene extends AdventureScene {
   private dummies: TrainingDummy[] = [];
   private gate: Phaser.GameObjects.Image | undefined;
   private crates: CrateDrill | undefined;
+  private ambience!: Ambience;
+  private chickens: Chicken[] = [];
+  private butterflies: Butterfly[] = [];
   /** O Mestre Ivo está falando entre uma lição e outra. */
   private teaching = false;
 
@@ -41,6 +48,11 @@ export class VillageScene extends AdventureScene {
     const kinds = new Set(SCENERY.map((prop) => prop.kind));
     for (const kind of ['ground', 'shard', 'gate-open', ...kinds])
       this.load.image(key(kind), `assets/village/${kind}.png`);
+    this.load.spritesheet(key('chicken'), 'assets/village/chicken.png', Chicken.FRAME);
+    this.load.spritesheet(key('cat'), 'assets/village/cat.png', {
+      frameWidth: 34,
+      frameHeight: 24,
+    });
     for (const npc of auroraNpcs) Villager.preload(this, npc);
   }
 
@@ -81,10 +93,20 @@ export class VillageScene extends AdventureScene {
     this.createLights();
     this.createShard();
     this.createParticles();
+    this.createCritters();
+    addFalls(this, AURORA.waterfall, AURORA.creek.width);
+    this.ambience = new Ambience(this, this.front - 1, MORNING);
     this.interactions = [
       ...auroraNpcs.map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
       this.gateInteraction(),
     ];
+  }
+
+  override update(time: number, delta: number): void {
+    super.update(time, delta);
+    this.ambience.update();
+    for (const chicken of this.chickens) chicken.update(Math.min(delta, 50), this.hero);
+    for (const butterfly of this.butterflies) butterfly.update(time);
   }
 
   protected tick(deltaMs: number): void {
@@ -98,7 +120,8 @@ export class VillageScene extends AdventureScene {
 
   protected override guideTarget(): Point | undefined {
     const { training, lesson, enteredForest } = progressStore.getState();
-    if (training === 'finished') return enteredForest ? undefined : { x: 480, y: 716 };
+    if (training === 'finished')
+      return enteredForest ? undefined : { x: AURORA.gate.x, y: AURORA.gateY };
     if (training !== 'active') return IVO;
     return LESSONS[lesson]?.id === 'attack' ? this.dummies[0]?.center : undefined;
   }
@@ -187,8 +210,8 @@ export class VillageScene extends AdventureScene {
 
   private gateInteraction(): Interaction {
     return {
-      x: 480,
-      y: 690,
+      x: AURORA.gate.x,
+      y: AURORA.gate.y - 60,
       label: 'Ver o portão',
       isActive: () => !isGateOpen(),
       run: () =>
@@ -202,12 +225,12 @@ export class VillageScene extends AdventureScene {
   private createLights(): void {
     for (const { kind, x, y } of PROPS) {
       if (kind !== 'lamp') continue;
-      addGlow(this, x, y - 33, { radius: 26, alpha: 0.4, depth: y + 1, color: WARM });
+      addGlow(this, x, y - 55, { radius: 40, alpha: 0.42, depth: y + 1, color: WARM });
     }
     const forge = BUILDINGS.find(({ kind }) => kind === 'house-forge');
     if (!forge) return;
-    const fire = addGlow(this, forge.x - 23, forge.y - 14, {
-      radius: 44,
+    const fire = addGlow(this, forge.x - 34, forge.y - 20, {
+      radius: 66,
       alpha: 0.45,
       depth: forge.y + 1,
       color: 0xff8a3d,
@@ -228,8 +251,8 @@ export class VillageScene extends AdventureScene {
     const fountain = PROPS.find(({ kind }) => kind === 'fountain');
     if (!fountain) return;
     const { x, y } = fountain;
-    const top = y - 46;
-    addGlow(this, x, top - 16, { radius: 48, alpha: 0.5, depth: y + 1 });
+    const top = y - 84;
+    addGlow(this, x, top - 24, { radius: 74, alpha: 0.5, depth: y + 1 });
     const shard = this.add
       .image(x, top, key('shard'))
       .setOrigin(0.5, 1)
@@ -241,6 +264,28 @@ export class VillageScene extends AdventureScene {
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
+    });
+  }
+
+  private createCritters(): void {
+    const { chickens, cat, butterflies } = CRITTERS;
+    this.chickens = Array.from(
+      { length: chickens.count },
+      () => new Chicken(this, key('chicken'), chickens, chickens.reach),
+    );
+    this.butterflies = butterflies.map((spot, i) => new Butterfly(this, spot, i));
+    const sleeper = this.add
+      .sprite(cat.x, cat.y, key('cat'))
+      .setOrigin(0.5, 1)
+      .setDepth(cat.y + 2);
+    // Respira devagar e, de vez em quando, espia com um olho só.
+    this.time.addEvent({
+      delay: 850,
+      loop: true,
+      callback: () => {
+        const isPeeking = Math.random() > 0.86;
+        sleeper.setFrame(isPeeking ? 2 : Number(sleeper.frame.name) === 1 ? 0 : 1);
+      },
     });
   }
 
@@ -263,10 +308,10 @@ export class VillageScene extends AdventureScene {
 
     // Fumaça das chaminés: deslocamento da boca em relação ao pé de cada casa.
     const chimneys: Record<string, [number, number]> = {
-      'house-maelis': [41, -118],
-      'house-forge': [-37, -106],
-      'house-orange': [27, -104],
-      'house-teal': [-27, -104],
+      'house-maelis': [50, -154],
+      'house-forge': [-41, -142],
+      'house-orange': [36, -132],
+      'house-teal': [-38, -134],
     };
     for (const { kind, x, y } of BUILDINGS) {
       const mouth = chimneys[kind];

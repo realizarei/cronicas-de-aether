@@ -6,7 +6,7 @@ import type { Target } from '../combat/target';
 
 /** Boneco de palha: mostra o dano, balança e nunca cai. */
 export class TrainingDummy implements Target {
-  readonly radius = 9;
+  readonly radius = 14;
   readonly alive = true;
   private readonly image: Phaser.GameObjects.Image;
 
@@ -20,13 +20,13 @@ export class TrainingDummy implements Target {
   }
 
   get center(): Point {
-    return { x: this.image.x, y: this.image.y - 16 };
+    return { x: this.image.x, y: this.image.y - 28 };
   }
 
   hurt({ damage, critical, from }: Hit): void {
     const { scene } = this.image;
     const { x, y } = this.center;
-    floatText(scene, { x, y: y - 20 }, `${damage}`, critical ? '#ffd34d' : '#ffffff', critical);
+    floatText(scene, { x, y: y - 30 }, `${damage}`, critical ? '#ffd34d' : '#ffffff', critical);
     playSparks(scene, { x, y }, [0xf3d6a2, 0xe3bb82, 0xcc9c69], 7, this.image.depth + 1);
     scene.tweens.killTweensOf(this.image);
     scene.tweens.add({

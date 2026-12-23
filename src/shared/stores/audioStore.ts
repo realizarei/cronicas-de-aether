@@ -1,20 +1,33 @@
 import { createStore } from 'zustand/vanilla';
 
 const KEY = 'aether-audio';
-export type Channel = 'music' | 'effects' | 'voices';
-export type AudioState = Record<Channel, number>;
+export type Channel = 'master' | 'music' | 'effects' | 'voices';
+export interface AudioState extends Record<Channel, number> {
+  /** Continua tocando com a página em segundo plano. */
+  background: boolean;
+}
 
-const DEFAULTS: AudioState = { music: 0.75, effects: 0.75, voices: 0.75 };
+const DEFAULTS: AudioState = {
+  master: 1,
+  music: 0.7,
+  effects: 0.7,
+  voices: 0.7,
+  background: false,
+};
 
 function read(): AudioState {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    const valid = (value: unknown, usual: number) =>
-      typeof value === 'number' && value >= 0 && value <= 1 ? value : usual;
+    const volume = (channel: Channel) => {
+      const value = saved?.[channel];
+      return typeof value === 'number' && value >= 0 && value <= 1 ? value : DEFAULTS[channel];
+    };
     return {
-      music: valid(saved?.music, DEFAULTS.music),
-      effects: valid(saved?.effects, DEFAULTS.effects),
-      voices: valid(saved?.voices, DEFAULTS.voices),
+      master: volume('master'),
+      music: volume('music'),
+      effects: volume('effects'),
+      voices: volume('voices'),
+      background: saved?.background === true,
     };
   } catch {
     return DEFAULTS;
@@ -24,8 +37,8 @@ function read(): AudioState {
 /** Volume de cada tipo de som, de 0 a 1. Fica guardado neste navegador. */
 export const audioStore = createStore<AudioState>()(read);
 
-export function setVolume(channel: Channel, value: number): void {
-  audioStore.setState({ [channel]: value });
+export function setAudio(change: Partial<AudioState>): void {
+  audioStore.setState(change);
   try {
     localStorage.setItem(KEY, JSON.stringify(audioStore.getState()));
   } catch {

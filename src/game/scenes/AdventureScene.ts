@@ -28,9 +28,9 @@ import { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
 import { DAWN } from '../effects/dawn';
 import { addPulse, GOLD } from '../effects/light';
-import { loadBodySheet } from '../entities/characterBody';
 import { Guide } from '../entities/Guide';
 import { Hero, SOUL_BODY } from '../entities/Hero';
+import { playerBody } from '../entities/heroBody';
 import { Villager } from '../entities/Villager';
 import { Companion } from '../systems/Companion';
 import { fillNames } from '../systems/fillNames';
@@ -125,7 +125,6 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   preload(): void {
     Hero.preload(this);
-    loadBodySheet(this, playerBody());
     preloadCombat(this);
     Guide.preload(this);
   }
@@ -142,7 +141,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     const { x, y } = this.spawnPoint(arrival);
     this.heroShadow = this.add.ellipse(x, y, 17, 6, 0x241b45, 0.4).setDepth(1);
     this.hero = new Hero(this, x, y);
-    this.hero.wearBody(playerBody());
+    this.hero.wearBody(playerBody(this));
     this.shots = new Shots(this, (point) => this.blocksShot(point));
     this.controller = new HeroController({
       hero: this.hero,
@@ -161,12 +160,14 @@ export abstract class AdventureScene extends Phaser.Scene {
 
     this.marker = new GoalMarker(this, this.front);
     const offPause = commands.on('game:pause', () => this.pause());
+    const offLook = commands.on('look:changed', () => this.hero.wearBody(playerBody(this)));
     const offInteract = commands.on('interact', () => {
       if (sessionStore.getState().phase === 'playing') void this.near?.run();
     });
     const cleanUp = () => {
       offInteract();
       offPause();
+      offLook();
       this.marker.destroy();
       cancelDialogue();
       this.companion?.hush();
@@ -584,10 +585,4 @@ export abstract class AdventureScene extends Phaser.Scene {
     await playDialogue(texts.map((text) => ({ speaker, text: fillNames(text) })));
     sessionStore.setState({ phase: 'playing' });
   }
-}
-
-function playerBody(): string {
-  const { race, job } = playerStore.getState();
-  if (!race) return 'humano-guerreiro';
-  return job ? `${race.id}-${job.id}` : race.id;
 }

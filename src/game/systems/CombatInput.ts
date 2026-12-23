@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { nearestTarget } from '@/core/combat/autoAim';
 import type { Point } from '@/core/movement/ellipse';
+import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { touchInput } from '@/shared/touchInput';
 import { aimTexture } from '../combat/combatEffects';
@@ -52,16 +53,25 @@ export class CombatInput {
   aim(): Point {
     if (isTouch()) {
       if (touchInput.aim) return this.ahead(touchInput.aim);
-      const { origin, targets, heading } = this.options;
-      return nearestTarget(origin(), targets(), AUTO_AIM_RANGE) ?? this.ahead(heading());
+      return this.nearest() ?? this.ahead(this.options.heading());
+    }
+    if (settingsStore.getState().autoAim) {
+      const target = this.nearest();
+      if (target) return target;
     }
     const { x, y } = this.scene.input.activePointer;
     return this.scene.cameras.main.getWorldPoint(x, y);
   }
 
+  private nearest(): Point | null {
+    const { origin, targets } = this.options;
+    return nearestTarget(origin(), targets(), AUTO_AIM_RANGE);
+  }
+
   /** Para onde rolar parado: no toque não é a mira, que levaria direto ao inimigo. */
   rollAim(): Point {
-    return isTouch() ? this.ahead(this.options.heading()) : this.aim();
+    if (isTouch() || settingsStore.getState().autoAim) return this.ahead(this.options.heading());
+    return this.aim();
   }
 
   /** Cliques que começaram na interface não atacam. */

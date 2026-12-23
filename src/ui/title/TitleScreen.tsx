@@ -8,11 +8,11 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
+import { SettingsMenu } from '../settings/SettingsMenu';
 import { goLandscape } from '../touch/landscape';
 import { ConfirmMenu } from './ConfirmMenu';
 import { KyluriScreen } from './KyluriScreen';
 import { SaveFileButtons } from './SaveFileButtons';
-import { SettingsMenu } from './SettingsMenu';
 import './title.css';
 
 /** No celular, começar também deita e enche a tela. */
@@ -98,7 +98,14 @@ function TitleMenu() {
       />
     );
 
-  if (page === 'settings') return <SettingsMenu onClose={goBack} />;
+  if (page === 'settings')
+    return (
+      <section className="game-panel title-settings" data-panel="pause" aria-label="Configurações">
+        <div className="game-panel-box">
+          <SettingsMenu onClose={goBack} />
+        </div>
+      </section>
+    );
   if (page === 'erase' && save)
     return (
       <ConfirmMenu

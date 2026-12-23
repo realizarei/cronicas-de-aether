@@ -1,148 +1,222 @@
 import type { Ellipse, Point } from '../../core/movement/ellipse';
+import type { Rect } from '../../core/movement/rect';
 import { plantTrees } from './plantTrees.ts';
 import type { Path, Prop } from './types';
 
 /** Planta da Vila de Aurora, usada pelo jogo e por tools/art/village.mjs, que pinta o chão. */
 export const AURORA = {
   name: 'Vila de Aurora',
-  width: 960,
-  height: 800,
+  width: 1200,
+  height: 1060,
   /** Até onde dá para andar. Fora daqui é mata fechada. */
-  bounds: { left: 78, top: 150, right: 882, bottom: 738 },
-  spawn: { x: 480, y: 492 },
+  bounds: { left: 104, top: 196, right: 1096, bottom: 988 } as Rect,
+  spawn: { x: 600, y: 668 } as Point,
   /** Chegada de quem volta da floresta. */
-  gateSpawn: { x: 480, y: 672 },
+  gateSpawn: { x: 600, y: 908 } as Point,
+  /** O portão, no ponto em que ele toca o chão. */
+  gate: { x: 600, y: 996 } as Point,
   /** Passar daqui, com o portão aberto, leva à floresta. */
-  gateY: 726,
-  plaza: { x: 480, y: 420, rx: 118, ry: 74 } as Ellipse,
-  pond: { x: 822, y: 512, rx: 58, ry: 34 } as Ellipse,
+  gateY: 976,
+  plaza: { x: 600, y: 574, rx: 168, ry: 102 } as Ellipse,
+  pond: { x: 206, y: 856, rx: 84, ry: 44 } as Ellipse,
+  /** O riacho nasce na cachoeira e desce até o lago. */
+  creek: {
+    width: 32,
+    points: [
+      [176, 372],
+      [170, 450],
+      [136, 560],
+      [142, 680],
+      [178, 770],
+      [200, 850],
+    ] as [number, number][],
+  },
+  waterfall: { x: 176, top: 326, bottom: 388 },
+  /** O penhasco que separa a casa da Anciã do resto da vila. */
+  ledge: { top: 322, bottom: 384 },
+  stairs: { left: 562, right: 638 },
 };
 
 export const PATHS: readonly Path[] = [
   {
-    width: 34,
-    points: [
-      [480, 240],
-      [482, 300],
-      [480, 420],
-    ],
-  },
-  {
     width: 40,
     points: [
-      [480, 420],
-      [474, 560],
-      [484, 660],
-      [480, 800],
+      [600, 296],
+      [600, 340],
+    ],
+  },
+  {
+    width: 44,
+    points: [
+      [600, 380],
+      [600, 574],
+    ],
+  },
+  {
+    width: 48,
+    points: [
+      [600, 574],
+      [592, 740],
+      [604, 860],
+      [600, 1060],
+    ],
+  },
+  {
+    width: 36,
+    points: [
+      [316, 520],
+      [360, 552],
+      [450, 566],
+      [600, 574],
+    ],
+  },
+  {
+    width: 36,
+    points: [
+      [912, 508],
+      [870, 548],
+      [760, 566],
+      [600, 574],
     ],
   },
   {
     width: 30,
     points: [
-      [230, 344],
-      [270, 384],
-      [370, 410],
-      [480, 420],
+      [330, 776],
+      [400, 790],
+      [500, 762],
+      [594, 770],
     ],
   },
   {
     width: 30,
     points: [
-      [736, 336],
-      [700, 384],
-      [600, 410],
-      [480, 420],
+      [926, 902],
+      [840, 876],
+      [730, 842],
+      [602, 846],
     ],
   },
   {
-    width: 24,
+    width: 30,
     points: [
-      [196, 574],
-      [250, 590],
-      [360, 570],
-      [476, 590],
-    ],
-  },
-  {
-    width: 24,
-    points: [
-      [716, 694],
-      [660, 668],
-      [570, 650],
-      [482, 656],
-    ],
-  },
-  {
-    width: 24,
-    points: [
-      [480, 540],
-      [570, 552],
-      [650, 548],
+      [600, 690],
+      [720, 716],
+      [810, 712],
     ],
   },
 ];
 
 export const BUILDINGS: readonly Prop[] = [
-  { kind: 'house-maelis', x: 480, y: 238 },
-  { kind: 'house-forge', x: 226, y: 338 },
-  { kind: 'house-dojo', x: 736, y: 328 },
-  { kind: 'house-orange', x: 196, y: 568 },
-  { kind: 'house-teal', x: 716, y: 688 },
-  { kind: 'stall', x: 660, y: 528 },
+  { kind: 'house-maelis', x: 600, y: 294 },
+  { kind: 'house-forge', x: 300, y: 508 },
+  { kind: 'house-dojo', x: 912, y: 500 },
+  { kind: 'house-orange', x: 364, y: 766 },
+  { kind: 'house-teal', x: 890, y: 894 },
+  { kind: 'stall', x: 822, y: 690 },
 ];
 
 export const PROPS: readonly Prop[] = [
-  { kind: 'fountain', x: 480, y: 446 },
-  { kind: 'anvil', x: 306, y: 350 },
-  { kind: 'barrel', x: 158, y: 344 },
-  { kind: 'barrel', x: 172, y: 350 },
-  { kind: 'dummy', x: 818, y: 352 },
-  { kind: 'dummy', x: 852, y: 374 },
-  { kind: 'well', x: 318, y: 530 },
-  { kind: 'crate', x: 708, y: 536 },
-  { kind: 'crate', x: 722, y: 526 },
-  { kind: 'barrel', x: 262, y: 576 },
-  { kind: 'lamp', x: 372, y: 372 },
-  { kind: 'lamp', x: 588, y: 372 },
-  { kind: 'lamp', x: 376, y: 486 },
-  { kind: 'lamp', x: 584, y: 486 },
-  { kind: 'lamp', x: 440, y: 640 },
-  { kind: 'lamp', x: 522, y: 706 },
-  { kind: 'gate', x: 480, y: 748 },
-  { kind: 'fence', x: 428, y: 748 },
-  { kind: 'fence', x: 396, y: 748 },
-  { kind: 'fence', x: 532, y: 748 },
-  { kind: 'fence', x: 564, y: 748 },
-  { kind: 'bush', x: 404, y: 236 },
-  { kind: 'bush', x: 556, y: 236 },
-  { kind: 'bush', x: 128, y: 566 },
-  { kind: 'bush', x: 784, y: 690 },
-  { kind: 'bush', x: 760, y: 470 },
-  { kind: 'bush', x: 636, y: 700 },
-  { kind: 'tree-blossom', x: 610, y: 262 },
-  { kind: 'tree-blossom', x: 352, y: 268 },
-  { kind: 'tree-blossom', x: 330, y: 700 },
-  { kind: 'tree-round', x: 120, y: 450 },
-  { kind: 'tree-round', x: 600, y: 612 },
-  { kind: 'tree-round', x: 250, y: 690 },
-  { kind: 'tree-round', x: 868, y: 610 },
-  { kind: 'tree-pine', x: 110, y: 660 },
-  { kind: 'tree-pine', x: 848, y: 264 },
-  { kind: 'tree-pine', x: 118, y: 262 },
+  { kind: 'fountain', x: 600, y: 604 },
+  { kind: 'anvil', x: 404, y: 524 },
+  { kind: 'barrel', x: 208, y: 512 },
+  { kind: 'barrel', x: 230, y: 522 },
+  { kind: 'woodpile', x: 226, y: 440 },
+  { kind: 'dummy', x: 1022, y: 540 },
+  { kind: 'dummy', x: 1064, y: 574 },
+  { kind: 'well', x: 498, y: 738 },
+  { kind: 'crate', x: 894, y: 700 },
+  { kind: 'crate', x: 914, y: 686 },
+  { kind: 'barrel', x: 742, y: 694 },
+  { kind: 'lamp', x: 446, y: 488 },
+  { kind: 'lamp', x: 754, y: 488 },
+  { kind: 'lamp', x: 446, y: 664 },
+  { kind: 'lamp', x: 754, y: 664 },
+  { kind: 'lamp', x: 548, y: 836 },
+  { kind: 'lamp', x: 654, y: 940 },
+  { kind: 'lamp', x: 534, y: 392 },
+  { kind: 'lamp', x: 666, y: 392 },
+  { kind: 'gate', ...AURORA.gate },
+  { kind: 'fence', x: 510, y: 996 },
+  { kind: 'fence', x: 460, y: 996 },
+  { kind: 'fence', x: 690, y: 996 },
+  { kind: 'fence', x: 740, y: 996 },
+  { kind: 'bench', x: 500, y: 470 },
+  { kind: 'bench', x: 700, y: 470 },
+  { kind: 'flower-bed', x: 492, y: 310 },
+  { kind: 'flower-bed', x: 708, y: 310 },
+  { kind: 'flower-pot', x: 554, y: 300 },
+  { kind: 'flower-pot', x: 646, y: 300 },
+  { kind: 'flower-bed', x: 700, y: 772 },
+  { kind: 'flower-pot', x: 958, y: 900 },
+  { kind: 'flower-pot', x: 300, y: 772 },
+  { kind: 'signpost', x: 540, y: 912 },
+  { kind: 'veggies', x: 384, y: 900 },
+  { kind: 'fence', x: 336, y: 928 },
+  { kind: 'fence', x: 386, y: 928 },
+  { kind: 'fence', x: 436, y: 928 },
+  { kind: 'laundry', x: 1018, y: 800 },
+  { kind: 'hay-cart', x: 1034, y: 690 },
+  { kind: 'beehive', x: 860, y: 300 },
+  { kind: 'beehive', x: 902, y: 312 },
+  { kind: 'rock', x: 226, y: 400 },
+  { kind: 'rock', x: 306, y: 872 },
+  { kind: 'rock', x: 1060, y: 440 },
+  { kind: 'reeds', x: 118, y: 862 },
+  { kind: 'reeds', x: 290, y: 896 },
+  { kind: 'reeds', x: 200, y: 640 },
+  { kind: 'bush', x: 486, y: 268 },
+  { kind: 'bush', x: 716, y: 268 },
+  { kind: 'bush-berry', x: 820, y: 404 },
+  { kind: 'bush', x: 390, y: 408 },
+  { kind: 'bush-berry', x: 992, y: 906 },
+  { kind: 'bush', x: 780, y: 906 },
+  { kind: 'bush-berry', x: 272, y: 692 },
+  { kind: 'bush', x: 936, y: 590 },
+  { kind: 'tree-blossom', x: 420, y: 306 },
+  { kind: 'tree-blossom', x: 784, y: 300 },
+  { kind: 'tree-blossom', x: 330, y: 268 },
+  { kind: 'tree-tall', x: 960, y: 268 },
+  { kind: 'tree-round', x: 256, y: 618 },
+  { kind: 'tree-blossom', x: 480, y: 872 },
+  { kind: 'tree-tall', x: 736, y: 868 },
+  { kind: 'tree-round', x: 1062, y: 912 },
+  { kind: 'tree-blossom', x: 940, y: 782 },
+  { kind: 'tree-pine', x: 1072, y: 268 },
+  { kind: 'tree-pine', x: 220, y: 282 },
 ];
+
+/** Bichos da vila: onde vivem e até onde passeiam. */
+export const CRITTERS = {
+  chickens: { x: 946, y: 648, reach: 42, count: 3 },
+  cat: { x: 700, y: 482 } as Point,
+  butterflies: [
+    { x: 492, y: 300 },
+    { x: 704, y: 756 },
+    { x: 384, y: 872 },
+  ] as readonly Point[],
+};
 
 /** Mata em volta da vila: fileiras desencontradas nos quatro lados, com a saída ao sul livre. */
 export const FOREST = plantTrees({
   width: AURORA.width,
-  height: AURORA.height,
+  height: AURORA.height + 40,
   seed: 7,
+  gap: { x: 62, y: 46 },
   isClear: isVillageGround,
-  pick: (roll) => (roll < 0.42 ? 'tree-pine' : roll < 0.93 ? 'tree-round' : 'tree-blossom'),
+  pick: (roll) =>
+    roll < 0.36
+      ? 'tree-pine'
+      : roll < 0.72
+        ? 'tree-round'
+        : roll < 0.92
+          ? 'tree-tall'
+          : 'tree-blossom',
 });
 
 function isVillageGround({ x, y }: Point): boolean {
   const { left, right, top, bottom } = AURORA.bounds;
-  const inside = x > left - 12 && x < right + 12 && y > top - 4 && y < bottom + 22;
-  const onRoad = Math.abs(x - 480) < (y < bottom + 60 ? 124 : 42) && y > bottom;
+  const inside = x > left - 18 && x < right + 18 && y > top - 4 && y < bottom + 34;
+  const onRoad = Math.abs(x - AURORA.gate.x) < (y < bottom + 60 ? 176 : 70) && y > bottom;
   return inside || onRoad;
 }

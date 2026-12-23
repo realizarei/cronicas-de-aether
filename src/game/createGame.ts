@@ -24,6 +24,7 @@ import { SanctuaryScene } from './scenes/SanctuaryScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
+import { applySettings } from './systems/applySettings';
 
 export interface GameHandle {
   setPixelScale(scale: number): void;
@@ -71,11 +72,14 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
     ],
   });
 
+  const stopSettings = applySettings(game);
+
   return {
     setPixelScale: (scale) => {
       game.scale.setZoom(scale);
     },
     destroy: () => {
+      stopSettings();
       sessionStore.setState({ phase: 'booting' });
       game.destroy(true);
     },

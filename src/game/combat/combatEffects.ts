@@ -3,7 +3,9 @@ import { classCombat } from '@/content/combat';
 import { enemies } from '@/content/enemies';
 import { starSkills } from '@/content/starSkills';
 import type { Point } from '@/core/movement/ellipse';
+import { settingsStore } from '@/shared/stores/settingsStore';
 import { pixelTexture } from '../effects/textures';
+import { particleShare } from '../systems/applySettings';
 
 /** Direções desenhadas nas folhas de golpes e projéteis. A linha 0 aponta para a direita. */
 const TURNS = 16;
@@ -128,7 +130,7 @@ export function playSparks(
       emitting: false,
     })
     .setDepth(depth);
-  sparks.explode(count);
+  sparks.explode(Math.ceil(count * particleShare()));
   scene.time.delayedCall(420, () => sparks.destroy());
 }
 
@@ -147,6 +149,7 @@ export function floatText(
   color: string,
   big = false,
 ): void {
+  if (!settingsStore.getState().damageNumbers && /^-?\d/.test(text)) return;
   const label = scene.add
     .text(Math.round(x), Math.round(y), text, { ...NUMBER_STYLE, color })
     .setOrigin(0.5, 1)

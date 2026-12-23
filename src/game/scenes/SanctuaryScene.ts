@@ -3,6 +3,7 @@ import { type Blessing, blessings } from '@/content/blessings';
 import { classes } from '@/content/classes';
 import {
   goddessAsksClass,
+  goddessAsksLook,
   goddessAsksName,
   goddessAwakening,
   goddessOffersBlessing,
@@ -37,6 +38,8 @@ import {
 import { Goddess } from '../entities/Goddess';
 import { Guide } from '../entities/Guide';
 import { Hero } from '../entities/Hero';
+import { playerBody } from '../entities/heroBody';
+import { askLook, cancelAskLook } from '../systems/askLook';
 import { askName, cancelAskName } from '../systems/askName';
 import { forgetTips } from '../systems/Companion';
 import { MoveInput } from '../systems/MoveInput';
@@ -105,12 +108,13 @@ export class SanctuaryScene extends Phaser.Scene {
     setSceneSong(sceneSongs.Sanctuary);
 
     this.cameraOffsetY = CAMERA_OFFSET_Y;
-    playerStore.setState({ race: null, job: null, blessing: null, name: null });
+    playerStore.setState({ race: null, job: null, blessing: null, name: null, look: null });
     const offConfirm = commands.on('choice:confirm', () => this.confirmChoice());
     const cleanUp = () => {
       offConfirm();
       cancelDialogue();
       cancelAskName();
+      cancelAskLook();
       choiceStore.setState({ option: null });
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanUp);
@@ -148,8 +152,8 @@ export class SanctuaryScene extends Phaser.Scene {
     this.raiseAltars(races.map((_, row) => statueOf(row, 0, STATUE_COLUMNS)));
     await this.playAwakening();
     const race = await this.choose(races, races.map(toChoice));
-    await this.becomeAtStar({ body: race.id });
     playerStore.setState({ race });
+    await this.becomeAtStar({ body: playerBody(this) });
 
     // As estátuas das classes já aparecem com a raça escolhida.
     const row = races.findIndex(({ id }) => id === race.id);
@@ -163,8 +167,13 @@ export class SanctuaryScene extends Phaser.Scene {
     await playDialogue(goddessAsksClass);
     this.moveCamera(CAMERA_OFFSET_Y);
     const job = await this.choose(classes, classes.map(toChoice));
-    await this.becomeAtStar({ body: `${race.id}-${job.id}` });
     playerStore.setState({ job });
+    await this.becomeAtStar({ body: playerBody(this) });
+
+    await playDialogue(goddessAsksLook);
+    const look = await askLook();
+    playerStore.setState({ look });
+    await this.becomeAtStar({ body: playerBody(this) });
 
     this.raiseAltars(blessings.map((_, index) => blessingSymbol(index)));
     await playDialogue(goddessOffersBlessing);
@@ -261,10 +270,8 @@ export class SanctuaryScene extends Phaser.Scene {
     body?: string;
     blessing?: Blessing;
   }): Promise<void> {
-    await Promise.all([
-      body && this.hero.loadBody(body),
-      this.altars.dismiss().then(() => this.hero.walkTo(STAR.x, STAR.y)),
-    ]);
+    await this.altars.dismiss();
+    await this.hero.walkTo(STAR.x, STAR.y);
     this.hero.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     await this.wait(260);
     addPulse(this, STAR.x, STAR.y - 14, { radius: 110, depth: FRONT, color: blessing?.color });

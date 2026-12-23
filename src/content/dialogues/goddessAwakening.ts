@@ -13,6 +13,10 @@ export const goddessAsksClass: readonly DialogueLine[] = [
   { speaker, text: 'Qual caminho seus pés conhecem?' },
 ];
 
+export const goddessAsksLook: readonly DialogueLine[] = [
+  { speaker, text: 'Já dá para ver um rosto aí. Olhe na água da estrela e me diga como ele é.' },
+];
+
 export const goddessOffersBlessing: readonly DialogueLine[] = [
   { speaker, text: 'Aceite uma última dádiva.' },
 ];

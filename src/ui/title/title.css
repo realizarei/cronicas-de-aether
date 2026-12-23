@@ -82,3 +82,14 @@
 .title-credit:focus-visible {
   color: #fff3cf;
 }
+
+/* As opções cobrem a tela inteira, e não só a coluna do menu. */
+.title:has(.title-settings) {
+  z-index: 1;
+  inset: 0;
+  width: auto;
+}
+
+.title:has(.title-settings) h1 {
+  visibility: hidden;
+}

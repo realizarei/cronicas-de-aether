@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import { DIRECTIONS, type Direction } from '@/core/movement/direction';
 
-const FRAME = 40;
+const FRAME = 56;
 const FRAMES_PER_ANIMATION = 8;
 const ATTACK_FRAMES = 4;
 

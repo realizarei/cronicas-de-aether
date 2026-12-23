@@ -1,7 +1,7 @@
 /* Os controles seguem o tamanho da tela, e não o do pixel do jogo: o dedo não encolhe. */
 .touch-pad {
-  --big: clamp(64px, 21vh, 100px);
-  --small: clamp(50px, 15.5vh, 74px);
+  --big: calc(clamp(64px, 21vh, 100px) * var(--button-size, 1));
+  --small: calc(clamp(50px, 15.5vh, 74px) * var(--button-size, 1));
   --edge-right: calc(env(safe-area-inset-right, 0px) + 14px);
   --edge-left: calc(env(safe-area-inset-left, 0px) + 26px);
   --edge-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
@@ -9,6 +9,7 @@
   position: fixed;
   inset: 0;
   image-rendering: pixelated;
+  opacity: var(--button-opacity, 1);
 }
 
 .touch-zone {
@@ -104,8 +105,8 @@
   width: calc(var(--px) * 26);
   height: calc(var(--px) * 26);
   background: url("/assets/characters/weapons.png");
-  background-position: calc(var(--px) * -40 * var(--job) - var(--px) * 8) calc(var(--px) * -13);
-  background-size: calc(var(--px) * 560) auto;
+  background-position: calc(var(--px) * -56 * var(--job) - var(--px) * 15) calc(var(--px) * -26);
+  background-size: calc(var(--px) * 784) auto;
   translate: -50% -50%;
 }
 

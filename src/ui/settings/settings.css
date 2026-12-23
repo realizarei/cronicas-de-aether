@@ -1,0 +1,44 @@
+.settings-tabs {
+  display: flex;
+  gap: calc(var(--px) * 3);
+  justify-content: center;
+  margin-bottom: calc(var(--px) * 5);
+}
+
+.settings-tabs button {
+  min-width: calc(var(--px) * 84);
+  padding: 0 calc(var(--px) * 8) calc(var(--px) * 2);
+  border: 0;
+  border-bottom: calc(var(--px) * 2) solid #54489c;
+  outline: none;
+  background: none;
+  color: #8a7fd0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.settings-tabs button[aria-selected="true"] {
+  border-bottom-color: #ffc861;
+  color: #fff3cf;
+}
+
+.settings-list > .option-list {
+  height: calc(var(--px) * 208);
+}
+
+.settings-footer {
+  display: flex;
+  gap: calc(var(--px) * 8);
+  justify-content: center;
+}
+
+.settings-footer .pixel-button {
+  width: calc(var(--px) * 110);
+  height: calc(var(--px) * 22);
+}
+
+/* Cheia de opções: ocupa a altura toda e dispensa o título grande. */
+.game-panel-box:has(.settings, .look-editor) {
+  width: calc(var(--px) * 440);
+  padding: 0 calc(var(--px) * 10) calc(var(--px) * 2);
+}

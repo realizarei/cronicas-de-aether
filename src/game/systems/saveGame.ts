@@ -1,6 +1,8 @@
 import { blessings } from '@/content/blessings';
 import { classes } from '@/content/classes';
 import { races } from '@/content/races';
+import { commands } from '@/shared/commands';
+import { lookFrom } from '@/shared/dressed';
 import type { SaveArea } from '@/shared/save';
 import { heroStore } from '@/shared/stores/heroStore';
 import { playerStore } from '@/shared/stores/playerStore';
@@ -17,13 +19,14 @@ export function saveOnArrival(at: SaveArea): void {
       if (now.xp !== before.xp || now.level !== before.level) save();
     });
     progressStore.subscribe(save);
+    commands.on('look:changed', save);
   }
   area = at;
   save();
 }
 
 function save(): void {
-  const { race, job, blessing, name } = playerStore.getState();
+  const { race, job, blessing, name, look } = playerStore.getState();
   if (!area || !race || !job || !blessing || !name) return;
   const { level, xp } = heroStore.getState();
   writeSave({
@@ -32,6 +35,7 @@ function save(): void {
     race: race.id,
     job: job.id,
     blessing: blessing.id,
+    ...(look ? { look } : {}),
     level,
     xp,
     area,
@@ -47,7 +51,13 @@ export function loadSave(): SaveArea | undefined {
   const job = classes.find(({ id }) => id === saved.job);
   const blessing = blessings.find(({ id }) => id === saved.blessing);
   if (!race || !job || !blessing) return undefined;
-  playerStore.setState({ race, job, blessing, name: saved.name });
+  playerStore.setState({
+    race,
+    job,
+    blessing,
+    name: saved.name,
+    look: lookFrom(saved.look, race.id),
+  });
   progressStore.setState(saved.progress);
   heroVitals.resume(saved.level, saved.xp);
   return saved.area;

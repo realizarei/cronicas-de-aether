@@ -59,8 +59,9 @@ export class AltarRing {
       frameHeight: 24,
     });
     const frame = { frameWidth: 40, frameHeight: 40 };
-    scene.load.spritesheet(STATUES, 'assets/characters/statues.png', frame);
-    scene.load.spritesheet(WEAPONS, 'assets/characters/weapons.png', frame);
+    const figure = { frameWidth: 56, frameHeight: 56 };
+    scene.load.spritesheet(STATUES, 'assets/characters/statues.png', figure);
+    scene.load.spritesheet(WEAPONS, 'assets/characters/weapons.png', figure);
     scene.load.spritesheet(BLESSINGS, 'assets/sanctuary/blessings.png', frame);
   }
 

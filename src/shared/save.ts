@@ -1,3 +1,4 @@
+import type { Look } from '@/core/character/look';
 import type { ProgressState } from './stores/progressStore';
 
 export const SAVE_AREAS = [
@@ -30,6 +31,8 @@ export interface SaveData {
   race: string;
   job: string;
   blessing: string;
+  /** Salvamentos antigos não têm. Quem carrega conserta com `lookFrom`. */
+  look?: Look;
   level: number;
   xp: number;
   area: SaveArea;

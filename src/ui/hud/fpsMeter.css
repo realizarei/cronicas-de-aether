@@ -1,0 +1,8 @@
+.fps-meter {
+  position: absolute;
+  bottom: calc(var(--px) * 4);
+  left: calc(var(--px) * 6);
+  padding: 0 calc(var(--px) * 4);
+  background: rgb(18 14 43 / 70%);
+  color: #6ef3e0;
+}

@@ -6,10 +6,12 @@ import { ActionHint } from './hud/ActionHint';
 import { AreaBanner } from './hud/AreaBanner';
 import { BossBar } from './hud/BossBar';
 import { ControlsHint } from './hud/ControlsHint';
+import { FpsMeter } from './hud/FpsMeter';
 import { HeroStatus } from './hud/HeroStatus';
 import { Notice } from './hud/Notice';
 import { Objective } from './hud/Objective';
 import { PauseButton } from './hud/PauseButton';
+import { Wardrobe } from './look/Wardrobe';
 import { NamePrompt } from './name/NamePrompt';
 import { GamePanel } from './panels/GamePanel';
 import { TitleScreen } from './title/TitleScreen';
@@ -34,6 +36,8 @@ export function UiRoot() {
       <PauseButton />
       <ChoicePanel />
       <NamePrompt />
+      <Wardrobe />
+      <FpsMeter />
       <GuideBubble />
       <DialogueBox />
       <CutsceneOverlay />
