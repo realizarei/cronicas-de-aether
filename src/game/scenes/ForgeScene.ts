@@ -1,35 +1,45 @@
 import type * as Phaser from 'phaser';
-import { forgeLines, mineObjects, vesperLines } from '@/content/dialogues/mine';
-import { FORGE_BOSS } from '@/content/forge';
+import { duel, flight } from '@/content/dialogues/chapterThree';
+import { mineObjects } from '@/content/dialogues/mine';
 import { FORGE, FORGE_PROPS, FORGE_VENTS } from '@/content/maps/mine';
-import { mineDorna, vesper } from '@/content/npcs/mine';
-import { keepOutside, type Point } from '@/core/movement/ellipse';
+import { mineDorna, scarredVesper, vesper } from '@/content/npcs/mine';
+import type { SongId } from '@/content/songs';
+import type { Point } from '@/core/movement/ellipse';
+import { inset } from '@/core/movement/walkways';
+import { prepareSong, setHeat, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
 import { showNotice } from '@/shared/stores/noticeStore';
 import { isForgeAsleep, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
+import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Villager } from '../entities/Villager';
-import { EMBER_LIGHT, FIRE_COLORS, loadMineImages, MINE_LIGHTS, mineArt } from '../mine/art';
+import {
+  EMBER_LIGHT,
+  FIRE_COLORS,
+  loadMineImages,
+  MINE_LIGHTS,
+  mineArt,
+  ROCK_COLORS,
+} from '../mine/art';
 import { Fires } from '../mine/Fires';
-import { Forja } from '../mine/Forja';
+import { GRINDER_FRAME, Grinder } from '../mine/Grinder';
 import { Heartbeat } from '../mine/Heartbeat';
+import { DUEL, Rival } from '../mine/Rival';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { keepInArena, resolveForgeCollision } from './mineLayout';
 
-const POST: Point = { x: FORGE.arena.x, y: FORGE.arena.y - 18 };
-/** Onde a máquina fica depois de desligada. */
-const REST: Point = { x: 250, y: 306 };
-/** De onde o herói assiste ao fim. */
-const WITNESS: Point = { x: 356, y: 352 };
 const CORE: Point = { x: FORGE.heart.x, y: FORGE.heart.y - 66 };
 const VESPER_LIGHT = 0x9fb4ff;
+/** Quem corre dois minutos na frente de uma máquina chega cansado. */
+const TIRED = 0.35;
+const mine = () => progressStore.getState().mine;
 
-/** O fundo da mina: a luta contra a Forja Viva, diante do coração. */
+/** O fundo da mina: de onde se foge, e para onde se volta para o duelo. */
 export class ForgeScene extends AdventureScene {
   protected readonly area = FORGE;
   protected override readonly respawn = 'Forge';
@@ -38,9 +48,11 @@ export class ForgeScene extends AdventureScene {
   private glow!: Phaser.GameObjects.Image;
   private body!: Phaser.GameObjects.Image;
   private piece: Phaser.GameObjects.Image | undefined;
-  private forja: Forja | undefined;
+  private grinder: Grinder | undefined;
   private dorna: Villager | undefined;
+  private rival: Rival | undefined;
   private isFighting = false;
+  private hasBegun = false;
 
   constructor() {
     super('Forge');
@@ -55,11 +67,8 @@ export class ForgeScene extends AdventureScene {
       'piece',
       ...FORGE_PROPS.map(({ kind }) => kind),
     ]);
-    this.load.spritesheet(mineArt('forja'), 'assets/mine/forja.png', {
-      frameWidth: 152,
-      frameHeight: 136,
-    });
-    for (const npc of [mineDorna, vesper]) Villager.preload(this, npc);
+    this.load.spritesheet(mineArt('grinder'), 'assets/mine/grinder.png', GRINDER_FRAME);
+    for (const npc of [mineDorna, vesper, scarredVesper]) Villager.preload(this, npc);
   }
 
   protected spawnPoint(_arrival: Arrival): Point {
@@ -67,12 +76,7 @@ export class ForgeScene extends AdventureScene {
   }
 
   protected resolveCollision(point: Point): Point {
-    if (this.isFighting && this.forja) {
-      const { x, y } = this.forja.feet;
-      return keepInArena(keepOutside(point, { x, y: y - 4, rx: 40, ry: 15 }));
-    }
-    const at = this.forja ? keepOutside(point, { ...this.forja.feet, rx: 46, ry: 16 }) : point;
-    return resolveForgeCollision(at);
+    return this.isFighting ? keepInArena(point) : resolveForgeCollision(point);
   }
 
   protected blocksShot(point: Point): boolean {
@@ -81,14 +85,20 @@ export class ForgeScene extends AdventureScene {
   }
 
   protected targets(): readonly Target[] {
-    return this.isFighting && this.forja ? [this.forja] : [];
+    return this.isFighting && this.rival ? [this.rival] : [];
+  }
+
+  protected override get song(): SongId | undefined {
+    return mine() === 'quiet' ? undefined : super.song;
   }
 
   protected buildWorld(): void {
-    this.forja = undefined;
+    this.grinder = undefined;
     this.dorna = undefined;
+    this.rival = undefined;
     this.piece = undefined;
     this.isFighting = false;
+    this.hasBegun = false;
     const clearBoss = () => bossStore.setState({ name: null, intro: null });
     clearBoss();
     this.events.once('shutdown', clearBoss);
@@ -114,10 +124,11 @@ export class ForgeScene extends AdventureScene {
       depth: FORGE.heart.y + 1,
       color: EMBER_LIGHT,
     });
+    this.interactions = [];
     if (isForgeAsleep()) this.buildAftermath();
     else {
       this.piece = this.add.image(CORE.x, CORE.y, mineArt('piece')).setDepth(FORGE.heart.y + 2);
-      this.forja = this.createForja(POST);
+      prepareSong(mine() === 'quiet' ? 'vesper' : 'chase');
     }
     this.createAir();
   }
@@ -127,18 +138,25 @@ export class ForgeScene extends AdventureScene {
     this.fires.update(deltaMs);
     this.breathe();
     if (this.isFighting) {
-      this.forja?.update(deltaMs);
-      this.watchFight();
+      this.rival?.update(deltaMs);
+      const { arena } = FORGE;
+      this.focus = {
+        x: arena.x + (this.hero.x - arena.x) * 0.6,
+        y: arena.y - 10 + (this.hero.y - arena.y) * 0.5,
+      };
       return;
     }
     if (this.hero.y > FORGE.exitY) this.leaveTo('Mine', 'returned');
-    if (!isForgeAsleep() && this.hero.y < FORGE.startY) void this.begin();
+    if (isForgeAsleep() || this.hasBegun || this.hero.y > FORGE.startY) return;
+    this.hasBegun = true;
+    if (mine() === 'quiet') void this.meetVesper();
+    else void this.wakeMachine();
   }
 
   protected override settle(deltaMs: number): void {
     this.heart?.settle(deltaMs);
+    this.grinder?.place(deltaMs);
     this.breathe();
-    if (!isForgeAsleep()) this.forja?.settle(deltaMs);
   }
 
   /** O peito de pedra sobe e desce junto com a batida. */
@@ -149,201 +167,219 @@ export class ForgeScene extends AdventureScene {
     this.body.setScale(1 + pulse * 0.012, 1 + pulse * 0.02);
   }
 
-  private createForja(at: Point): Forja {
-    return new Forja(
-      {
-        scene: this,
-        hero: this.controller,
-        shots: this.shots,
-        fires: this.fires,
-        wound: (damage) => {
-          const health = Math.max(0, bossStore.getState().health - damage);
-          bossStore.setState({ health });
-          return health <= 0;
-        },
-        onEnd: () => void this.win(),
-      },
-      at,
-    );
-  }
-
-  private watchFight(): void {
-    const { arena } = FORGE;
-    this.focus = {
-      x: arena.x + (this.hero.x - arena.x) * 0.6,
-      y: arena.y - 26 + (this.hero.y - arena.y) * 0.5,
-    };
-    const { health, maxHealth } = bossStore.getState();
-    if (!this.forja || this.forja.isFurious || health > maxHealth * FORGE_BOSS.furyAt) return;
-    this.forja.isFurious = true;
-    this.heart.isAngry = true;
-    this.heart.pace = 1.15;
-    this.cameras.main.shake(700, 0.007);
-    this.cameras.main.flash(300, 255, 150, 60);
-    playSound('heart');
-    showNotice('O coração acordou!', 'Saia de cima dos respiros quando eles brilharem.');
-  }
-
-  private async begin(): Promise<void> {
-    if (!this.forja) return;
-    const firstTime = progressStore.getState().mine !== 'met';
-    this.isFighting = true;
+  /** A máquina atravessa a parede, e não há nada a fazer além de correr. */
+  private async wakeMachine(): Promise<void> {
+    const isFirst = mine() !== 'met';
     sessionStore.setState({ phase: 'cutscene' });
     this.hero.face('up');
-    this.tweens.add({ targets: this.hero, y: FORGE.arena.y + 92, duration: 500 });
-    await this.wait(600);
-    if (firstTime) {
+    if (isFirst) {
       this.dorna = await this.bringDorna();
-      await this.speak(mineDorna.name, forgeLines.arrive);
+      await this.tell(flight.arrive);
     }
-    this.focus = { x: POST.x, y: POST.y - 50 };
-    await this.wait(700);
-    this.cameras.main.shake(500, 0.006);
+    setSceneSong(undefined);
+    this.focus = { x: FORGE.arena.x, y: FORGE.arena.y - 40 };
+    this.cameras.main.shake(700, 0.007);
     playSound('drill');
-    await this.speak(FORGE_BOSS.name, firstTime ? forgeLines.machine : forgeLines.again);
-    if (firstTime) {
-      bossStore.setState({ intro: { name: FORGE_BOSS.name, title: FORGE_BOSS.title } });
-      this.cameras.main.shake(900, 0.004);
-      this.dorna?.leave();
-      this.dorna = undefined;
-      await this.wait(2600);
-    }
-    const { name, health } = FORGE_BOSS;
-    bossStore.setState({ intro: null, name, health, maxHealth: health });
+    await this.wait(900);
+    const { x } = FORGE.arena;
+    const grinder = new Grinder(this, FORGE.arena.y - 60, () => x);
+    this.grinder = grinder;
+    grinder.image.setScale(0.2);
+    this.tweens.add({ targets: grinder.image, scale: 1, duration: 620, ease: 'Back.easeOut' });
+    for (const dx of [-90, 0, 90])
+      playSparks(this, { x: x + dx, y: FORGE.arena.y - 90 }, ROCK_COLORS, 34, this.front);
+    playSound('stomp');
+    this.cameras.main.flash(260, 255, 150, 70);
+    this.cameras.main.shake(900, 0.014);
+    await this.wait(1100);
+    await this.tell(isFirst ? flight.wakes : flight.again);
     progressStore.setState({ mine: 'met' });
-    sessionStore.setState({ phase: 'playing' });
+    this.tweens.add({ targets: grinder, y: grinder.y + 90, duration: 700, ease: 'Quad.easeIn' });
+    this.tweens.add({ targets: this.hero, y: FORGE.spawn.y, duration: 760 });
+    this.hero.dash('down');
+    this.cameras.main.fadeOut(620, 6, 4, 15);
+    await this.wait(660);
+    this.scene.start('Escape', { arrival: 'walked' });
   }
 
   /** Dorna entra correndo pelo corredor e para ao lado do herói. */
   private async bringDorna(): Promise<Villager> {
     const to = { x: this.hero.x + 34, y: this.hero.y + 10 };
     const dorna = new Villager(this, { ...mineDorna, x: to.x, y: FORGE.exitY });
+    await dorna.walkTo(to);
     dorna.face('up');
-    await this.slide(dorna, to, 1100);
     return dorna;
   }
 
-  private slide(who: Villager, { x, y }: Point, ms: number): Promise<void> {
-    return new Promise((resolve) => {
-      this.tweens.add({
-        targets: who,
-        x,
-        y,
-        duration: ms,
-        onUpdate: () => who.settleShadow(),
-        onComplete: () => resolve(),
-      });
-    });
-  }
-
-  private async speak(name: string, texts: readonly string[]): Promise<void> {
-    await this.talk(name, texts);
-    sessionStore.setState({ phase: 'cutscene' });
-  }
-
-  /** Ela não cai: cansa, e só para quando quem a ligou manda parar. */
-  private async win(): Promise<void> {
-    const { forja } = this;
-    if (!forja) return;
-    sessionStore.setState({ phase: 'cutscene' });
-    this.shots.clear();
-    this.fires.clear();
-    this.heart.isAngry = false;
-    this.heart.pace = 1;
-    this.cameras.main.flash(400, 255, 220, 170);
-    this.cameras.main.shake(500, 0.009);
-    bossStore.setState({ name: null });
-    forja.tire();
-    this.focus = { x: REST.x + 40, y: REST.y - 26 };
-    await this.wait(900);
-    this.tweens.add({ targets: this.hero, ...WITNESS, duration: 1300 });
-    await forja.retreat(REST, 1500);
-    this.hero.face('left');
-    await this.speak(FORGE_BOSS.name, forgeLines.tired);
-    const dorna = new Villager(this, { ...mineDorna, x: FORGE.arena.x, y: FORGE.exitY });
-    this.dorna = dorna;
-    dorna.face('up');
-    await this.slide(dorna, { x: REST.x + 30, y: REST.y + 26 }, 1900);
-    dorna.lookAt(REST);
-    await this.wait(700);
-    await this.speak(mineDorna.name, forgeLines.goodnight);
-    await this.wait(500);
-    await this.speak(FORGE_BOSS.name, forgeLines.off);
-    forja.sleep();
-    playSound('sink');
-    await this.wait(1600);
-    this.isFighting = false;
-    await this.showPiece(dorna);
-  }
-
   /** O pedaço sai do coração, e outra pessoa chega antes. */
-  private async showPiece(dorna: Villager): Promise<void> {
-    this.focus = { x: CORE.x, y: CORE.y + 30 };
+  private async meetVesper(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    heroVitals.crush(TIRED);
     this.hero.face('up');
-    dorna.face('up');
-    await this.wait(1000);
-    await this.speak(mineDorna.name, forgeLines.heart);
+    const dorna = await this.bringDorna();
+    this.dorna = dorna;
+    this.focus = { x: CORE.x, y: CORE.y + 30 };
+    await this.wait(900);
+    await this.tell(duel.heart);
     const { piece } = this;
     const drop = { x: FORGE.heart.x, y: FORGE.heart.y + 34 };
     playSound('shimmer');
     addPulse(this, CORE.x, CORE.y, { radius: 120, depth: this.front });
-    await new Promise<void>((resolve) => {
-      this.tweens.add({
-        targets: piece,
-        x: drop.x,
-        y: drop.y - 22,
-        duration: 1300,
-        ease: 'Sine.easeInOut',
-        onComplete: () => resolve(),
-      });
+    this.tweens.add({
+      targets: piece,
+      x: drop.x,
+      y: drop.y - 22,
+      duration: 1300,
+      ease: 'Sine.easeInOut',
     });
-    piece?.setDepth(this.front);
-    await this.wait(500);
-
-    // Vésper cai do alto, entre o herói e a luz.
+    await this.wait(1800);
+    // Ela cai do alto, entre o herói e a luz.
     this.cameras.main.flash(220, 200, 214, 255);
     playSound('wind');
-    const rival = new Villager(this, { ...vesper, x: drop.x, y: drop.y });
-    playSparks(
-      this,
-      { x: drop.x, y: drop.y - 10 },
-      [0xffffff, VESPER_LIGHT, 0x6ef3e0],
-      34,
-      this.front,
-    );
+    const rival = this.createRival({ x: drop.x, y: drop.y + 12 });
+    playSparks(this, drop, [0xffffff, VESPER_LIGHT, 0x6ef3e0], 40, this.front);
     addPulse(this, drop.x, drop.y - 14, { radius: 90, depth: this.front, color: VESPER_LIGHT });
-    rival.face('up');
-    await this.wait(700);
+    rival.body.face('up');
+    await this.wait(800);
     this.tweens.add({ targets: piece, scale: 0, y: drop.y - 14, duration: 420 });
     playSound('shimmer');
     await this.wait(700);
-    await this.speak('???', vesperLines.steal);
-    rival.face('down');
-    await this.wait(500);
-    await this.speak(vesper.name, vesperLines.name);
-    rival.face('up');
-    await this.wait(500);
-    this.cameras.main.flash(260, 200, 214, 255);
-    playSound('wind');
-    playSparks(this, { x: drop.x, y: drop.y - 10 }, [0xffffff, VESPER_LIGHT], 40, this.front);
-    rival.leave();
-    piece?.destroy();
-    this.piece = undefined;
-    await this.wait(1100);
-    this.focus = undefined;
-    dorna.lookAt(this.hero);
-    await this.speak(mineDorna.name, vesperLines.after);
-    progressStore.setState({ mine: 'defeated' });
-    this.offerRide(dorna);
+    rival.body.face('down');
+    await this.tell(duel.arrives);
+    void dorna.walkTo({ x: FORGE.arena.x + 10, y: FORGE.arena.y + 150 });
+    bossStore.setState({ intro: { name: vesper.name, title: 'A que escolheu antes de você' } });
+    await this.wait(2600);
+    bossStore.setState({
+      intro: null,
+      name: vesper.name,
+      health: DUEL.health,
+      maxHealth: DUEL.health,
+    });
+    // Aqui ninguém morre: quem perde ouve, e a história segue.
+    this.controller.mercy = () => void this.endDuel(false);
+    this.controller.dodgeWindow = 250;
+    this.isFighting = true;
     sessionStore.setState({ phase: 'playing' });
-    this.reward(FORGE_BOSS.xp);
-    showNotice('A Forja Viva descansou', 'Vésper levou o pedaço da Estrela.');
+    showNotice('Espere ela atacar', 'Role na hora do golpe para abrir a guarda.');
   }
 
-  /** Voltando depois, a máquina dorme num canto e Dorna oferece a subida. */
+  private createRival(at: Point): Rival {
+    this.rival = new Rival(
+      {
+        scene: this,
+        hero: this.hero,
+        target: this.controller,
+        shots: this.shots,
+        floor: inset(FORGE.arena, 20),
+        wound: (damage) => {
+          const health = Math.max(0, bossStore.getState().health - damage);
+          bossStore.setState({ health });
+          return health <= 0;
+        },
+        share: () => {
+          const share = bossStore.getState().health / DUEL.health;
+          if (share < DUEL.halfAt) setHeat(1);
+          return share;
+        },
+        say: (text) => this.bark([{ speaker: vesper.name, text }]),
+        onEnd: () => void this.endDuel(true),
+      },
+      vesper,
+      at,
+    );
+    return this.rival;
+  }
+
+  /** Ganhando ou perdendo, ela sai com um corte no rosto e com o pedaço. */
+  private async endDuel(hasWon: boolean): Promise<void> {
+    const { rival, hero, dorna } = this;
+    if (!this.isFighting || !rival) return;
+    this.isFighting = false;
+    this.controller.mercy = undefined;
+    rival.stop();
+    this.shots.clear();
+    this.barks.hush();
+    sessionStore.setState({ phase: 'cutscene' });
+    hero.setAlpha(1);
+    this.focus = { x: rival.feet.x, y: rival.feet.y - 20 };
+    bossStore.setState({ name: null });
+    setSceneSong(undefined);
+    if (hasWon) {
+      this.cameras.main.flash(260, 255, 240, 240);
+      this.cameras.main.shake(300, 0.01);
+    } else {
+      this.tweens.add({ targets: hero, angle: 90, duration: 360, ease: 'Quad.easeIn' });
+      await this.wait(1000);
+      rival.body.lookAt(hero);
+      await this.wait(500);
+      await this.tell(duel.hammer);
+      await this.throwHammer(rival.center, dorna);
+    }
+    const at = rival.feet;
+    rival.destroy();
+    // Já aqui, para o retrato dela também aparecer com o corte.
+    progressStore.setState({ mine: 'defeated' });
+    const marked = new Villager(this, { ...scarredVesper, ...at });
+    marked.lookAt(hero);
+    playSparks(this, { x: at.x, y: at.y - 22 }, [0xe23a4a, 0xffffff], 14, this.front);
+    playSound('hurt');
+    await this.wait(1300);
+    await this.tell(hasWon ? duel.won : duel.lost);
+    marked.face('up');
+    await this.wait(700);
+    await this.tell(duel.leaves);
+    this.cameras.main.flash(260, 200, 214, 255);
+    playSound('wind');
+    playSparks(this, { x: at.x, y: at.y - 10 }, [0xffffff, VESPER_LIGHT], 40, this.front);
+    marked.leave();
+    this.piece?.destroy();
+    this.piece = undefined;
+    await this.wait(1100);
+    this.tweens.add({ targets: hero, angle: 0, duration: 500 });
+    heroVitals.heal(heroVitals.stats.maxHealth);
+    this.focus = undefined;
+    await dorna?.walkTo({ x: hero.x + 34, y: hero.y + 8 });
+    dorna?.lookAt(hero);
+    await this.tell(duel.after);
+    if (dorna) this.offerRide(dorna);
+    setSceneSong(this.song);
+    sessionStore.setState({ phase: 'playing' });
+    this.reward(DUEL.xp);
+    showNotice('Vésper fugiu', hasWon ? 'Com o pedaço. E com uma cicatriz.' : 'Com o pedaço.');
+  }
+
+  /** O martelo de Dorna passa raspando. */
+  private async throwHammer(to: Point, dorna: Villager | undefined): Promise<void> {
+    const from = dorna ?? { x: FORGE.arena.x, y: FORGE.arena.y + 150 };
+    const hammer = this.add.graphics().setDepth(this.front);
+    hammer
+      .fillStyle(0x100c20)
+      .fillRect(-3, -2, 6, 20)
+      .fillRect(-11, -11, 22, 13)
+      .fillStyle(0x8b5a40)
+      .fillRect(-2, -2, 4, 18)
+      .fillStyle(0xb0b6cc)
+      .fillRect(-10, -10, 20, 11)
+      .setPosition(from.x, from.y - 16);
+    playSound('roll');
+    this.tweens.add({ targets: hammer, x: to.x, y: to.y - 10, angle: 720, duration: 420 });
+    await this.wait(420);
+    playSound('critical');
+    this.cameras.main.shake(220, 0.009);
+    this.tweens.add({
+      targets: hammer,
+      x: to.x + 60,
+      y: to.y + 40,
+      angle: 1300,
+      alpha: 0,
+      duration: 500,
+      onComplete: () => hammer.destroy(),
+    });
+    await this.wait(200);
+  }
+
+  /** Voltando depois, só o coração e Dorna. */
   private buildAftermath(): void {
-    this.forja = this.createForja(REST);
-    this.forja.sleep();
     const dorna = new Villager(this, { ...mineDorna, x: 330, y: 330 });
     this.dorna = dorna;
     this.offerRide(dorna);
@@ -357,7 +393,6 @@ export class ForgeScene extends AdventureScene {
         label: mineObjects.up,
         run: async () => {
           dorna.lookAt(this.hero);
-          await this.talk(mineDorna.name, vesperLines.wait);
           this.leaveTo('Ambarra', 'returned');
         },
       },

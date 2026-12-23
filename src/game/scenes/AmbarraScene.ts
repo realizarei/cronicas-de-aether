@@ -8,6 +8,7 @@ import {
   statueLines,
 } from '@/content/dialogues/ambarra';
 import { rainLines } from '@/content/dialogues/azhar';
+import { samirOnStatue } from '@/content/dialogues/chapterThree';
 import { nayaInvites, seaLabels } from '@/content/dialogues/maraveu';
 import { barnabeTalks, oasisLabels } from '@/content/dialogues/oasis';
 import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
@@ -15,6 +16,7 @@ import { ambarraNpcs } from '@/content/npcs/ambarra';
 import { barnabe } from '@/content/npcs/oasis';
 import type { Point } from '@/core/movement/ellipse';
 import { type Mirror, traceBeam } from '@/core/puzzle/beam';
+import { setSceneSong } from '@/shared/audio/music';
 import { playBell, playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
 import {
@@ -25,6 +27,7 @@ import {
   progressStore,
 } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { Afternoon } from '../ambarra/Afternoon';
 import { ambarraArt, SAND_COLORS } from '../ambarra/art';
 import { Rain } from '../ambarra/Rain';
 import { playSparks } from '../combat/combatEffects';
@@ -54,6 +57,12 @@ const mirrorArt = (tilt: Mirror['tilt']) => ambarraArt(tilt === '/' ? 'mirror-up
 /** Uma nota mais alta a cada espelho que a luz alcança. */
 const NOTES = [392, 440, 493.88, 587.33, 659.25, 783.99];
 
+/** A tarde com Naya: depois da mina e antes do barco. */
+const isTeaTime = () => {
+  const { mine, tea, oasis } = progressStore.getState();
+  return mine === 'told' && tea === 'before' && oasis === 'unseen';
+};
+
 /** Âmbarra, a cidade-bazar: panos sobre as ruas, um sultão falante e um templo que se abre com luz. */
 export class AmbarraScene extends AdventureScene {
   protected readonly area = AMBARRA;
@@ -63,6 +72,7 @@ export class AmbarraScene extends AdventureScene {
   private sparkle!: Phaser.GameObjects.Image;
   private temple!: Phaser.GameObjects.Image;
   private solved = false;
+  private hasHeardSamir = false;
   /** A festa da chuva, esperando o jogador poder andar. */
   private isRainDue = false;
   private cistern!: Phaser.GameObjects.Image;
@@ -76,7 +86,16 @@ export class AmbarraScene extends AdventureScene {
   override preload(): void {
     super.preload();
     const kinds = new Set([...AMBARRA_PROPS, ...CANOPIES].map(({ kind }) => kind));
-    for (const kind of ['city', 'temple-lit', 'cistern-full', 'mirror-up', 'mirror-down', ...kinds])
+    for (const kind of [
+      'carpet',
+      'mannequin',
+      'city',
+      'temple-lit',
+      'cistern-full',
+      'mirror-up',
+      'mirror-down',
+      ...kinds,
+    ])
       this.load.image(ambarraArt(kind), `assets/ambarra/${kind}.png`);
     for (const kind of ['gate', 'gate-shut'])
       this.load.image(mineArt(kind), `assets/mine/${kind}.png`);
@@ -146,7 +165,7 @@ export class AmbarraScene extends AdventureScene {
         x: dock.x + 34,
         y: dock.y - 26,
         label: oasisLabels.board,
-        isActive: () => progressStore.getState().mine === 'told',
+        isActive: () => progressStore.getState().mine === 'told' && !isTeaTime(),
         run: async () => {
           playSound('wind');
           this.leaveTo('Oasis', 'sailed');
@@ -214,6 +233,14 @@ export class AmbarraScene extends AdventureScene {
     if (id === 'kadir') return () => this.talkToKadir();
     if (id === 'dorna' && isForgeAsleep()) return () => this.talk('Mestra Dorna', dornaBack);
     if (id === 'naya' && progressStore.getState().azhar === 'told') return () => this.sail();
+    if (id === 'naya') return (usual) => (isTeaTime() ? this.spendAfternoon() : usual());
+    if (id === 'samir')
+      return async (usual) => {
+        if (this.hasHeardSamir) return usual();
+        this.hasHeardSamir = true;
+        await this.tell(samirOnStatue);
+        sessionStore.setState({ phase: 'playing' });
+      };
     if (id === 'luri')
       return async (usual) => {
         await usual();
@@ -236,6 +263,25 @@ export class AmbarraScene extends AdventureScene {
     this.openMine();
   }
 
+  /** Uma tarde à toa, e o convite no fim dela. */
+  private async spendAfternoon(): Promise<void> {
+    await new Afternoon({
+      scene: this,
+      hero: this.hero,
+      front: this.front,
+      tell: (lines) => this.tell(lines),
+      choose: (line, options) => this.choose(line, options),
+      wait: (ms) => this.wait(ms),
+      villager: (id) => this.villagerOf(id),
+      look: (at) => {
+        this.focus = at;
+      },
+    }).run();
+    setSceneSong(this.song);
+    sessionStore.setState({ phase: 'playing' });
+    showNotice('Um convite para jantar', 'Embarque no barco de areia, perto do portão.');
+  }
+
   private async talkAboutMine(): Promise<void> {
     const { mine } = progressStore.getState();
     if (isAzharCalm()) return this.talk('Sultão Kadir', rainLines.after);
@@ -243,7 +289,7 @@ export class AmbarraScene extends AdventureScene {
     if (mine !== 'defeated') return this.talk('Sultão Kadir', kadirOnMine.waiting);
     await this.talk('Sultão Kadir', kadirOnMine.back);
     progressStore.setState({ mine: 'told' });
-    showNotice('Um convite para jantar', 'Embarque no barco de areia, perto do portão.');
+    showNotice('Uma tarde livre', 'A Naya está na praça.');
   }
 
   /** A mão de Azhar se abriu: chove em Âmbarra pela primeira vez em cem anos. */

@@ -55,7 +55,9 @@ export interface ProgressState {
   /** Âmbarra: não visitada, na travessia, à espera do sultão, atrás dos espelhos, abençoado ou à espera da mina. */
   ambarra: 'unseen' | 'crossing' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Mina do Coração: fechada, aberta, com o trilho virado, com a Forja já enfrentada, desligada ou já contada ao sultão. */
-  mine: 'sealed' | 'open' | 'switched' | 'met' | 'defeated' | 'told';
+  mine: 'sealed' | 'open' | 'switched' | 'met' | 'quiet' | 'defeated' | 'told';
+  /** A tarde com Naya e o chá do Samir. */
+  tea: 'before' | 'done';
   /** Oásis de Sal: não visitado, à espera da capitã, atrás das peças da festa ou com a festa feita. */
   oasis: 'unseen' | 'arrived' | 'asked' | 'finished';
   /** Peças da festa já tiradas do espelho, pelo id. */
@@ -105,6 +107,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   night: 'before',
   ambarra: 'unseen',
   mine: 'sealed',
+  tea: 'before',
   oasis: 'unseen',
   treasures: [],
   gula: 'unseen',

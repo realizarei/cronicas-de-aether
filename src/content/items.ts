@@ -19,6 +19,11 @@ export const items: readonly Item[] = [
     loses: { loss: 'gosto', left: 'Comida.' },
   },
   {
+    id: 'guardanapo',
+    name: 'Guardanapo da Naya',
+    text: 'Uma mesa, três xícaras e um peixinho no canto. Está tudo fora do lugar.',
+  },
+  {
     id: 'claudio',
     name: 'Cláudio',
     text: '"Olha ele! Olha que pedra! Ele tem um jeitinho, não tem?"',

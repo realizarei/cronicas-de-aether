@@ -24,6 +24,7 @@ export const moods: Record<string, PlaceMood> = {
   Dunes: { dark: 0xa87a78, mist: { color: 0xe8b080, alpha: 0.12 }, hero: TORCH },
   Ambarra: { dark: 0x94707e, mist: { color: 0xe0a878, alpha: 0.08 }, hero: TORCH },
   Mine: { dark: 0x453a5c, mist: { color: 0x9a80b0, alpha: 0.14 }, hero: TORCH },
+  Escape: { dark: 0x5c4468, mist: { color: 0xc08a78, alpha: 0.16 }, hero: TORCH },
   Forge: { dark: 0x5a4058, hero: TORCH },
   Oasis: { dark: 0x7c74a0, mist: { color: 0xc8a8e0, alpha: 0.12 }, hero: TORCH },
   Banquet: { dark: 0x6e5474, hero: TORCH },

@@ -31,6 +31,11 @@ export class Villager extends Phaser.GameObjects.Sprite {
     this.play(bodyAnimation(bodyOf(this.npc), 'idle', direction));
   }
 
+  /** Corre no lugar, para quem é movido por outra coisa. */
+  run(direction: Direction): void {
+    this.play(bodyAnimation(bodyOf(this.npc), 'move', direction), true);
+  }
+
   lookAt(target: Point): void {
     this.face(directionFromVector(target.x - this.x, target.y - this.y) ?? 'down');
   }

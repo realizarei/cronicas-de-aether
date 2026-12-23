@@ -35,9 +35,7 @@ export const kadirOnMine = {
     'O nome dele é Azhar. Ele carrega esta cidade nas costas há cem anos, e nós fingimos que era só areia.',
     'E alguém levou o pedaço... Vésper, você disse? Já ouvi esse nome. De quem eu ouvi, prefiro não dizer.',
     'Uma pergunta para a Deusa, hein? Cuidado, {nome}. Pergunta é igual visita: depois que entra, não vai embora.',
-    'Ah! Chegou isto para você. Um convite para jantar. Cheira a bolo, a carne assada e a tudo o que eu já gostei na vida.',
-    'Está assinado com uma letra só: G.',
-    'O mesmo papel chegou ao Oásis de Sal. Barnabé leva você no barco dele, perto do portão.',
+    'Descanse esta tarde. A sua amiga do mapa está na praça, andando em círculos atrás de você.',
   ],
   after: [
     'O convite não diz o dia. Só diz "quando a fome apertar". Eu não gosto disso, {nome}.',

@@ -64,14 +64,7 @@ export const ambarraNpcs: readonly Npc[] = [
     name: 'Velho Samir',
     x: 802,
     y: 456,
-    talks: [
-      [
-        'Sente, sente. Chá de hortelã, três colheres de açúcar e nenhuma pressa.',
-        'Eu tenho trezentos anos, {nome}. Draconiano envelhece devagar. Lembro do Viajante.',
-        'Tomava chá bem aí, onde você está. Contava piada ruim. Todo mundo gostava daquela pessoa.',
-      ],
-      ['Por que rasparam o rosto? Porque dói menos odiar um desconhecido.', 'Mais chá?'],
-    ],
+    talks: [['Por que rasparam o rosto? Porque dói menos odiar um desconhecido.', 'Mais chá?']],
   },
   {
     id: 'naya',

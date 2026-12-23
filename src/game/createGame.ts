@@ -9,6 +9,7 @@ import { CantigaScene } from './scenes/CantigaScene';
 import { CaravanScene } from './scenes/CaravanScene';
 import { CoralScene } from './scenes/CoralScene';
 import { DunesScene } from './scenes/DunesScene';
+import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
@@ -54,6 +55,7 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       VillageScene,
       ForestScene,
       WoodlotScene,
+      EscapeScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

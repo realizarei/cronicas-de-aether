@@ -69,7 +69,8 @@ const MINE_STEPS: Record<ProgressState['mine'], string | null> = {
   sealed: null,
   open: 'Desça à mina, a leste da rua do bazar',
   switched: 'Siga as batidas até o fundo da mina',
-  met: 'Desligue a Forja Viva, no fundo da mina',
+  met: 'Fuja da Forja Viva',
+  quiet: 'Volte ao coração, no fundo da mina',
   defeated: 'Volte ao Sultão Kadir',
   told: null,
 };
@@ -127,6 +128,8 @@ function lakeStep(progress: ProgressState): string {
 
 function desertStep(progress: ProgressState, area: string | null): string | null {
   const { ambarra, mine } = progress;
+  if (mine === 'told' && progress.oasis === 'unseen' && progress.tea === 'before')
+    return 'Fale com a Naya, na praça';
   if (mine === 'told') return lakeStep(progress);
   if (mine === 'open' && area === MINE.name)
     return 'Pegue o carrinho e ache a alavanca dos trilhos';

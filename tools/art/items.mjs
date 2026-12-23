@@ -56,3 +56,25 @@ for (const [x, y] of [
 ])
   stone.set(x, y, '#43455f');
 save(stone, 'claudio');
+
+/** O guardanapo da Naya: um desenho torto, com um peixinho no canto. */
+const napkin = new Layer(32, 28);
+napkin.polygon(
+  [
+    [3, 5],
+    [28, 3],
+    [29, 24],
+    [4, 26],
+  ],
+  (x, y) => (x + y > 48 ? '#e5d8c4' : '#fbf3e4'),
+);
+for (const [cx, cy] of [
+  [10, 11],
+  [16, 9],
+  [21, 12],
+])
+  napkin.ellipse(cx, cy, 2.4, 2, (_x, _y, u, v) => (Math.hypot(u, v) > 0.5 ? '#5a64a8' : null));
+for (let x = 7; x < 25; x++) napkin.set(x, 16 + (x % 5 === 0 ? 1 : 0), '#5a64a8');
+napkin.ellipse(22, 21, 3, 1.8, '#e2557c');
+napkin.set(18, 20, '#e2557c').set(18, 22, '#e2557c').set(23, 20, '#ffffff');
+save(napkin, 'guardanapo');

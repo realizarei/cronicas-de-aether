@@ -13,7 +13,7 @@ import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { coralNpcs, nacar } from '../../src/content/npcs/coralVillage.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
 import { maraveuNpcs } from '../../src/content/npcs/maraveu.ts';
-import { vesper } from '../../src/content/npcs/mine.ts';
+import { scarredVesper, vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
 import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
 import { races } from '../../src/content/races.ts';
@@ -82,6 +82,7 @@ for (const { id } of [
   ...cantigaNpcs,
   ...ambarraNpcs,
   vesper,
+  scarredVesper,
   barnabe,
   smallGula,
   ...caravanNpcs,

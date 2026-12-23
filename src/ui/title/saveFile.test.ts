@@ -38,6 +38,7 @@ const save: SaveData = {
     night: 'before',
     ambarra: 'unseen',
     mine: 'sealed',
+    tea: 'before',
     oasis: 'unseen',
     treasures: [],
     gula: 'unseen',

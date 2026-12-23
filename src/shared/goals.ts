@@ -52,12 +52,13 @@ function forestGoal(progress: ProgressState): Goal | null {
 }
 
 function desertGoal(progress: ProgressState): Goal | null {
-  const { ambarra, mine, oasis, treasures, gula, caravan, azhar } = progress;
+  const { ambarra, mine, tea, oasis, treasures, gula, caravan, azhar } = progress;
   if (ambarra === 'unseen') return inRaizalta({ label: 'Voar na semente até Âmbarra' });
   if (ambarra === 'arrived' || ambarra === 'prayed') return inAmbarra({ who: 'kadir' });
   if (ambarra !== 'finished') return null;
   if (mine === 'sealed' || mine === 'defeated') return inAmbarra({ who: 'kadir' });
   if (mine !== 'told') return inAmbarra({ label: 'Descer para a mina' });
+  if (oasis === 'unseen' && tea === 'before') return inAmbarra({ who: 'naya' });
   if (oasis === 'unseen') return inAmbarra({ label: oasisLabels.board });
   if (oasis === 'arrived') return { scene: 'Oasis', who: 'salina' };
   // Achar os reflexos é a graça da busca: só a volta ganha marcador.

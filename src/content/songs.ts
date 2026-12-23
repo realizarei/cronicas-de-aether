@@ -1,8 +1,9 @@
 import type { chapterOne } from './scores/chapterOne';
+import type { chapterThree } from './scores/chapterThree';
 import type { chapterTwo } from './scores/chapterTwo';
 
 /**
- * Músicas simples dos reinos depois do capítulo 2. Os dois primeiros têm partituras inteiras em `scores`. Cada passo é uma colcheia: uma nota ("D5"), `-` para segurar a anterior
+ * Músicas simples dos reinos depois de Âmbarra. Os primeiros têm partituras inteiras em `scores`. Cada passo é uma colcheia: uma nota ("D5"), `-` para segurar a anterior
  * ou `.` para silêncio. Os acordes duram um compasso.
  */
 export interface Song {
@@ -45,45 +46,6 @@ export const songs = {
     pad: 0.15,
     arp: { pattern: '0..2..', voice: 'bell', octave: 1, gain: 0.05 },
     melody: { notes: LULLABY, voice: 'bell', gain: 0.12 },
-  },
-  dunes: {
-    bpm: 74,
-    bar: 8,
-    chords: ['D3 F#3 A3', 'D#3 G3 A#3', 'D3 F#3 A3', 'C3 D#3 G3'],
-    pad: 0.1,
-    bass: { pattern: 'r..r..f.', gain: 0.24 },
-    melody: {
-      notes:
-        'A4 - A#4 A4 F#4 - D4 - - - - - . . . . A#4 - C5 D5 - - C5 - A#4 - - - . . . . ' +
-        'D5 - D#5 D5 C5 - A#4 - A4 - - - . . . . G4 - A4 A#4 A4 - G4 - F#4 - - - . . . .',
-      voice: 'flute',
-      gain: 0.12,
-    },
-    drums: { kick: 'x.....x.', hat: '..x...x.' },
-  },
-  ambarra: {
-    bpm: 112,
-    bar: 8,
-    chords: [
-      'D3 F#3 A3',
-      'D3 F#3 A3',
-      'D#3 G3 A#3',
-      'D3 F#3 A3',
-      'G3 A#3 D4',
-      'D3 F#3 A3',
-      'C3 D#3 G3',
-      'D3 F#3 A3',
-    ],
-    bass: { pattern: 'r.rf..r.', gain: 0.26 },
-    arp: { pattern: '.1.2.1.0', voice: 'pluck', octave: 1, gain: 0.09 },
-    melody: {
-      notes:
-        'D5 - D#5 D5 C5 D5 A#4 C5 A4 - - - . . . . A#4 - C5 D5 D#5 D5 C5 A#4 A4 - - - . . . . ' +
-        'G4 A4 A#4 C5 D5 - G5 - F#5 - D5 - . . . . D#5 - D5 C5 A#4 - G4 - A4 - F#4 - D4 - . .',
-      voice: 'pluck',
-      gain: 0.17,
-    },
-    drums: { kick: 'x..x..x.', snare: '...x...x', hat: 'x.x.x.x.' },
   },
   /** Música de salão, bonita demais para ser sincera. */
   dinner: {
@@ -278,23 +240,6 @@ export const songs = {
       gain: 0.12,
     },
   },
-  /** Grave e em compasso de martelo, com os mesmos acordes da cidade lá em cima. */
-  mine: {
-    bpm: 70,
-    bar: 8,
-    chords: ['D2 A2 D3', 'D2 A2 D#3', 'C2 G2 D#3', 'D2 A2 F#3'],
-    pad: 0.12,
-    bass: { pattern: 'r.r.....', gain: 0.3 },
-    arp: { pattern: '....2..1', voice: 'wood', octave: 1, gain: 0.08 },
-    melody: {
-      notes:
-        'D4 - - - - - F#4 - G4 - - - F#4 - - - D#4 - - - - - D4 - - - - - . . . . ' +
-        'A4 - - - - - G4 - F#4 - - - D#4 - - - D4 - - - - - - - . . . . . . . .',
-      voice: 'flute',
-      gain: 0.08,
-    },
-    drums: { kick: 'x.x.....', hat: '......x.' },
-  },
   forge: {
     bpm: 138,
     bar: 8,
@@ -346,7 +291,11 @@ export const songs = {
   },
 } satisfies Record<string, Song>;
 
-export type SongId = keyof typeof songs | keyof typeof chapterOne | keyof typeof chapterTwo;
+export type SongId =
+  | keyof typeof songs
+  | keyof typeof chapterOne
+  | keyof typeof chapterTwo
+  | keyof typeof chapterThree;
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {
@@ -365,6 +314,7 @@ export const sceneSongs: Record<string, SongId> = {
   Ambarra: 'ambarra',
   Mine: 'mine',
   Forge: 'mine',
+  Escape: 'chase',
   Oasis: 'oasis',
   Banquet: 'dinner',
   Caravan: 'caravan',
@@ -381,7 +331,7 @@ export const bossSongs: Record<string, SongId> = {
   Titereiro: 'theater',
   Dara: 'theater',
   Devorador: 'dread',
-  'Forja Viva': 'forge',
+  Vésper: 'vesper',
   'Dor de Azhar': 'giant',
   Gula: 'banquet',
   'Sono da árvore-mãe': 'mother',

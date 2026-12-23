@@ -435,6 +435,41 @@ function jars() {
 }
 
 /** Estátua do Viajante, com o rosto raspado e uma mão gravada na base. */
+/** Tapete de corrida, com franja dos dois lados. */
+function carpet() {
+  const layer = new Layer(46, 34);
+  for (let y = 3; y < 31; y++)
+    for (let x = 2; x < 44; x++) {
+      const edge = Math.min(x - 2, 43 - x, y - 3, 30 - y);
+      const fringe = (y < 5 || y > 28) && x % 3 === 0;
+      if ((y < 5 || y > 28) && !fringe) continue;
+      const star = (Math.abs(x - 23) + Math.abs(y - 17)) % 8;
+      layer.set(x, y, edge < 4 ? GOLD[2] : edge < 5 ? RED[4] : star < 2 ? GOLD[1] : RED[2]);
+    }
+  return finish(layer);
+}
+
+function mannequin() {
+  const layer = new Layer(36, 62);
+  layer.stroke(
+    (t) => [18, 40 + t * 18],
+    () => 2,
+    WALL[4],
+  );
+  layer.ellipse(18, 58, 9, 2.6, WALL[4]);
+  layer.ellipse(18, 9, 6, 7, (_x, _y, u, v) => pick(WALL, 1 + u + v));
+  layer.polygon(
+    [
+      [10, 18],
+      [26, 18],
+      [30, 46],
+      [6, 46],
+    ],
+    (x, y) => (y % 7 < 2 ? GOLD[1] : pick(TURQUOISE, 1.6 + (x - 18) / 9)),
+  );
+  return finish(layer);
+}
+
 function statue() {
   const layer = new Layer(84, 128);
   const stone = (x, y, u) => pick(WALL, 1.4 + u * 1.6 + (fractalNoise(x / 5, y / 6) - 0.5) * 1.6);
@@ -665,6 +700,8 @@ export const PROPS = {
   'stall-rug': stallRug,
   'stall-lamp': stallLamp,
   jars,
+  carpet,
+  mannequin,
   statue,
   cistern: cistern(false),
   'cistern-full': cistern(true),

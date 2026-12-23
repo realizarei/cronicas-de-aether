@@ -74,6 +74,10 @@ export class HeroController implements Target {
   /** Tempo que resta para devolver em dobro depois de uma rolada na hora. */
   private riposte = 0;
   private hasDodged = false;
+  /** Quanto antes do golpe a rolada ainda conta como na hora. */
+  dodgeWindow = RIPOSTE.windowMs;
+  /** Numa luta em que perder não é morrer, o que acontece no lugar da queda. */
+  mercy: (() => void) | undefined;
   /** Tempo que resta da força de "Só mais um pouco". */
   private frenzy = 0;
   private ghostIn = 0;
@@ -246,6 +250,12 @@ export class HeroController implements Target {
     if (this.lasting.block(from)) return;
     this.dropCharge();
     const { hero } = this.options;
+    if (this.mercy && damage * heroVitals.stats.damageTaken >= heroVitals.health) {
+      heroVitals.crush(1);
+      playSound('hurt');
+      this.mercy();
+      return;
+    }
     const taken = heroVitals.hurt(damage);
     playSound('hurt');
     if (isTouch() && settingsStore.getState().vibrate) navigator.vibrate?.(60);
@@ -259,6 +269,11 @@ export class HeroController implements Target {
       hero.setAlpha(1);
       this.options.onFall();
     }
+  }
+
+  /** Escapou na hora agora há pouco, e ainda não devolveu. */
+  get hasRiposte(): boolean {
+    return this.riposte > 0;
   }
 
   /** Golpe de quem não dá para vencer: tira parte da vida cheia e nunca mata. */
@@ -279,7 +294,7 @@ export class HeroController implements Target {
 
   /** O golpe passou raspando. Quem rolou no último instante ganha a brecha. */
   private dodge(): void {
-    if (this.hasDodged || ROLL_MS - this.rolling > RIPOSTE.windowMs) return;
+    if (this.hasDodged || ROLL_MS - this.rolling > this.dodgeWindow) return;
     this.hasDodged = true;
     this.riposte = RIPOSTE.readyMs;
     this.rollCooldown = 0;
@@ -360,7 +375,7 @@ export class HeroController implements Target {
     );
   }
 
-  private get isInAir(): boolean {
+  get isInAir(): boolean {
     return this.jumping > 0 || this.slamming > 0;
   }
 

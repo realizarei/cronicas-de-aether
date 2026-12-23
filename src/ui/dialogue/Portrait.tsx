@@ -3,9 +3,11 @@ import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { guideName, guides } from '@/content/guides';
 import { defaultLook } from '@/content/looks';
+import { scarredVesper } from '@/content/npcs/mine';
 import { portraitSheets } from '@/content/portraits';
 import { dressed } from '@/shared/dressed';
 import { playerStore } from '@/shared/stores/playerStore';
+import { progressStore } from '@/shared/stores/progressStore';
 import { Figure } from '../look/Figure';
 import './portrait.css';
 
@@ -18,7 +20,11 @@ export function Portrait({ speaker }: { speaker: string }) {
     [race, job, look],
   );
   const guide = guides.findIndex((kind) => guideName(kind) === speaker);
-  const sheet = portraitSheets[speaker];
+  const isMarked = useStore(progressStore, ({ mine }) => mine === 'defeated' || mine === 'told');
+  const sheet =
+    speaker === scarredVesper.name && isMarked
+      ? `npc-${scarredVesper.id}`
+      : portraitSheets[speaker];
   const base = import.meta.env.BASE_URL;
   if (isHero && who)
     return (

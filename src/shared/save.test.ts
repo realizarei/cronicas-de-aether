@@ -34,6 +34,7 @@ const save: SaveData = {
     night: 'before',
     ambarra: 'heard',
     mine: 'switched',
+    tea: 'before',
     oasis: 'asked',
     treasures: ['sino'],
     gula: 'met',
