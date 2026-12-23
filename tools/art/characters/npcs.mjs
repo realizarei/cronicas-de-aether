@@ -833,6 +833,104 @@ export const NPC_ART = {
       cape: ['#8ed488', '#4c9a5e', '#33704f', '#244e44'],
     },
   },
+  conselho: {
+    body: {
+      skin: ['#e8d0c0', '#c0a098', '#8c7078', '#5c4a58'],
+      hair: WHITE_HAIR,
+      style: 'long',
+      eye: '#4c5aa8',
+      beard: true,
+    },
+    outfit: {
+      robe: true,
+      weapon: 'cajado',
+      cloth: ['#e8e4f8', '#b0a8d8', '#7a70ac', '#4c447a'],
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'hood',
+      hatRamp: ['#e8e4f8', '#b0a8d8', '#7a70ac', '#4c447a'],
+    },
+  },
+  rabiola: {
+    body: {
+      skin: ['#d8a078', '#ac7458', '#7c5048', '#54363a'],
+      hair: GREY_HAIR,
+      style: 'curly',
+      eye: '#5a4a3a',
+      drop: 2,
+    },
+    outfit: {
+      robe: true,
+      cloth: ['#ff9a8a', '#e2504f', '#a8324f', '#6c2340'],
+      trim: ['#fff2dc', '#f0c8a0', '#c88a7c', '#8c5870'],
+      legs: LEATHER,
+      scarf: true,
+    },
+  },
+  biruta: {
+    body: {
+      skin: ['#f0c49c', '#cc9270', '#98645a', '#684048'],
+      hair: ['#5a4a6c', '#3e3452', '#2a243c', '#1c182a'],
+      style: 'short',
+      eye: '#3a6ab0',
+      beard: true,
+      bulk: 1.15,
+    },
+    outfit: {
+      weapon: 'espada',
+      cloth: ['#8fb4e0', '#5c7ebc', '#40568c', '#2a3a64'],
+      trim: GOLD,
+      legs: ['#5c5a80', '#424064', '#2e2c4a', '#1e1c34'],
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  zefa: {
+    body: {
+      skin: ['#b87c5c', '#8c5848', '#643e40', '#42282e'],
+      hair: ['#4a3448', '#342436', '#241828', '#181020'],
+      style: 'ponytail',
+      eye: '#d9a02b',
+      drop: 5,
+    },
+    outfit: {
+      cloth: ['#ffe27a', '#f2ad3f', '#c06a34', '#84442c'],
+      trim: ROSE,
+      legs: LEATHER,
+      scarf: true,
+    },
+  },
+  garoa: {
+    body: {
+      skin: ['#f0ccb0', '#d0a08c', '#a07470', '#6e4e58'],
+      hair: WHITE_HAIR,
+      style: 'short',
+      eye: '#4a7a9a',
+      beard: true,
+    },
+    outfit: {
+      cloth: ['#9ff0d8', '#4fbfae', '#2f7f8a', '#235a6a'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'beret',
+      hatRamp: ['#9ff0d8', '#4fbfae', '#2f7f8a', '#235a6a'],
+    },
+  },
+  beirinha: {
+    body: {
+      skin: ['#e8b48c', '#c0845f', '#8c5c50', '#5e3c40'],
+      hair: ['#e8c878', '#c49448', '#906438', '#5c3e30'],
+      style: 'long',
+      eye: '#4a8ac0',
+      drop: 5,
+      freckles: true,
+    },
+    outfit: {
+      cloth: ['#c8b0ff', '#8a74e0', '#5a48a8', '#3c3274'],
+      trim: ['#fff2dc', '#f0c8a0', '#c88a7c', '#8c5870'],
+      legs: LEATHER,
+    },
+  },
   ignea: {
     body: {
       skin: ['#e09a72', '#b86c50', '#884a44', '#5c3238'],

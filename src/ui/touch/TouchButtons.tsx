@@ -103,6 +103,11 @@ interface PressButtonProps {
   cooldown?: number;
 }
 
+/** Soltar qualquer botão fecha a pipa. */
+const stopGlide = () => {
+  touchInput.gliding = false;
+};
+
 function PressButton({ press, label, cooldown = 0 }: PressButtonProps): ReactNode {
   return (
     <button
@@ -112,7 +117,13 @@ function PressButton({ press, label, cooldown = 0 }: PressButtonProps): ReactNod
       data-cooling={cooldown > 0}
       aria-label={label}
       style={{ '--cooldown': cooldown } as CSSProperties}
-      onPointerDown={() => touchInput.presses.add(press)}
+      onPointerDown={() => {
+        touchInput.presses.add(press);
+        if (press === 'jump') touchInput.gliding = true;
+      }}
+      onPointerUp={stopGlide}
+      onPointerCancel={stopGlide}
+      onLostPointerCapture={stopGlide}
     >
       <span className="touch-icon" />
     </button>

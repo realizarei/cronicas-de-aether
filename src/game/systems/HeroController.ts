@@ -3,12 +3,12 @@ import { ROLL_COOLDOWN } from '@/content/combat';
 import { CRAVING } from '@/content/losses';
 import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
-import { HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from '@/core/combat/moves';
+import { GLIDE, HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from '@/core/combat/moves';
 import type { Hit, LastingEffect, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
-import { hasSeaBreath, knowsSunBlow, progressStore } from '@/shared/stores/progressStore';
+import { canGlide, hasSeaBreath, knowsSunBlow, progressStore } from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
@@ -20,6 +20,7 @@ import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
 import { AETHER, addGlow, addPulse, GOLD } from '../effects/light';
 import type { Hero } from '../entities/Hero';
+import { skyArt } from '../sky/art';
 import { CombatInput } from './CombatInput';
 import { MoveInput } from './MoveInput';
 
@@ -111,6 +112,9 @@ export class HeroController implements Target {
   private chargeGlow: Phaser.GameObjects.Image | undefined;
   private jumping = 0;
   private jumpCooldown = 0;
+  /** Quanto ainda dá para planar neste pulo, e a pipa que segura. */
+  private glide = 0;
+  private kite: Phaser.GameObjects.Image | undefined;
   /** Caindo de propósito, com a arma na frente. */
   private slamming = 0;
 
@@ -143,6 +147,11 @@ export class HeroController implements Target {
   get center(): Point {
     const { x, y } = this.options.hero;
     return { x, y: y - BODY_HEIGHT };
+  }
+
+  /** Para onde o corpo está virado, com comprimento 1. */
+  get facing(): Point {
+    return this.heading;
   }
 
   get alive(): boolean {
@@ -307,6 +316,7 @@ export class HeroController implements Target {
     playSound('hurt');
     this.jumping = 0;
     this.slamming = 0;
+    this.flyKite(false);
     hero.lift = 0;
     this.safe = SAFE_AFTER_HIT;
     this.push.set(hero.x - from.x, hero.y - from.y).setLength(240);
@@ -419,6 +429,7 @@ export class HeroController implements Target {
     if (this.jumpCooldown > 0 || this.rolling > 0 || this.airborne) return false;
     this.dropCharge();
     this.jumping = JUMP.ms;
+    this.glide = canGlide(progressStore.getState()) ? GLIDE.ms : 0;
     this.attacking = 0;
     this.push.reset();
     playSound('roll');
@@ -436,20 +447,41 @@ export class HeroController implements Target {
       if (this.slamming <= 0) this.land(true);
       return;
     }
-    this.jumping -= deltaMs;
+    const isHeld = this.glide > 0 && this.jumping <= JUMP.ms / 2 && this.input.isGliding();
+    if (isHeld) this.glide -= deltaMs;
+    else this.jumping -= deltaMs;
+    this.flyKite(isHeld);
     if (this.input.isAttacking() || this.input.isCharging()) {
+      this.flyKite(false);
       this.jumping = 0;
       this.slamming = JUMP.slamMs;
       return;
     }
-    hero.speedFactor = heroMoveSpeed() * this.wading * JUMP.speed;
+    hero.speedFactor = heroMoveSpeed() * this.wading * (isHeld ? GLIDE.speed : JUMP.speed);
     hero.move(move.x, move.y, deltaMs);
     hero.lift = jumpHeight(1 - Math.max(0, this.jumping) / JUMP.ms);
     if (this.jumping <= 0) this.land(false);
   }
 
+  /** A pipa que segura quem plana. */
+  private flyKite(isOpen: boolean): void {
+    const { hero } = this.options;
+    if (!isOpen) {
+      this.kite?.destroy();
+      this.kite = undefined;
+      return;
+    }
+    if (!this.kite) playSound('roll');
+    this.kite ??= this.scene.add.image(0, 0, skyArt('kites'), 1).setScale(1.5);
+    this.kite
+      .setPosition(Math.round(hero.x), Math.round(hero.y) - 64)
+      .setAngle(Math.sin(this.glide / 130) * 7)
+      .setDepth(hero.y + 40);
+  }
+
   private land(isSlam: boolean): void {
     const { hero } = this.options;
+    this.flyKite(false);
     this.jumping = 0;
     this.slamming = 0;
     hero.lift = 0;

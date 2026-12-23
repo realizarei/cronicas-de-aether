@@ -6,6 +6,7 @@ import { drawCharacter, drawWeapon, FRAMES } from '../../src/art/characters/draw
 import { SIZE } from '../../src/art/characters/figure.mjs';
 import { RACE_ART } from '../../src/art/characters/races.mjs';
 import { classes } from '../../src/content/classes.ts';
+import { altoraioNpcs, beirinha } from '../../src/content/npcs/altoraio.ts';
 import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs, duda } from '../../src/content/npcs/aurora.ts';
 import { brasaNpcs } from '../../src/content/npcs/brasaforte.ts';
@@ -91,6 +92,8 @@ for (const { id } of [
   ...coralNpcs,
   nacar,
   ...brasaNpcs,
+  ...altoraioNpcs,
+  beirinha,
   ...oasisNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);

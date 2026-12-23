@@ -1,10 +1,12 @@
 import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { AltoraioScene } from './scenes/AltoraioScene';
 import { AmbarraScene } from './scenes/AmbarraScene';
 import { AshesScene } from './scenes/AshesScene';
 import { AzharScene } from './scenes/AzharScene';
 import { BanquetScene } from './scenes/BanquetScene';
+import { BeiraScene } from './scenes/BeiraScene';
 import { BootScene } from './scenes/BootScene';
 import { BrasaforteScene } from './scenes/BrasaforteScene';
 import { CantigaScene } from './scenes/CantigaScene';
@@ -28,6 +30,7 @@ import { ReefScene } from './scenes/ReefScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
 import { ShoreScene } from './scenes/ShoreScene';
+import { SkyfallScene } from './scenes/SkyfallScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
@@ -73,6 +76,9 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       BrasaforteScene,
       CraterScene,
       LodgeScene,
+      AltoraioScene,
+      SkyfallScene,
+      BeiraScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

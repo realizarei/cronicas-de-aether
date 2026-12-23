@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { skyLabels } from '@/content/dialogues/chapterSeven';
 import {
   bellSounds,
   bellTalks,
@@ -27,12 +28,15 @@ import { addGlow } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Villager } from '../entities/Villager';
 import { laughTogether } from '../sea/laughter';
+import { skyArt } from '../sky/art';
 import { Partner } from '../systems/Partner';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { resolveBrasaCollision } from './brasaLayout';
 
 const step = () => progressStore.getState().brasa;
 const GATE_REACH = 128;
+/** Onde fica amarrada a balsa que sobe para Altoraio. */
+const KITE_BOAT: Point = { x: 664, y: 850 };
 
 /** Brasaforte, a cidade pendurada por correntes na boca de um vulcão. */
 export class BrasaforteScene extends AdventureScene {
@@ -54,6 +58,7 @@ export class BrasaforteScene extends AdventureScene {
     const kinds = new Set(BRASA_PROPS.map(({ kind }) => kind));
     for (const kind of [...kinds, 'city', 'wall', 'wall-down'])
       this.load.image(brasaArt(kind), `assets/brasa/${kind}.png`);
+    this.load.image(skyArt('kite-boat'), 'assets/sky/kite-boat.png');
     Hound.preload(this);
     Partner.preload(this);
     for (const npc of brasaNpcs) Villager.preload(this, npc);
@@ -119,6 +124,20 @@ export class BrasaforteScene extends AdventureScene {
       });
       this.porter.act('growl', BRASAFORTE.spawn);
     }
+    if (step() === 'told') {
+      const boat = this.add
+        .image(KITE_BOAT.x, KITE_BOAT.y, skyArt('kite-boat'))
+        .setOrigin(0.5, 1)
+        .setDepth(KITE_BOAT.y);
+      this.tweens.add({
+        targets: boat,
+        y: boat.y - 5,
+        duration: 1700,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
     this.partner = Partner.join(this, this.hero, this.barks);
     this.buildTalks();
     this.createHeat();
@@ -152,6 +171,13 @@ export class BrasaforteScene extends AdventureScene {
         label: brasaLabels.lift,
         isActive: () => ['bells', 'met'].includes(step()) && this.hasOrders,
         run: async () => this.leaveTo('Crater'),
+      },
+      {
+        x: KITE_BOAT.x - 26,
+        y: KITE_BOAT.y - 6,
+        label: skyLabels.climb,
+        isActive: () => step() === 'told',
+        run: async () => this.leaveTo('Altoraio'),
       },
       {
         ...BRASAFORTE.spawn,

@@ -42,6 +42,9 @@ export const JUMP = {
   slamKnockback: 190,
 } as const;
 
+/** Planar: segurar o pulo prende uma pipa no alto do salto. */
+export const GLIDE = { ms: 1500, speed: 1.75, height: 30 } as const;
+
 /** Força de um golpe pesado pela carga, de 0 a 1. */
 export const heavyAt = (range: readonly [number, number], charge: number): number =>
   range[0] + (range[1] - range[0]) * Math.max(0, Math.min(1, charge));

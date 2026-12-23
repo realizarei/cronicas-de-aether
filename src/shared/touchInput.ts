@@ -16,6 +16,8 @@ export const touchInput = {
   attacking: false,
   /** Segurando o golpe pesado. */
   charging: false,
+  /** Segurando o pulo, para planar. */
+  gliding: false,
   /** Toques nos botões ainda não lidos pelo jogo. */
   presses: new Set<TouchPress>(),
   /** Teclas que a tela finge segurar nos minijogos. */
@@ -31,6 +33,7 @@ export const touchInput = {
     this.aim = null;
     this.attacking = false;
     this.charging = false;
+    this.gliding = false;
     this.presses.clear();
     this.keys.clear();
   },

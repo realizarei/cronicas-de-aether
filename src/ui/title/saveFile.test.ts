@@ -43,6 +43,8 @@ const save: SaveData = {
     aurora: 'whole',
     gone: [],
     brasa: 'unseen',
+    altoraio: 'unseen',
+    beira: 'whole',
     hydra: 'unseen',
     forgotten: [],
     hurtByForgetting: [],

@@ -41,6 +41,7 @@ import { Guide } from '../entities/Guide';
 import { Hero, SOUL_BODY } from '../entities/Hero';
 import { playerBody } from '../entities/heroBody';
 import { Villager } from '../entities/Villager';
+import { preloadKites } from '../sky/art';
 import { askChoice, cancelChoice } from '../systems/askChoice';
 import { Barks } from '../systems/Barks';
 import { Companion } from '../systems/Companion';
@@ -92,10 +93,10 @@ export interface Interaction extends Point {
   run: () => Promise<void>;
 }
 
-/** Cenas em que o Carvão não entra, ou em que alguém manda nele. */
 /** Inimigo a menos disso não deixa a voz falar. */
 const FOE_NEAR = 190;
-const NO_HOUND = new Set(['Voyage', 'Shore', 'Lodge', 'Hydra']);
+/** Cenas em que o Carvão não entra, ou em que alguém manda nele. */
+const NO_HOUND = new Set(['Voyage', 'Shore', 'Lodge', 'Hydra', 'Skyfall']);
 
 /** Base das cenas em que se anda, conversa e luta. Cada área monta o próprio mundo. */
 export abstract class AdventureScene extends Phaser.Scene {
@@ -156,6 +157,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     Hound.preload(this);
     Hero.preload(this);
     preloadCombat(this);
+    preloadKites(this);
     Guide.preload(this);
   }
 
@@ -234,11 +236,11 @@ export abstract class AdventureScene extends Phaser.Scene {
       const { x: sx, y: sy } = this.heroShadow;
       this.heroShadow.setPosition(sx + (x - sx) * 0.07, sy + (y - sy) * 0.07);
     } else this.heroShadow.setPosition(x, y);
-    this.heroShadow.setVisible(!this.airborne);
+    this.heroShadow.setVisible(!this.airborne && this.hasGround);
     if (playing) this.barks.update(delta);
     const target = playing || this.pointsAlways ? this.guideTarget() : undefined;
     this.companion?.update(delta, { x, y }, playing, target);
-    if (playing) this.hound?.update(delta, { x, y }, this.growlTarget);
+    if (playing) this.hound?.update(delta, this.followed, this.growlTarget);
     else this.hound?.breathe(delta);
     this.moveCamera(this.focus ?? { x, y: y + CAMERA_OFFSET_Y });
     this.wind.update(delta, { x, y });
@@ -284,6 +286,16 @@ export abstract class AdventureScene extends Phaser.Scene {
   /** Música do lugar, neste ponto da história. */
   protected get song(): SongId | undefined {
     return sceneSongs[this.scene.key];
+  }
+
+  /** Quem anda junto vai até aqui. */
+  protected get followed(): Point {
+    return { x: Math.round(this.hero.x), y: Math.round(this.hero.y) };
+  }
+
+  /** Falso onde não há chão nenhum, e por isso nenhuma sombra. */
+  protected get hasGround(): boolean {
+    return true;
   }
 
   /** A hora do dia. Deixe assim onde ela não muda. */

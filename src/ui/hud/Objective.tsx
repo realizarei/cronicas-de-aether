@@ -2,6 +2,7 @@ import { useStore } from 'zustand';
 import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
 import { LESSONS } from '@/content/dialogues/training';
+import { ALTORAIO, SKYFALL } from '@/content/maps/altoraio';
 import { BRASAFORTE } from '@/content/maps/brasaforte';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { KNOTS } from '@/content/maps/coralVillage';
@@ -127,8 +128,20 @@ const BRASA_STEPS: Record<ProgressState['brasa'], string | null> = {
   told: NEXT_UPDATE.objective,
 };
 
+const ALTORAIO_STEPS: Record<ProgressState['altoraio'], string | null> = {
+  unseen: 'Suba na balsa de pipas, no cais de Brasaforte',
+  judged: 'Visite o Ninho de Pipa, a oeste',
+  letters: 'Fale com a Menina de Beira, na ilha do leste',
+  met: 'Pule atrás do Tempestade',
+  defeated: null,
+  told: NEXT_UPDATE.objective,
+};
+
 function seaStep(progress: ProgressState, area: string | null): string | null {
-  const { maraveu, coral, knots, hydra, aurora, brasa } = progress;
+  const { maraveu, coral, knots, hydra, aurora, brasa, altoraio } = progress;
+  // No cais, antes do julgamento, ninguém sabe o que fazer.
+  if (area === ALTORAIO.name && altoraio === 'unseen') return null;
+  if (brasa === 'told') return ALTORAIO_STEPS[altoraio];
   if (brasa !== 'unseen' || area === BRASAFORTE.name) return BRASA_STEPS[brasa];
   if (aurora !== 'whole') return AURORA_STEPS[aurora];
   if (coral === 'told' && hydra !== 'told')
@@ -195,7 +208,7 @@ function lessonStep({ lesson, practice }: ProgressState): string | null {
 function objectiveOf(progress: ProgressState, area: string | null): string | null {
   const { prologue, king, raizalta, puppeteer } = progress;
   // No fundo do mar, só existe a mão dela.
-  if (prologue === 'fight' || area === VOYAGE.name) return null;
+  if (prologue === 'fight' || area === VOYAGE.name || area === SKYFALL.name) return null;
   if (prologue === 'training') return lessonStep(progress);
   if (prologue === 'leaving' && area === WHISPERS.name) return 'Siga o guia para o sul';
   const step = PROLOGUE_STEPS[prologue];

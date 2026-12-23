@@ -86,6 +86,10 @@ export interface ProgressState {
   gone: readonly string[];
   /** Brasaforte, o Carvão e o Rei Escória. */
   brasa: 'unseen' | 'heard' | 'dog' | 'bells' | 'met' | 'defeated' | 'told';
+  /** Altoraio: não visitado, julgado, com as cartas lidas, com o dragão já enfrentado, com ele manso ou depois da chuva de pipas. */
+  altoraio: 'unseen' | 'judged' | 'letters' | 'met' | 'defeated' | 'told';
+  /** Como Beira ficou depois da queda. */
+  beira: 'whole' | 'broken';
   hydra: 'unseen' | 'met' | 'defeated' | 'told';
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
@@ -136,6 +140,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   aurora: 'whole',
   gone: [],
   brasa: 'unseen',
+  altoraio: 'unseen',
+  beira: 'whole',
   hydra: 'unseen',
   coral: 'unseen',
   knots: [],
@@ -155,6 +161,9 @@ export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || az
 
 /** A quarta habilidade, forjada com o fogo velho de Brasaforte. */
 export const knowsForgeSkill = ({ brasa }: ProgressState) => brasa === 'told';
+
+/** Prêmio de Altoraio: segurar o pulo para planar. */
+export const canGlide = ({ altoraio }: ProgressState) => altoraio === 'told';
 
 /** Prêmio da Hidra: rolar duas vezes seguidas e andar debaixo d'água. */
 export const hasSeaBreath = ({ hydra }: ProgressState) => hydra === 'defeated' || hydra === 'told';

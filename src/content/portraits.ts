@@ -1,3 +1,4 @@
+import { altoraioNpcs, beirinha } from './npcs/altoraio';
 import { ambarraNpcs } from './npcs/ambarra';
 import { auroraNpcs, duda } from './npcs/aurora';
 import { brasaNpcs } from './npcs/brasaforte';
@@ -22,6 +23,8 @@ export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntri
     mineDorna,
     vesper,
     ...brasaNpcs,
+    ...altoraioNpcs,
+    beirinha,
     barnabe,
     smallGula,
     ...oasisNpcs,

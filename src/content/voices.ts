@@ -73,5 +73,11 @@ export const voices: Record<string, Voice> = {
   Faísca: { pitch: 372, mouth: 1.3 },
   Nino: { pitch: 262, mouth: 1.2 },
   Lua: { pitch: 226, mouth: 1.12 },
+  Conselho: { pitch: 124, mouth: 0.9, rough: 0.35 },
+  'Dona Rabiola': { pitch: 198, mouth: 1.04, rough: 0.45 },
+  'Capitão Biruta': { pitch: 116, mouth: 0.96, rough: 0.3 },
+  'Menina de Beira': { pitch: 334, mouth: 1.22 },
+  Zefa: { pitch: 352, mouth: 1.26 },
+  'Seu Garoa': { pitch: 106, mouth: 0.92, rough: 0.5 },
   Canela: { pitch: 312, mouth: 1.22 },
 };

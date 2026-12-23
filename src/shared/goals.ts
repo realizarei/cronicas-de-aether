@@ -2,6 +2,7 @@ import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
 import { ashLabels } from '@/content/dialogues/chapterFive';
+import { skyLabels } from '@/content/dialogues/chapterSeven';
 import { brasaLabels } from '@/content/dialogues/chapterSix';
 import { coralLabels } from '@/content/dialogues/coral';
 import { seaLabels } from '@/content/dialogues/maraveu';
@@ -82,7 +83,17 @@ const CORAL: Record<ProgressState['coral'], Goal | null> = {
   told: null,
 };
 
-function seaGoal({ maraveu, coral, hydra, aurora, brasa }: ProgressState): Goal | null {
+const ALTORAIO: Record<ProgressState['altoraio'], Goal | null> = {
+  unseen: { scene: 'Brasaforte', label: skyLabels.climb },
+  judged: { scene: 'Altoraio', who: 'rabiola' },
+  letters: { scene: 'Altoraio', who: 'beirinha' },
+  met: { scene: 'Altoraio', label: skyLabels.jump },
+  defeated: null,
+  told: null,
+};
+
+function seaGoal({ maraveu, coral, hydra, aurora, brasa, altoraio }: ProgressState): Goal | null {
+  if (brasa === 'told') return ALTORAIO[altoraio];
   if (brasa === 'dog') return { scene: 'Brasaforte', who: 'cinira' };
   if (brasa === 'bells') return { scene: 'Brasaforte', who: 'ignea' };
   if (brasa === 'met') return { scene: 'Brasaforte', label: brasaLabels.lift };

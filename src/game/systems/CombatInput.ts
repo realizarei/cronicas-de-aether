@@ -96,6 +96,11 @@ export class CombatInput {
     return pointer.rightButtonDown() && pointer.downElement === this.scene.game.canvas;
   }
 
+  /** Ainda segurando o pulo. */
+  isGliding(): boolean {
+    return this.jump.isDown || touchInput.gliding;
+  }
+
   /** Consome os toques desde a última leitura. Leia também quando for ignorá-los. */
   presses(): {
     roll: boolean;

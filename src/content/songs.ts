@@ -1,6 +1,7 @@
 import type { chapterFive } from './scores/chapterFive';
 import type { chapterFour } from './scores/chapterFour';
 import type { chapterOne } from './scores/chapterOne';
+import type { chapterSeven } from './scores/chapterSeven';
 import type { chapterSix } from './scores/chapterSix';
 import type { chapterThree } from './scores/chapterThree';
 import type { chapterTwo } from './scores/chapterTwo';
@@ -173,7 +174,8 @@ export type SongId =
   | keyof typeof chapterThree
   | keyof typeof chapterFour
   | keyof typeof chapterFive
-  | keyof typeof chapterSix;
+  | keyof typeof chapterSix
+  | keyof typeof chapterSeven;
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {
@@ -203,6 +205,9 @@ export const sceneSongs: Record<string, SongId> = {
   Brasaforte: 'brasaforte',
   Crater: 'brasaforte',
   Lodge: 'bells',
+  Altoraio: 'altoraio',
+  Skyfall: 'tempest',
+  Beira: 'kites',
   Hydra: 'abyss',
   Reef: 'reef',
   Maraveu: 'maraveu',
@@ -220,6 +225,8 @@ export const bossSongs: Record<string, SongId> = {
   'Hidra das Marés': 'hydra',
   'Rei Escória': 'slag',
   Carvão: 'slag',
+  Tempestade: 'tempest',
+  'Segure Beira': 'tempest',
   Gula: 'banquet',
   'Sono da árvore-mãe': 'mother',
 };
