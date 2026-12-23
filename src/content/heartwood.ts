@@ -1,23 +1,21 @@
-/** A árvore-mãe, chefão de Raizalta. */
+/** A árvore-mãe, chefão de Raizalta. Não tem vida: tem uma barra de sono, de 0 a 100. */
 export const MOTHER = {
   name: 'Árvore-mãe',
   title: 'A que sonha com todos nós',
-  health: 3200,
-  /** Parte da vida em que brotam as flores da sede. */
-  thirstAt: 0.62,
-  /** Parte da vida em que bater deixa de adiantar. */
-  songAt: 0.25,
-  /** Parte da vida do jogador que volta quando o povo chega. */
+  sleep: 'Sono da árvore-mãe',
+  /** Quanto cada coração dá de sono, e quanto tempo é preciso cantar parado ao lado dele. */
+  heartSleep: 15,
+  heartMs: 4200,
+  /** Quanto ela desperta a cada golpe que leva. */
+  hitWakes: 4,
+  /** O sono no fim de cada parte. */
+  steps: { hearts: 45, turn: 70, choir: 92 },
+  /** Parte da vida do jogador que volta entre as partes. */
   respite: 0.6,
   xp: 340,
-  damage: { hand: 28, leaf: 13, quake: 36, seed: 12 },
-  thirst: {
-    health: 170,
-    /** Vida que cada flor devolve à árvore, por segundo. */
-    heal: 7,
-  },
+  damage: { hand: 26, leaf: 13, sweep: 22 },
   /** Tempo dentro da luz para completar cada verso. */
-  verseMs: 6200,
+  verseMs: 7000,
 };
 
 /** O que o segundo pedaço da Estrela dá. */

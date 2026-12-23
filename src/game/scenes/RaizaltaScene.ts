@@ -17,7 +17,7 @@ import {
 import { guards } from '@/content/npcs/guards';
 import { raizaltaNpcs } from '@/content/npcs/raizalta';
 import type { Npc } from '@/content/npcs/types';
-import type { Point } from '@/core/movement/ellipse';
+import { keepInside, type Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
 import {
@@ -125,6 +125,8 @@ export class RaizaltaScene extends AdventureScene {
       ...(raizalta === 'saved' ? [] : naya),
     ];
     if (isFirst) this.time.delayedCall(1500, () => void this.meetNaya());
+    const wellSide = () =>
+      keepInside(this.hero, { x: RAIZALTA.well.x, y: RAIZALTA.well.y - 8, rx: 34, ry: 18 });
     this.interactions = [
       ...raizaltaNpcs
         .filter(({ id }) => id !== 'naya')
@@ -138,8 +140,13 @@ export class RaizaltaScene extends AdventureScene {
         run: () => this.goToCantiga(),
       },
       {
-        x: RAIZALTA.well.x,
-        y: RAIZALTA.well.y + 14,
+        // A beirada mais perto de quem chega: dá para pular de qualquer lado.
+        get x() {
+          return wellSide().x;
+        },
+        get y() {
+          return wellSide().y;
+        },
         label: 'Pular no poço',
         isActive: () => ['descending', 'saved'].includes(progressStore.getState().raizalta),
         run: () => this.dive(),

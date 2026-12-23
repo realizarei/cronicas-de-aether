@@ -40,7 +40,7 @@ describe('músicas', () => {
       }
       const { total } = placeAt(score, 0);
       for (let step = 0; step < total; step++)
-        for (const { hz } of notesAt(score, step, 9)) expect(hz, id).toBeGreaterThan(15);
+        for (const { hz } of notesAt(score, step, 'all')) expect(hz, id).toBeGreaterThan(15);
     }
   });
 

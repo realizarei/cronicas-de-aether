@@ -52,6 +52,8 @@ export class TheaterScene extends AdventureScene {
   private master: Master | undefined;
   private show!: Show;
   private audience!: Audience;
+  /** O refletor que nunca larga o Titereiro. */
+  private spot!: Phaser.GameObjects.Image;
   private scissors: Scissors | undefined;
   private curtains: Phaser.GameObjects.Image[] = [];
   private lift: BouncePad | undefined;
@@ -121,6 +123,7 @@ export class TheaterScene extends AdventureScene {
     this.lastHealth = heroStore.getState().health;
     bossStore.setState({ name: null, intro: null });
     this.events.once('shutdown', () => bossStore.setState({ name: null, intro: null }));
+    this.spot = addGlow(this, 0, 0, { radius: 74, alpha: 0, depth: 3, color: WARM });
     this.show = {
       scene: this,
       hero: this.hero,
@@ -194,6 +197,17 @@ export class TheaterScene extends AdventureScene {
         this.tweens.add({ targets: curtain, ...target, duration: ms, ease: 'Cubic.easeInOut' });
       else curtain.setScale(target.scaleX, 1).setX(target.x);
     });
+  }
+
+  override update(time: number, delta: number): void {
+    super.update(time, delta);
+    const { master } = this;
+    if (master?.sprite.active)
+      this.spot
+        .setPosition(master.sprite.x, master.sprite.y - 50)
+        .setDepth(master.ground.y - 1)
+        .setAlpha(0.5);
+    else this.spot.setAlpha(0);
   }
 
   protected tick(deltaMs: number): void {

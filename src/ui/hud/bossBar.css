@@ -71,3 +71,8 @@
     opacity: 0;
   }
 }
+
+/* O sono da árvore-mãe enche em vez de esvaziar, e a cor é de noite calma. */
+.boss-bar[data-sleep="true"] .boss-health::after {
+  background: linear-gradient(#a6f4ee, #38b6cf 45%, #23648c);
+}

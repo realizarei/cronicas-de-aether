@@ -190,3 +190,15 @@ Capital do primeiro reino.
 - Os instrumentos são fabricados por código em `src/core/audio/instruments.ts`, num worker, na primeira vez que são usados. Não há arquivo de som.
 - As partituras do capítulo 1 estão em `src/content/scores/chapterOne.ts`, em seções. As dos outros reinos ainda são as simples de `songs.ts`, tocadas pela mesma orquestra.
 - Cada cena diz a música dela em `song`. `cutMusic` corta no meio da nota, `setHeat` acorda mais instrumentos na luta e `setMuffled` abafa tudo.
+
+## Golpes
+
+- `core/combat/moves.ts` tem as medidas do golpe pesado (botão direito) e do pulo (C). No ar nada acerta, e atacar vira pancada no chão.
+- `HeroController.bind` amarra o jogador por `Cord`: `sides` e `depth` invertem o andar, `hand` faz a arma bater sozinha. `cutCord` devolve um, e `drinkPotion` desfaz tudo por um tempo.
+
+## Capítulo 2
+
+- As falas ficam em `dialogues/chapterTwo.ts` e as músicas em `scores/chapterTwo.ts`.
+- `TheaterScene` passa por `Marionette`, `StrungDara`, `Strings` e `LastAct`. `HeartwoodScene` passa por `Hearts` e duas `Lullaby`. Nas duas, `reached` faz quem caiu voltar do mesmo ato.
+- `progress.roots` guarda quem foi salvo. `dara-ferida` diz que ela apanhou demais e não desce para segurar os galhos.
+- A árvore-mãe sai de `tools/art/heartwood/ancient.mjs`, na cidade e na luta.

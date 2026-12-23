@@ -15,7 +15,11 @@ export function BossBar() {
         </div>
       )}
       {name && (
-        <section className="boss-bar" aria-label={`Vida do ${name}`}>
+        <section
+          className="boss-bar"
+          data-sleep={name.startsWith('Sono')}
+          aria-label={`Vida do ${name}`}
+        >
           {name}
           <div className="boss-health" style={{ '--fill': health / maxHealth } as CSSProperties} />
         </section>

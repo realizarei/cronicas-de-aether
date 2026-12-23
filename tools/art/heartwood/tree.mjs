@@ -74,45 +74,65 @@ export function drawBranch() {
   return canvas;
 }
 
-/** Flor da sede: bebe a luz de quem está perto e devolve para a árvore. */
-export function drawThirst() {
-  const layer = new Layer(56, 62);
-  layer.stroke(
-    bezier([28, 61], [22, 48], [34, 40], [28, 28]),
-    () => 3.2,
-    (_t, side) => pick(ELDER, 2.4 + side * 1.6),
-  );
-  for (const [x, y] of [
-    [-24, 8],
-    [24, 8],
-    [-26, 26],
-    [26, 26],
-    [-12, -2],
-    [12, -2],
+const DREAM = ['#f0fffb', '#a6fff0', '#4fe3dc', '#2aa3b8', '#256a8c', '#1f3a5c'];
+
+/** Um dos corações dela: um nó vivo preso em raízes. Aceso, dói. Apagado, sonha. */
+export const drawHeart = (isAwake) => () => {
+  const layer = new Layer(60, 66);
+  const glow = isAwake ? EMBER : DREAM;
+  // Raízes que o seguram no chão, por trás.
+  for (const [x, bend] of [
+    [8, 20],
+    [20, 26],
+    [42, 34],
+    [53, 40],
   ])
     layer.stroke(
-      (t) => [28 + x * t, 26 + (y - 14) * t],
-      (t) => 1 + Math.sin(Math.PI * (0.2 + t * 0.8)) * 7,
-      (t, side) => pick(EMBER, 3.6 - t * 1.6 + side * 0.9),
+      bezier([x, 64], [bend, 54], [bend + 2, 40], [30, 30]),
+      (t) => 5.2 - t * 2.4,
+      (_t, side) => pick(ELDER, 2.6 + side * 1.6),
     );
-  layer.ellipse(28, 24, 11, 10, INK);
-  layer.ellipse(28, 24, 8, 7, (_x, _y, u, v) => pick(EMBER, Math.hypot(u, v) * 2.2));
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    layer.polygon(
-      [
-        [28 + Math.cos(a - 0.3) * 11, 24 + Math.sin(a - 0.3) * 10],
-        [28 + Math.cos(a + 0.3) * 11, 24 + Math.sin(a + 0.3) * 10],
-        [28 + Math.cos(a) * 6, 24 + Math.sin(a) * 5],
-      ],
-      '#fff6e2',
+  for (const [cx, cy, rx, ry] of [
+    [22, 22, 13, 13],
+    [38, 21, 12, 12],
+    [30, 32, 15, 14],
+  ])
+    layer.ellipse(cx, cy, rx, ry, (x, y, u, v) => {
+      const vein = fractalNoise(x / 3.4, y / 3.4);
+      if (vein > 0.6) return pick(ELDER, 3 + u + v);
+      return pick(glow, 1.2 + Math.hypot((x - 30) / 17, (y - 26) / 17) * 2.8 + (vein - 0.4) * 3);
+    });
+  // Raízes finas cruzadas por cima, apertando.
+  for (const points of [
+    [
+      [14, 30],
+      [24, 20],
+      [36, 34],
+      [47, 22],
+    ],
+    [
+      [20, 44],
+      [24, 30],
+      [38, 26],
+      [44, 12],
+    ],
+    [
+      [18, 12],
+      [28, 22],
+      [30, 34],
+      [42, 44],
+    ],
+  ])
+    layer.stroke(
+      bezier(...points),
+      () => 2.1,
+      (_t, side) => pick(ELDER, 1.8 + side * 1.6),
     );
-  }
   layer.outline(INK);
-  const canvas = new Canvas(56, 62);
+  const canvas = new Canvas(60, 66);
   layer.drawTo(canvas);
   return canvas;
-}
+};
 
 /** Fileira de copas de árvore. `at` diz a altura do centro de cada uma pela distância até o meio, de 0 a 1. */
 export function paintCrowns(canvas, ramp, { count, at, size }) {

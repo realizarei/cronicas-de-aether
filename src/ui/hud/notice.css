@@ -30,3 +30,14 @@
     opacity: 1;
   }
 }
+
+/* Durante uma luta de chefe o aviso encolhe e sobe, para não tampar a arena. */
+.ui-root:has(.boss-bar) .notice {
+  top: calc(var(--px) * 34);
+  padding-block: calc(var(--px) * 1) calc(var(--px) * 2);
+}
+
+.ui-root:has(.boss-bar) .notice-title {
+  font-size: calc(var(--px) * 18.6667);
+  line-height: calc(var(--px) * 17);
+}

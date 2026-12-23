@@ -1,14 +1,20 @@
 import type * as Phaser from 'phaser';
 import { LULLABY } from '@/content/dialogues/cantiga';
+import { HERO } from '@/content/dialogues/chapterOne';
+import { insomnia } from '@/content/dialogues/chapterTwo';
 import { motherLines } from '@/content/dialogues/heartwood';
 import { MOTHER, STAR_GIFT } from '@/content/heartwood';
 import { CHOIR, CHOIR_TRUNKS, HEARTWOOD, TRUNK_PADS } from '@/content/maps/heartwood';
 import { cantigaNpcs } from '@/content/npcs/cantiga';
+import { guards } from '@/content/npcs/guards';
 import { raizaltaNpcs } from '@/content/npcs/raizalta';
+import { DARA_BRUISED } from '@/content/puppeteer';
+import type { SongId } from '@/content/songs';
 import { keepInside, type Point } from '@/core/movement/ellipse';
+import { setBossSong, setHeat, setSceneSong } from '@/shared/audio/music';
+import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { playerStore } from '@/shared/stores/playerStore';
 import { isMotherLulled, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
@@ -18,11 +24,12 @@ import { AETHER, addGlow, addPulse, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { BouncePad } from '../entities/BouncePad';
 import { Villager } from '../entities/Villager';
+import { Hearts } from '../heartwood/Hearts';
+import { Keepers } from '../heartwood/Keepers';
 import { Lullaby } from '../heartwood/Lullaby';
 import { EMBERS, type Grove, type GroveAct, heartArt, onFloor } from '../heartwood/stage';
 import { TREE_MOODS, Tree } from '../heartwood/Tree';
 import { Trunks } from '../heartwood/Trunks';
-import { Wrath } from '../heartwood/Wrath';
 import { AdventureScene } from './AdventureScene';
 
 const PAD = 'raizalta-pad';
@@ -31,7 +38,18 @@ const PAD_REACH = 13;
 const MIDDLE = 1;
 const CHOIR_RISE = 190;
 
-/** A luta contra a árvore-mãe: fúria até os troncos afundarem, e depois uma canção de ninar. */
+/** Quem cai na luta volta da parte em que estava. Some ao fechar o jogo. */
+let reached: 'hearts' | 'turn' | 'choir' = 'hearts';
+
+/** A Dara que apanhou demais não desce para ajudar. */
+const helpers = () => {
+  const { roots } = progressStore.getState();
+  return guards.filter(
+    ({ id }) => roots.includes(id) && !(id === 'dara' && roots.includes(DARA_BRUISED)),
+  );
+};
+
+/** A luta contra a árvore-mãe. Ninguém vence: o que se faz é cantar até ela dormir. */
 export class HeartwoodScene extends AdventureScene {
   protected readonly area = HEARTWOOD;
   protected override readonly respawn = 'Heartwood';
@@ -44,6 +62,10 @@ export class HeartwoodScene extends AdventureScene {
   private fighting = false;
   /** Quem subiu para cantar. */
   private choir: Villager[] = [];
+  private keepers: Keepers | undefined;
+  /** Só falta o último verso, e a tecla aparece sem explicação. */
+  private isLastVerse = false;
+  private isHushed = false;
   private embers: Phaser.GameObjects.Particles.ParticleEmitter | undefined;
 
   constructor() {
@@ -52,7 +74,15 @@ export class HeartwoodScene extends AdventureScene {
 
   override preload(): void {
     super.preload();
-    const names = ['ground', 'trunk-side', 'trunk-middle', 'trunk-choir', 'branch', 'thirst'];
+    const names = [
+      'ground',
+      'trunk-side',
+      'trunk-middle',
+      'trunk-choir',
+      'branch',
+      'heart',
+      'heart-asleep',
+    ];
     const scenery = ['thicket', 'crown-rage', 'crown-calm'];
     const faces = TREE_MOODS.map((mood) => `tree-${mood}`);
     for (const name of [...names, ...scenery, ...faces])
@@ -60,6 +90,7 @@ export class HeartwoodScene extends AdventureScene {
     this.load.image(PAD, 'assets/raizalta/pad.png');
     this.load.image(STAR, 'assets/king/star-piece.png');
     for (const { id } of CHOIR) Villager.preload(this, singerOf(id));
+    for (const npc of [...guards, singerOf('toren')]) Villager.preload(this, npc);
   }
 
   protected spawnPoint(): Point {
@@ -84,6 +115,9 @@ export class HeartwoodScene extends AdventureScene {
     this.trunk = MIDDLE;
     this.embers = undefined;
     this.choir = [];
+    this.keepers = undefined;
+    this.isLastVerse = false;
+    this.isHushed = false;
     bossStore.setState({ name: null, intro: null });
     this.events.once('shutdown', () => bossStore.setState({ name: null, intro: null }));
     this.add.image(0, 0, heartArt('ground')).setOrigin(0).setDepth(0);
@@ -110,7 +144,19 @@ export class HeartwoodScene extends AdventureScene {
       },
     };
     this.createAir();
+    const { hero } = this;
     this.interactions = [
+      {
+        get x() {
+          return hero.x;
+        },
+        get y() {
+          return hero.y;
+        },
+        label: '♪',
+        isActive: () => this.isLastVerse,
+        run: () => this.singLast(),
+      },
       {
         ...HEARTWOOD.spawn,
         y: 420,
@@ -153,7 +199,7 @@ export class HeartwoodScene extends AdventureScene {
     const { width } = HEARTWOOD;
     this.focus = {
       x: width / 2 + (this.hero.x - width / 2) * 0.72,
-      y: (this.act instanceof Lullaby ? 378 : 352) + (Math.min(this.hero.y, 500) - 448) * 0.4,
+      y: (this.choir.length ? 378 : 338) + (Math.min(this.hero.y, 500) - 448) * 0.4,
     };
   }
 
@@ -167,12 +213,15 @@ export class HeartwoodScene extends AdventureScene {
     });
   }
 
+  protected override get song(): SongId | undefined {
+    return this.isHushed ? undefined : super.song;
+  }
+
   private async begin(): Promise<void> {
     const firstTime = progressStore.getState().mother !== 'met';
-    const say = (lines: readonly string[]) => this.speak(MOTHER.name, lines);
     this.fighting = true;
     this.hero.face('up');
-    if (firstTime) await this.speak('Você', motherLines.touch);
+    if (firstTime) await this.tell(insomnia.touch);
     sessionStore.setState({ phase: 'cutscene' });
     this.focus = { x: HEARTWOOD.face.x, y: HEARTWOOD.face.y + 50 };
     await this.wait(800);
@@ -181,28 +230,19 @@ export class HeartwoodScene extends AdventureScene {
     await this.wait(firstTime ? 1000 : 400);
     this.tree.feel('awake');
     this.cameras.main.shake(300, 0.005);
-    await say(firstTime ? motherLines.wake : motherLines.again);
+    await this.tell(firstTime ? insomnia.wake : insomnia.again);
     this.tree.feel('rage');
     this.lightEmbers();
     playSparks(this, { x: HEARTWOOD.face.x, y: HEARTWOOD.face.y + 80 }, EMBERS, 50, this.front);
     if (firstTime) bossStore.setState({ intro: { name: MOTHER.name, title: MOTHER.title } });
     this.cameras.main.shake(1500, 0.007);
     await this.wait(firstTime ? 2700 : 900);
-    bossStore.setState({
-      intro: null,
-      name: MOTHER.name,
-      health: MOTHER.health,
-      maxHealth: MOTHER.health,
-    });
+    bossStore.setState({ intro: null });
+    if (firstTime) await this.tell(insomnia.rules);
     progressStore.setState({ mother: 'met' });
-    this.act = new Wrath(this.grove, {
-      onThirst: () => {
-        this.cameras.main.shake(500, 0.006);
-        showNotice('Flores da sede!', 'Elas devolvem vida à árvore. Destrua as três.');
-      },
-      onPain: () => void this.callChoir(),
-    });
-    sessionStore.setState({ phase: 'playing' });
+    if (reached === 'hearts') this.startHearts();
+    else if (reached === 'turn') await this.turnOver(false);
+    else await this.callChoir(false);
   }
 
   /** Fala no meio de uma cena, sem devolver o controle ao jogador. */
@@ -211,33 +251,159 @@ export class HeartwoodScene extends AdventureScene {
     sessionStore.setState({ phase: 'cutscene' });
   }
 
+  private setSleep(health: number): void {
+    bossStore.setState({ name: MOTHER.sleep, health, maxHealth: 100 });
+  }
+
+  private startHearts(): void {
+    this.setSleep(0);
+    this.act = new Hearts(this.grove, {
+      onHeart: (asleep) => {
+        const text = insomnia.hearts[asleep - 1];
+        if (text) this.bark([{ speaker: '@guia', text }]);
+      },
+      onDone: () => void this.turnOver(true),
+    });
+    sessionStore.setState({ phase: 'playing' });
+    showNotice('Faça ela dormir', 'Fique parado perto de cada coração para cantar.');
+  }
+
   private changeAct(): void {
     this.act?.destroy();
     this.act = undefined;
     this.shots.clear();
   }
 
-  /** Bater só a mantém acordada. O povo sobe em troncos menores e começa a cantar. */
-  private async callChoir(): Promise<void> {
-    if (!this.controller.alive) return;
+  /** Para a luta entre uma parte e outra. Falso se o jogador já caiu. */
+  private pauseFight(): boolean {
+    if (!this.controller.alive) return false;
     sessionStore.setState({ phase: 'cutscene' });
     this.changeAct();
+    this.barks.hush();
+    this.hero.setAlpha(1);
+    this.trunk = MIDDLE;
+    return true;
+  }
+
+  /** Ela acorda de vez, e a sala inteira vira. O que era chão agora é teto. */
+  private async turnOver(isLive: boolean): Promise<void> {
+    if (isLive && !this.pauseFight()) return;
+    reached = 'turn';
+    sessionStore.setState({ phase: 'cutscene' });
     this.focus = { x: HEARTWOOD.face.x, y: HEARTWOOD.face.y + 60 };
-    this.cameras.main.shake(900, 0.01);
-    await this.speak(MOTHER.name, motherLines.pain);
+    this.setSleep(MOTHER.steps.hearts);
+    this.tree.feel('awake');
+    await this.wait(900);
+    this.cameras.main.shake(900, 0.011);
+    this.tree.feel('rage');
+    if (isLive) await this.tell(insomnia.turn);
+    await this.spin(true);
+    const saved = helpers();
+    this.keepers = new Keepers(this, [singerOf('toren'), ...saved]);
+    this.focus = { x: HEARTWOOD.face.x, y: 440 };
+    await this.wait(1500);
+    await this.tell(saved.length ? insomnia.guards : insomnia.noGuards);
+    heroVitals.heal(heroVitals.stats.maxHealth * MOTHER.respite);
+    setHeat(1);
+    this.act = new Lullaby(
+      this.grove,
+      {
+        verse: 'joca',
+        from: MOTHER.steps.hearts,
+        to: MOTHER.steps.turn,
+        route: [1, 0, 1, 2],
+        stayMs: 5200,
+        // Quem não foi salvo faz falta: cada mão que ninguém segura cai no jogador.
+        hands: saved.length >= 4 ? 1 : saved.length >= 2 ? 2 : 3,
+        attackMs: 1900,
+        sweepEvery: 3,
+      },
+      () => void this.callChoir(true),
+    );
+    sessionStore.setState({ phase: 'playing' });
+    showNotice('A luz se move', 'Fique dentro dela para o verso andar.');
+  }
+
+  /** A sala dá uma volta inteira, e no meio dela o mundo já está do outro jeito. */
+  private async spin(isOver: boolean): Promise<void> {
+    const camera = this.cameras.main;
+    const { hero } = this;
+    playSound('stomp');
+    camera.shake(1700, 0.006);
+    this.companion?.guide.setVisible(false);
+    await new Promise<void>((resolve) => {
+      let hasTurned = false;
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: 1900,
+        ease: 'Cubic.easeInOut',
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 1;
+          camera.setRotation(t * Math.PI * 2 * (isOver ? 1 : -1));
+          camera.setZoom(1 + Math.sin(t * Math.PI) * 0.9);
+          if (hasTurned || t < 0.5) return;
+          hasTurned = true;
+          camera.flash(260, 255, 200, 140);
+          this.tree.overturn(isOver);
+          hero.setPosition(HEARTWOOD.spawn.x, HEARTWOOD.spawn.y);
+          for (const x of [130, 380, 630]) playSparks(this, { x, y: 440 }, EMBERS, 24, this.front);
+        },
+        onComplete: () => {
+          camera.setRotation(0).setZoom(1);
+          resolve();
+        },
+      });
+    });
+    this.companion?.comeBack(hero);
+  }
+
+  /** O povo inteiro desce para cantar. Cada voz é alguém que o jogador ajudou. */
+  private async callChoir(isLive: boolean): Promise<void> {
+    if (isLive && !this.pauseFight()) return;
+    reached = 'choir';
+    sessionStore.setState({ phase: 'cutscene' });
+    this.setSleep(MOTHER.steps.turn);
+    this.focus = { x: HEARTWOOD.face.x, y: 440 };
     this.tree.feel('sad');
-    this.focus = { x: HEARTWOOD.face.x, y: 465 };
+    if (isLive) await this.spin(false);
+    this.tree.feel('sad');
+    this.keepers?.letGo();
     await this.wait(500);
     await this.raiseChoir();
-    await this.speak('Rainha Ysolde', motherLines.ysolde);
-    await this.speak('Vovó Olma', motherLines.olma);
-    this.tree.feel('rage');
-    this.cameras.main.shake(400, 0.006);
+    await this.tell(insomnia.choir);
     heroVitals.heal(heroVitals.stats.maxHealth * MOTHER.respite);
-    bossStore.setState({ name: 'Sono da árvore-mãe', health: 0, maxHealth: 100 });
-    this.act = new Lullaby(this.grove, () => void this.singLast());
+    setHeat(2);
+    this.act = new Lullaby(
+      this.grove,
+      {
+        verse: 'nere',
+        from: MOTHER.steps.turn,
+        to: MOTHER.steps.choir,
+        route: [1, 1, 0, 1, 2],
+        stayMs: 4200,
+        hands: 1,
+        attackMs: 2400,
+        sweepEvery: 4,
+      },
+      () => void this.hushAll(),
+    );
     sessionStore.setState({ phase: 'playing' });
-    showNotice('Cante com eles', 'Fique dentro da luz para o verso andar.');
+  }
+
+  /** Todos se calam. A tecla aparece, e ninguém explica nada. */
+  private async hushAll(): Promise<void> {
+    if (!this.pauseFight()) return;
+    this.isHushed = true;
+    setBossSong(undefined);
+    setSceneSong(undefined);
+    this.embers?.stop();
+    this.tree.feel('drowsy');
+    this.hero.face('up');
+    await this.wait(1200);
+    await this.tell(insomnia.silence);
+    this.isLastVerse = true;
+    sessionStore.setState({ phase: 'playing' });
   }
 
   private raiseChoir(): Promise<void> {
@@ -270,35 +436,32 @@ export class HeartwoodScene extends AdventureScene {
 
   /** O último verso é só do jogador, e ela reconhece a voz. */
   private async singLast(): Promise<void> {
-    if (!this.controller.alive) return;
+    this.isLastVerse = false;
     sessionStore.setState({ phase: 'cutscene' });
-    this.changeAct();
-    this.embers?.stop();
-    this.hero.setAlpha(1);
     this.hero.face('up');
     this.focus = { x: HEARTWOOD.face.x + (this.hero.x - HEARTWOOD.face.x) * 0.6, y: 370 };
-    await this.wait(900);
-    await this.speak('Silêncio', motherLines.silence);
     const hands = this.cupHands();
-    await this.wait(1500);
+    await this.wait(1300);
     for (const radius of [60, 110, 180]) {
       addPulse(this, this.hero.x, this.hero.y - 14, { radius, depth: this.front, color: AETHER });
-      await this.wait(240);
+      playSound('shimmer');
+      await this.wait(300);
     }
-    await this.speak(playerStore.getState().name ?? 'Você', [LULLABY.lost]);
-    bossStore.setState({ health: 92 });
-    await this.wait(800);
+    await this.tell([{ speaker: HERO, text: LULLABY.lost }]);
+    await this.wait(900);
     this.focus = { x: HEARTWOOD.face.x, y: HEARTWOOD.face.y + 60 };
     this.tree.feel('awake');
-    await this.wait(900);
-    await this.speak(MOTHER.name, motherLines.known);
+    await this.wait(1100);
+    await this.tell(insomnia.known);
     this.tree.feel('drowsy');
-    await this.wait(700);
-    await this.speak(MOTHER.name, motherLines.sleep);
+    setSceneSong('lullaby');
+    await this.wait(900);
+    await this.tell(insomnia.sleep);
     this.tree.feel('asleep');
     bossStore.setState({ health: 100 });
     await this.wait(1200);
     bossStore.setState({ name: null });
+    reached = 'hearts';
     for (const hand of hands)
       this.tweens.add({
         targets: hand,
@@ -363,13 +526,17 @@ export class HeartwoodScene extends AdventureScene {
     star.destroy();
     glow.destroy();
     // "Ainda sobra fome?" A pergunta da Estrela puxa a primeira lembrança.
-    const helpers = ['tico', 'ysolde', 'olma'];
+    const nurses = ['tico', 'ysolde', 'olma'];
     // Quem vai acudir sai do coro.
-    for (const singer of this.choir) if (helpers.includes(singer.npc.id)) singer.leave();
-    await this.remember('hunger', helpers.map(singerOf));
+    for (const singer of this.choir) if (nurses.includes(singer.npc.id)) singer.leave();
+    await this.remember('hunger', nurses.map(singerOf));
     progressStore.setState({ mother: 'lulled' });
     this.focus = undefined;
     this.fighting = false;
+    this.keepers?.destroy();
+    this.keepers = undefined;
+    this.isHushed = false;
+    setSceneSong(this.song);
     this.reward(MOTHER.xp);
     sessionStore.setState({ phase: 'playing' });
     await this.wait(2600);

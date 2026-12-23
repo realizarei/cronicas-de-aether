@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { LULLABY, VERSES } from '@/content/dialogues/cantiga';
+import { LULLABY, type VerseId } from '@/content/dialogues/cantiga';
 import { MOTHER } from '@/content/heartwood';
 import { CHOIR, HEARTWOOD } from '@/content/maps/heartwood';
 import type { Point } from '@/core/movement/ellipse';
@@ -8,20 +8,29 @@ import { floatText, SQUASH } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 import { addGlow, addPulse } from '../effects/light';
 import { Branch } from './Branch';
-import { dropLeaves } from './leaves';
+import { Sweep } from './Sweep';
 import { type Grove, type GroveAct, spotOn } from './stage';
-import type { TreeMood } from './Tree';
 
 const LIGHT = 0xffe9a0;
 const REACH = 33;
 const WORDS_HALF = 112;
 const NOTE_EVERY = 520;
 const NOTE_COLORS = ['#ff96a6', '#ffd95e', '#7eeccd', '#c79af6'];
-/** Como ela fica depois de cada verso. */
-const MOODS: readonly TreeMood[] = ['sad', 'awake', 'drowsy'];
-/** Por qual tronco a luz passa em cada verso. */
-const ROUTE = [1, 0, 2];
-const SHARE = 100 / (VERSES.length + 1);
+
+export interface Song {
+  verse: VerseId;
+  /** Sono no começo e no fim do verso. */
+  from: number;
+  to: number;
+  /** Troncos por onde a luz passa, e quanto tempo fica em cada um. */
+  route: readonly number[];
+  stayMs: number;
+  /** Quantas mãos caem de cada vez, e de quanto em quanto tempo. */
+  hands: number;
+  attackMs: number;
+  /** Raízes varrem o chão a cada tantos ataques. */
+  sweepEvery: number;
+}
 
 /** O povo canta e uma roda de luz passeia pelos troncos: é preciso ficar dentro dela para o verso andar. */
 export class Lullaby implements GroveAct {
@@ -29,7 +38,7 @@ export class Lullaby implements GroveAct {
   private readonly glow: Phaser.GameObjects.Image;
   private readonly words: Phaser.GameObjects.Text;
   private branches: Branch[] = [];
-  private verse = 0;
+  private sweeps: Sweep[] = [];
   private sung = 0;
   private time = 0;
   private noteIn = 0;
@@ -39,7 +48,8 @@ export class Lullaby implements GroveAct {
 
   constructor(
     private readonly grove: Grove,
-    private readonly onLastVerse: () => void,
+    private readonly song: Song,
+    private readonly onSung: () => void,
   ) {
     const { scene } = grove;
     this.ring = scene.add.graphics().setDepth(2);
@@ -64,8 +74,9 @@ export class Lullaby implements GroveAct {
   }
 
   private get light(): Point {
-    const trunk = ROUTE[this.verse] ?? 1;
-    const t = this.time / (1500 - this.verse * 180);
+    const { route, stayMs } = this.song;
+    const trunk = route[Math.floor(this.time / stayMs) % route.length] ?? 1;
+    const t = this.time / 1350;
     return spotOn(trunk, Math.sin(t) * 0.52, Math.sin(t * 1.7 + 0.6) * 0.42);
   }
 
@@ -76,6 +87,8 @@ export class Lullaby implements GroveAct {
     this.grove.trunks.update(deltaMs);
     for (const branch of this.branches) branch.update(deltaMs);
     this.branches = this.branches.filter(({ isGone }) => !isGone);
+    for (const sweep of this.sweeps) sweep.update(deltaMs);
+    this.sweeps = this.sweeps.filter(({ isGone }) => !isGone);
     this.sing(deltaMs);
     if (!this.over) this.attack(deltaMs);
   }
@@ -91,7 +104,7 @@ export class Lullaby implements GroveAct {
       !this.grove.isVaulting() && Math.hypot(hero.x - x, (hero.y - y) / SQUASH) < REACH;
     if (inside) this.sung += deltaMs;
     const share = Math.min(1, this.sung / MOTHER.verseMs);
-    bossStore.setState({ health: (this.verse + share) * SHARE });
+    bossStore.setState({ health: this.song.from + (this.song.to - this.song.from) * share });
     this.glow.setPosition(x, y - 6).setAlpha(inside ? 0.95 : 0.55);
     this.ring
       .clear()
@@ -115,46 +128,53 @@ export class Lullaby implements GroveAct {
   }
 
   private finishVerse(): void {
-    const { tree, scene } = this.grove;
+    const { scene } = this.grove;
     const { x, y } = this.light;
     for (const radius of [80, 150])
       addPulse(scene, x, y - 10, { radius, depth: 5000, color: LIGHT });
-    tree.feel(MOODS[this.verse] ?? 'drowsy');
-    this.verse += 1;
-    this.sung = 0;
-    if (this.verse < VERSES.length) {
-      this.showWords();
-      return;
-    }
     this.over = true;
     this.clear();
-    this.onLastVerse();
+    this.onSung();
   }
 
   private showWords(): void {
-    const id = VERSES[this.verse];
-    this.words.setText(id ? LULLABY[id] : '');
+    this.words.setText(LULLABY[this.song.verse]);
   }
 
-  /** Ela ainda se debate, cada vez com mais sono. */
+  /** Ela ainda se debate. Quanto mais gente ajudando, menos mãos sobram. */
   private attack(deltaMs: number): void {
     this.attackIn -= deltaMs;
     if (this.attackIn > 0 || this.grove.isVaulting()) return;
     this.attacks += 1;
-    if (this.verse > 0 && this.attacks % 3 === 0) {
-      dropLeaves(this.grove);
-      this.attackIn = 1900;
+    this.attackIn = this.song.attackMs;
+    const trunk = this.grove.heroTrunk();
+    if (this.attacks % this.song.sweepEvery === 0) {
+      this.sweeps.push(new Sweep(this.grove, trunk, this.attacks % 2 ? 1 : -1));
+      this.attackIn += 400;
       return;
     }
-    const trunk = this.grove.heroTrunk();
-    const calm = { aimMs: 1050, stuckMs: 500 };
-    this.branches.push(new Branch(this.grove, { trunk, ...calm }, undefined));
-    this.attackIn = 2100;
+    for (let i = 0; i < this.song.hands; i++) {
+      const away = i === 0 ? 0 : (i % 2 ? 1 : -1) * 54;
+      this.branches.push(
+        new Branch(
+          this.grove,
+          {
+            trunk,
+            offset: { x: away, y: i ? (Math.random() - 0.5) * 30 : 0 },
+            aimMs: 1050,
+            stuckMs: 500,
+          },
+          undefined,
+        ),
+      );
+    }
   }
 
   private clear(): void {
     for (const branch of this.branches) if (!branch.isGone) branch.destroy();
     this.branches = [];
+    for (const sweep of this.sweeps) if (!sweep.isGone) sweep.destroy();
+    this.sweeps = [];
     this.ring.clear();
     this.glow.setVisible(false);
     this.words.setVisible(false);

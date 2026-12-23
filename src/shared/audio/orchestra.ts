@@ -42,7 +42,7 @@ export function placeAt(score: Score, step: number) {
 }
 
 /** Todas as notas que começam neste passo. */
-export function notesAt(score: Score, at: number, heat: number): Note[] {
+export function notesAt(score: Score, at: number, heat: number | 'all'): Note[] {
   const { section, step } = placeAt(score, at);
   const beat = step % score.bar;
   const bars = split(section.chords, ' | ');
@@ -51,7 +51,7 @@ export function notesAt(score: Score, at: number, heat: number): Note[] {
   const seconds = stepSeconds(score);
   const notes: Note[] = [];
   for (const part of section.parts) {
-    if ((part.heat ?? 0) > heat) continue;
+    if (heat !== 'all' && ((part.heat ?? 0) > heat || (part.until ?? 9) < heat)) continue;
     const shift = 2 ** (part.octave ?? 0);
     // O primeiro tempo pesa mais que os outros.
     const accent = beat === 0 ? 1.08 : beat % 2 ? 0.86 : 0.96;
@@ -93,7 +93,7 @@ function needsOf(score: Score): { voice: Voice; hz: number; isFirst: boolean }[]
   const { total, section } = placeAt(score, 0);
   const opening = split(section.chords, ' | ').length * score.bar;
   for (let step = 0; step < total; step++)
-    for (const { part, hz } of notesAt(score, step, 9)) {
+    for (const { part, hz } of notesAt(score, step, 'all')) {
       const id = `${part.voice} ${Math.round(hz)}`;
       if (!list.has(id)) list.set(id, { voice: part.voice, hz, isFirst: step < opening });
     }

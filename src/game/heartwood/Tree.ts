@@ -20,6 +20,8 @@ export class Tree {
   private readonly crown: Phaser.GameObjects.Image;
   private readonly eyes: Phaser.GameObjects.Image[];
   private time = 0;
+  /** Onde o pé do desenho fica agora. Muda quando a sala vira. */
+  private footY = HEARTWOOD.foot.y;
   private mood: TreeMood;
 
   constructor(
@@ -61,11 +63,18 @@ export class Tree {
     for (const eye of this.eyes) eye.setAlpha(alpha * (0.8 + Math.sin(this.time / 230) * 0.2));
   }
 
+  /** De cabeça para baixo, as raízes viram o teto. O rosto continua no mesmo lugar. */
+  overturn(isOver: boolean): void {
+    this.footY = HEARTWOOD.foot.y + (isOver ? 58 : 0);
+    this.image.setFlipY(isOver).setY(this.footY);
+    this.crown.setVisible(!isOver);
+  }
+
   /** Encolhe num susto. */
   flinch(): void {
     this.scene.tweens.add({
       targets: this.image,
-      y: { from: HEARTWOOD.foot.y + 5, to: HEARTWOOD.foot.y },
+      y: { from: this.footY + 5, to: this.footY },
       duration: 260,
       ease: 'Back.easeOut',
     });

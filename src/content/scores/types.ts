@@ -17,6 +17,8 @@ export interface Part {
   octave?: number;
   /** Só toca quando a luta chega a este calor. */
   heat?: number;
+  /** Some quando a luta passa deste calor. */
+  until?: number;
 }
 
 export interface Section {

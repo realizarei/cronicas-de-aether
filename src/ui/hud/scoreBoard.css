@@ -1,3 +1,8 @@
+/* Numa luta de chefe, o placar sai da frente. */
+.ui-root:has(.boss-bar) .score-board {
+  display: none;
+}
+
 .score-board {
   position: absolute;
   top: calc(var(--px) * 46);

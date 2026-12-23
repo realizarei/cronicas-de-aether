@@ -1,5 +1,6 @@
 import { type Song, type SongId, songs } from '../songs';
 import { chapterOne } from './chapterOne';
+import { chapterTwo } from './chapterTwo';
 import type { Part, Score } from './types';
 
 /** As músicas simples dos outros reinos, tocadas pela mesma orquestra. */
@@ -40,4 +41,5 @@ export const scores = {
     Object.entries(songs).map(([id, song]) => [id, orchestrate(song)]),
   ) as Record<keyof typeof songs, Score>),
   ...chapterOne,
+  ...chapterTwo,
 } satisfies Record<SongId, Score>;

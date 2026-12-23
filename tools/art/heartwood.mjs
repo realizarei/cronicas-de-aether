@@ -1,7 +1,7 @@
 // Desenha a luta da árvore-mãe em public/assets/heartwood. Uso: node tools/art/heartwood.mjs [prévia]
 import { mkdirSync } from 'node:fs';
-import { CHOIR_TRUNKS, HEARTWOOD, THIRST_SPOTS, TRUNKS } from '../../src/content/maps/heartwood.ts';
-import { drawBranch, drawThirst, drawTree, EMBER, paintCrowns } from './heartwood/tree.mjs';
+import { CHOIR_TRUNKS, HEART_SPOTS, HEARTWOOD, TRUNKS } from '../../src/content/maps/heartwood.ts';
+import { drawBranch, drawHeart, drawTree, EMBER, paintCrowns } from './heartwood/tree.mjs';
 import { Canvas } from './png.mjs';
 import { paintAbyss, paintTop, paintTrunk } from './raizalta/ground.mjs';
 import { MOSS } from './raizalta/palette.mjs';
@@ -57,7 +57,8 @@ const art = {
   'trunk-middle': () => looseTrunk(TRUNKS[1]),
   'trunk-choir': () => looseTrunk(CHOIR_TRUNKS[0]),
   branch: drawBranch,
-  thirst: drawThirst,
+  heart: drawHeart(true),
+  'heart-asleep': drawHeart(false),
   ...Object.fromEntries(
     ['asleep', 'drowsy', 'awake', 'rage', 'sad'].map((mood) => [`tree-${mood}`, drawTree(mood)]),
   ),
@@ -76,7 +77,7 @@ if (preview) {
   composeMap(ground, trunks, images);
   composeMap(
     ground,
-    THIRST_SPOTS.map((spot) => ({ kind: 'thirst', ...spot })),
+    HEART_SPOTS.map((spot) => ({ kind: 'heart', ...spot })),
     images,
   );
   composeMap(ground, [{ kind: 'branch', x: 330, y: 480 }], images)

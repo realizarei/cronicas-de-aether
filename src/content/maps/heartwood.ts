@@ -27,8 +27,8 @@ export const TRUNK_PADS: readonly (Point & { from: number; to: number; landing: 
   { from: 2, to: 1, x: 556, y: 440, landing: { x: 434, y: 456 } },
 ];
 
-/** Onde brotam as flores da sede, uma por tronco. */
-export const THIRST_SPOTS: readonly Point[] = [
+/** Onde fica cada coração, um por tronco. */
+export const HEART_SPOTS: readonly Point[] = [
   { x: 112, y: 412 },
   { x: 380, y: 422 },
   { x: 648, y: 412 },
