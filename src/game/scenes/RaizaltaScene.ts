@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { stillDancing } from '@/content/dialogues/bestNight';
 import { legend, nayaFalls, torenPromise, wrongWay } from '@/content/dialogues/chapterTwo';
 import {
   faelarMemory,
@@ -17,7 +18,9 @@ import {
 import { guards } from '@/content/npcs/guards';
 import { raizaltaNpcs } from '@/content/npcs/raizalta';
 import type { Npc } from '@/content/npcs/types';
+import type { SongId } from '@/content/songs';
 import { keepInside, type Point } from '@/core/movement/ellipse';
+import { setMuffled } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
 import {
@@ -34,6 +37,7 @@ import { AETHER, addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { BouncePad } from '../entities/BouncePad';
 import { Villager } from '../entities/Villager';
+import { FEAST_SPOTS, Feast, isFeastNight, ROPE_SPAWN } from '../raizalta/Feast';
 import { openPanel } from '../systems/openPanel';
 import { hangGarland } from '../village/Garland';
 import { AdventureScene, type Arrival } from './AdventureScene';
@@ -61,6 +65,8 @@ export class RaizaltaScene extends AdventureScene {
   /** Quem só às vezes está na cidade: os guardas já soltos e a Naya, antes de seguir viagem. */
   private passing: readonly Npc[] = [];
   private wayDown!: BouncePad;
+  /** A festa, na noite em que a árvore dorme. */
+  private feast: Feast | undefined;
   private mother!: Phaser.GameObjects.Image;
 
   constructor() {
@@ -78,6 +84,8 @@ export class RaizaltaScene extends AdventureScene {
   }
 
   protected spawnPoint(arrival: Arrival): Point {
+    // Da lenha se sobe direto para a festa.
+    if (arrival === 'slid' && isFeastNight()) return ROPE_SPAWN;
     if (arrival === 'slid') return RAIZALTA.vineSpawn;
     return arrival === 'returned' ? RAIZALTA.wellSpawn : RAIZALTA.spawn;
   }
@@ -125,18 +133,26 @@ export class RaizaltaScene extends AdventureScene {
       ...(raizalta === 'saved' ? [] : naya),
     ];
     if (isFirst) this.time.delayedCall(1500, () => void this.meetNaya());
+    const isFeast = isFeastNight();
+    // Nesta noite, quem mora longe desce para a praça.
+    const placed = (npc: Npc): Npc => ({ ...npc, ...(isFeast ? FEAST_SPOTS[npc.id] : undefined) });
+    this.passing = this.passing.map(placed);
+    this.feast = isFeast ? this.openFeast() : undefined;
+    if (isFeast) setMuffled(progressStore.getState().night === 'lost');
+    this.events.once('shutdown', () => setMuffled(false));
     const wellSide = () =>
       keepInside(this.hero, { x: RAIZALTA.well.x, y: RAIZALTA.well.y - 8, rx: 34, ry: 18 });
     this.interactions = [
       ...raizaltaNpcs
         .filter(({ id }) => id !== 'naya')
-        .map((npc) => this.addVillager(npc, this.speechOf(npc))),
-      ...this.passing.map((npc) => this.addVillager(npc)),
+        .map((npc) => this.addVillager(placed(npc), this.speechOf(npc))),
+      ...this.passing.map((npc) => this.addVillager(npc, this.speechOf(npc))),
+      ...(this.feast?.interactions ?? []),
       {
         x: RAIZALTA.vinePost.x,
         y: RAIZALTA.vinePost.y + 8,
         label: 'Descer pelo cipó até Cantiga',
-        isActive: () => progressStore.getState().raizalta === 'saved',
+        isActive: () => progressStore.getState().raizalta === 'saved' && !isFeastNight(),
         run: () => this.goToCantiga(),
       },
       {
@@ -148,7 +164,8 @@ export class RaizaltaScene extends AdventureScene {
           return wellSide().y;
         },
         label: 'Pular no poço',
-        isActive: () => ['descending', 'saved'].includes(progressStore.getState().raizalta),
+        isActive: () =>
+          ['descending', 'saved'].includes(progressStore.getState().raizalta) && !isFeastNight(),
         run: () => this.dive(),
       },
       {
@@ -225,7 +242,31 @@ export class RaizaltaScene extends AdventureScene {
     await this.tell(lines);
   }
 
-  protected tick(): void {
+  protected override get song(): SongId | undefined {
+    return isFeastNight() ? 'party' : super.song;
+  }
+
+  private openFeast(): Feast {
+    return new Feast({
+      scene: this,
+      hero: this.hero,
+      front: this.front,
+      rope: VINE_POST,
+      tell: (lines) => this.tell(lines),
+      choose: (line, options) => this.choose(line, options),
+      wait: (ms) => this.wait(ms),
+      companion: () => this.companion,
+      villager: (id) => this.villagerOf(id),
+      look: (at) => {
+        this.focus = at;
+      },
+      leave: () => this.leaveTo('Woodlot'),
+      dawn: () => this.scene.start('Raizalta', { arrival: 'returned' }),
+    });
+  }
+
+  protected tick(deltaMs: number): void {
+    this.feast?.update(deltaMs);
     if (this.wayDown.steppedBy(this.hero)) {
       this.wayDown.squash();
       this.flyTo('King');
@@ -239,6 +280,8 @@ export class RaizaltaScene extends AdventureScene {
 
   /** Quem tem falas que acompanham a história. Os outros seguem as próprias conversas. */
   private speechOf({ id, name }: Npc): ((next: () => Promise<void>) => Promise<void>) | undefined {
+    const party = this.feast?.speechOf(id);
+    if (party) return party;
     if (id === 'ysolde') return () => this.talkToYsolde(name);
     if (id === 'faelar')
       return (next) => (isMotherLulled() ? this.talk(name, faelarMemory) : next());
@@ -318,6 +361,7 @@ export class RaizaltaScene extends AdventureScene {
       progressStore.setState({ mother: 'open' });
       this.wakeMother();
     } else if (mother === 'lulled') {
+      if (progressStore.getState().night === 'after') await this.tell(stillDancing.morning);
       await this.talk(name, ysoldeTalks.farewell);
       progressStore.setState({ mother: 'farewell' });
       this.growSeed();

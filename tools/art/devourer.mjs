@@ -1,5 +1,6 @@
 // Desenha o Devorador em public/assets/devourer.png. Uso: node tools/art/devourer.mjs [prévia]
-// 20 quadros andando, 4 virando o rosto, 4 entortando a cabeça e 4 respirando, em linhas de 8.
+// 20 quadros andando, 4 virando o rosto, 4 entortando a cabeça, 4 respirando,
+// 4 fechando as mãos e 4 se inclinando, em linhas de 8.
 // É a única coisa preta de verdade do jogo.
 import { bezier, Layer } from './layer.mjs';
 import { createRandom, fractalNoise } from './noise.mjs';
@@ -42,7 +43,7 @@ function footAt(cycle) {
  * `cycle` é a passada, `walk` o quanto ele anda, `face` o quanto olha para nós, `tilt` a cabeça
  * torta e `breath` o ar no peito. As luzes não saem do lugar: o jogo acende um brilho sobre elas.
  */
-function draw(target, { cycle = 0, walk = 0, face = 0, tilt = 0, breath = 0 }) {
+function draw(target, { cycle = 0, walk = 0, face = 0, tilt = 0, breath = 0, grab = 0, bow = 0 }) {
   const layer = shrink(target);
   const lean = -16 * (1 - face);
   const random = createRandom(9);
@@ -90,7 +91,12 @@ function draw(target, { cycle = 0, walk = 0, face = 0, tilt = 0, breath = 0 }) {
   const air = Math.sin(breath * turn);
   // Tronco curvado.
   layer.stroke(
-    bezier([85 + lean, 66 - air * 1.5], [88 + lean, 92], [86, 124], [85, 160]),
+    bezier(
+      [85 + lean, 66 - air * 1.5 + bow * 44],
+      [88 + lean, 92 + bow * 22],
+      [86, 124 + bow * 6],
+      [85, 160],
+    ),
     (t) => 20 + Math.sin(Math.min(1, t * 1.6) * Math.PI) * 6 + air * 1.8 * (1 - t) - t * 3,
     flesh,
   );
@@ -98,15 +104,17 @@ function draw(target, { cycle = 0, walk = 0, face = 0, tilt = 0, breath = 0 }) {
   for (const [i, side] of [-1, 1].entries()) {
     const swing = Math.sin((cycle + i / 2) * turn) * 20 * walk;
     const late = Math.sin((cycle + i / 2) * turn - 0.9) * 9 * walk;
+    // Agarrando, as duas mãos se fecham no chão, no mesmo lugar.
     const hand = [
-      85 + side * mix(40, 56, face) + lean + swing,
-      206 - Math.abs(swing) * 0.35 + air * 2,
+      mix(85 + side * mix(40, 56, face) + lean + swing, 85 + side * 11, grab),
+      mix(206 - Math.abs(swing) * 0.35 + air * 2, 219, Math.max(grab, bow * 0.6)),
     ];
+    const drop = bow * 36;
     layer.stroke(
       bezier(
-        [85 + side * 20 + lean, 80 - air * 2],
-        [85 + side * 58 + lean + swing * 0.15, 98],
-        [85 + side * 46 + lean + swing * 0.5, 154],
+        [85 + side * 20 + lean, 80 - air * 2 + drop],
+        [85 + side * (58 + grab * 8) + lean + swing * 0.15, 98 + drop],
+        [85 + side * mix(46, 40, grab) + lean + swing * 0.5, 154 + drop * 0.4],
         hand,
       ),
       (t) => 8 - t * 4,
@@ -133,7 +141,10 @@ function draw(target, { cycle = 0, walk = 0, face = 0, tilt = 0, breath = 0 }) {
   }
   // Cabeça sem rosto, com galhada torta. Pende a cada passo.
   const nod = Math.sin(cycle * 2 * turn) * walk;
-  const [hx, hy] = [85 + lean * 1.7 + nod * 2 + tilt * 14, mix(46, 40, face) + nod * 2.5 - air];
+  const [hx, hy] = [
+    85 + lean * 1.7 + nod * 2 + tilt * 14,
+    mix(46, 40, face) + nod * 2.5 - air + bow * 84,
+  ];
   const angle = tilt + nod * 0.05;
   const around = (dx, dy) => [
     hx + dx * Math.cos(angle) - dy * Math.sin(angle),
@@ -141,7 +152,12 @@ function draw(target, { cycle = 0, walk = 0, face = 0, tilt = 0, breath = 0 }) {
   ];
   // O pescoço, que só aparece quando ela entorta.
   layer.stroke(
-    bezier([85 + lean, 74], [85 + lean, 66], [hx, hy + 18], [hx, hy + 6]),
+    bezier(
+      [85 + lean, 74 + bow * 40],
+      [85 + lean, 66 + bow * 52],
+      [hx, hy + 18 - bow * 30],
+      [hx, hy + 6 - bow * 10],
+    ),
     (t) => 8 - t * 2,
     BLACK,
   );
@@ -197,6 +213,8 @@ const poses = [
   ...[0.25, 0.5, 0.75, 1].map((face) => ({ walk: 1 - face, face })),
   ...[0.1, 0.24, 0.4, 0.46].map((tilt) => ({ face: 1, tilt })),
   ...[0, 0.25, 0.5, 0.75].map((breath) => ({ face: 1, tilt: 0.46, breath })),
+  ...[0.3, 0.65, 0.9, 1].map((grab) => ({ face: 1, grab, bow: grab * 0.3 })),
+  ...[0.18, 0.34, 0.48, 0.58].map((bow) => ({ face: 1, bow, tilt: bow * 0.2 })),
 ];
 const canvas = new Canvas(W * COLUMNS, H * Math.ceil(poses.length / COLUMNS));
 poses.forEach((pose, i) => {

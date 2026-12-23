@@ -17,6 +17,7 @@ export const moods: Record<string, PlaceMood> = {
   Forest: { dark: 0x4c6594, mist: { color: 0x86b8c8, alpha: 0.18 }, hero: MOON },
   King: { dark: 0x566a92, mist: { color: 0x8fbf8a, alpha: 0.16 }, hero: MOON },
   Raizalta: { dark: 0x55748c, mist: { color: 0x9fd0c0, alpha: 0.12 }, hero: MOON },
+  Woodlot: { dark: 0x333c66, mist: { color: 0x7f8fc0, alpha: 0.18 }, hero: MOON },
   Roots: { dark: 0x4a4468, mist: { color: 0xa090c8, alpha: 0.14 }, hero: TORCH },
   Theater: { dark: 0x7a688e, hero: TORCH },
   Heartwood: { dark: 0x74709a, mist: { color: 0xc8b0a0, alpha: 0.12 }, hero: TORCH },

@@ -46,6 +46,16 @@ const MOTHER_STEPS: Record<ProgressState['mother'], string | null> = {
   farewell: null,
 };
 
+/** A melhor noite. Onde a história pede silêncio, o canto da tela também se cala. */
+const NIGHT_STEPS: Record<ProgressState['night'], string | null> = {
+  before: 'Volte para a cidade',
+  feast: 'Aproveite a festa. A fogueira está acesa',
+  together: 'Pegue lenha',
+  alone: null,
+  lost: null,
+  after: 'Fale com a Rainha Ysolde',
+};
+
 const AMBARRA_STEPS: Record<ProgressState['ambarra'], string> = {
   unseen: 'Voe na semente de vento, na entrada de Raizalta',
   crossing: 'Atravesse o deserto até Âmbarra, ao sul',
@@ -125,9 +135,9 @@ function desertStep(progress: ProgressState, area: string | null): string | null
 
 /** Atrás da canção de ninar, da vila até a volta à rainha. */
 function songStep(progress: ProgressState, area: string | null): string | null {
-  const { song, verses, mother } = progress;
+  const { song, verses, mother, night } = progress;
   if (mother === 'farewell') return desertStep(progress, area);
-  if (song === 'told') return MOTHER_STEPS[mother];
+  if (song === 'told') return mother === 'lulled' ? NIGHT_STEPS[night] : MOTHER_STEPS[mother];
   if (song === 'sung') return 'Leve a canção à Rainha Ysolde';
   if (area !== CANTIGA.name) return 'Desça pelo cipó até Cantiga, no leste de Raizalta';
   if (verses.length < VERSES.length)

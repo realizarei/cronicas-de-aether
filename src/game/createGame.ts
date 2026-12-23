@@ -24,6 +24,7 @@ import { SanctuaryScene } from './scenes/SanctuaryScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
+import { WoodlotScene } from './scenes/WoodlotScene';
 import { applySettings } from './systems/applySettings';
 
 export interface GameHandle {
@@ -52,6 +53,7 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       SanctuaryScene,
       VillageScene,
       ForestScene,
+      WoodlotScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

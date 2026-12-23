@@ -35,7 +35,10 @@ export class Companion {
 
   /** Devolve nada se o jogador não tem guia. */
   static create(scene: Phaser.Scene, hero: Point, barks: Barks): Companion | undefined {
-    const { guide } = progressStore.getState();
+    const { guide, night } = progressStore.getState();
+    // Ele foi buscar lenha, ou já não está mais em lugar nenhum.
+    const isAway = night === 'alone' && scene.scene.key !== 'Woodlot';
+    if (isAway || night === 'lost' || night === 'after') return undefined;
     const kind = guides.find(({ id }) => id === guide);
     return kind && new Companion(scene, hero, kind, barks);
   }
@@ -73,6 +76,17 @@ export class Companion {
   /** Alguém caiu em cima dele. */
   squash(): void {
     this.guide.squash();
+  }
+
+  /** Some da cena, sem dizer nada. */
+  hide(): void {
+    this.away = true;
+    this.guide.setVisible(false);
+  }
+
+  /** Fica parado longe do jogador, de costas. */
+  waitAt(spot: Point): void {
+    this.guide.appearAt(spot);
   }
 
   comeBack(to: Point): void {

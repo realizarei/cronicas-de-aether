@@ -5,7 +5,7 @@ import { addGlow, GOLD } from '../effects/light';
 
 export const STALKER = { key: 'devourer', frameWidth: 133, frameHeight: 195 };
 /** Onde brilham as luzes presas no peito, a partir do pé. */
-const CHEST: readonly (readonly [number, number])[] = [
+export const CHEST: readonly (readonly [number, number])[] = [
   [-6, -119],
   [7, -112],
   [-2, -103],

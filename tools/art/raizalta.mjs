@@ -8,6 +8,7 @@ import {
   RAIZALTA_PROPS,
   RAIZALTA_WAY_DOWN,
 } from '../../src/content/maps/raizalta.ts';
+import { WOODLOT, WOODLOT_PROPS } from '../../src/content/maps/woodlot.ts';
 import { drawCanopyCity } from './raizalta/ground.mjs';
 import { RAIZALTA_ART } from './raizalta/props.mjs';
 import { composeMap, saveArt } from './world/compose.mjs';
@@ -41,6 +42,13 @@ const ground = drawCanopyCity({
   ),
 });
 ground.save(`${OUT}/ground.png`);
+// O lugar da lenha: um tampo só, velho, sem ninguém.
+drawCanopyCity({
+  plan: WOODLOT,
+  platforms: [WOODLOT.floor],
+  bridges: [],
+  shadows: WOODLOT_PROPS.map(({ x, y }) => ({ x, y: y - 2, half: 15 })),
+}).save(`${OUT}/woodlot.png`);
 if (preview) {
   const pads = [...RAIZALTA_PADS, RAIZALTA_WAY_DOWN].map(({ x, y }) => ({
     kind: 'pad',

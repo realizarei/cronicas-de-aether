@@ -202,3 +202,5 @@ Capital do primeiro reino.
 - `TheaterScene` passa por `Marionette`, `StrungDara`, `Strings` e `LastAct`. `HeartwoodScene` passa por `Hearts` e duas `Lullaby`. Nas duas, `reached` faz quem caiu voltar do mesmo ato.
 - `progress.roots` guarda quem foi salvo. `dara-ferida` diz que ela apanhou demais e não desce para segurar os galhos.
 - A árvore-mãe sai de `tools/art/heartwood/ancient.mjs`, na cidade e na luta.
+- `progress.night` conta a melhor noite. `Feast` monta a festa em Raizalta, `WoodlotScene` tem o lugar da lenha, e `Devourer` é a luta que não se ganha: `HeroController.crush` sempre deixa um fio de vida.
+- Depois dela, `Companion.create` não devolve mais guia nenhum, e o placar fica parado e cinza.

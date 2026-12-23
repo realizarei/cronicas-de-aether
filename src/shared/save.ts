@@ -21,6 +21,7 @@ export const SAVE_AREAS = [
   'Reef',
   'Maraveu',
   'Coral',
+  'Woodlot',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -72,6 +73,7 @@ const ADDED_LATER = {
   song: 'unseen',
   verses: [],
   mother: 'asleep',
+  night: 'before',
   ambarra: 'unseen',
   mine: 'sealed',
   oasis: 'unseen',
@@ -131,6 +133,7 @@ export function parseSave(text: string | null): SaveData | null {
     isTextList(progress?.memories) &&
     isOneOf(progress?.song, ['unseen', 'searching', 'sung', 'told']) &&
     isOneOf(progress?.mother, ['asleep', 'open', 'met', 'lulled', 'farewell']) &&
+    isOneOf(progress?.night, ['before', 'feast', 'together', 'alone', 'lost', 'after']) &&
     isOneOf(progress?.ambarra, AMBARRA_STEPS) &&
     isOneOf(progress?.mine, MINE_STEPS) &&
     isOneOf(progress?.oasis, ['unseen', 'arrived', 'asked', 'finished']) &&

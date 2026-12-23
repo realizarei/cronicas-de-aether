@@ -243,6 +243,22 @@ export class HeroController implements Target {
     }
   }
 
+  /** Golpe de quem não dá para vencer: tira parte da vida cheia e nunca mata. */
+  crush(share: number, from: Point, isCertain = false): boolean {
+    if (!isCertain && (this.isInAir || this.safe > 0 || this.rolling > 0)) return false;
+    const { hero } = this.options;
+    this.dropCharge();
+    playSound('hurt');
+    this.jumping = 0;
+    this.slamming = 0;
+    hero.lift = 0;
+    this.safe = SAFE_AFTER_HIT;
+    this.push.set(hero.x - from.x, hero.y - from.y).setLength(240);
+    flash(hero, 0xff5a5a, 160);
+    this.options.freeze(110);
+    return heroVitals.crush(share);
+  }
+
   /** O golpe passou raspando. Quem rolou no último instante ganha a brecha. */
   private dodge(): void {
     if (this.hasDodged || ROLL_MS - this.rolling > RIPOSTE.windowMs) return;

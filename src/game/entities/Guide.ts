@@ -70,6 +70,28 @@ export class Guide {
     return { ...this.ground };
   }
 
+  /** Fica de pé onde mandaram, tremendo inteiro. */
+  tremble(): void {
+    this.leaving = true;
+    const { x } = this.sprite;
+    this.scene.tweens.add({
+      targets: this.sprite,
+      x: { from: x - 1, to: x + 1 },
+      duration: 42,
+      yoyo: true,
+      repeat: -1,
+    });
+  }
+
+  /** Muda de lugar sem brilho nenhum. */
+  appearAt(to: Point): void {
+    this.leaving = true;
+    Object.assign(this.ground, to);
+    this.arrow.clear();
+    this.setVisible(true);
+    this.place(false);
+  }
+
   squash(): void {
     this.scene.tweens.add({
       targets: this.sprite,

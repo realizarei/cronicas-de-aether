@@ -45,6 +45,11 @@ export interface ProgressState {
   verses: readonly string[];
   /** Árvore-mãe: dormindo, com a porta aberta, já enfrentada, ninada ou com a despedida feita. */
   mother: 'asleep' | 'open' | 'met' | 'lulled' | 'farewell';
+  /**
+   * A melhor noite de Raizalta: ainda não, na festa, buscando lenha com o guia ou depois dele, com
+   * o guia levado ou na manhã seguinte.
+   */
+  night: 'before' | 'feast' | 'together' | 'alone' | 'lost' | 'after';
   /** Âmbarra: não visitada, na travessia, à espera do sultão, atrás dos espelhos, abençoado ou à espera da mina. */
   ambarra: 'unseen' | 'crossing' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Mina do Coração: fechada, aberta, com o trilho virado, com a Forja já enfrentada, desligada ou já contada ao sultão. */
@@ -94,6 +99,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   song: 'unseen',
   verses: [],
   mother: 'asleep',
+  night: 'before',
   ambarra: 'unseen',
   mine: 'sealed',
   oasis: 'unseen',

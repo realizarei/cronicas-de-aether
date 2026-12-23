@@ -88,6 +88,14 @@ class HeroVitals {
     return taken;
   }
 
+  /** Tira uma parte da vida cheia, mas sempre deixa um fio. Verdadeiro se só sobrou ele. */
+  crush(share: number): boolean {
+    this.current = Math.max(1, Math.round(this.current - this.stats.maxHealth * share));
+    this.calm = 0;
+    this.publish();
+    return this.current <= 1;
+  }
+
   /** Devolve quanto de vida voltou de fato. */
   heal(amount: number): number {
     const before = this.current;

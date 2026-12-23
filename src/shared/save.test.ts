@@ -30,6 +30,7 @@ const save: SaveData = {
     song: 'searching',
     verses: ['lume'],
     mother: 'asleep',
+    night: 'before',
     ambarra: 'heard',
     mine: 'switched',
     oasis: 'asked',

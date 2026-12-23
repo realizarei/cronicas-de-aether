@@ -33,7 +33,6 @@ export const ysoldeTalks = {
   ],
   open: ['A porta está atrás do trono. Volte com ela dormindo, {nome}. E volte.'],
   farewell: [
-    'Está sentindo? Nada. Nenhum tremor. É a primeira noite de paz desde que a Estrela caiu.',
     'Eu ouvi o que ela disse a você. \u201cVocê prometeu que voltava.\u201d',
     'Não vou perguntar. Mas alguém antes de você teve essa mesma luz, e o caminho dessa pessoa não acabou aqui.',
     'Os outros pedaços caíram longe. O mais perto está em \u00c2mbarra, depois das areias.',

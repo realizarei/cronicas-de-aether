@@ -380,6 +380,7 @@ export const bossSongs: Record<string, SongId> = {
   'A Estrela do Espetáculo': 'theater',
   Titereiro: 'theater',
   Dara: 'theater',
+  Devorador: 'dread',
   'Forja Viva': 'forge',
   'Dor de Azhar': 'giant',
   Gula: 'banquet',

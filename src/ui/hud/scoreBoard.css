@@ -34,3 +34,13 @@
     scale: 1.7;
   }
 }
+
+/* Ele parou de contar. O placar fica, e não muda mais. */
+.score-board[data-frozen="true"] {
+  filter: grayscale(1);
+  opacity: 0.62;
+}
+
+.score-board[data-frozen="true"] b {
+  animation: none;
+}

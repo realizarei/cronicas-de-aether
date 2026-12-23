@@ -76,3 +76,22 @@
 .boss-bar[data-sleep="true"] .boss-health::after {
   background: linear-gradient(#a6f4ee, #38b6cf 45%, #23648c);
 }
+
+/* A vida do Devorador não cabe na tela. */
+.boss-bar[data-endless="true"] {
+  left: calc(var(--px) * 180);
+  /* Só até a beirada: passar dela faria a página rolar no celular. */
+  right: 0;
+  width: auto;
+  text-align: left;
+  translate: none;
+}
+
+.boss-bar[data-endless="true"] .boss-health {
+  border-right: 0;
+  clip-path: inset(calc(var(--px) * -2) 0 calc(var(--px) * -2) calc(var(--px) * -2));
+}
+
+.boss-bar[data-endless="true"] .boss-health::after {
+  background: linear-gradient(#4a4268 26%, #1f1a30 26% 66%, #08060d 66%);
+}

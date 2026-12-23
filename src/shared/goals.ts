@@ -32,7 +32,7 @@ const inRaizalta = (goal: Omit<Goal, 'scene'>): Goal => ({ scene: 'Raizalta', ..
 const inAmbarra = (goal: Omit<Goal, 'scene'>): Goal => ({ scene: 'Ambarra', ...goal });
 
 function forestGoal(progress: ProgressState): Goal | null {
-  const { raizalta, puppeteer, song, verses, mother } = progress;
+  const { raizalta, puppeteer, song, verses, mother, night } = progress;
   if (raizalta === 'descending')
     return inRaizalta(puppeteer === 'defeated' ? { who: 'ysolde' } : { label: 'Pular no poço' });
   if (raizalta !== 'saved') {
@@ -45,6 +45,8 @@ function forestGoal(progress: ProgressState): Goal | null {
     return { scene: 'Cantiga', ...(who ? { who } : { label: 'Começar a canção' }) };
   }
   if (song === 'sung') return inRaizalta({ who: 'ysolde' });
+  // Durante a melhor noite, nenhum marcador: é para se perder na festa.
+  if (mother === 'lulled' && night !== 'after') return null;
   const goal = MOTHER[mother];
   return goal ? inRaizalta(goal) : null;
 }

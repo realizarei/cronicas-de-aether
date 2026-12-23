@@ -34,6 +34,7 @@ const save: SaveData = {
     song: 'unseen',
     verses: [],
     mother: 'asleep',
+    night: 'before',
     ambarra: 'unseen',
     mine: 'sealed',
     oasis: 'unseen',
