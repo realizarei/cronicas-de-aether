@@ -1,4 +1,6 @@
 import type { Look } from '@/core/character/look';
+import { MAX_NAME_LENGTH } from '@/core/character/name';
+import { MAX_LEVEL, xpToNext } from '@/core/combat/level';
 import type { ProgressState } from './stores/progressStore';
 
 export const SAVE_AREAS = [
@@ -147,6 +149,8 @@ const ADDED_LATER = {
 
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0;
+const isName = (value: unknown) =>
+  typeof value === 'string' && value.trim() !== '' && value.length <= MAX_NAME_LENGTH;
 const isTextList = (value: unknown) =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 const isOneOf = (value: unknown, options: readonly string[]) => options.includes(value as string);
@@ -175,13 +179,19 @@ export function parseSave(text: string | null): SaveData | null {
   // Salvamentos antigos não têm as partes da história que vieram depois.
   if (data?.progress)
     data.progress = moveToNewStart({ ...ADDED_LATER, ...data.progress }, data.progress);
+  // Aparência que nem é uma ficha sai daqui. O que vier dentro, `lookFrom` conserta.
+  const look: unknown = data?.look;
+  if (data && (typeof look !== 'object' || look === null || Array.isArray(look))) delete data.look;
   const progress = data?.progress;
   const valid =
     data?.version === 1 &&
-    [data.name, data.race, data.job, data.blessing].every((value) => typeof value === 'string') &&
+    isName(data.name) &&
+    [data.race, data.job, data.blessing].every((value) => typeof value === 'string') &&
     isCount(data.level) &&
     data.level > 0 &&
+    data.level <= MAX_LEVEL &&
     isCount(data.xp) &&
+    data.xp <= xpToNext(MAX_LEVEL) &&
     isOneOf(data.area, SAVE_AREAS) &&
     isOneOf(progress?.training, ['new', 'active', 'finished']) &&
     isOneOf(progress?.king, ['sealed', 'awake', 'met', 'defeated']) &&

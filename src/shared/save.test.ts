@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_NAME_LENGTH } from '@/core/character/name';
+import { gainXp, MAX_LEVEL, xpToNext } from '@/core/combat/level';
 import { parseSave, type SaveData } from './save';
 
 const save: SaveData = {
@@ -124,6 +126,33 @@ describe('parseSave', () => {
           const loaded = parseSave(JSON.stringify({ ...save, area: 'Ambarra', progress }));
           expect(loaded?.progress).toMatchObject({ ...progress, forgotten: [], fallenHouses: 0 });
         }
+  });
+
+  const load = (change: object) => parseSave(JSON.stringify({ ...save, ...change }));
+
+  it('recusa números e nomes absurdos', () => {
+    for (const change of [
+      { level: 1, xp: 1e308 },
+      { level: 999999999 },
+      { level: MAX_LEVEL + 1 },
+      { name: 'a'.repeat(3000) },
+      { name: 'a'.repeat(MAX_NAME_LENGTH + 1) },
+      { name: '' },
+      { name: '   ' },
+    ])
+      expect(load(change)).toBeNull();
+  });
+
+  it('aceita até o limite do que o jogo grava', () => {
+    const name = 'a'.repeat(MAX_NAME_LENGTH);
+    const top = { name, level: MAX_LEVEL, xp: xpToNext(MAX_LEVEL) - 1 };
+    expect(load(top)).toMatchObject(top);
+    expect(gainXp(top, 1e9)).toEqual({ level: MAX_LEVEL, xp: top.xp });
+  });
+
+  it('joga fora uma aparência que não é uma ficha, sem recusar o salvamento', () => {
+    for (const look of ['x'.repeat(3000), 7, null, [1, 2]]) expect(load({ look })).toEqual(save);
+    expect(load({ look: { skin: 1 } })?.look).toEqual({ skin: 1 });
   });
 
   it('recusa nada, texto estragado e dados inválidos', () => {
