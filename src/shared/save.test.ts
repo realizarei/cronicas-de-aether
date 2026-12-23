@@ -12,6 +12,8 @@ const save: SaveData = {
   area: 'Forest',
   progress: {
     prologue: 'camped',
+    lesson: 3,
+    practice: 2,
     items: ['bolo'],
     promised: ['duda'],
     kept: [],
@@ -64,7 +66,7 @@ describe('parseSave', () => {
 
   it('quem parou antes do Rei entra no começo novo', () => {
     expect(old({ training: 'active', king: 'sealed' })).toMatchObject({
-      prologue: 'fight',
+      prologue: 'day',
       training: 'new',
     });
     expect(old({ training: 'finished', king: 'met' })).toMatchObject({

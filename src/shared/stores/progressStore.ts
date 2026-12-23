@@ -2,8 +2,21 @@ import { createStore } from 'zustand/vanilla';
 import { TREASURES } from '@/content/maps/oasis';
 
 export interface ProgressState {
-  /** Capítulo 1: a luta na festa, a festa, a saída, a fogueira, a volta com a sombra, a chegada ou tudo feito. */
-  prologue: 'fight' | 'party' | 'leaving' | 'camped' | 'shadow' | 'home' | 'done';
+  /** Capítulo 1: a chegada de dia, o treino, as lanternas acesas, a luta na festa, a festa, a saída, a fogueira, a volta com a sombra, a chegada ou tudo feito. */
+  prologue:
+    | 'day'
+    | 'training'
+    | 'dusk'
+    | 'fight'
+    | 'party'
+    | 'leaving'
+    | 'camped'
+    | 'shadow'
+    | 'home'
+    | 'done';
+  /** Lição do Mestre Ivo em andamento e quantas vezes ela já foi feita. */
+  lesson: number;
+  practice: number;
   /** Coisas da mochila, pelo id de content/items. */
   items: readonly string[];
   /** A quem o jogador disse "eu volto", e quem ele já foi ver. */
@@ -16,7 +29,7 @@ export interface ProgressState {
   isSulking: boolean;
   /** Quantas vezes o jogador apertou "Só mais um pouco". O jogo nunca mostra. */
   cravings: number;
-  /** O que Mestre Ivo já ensinou na festa: nada, o golpe da classe ou tudo. */
+  /** O que Mestre Ivo já ensinou: nada, o golpe da classe ou tudo. */
   training: 'new' | 'active' | 'finished';
   enteredForest: boolean;
   /** Rei Gosma: disfarçado de parede, acordado, já enfrentado ou vencido. */
@@ -62,7 +75,9 @@ export interface ProgressState {
 
 /** O que o jogador já fez na história. Escrita pelo jogo e lida pela interface. */
 export const progressStore = createStore<ProgressState>()(() => ({
-  prologue: 'fight',
+  prologue: 'day',
+  lesson: 0,
+  practice: 0,
   items: [],
   promised: [],
   kept: [],
@@ -94,7 +109,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   guide: null,
 }));
 
-/** O golpe da classe acorda na segunda leva de gosmas da festa. */
+/** O golpe da classe acorda na última lição do Mestre Ivo. */
 export const knowsClassSkill = ({ training }: ProgressState) => training !== 'new';
 
 export function gainItem(id: string): void {

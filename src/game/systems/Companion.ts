@@ -52,7 +52,7 @@ export class Companion {
 
   /** `playing` é falso nas conversas e cenas, em que ele acompanha calado. */
   update(deltaMs: number, hero: Point, playing: boolean, target?: Point): void {
-    if (!this.away) this.guide.update(deltaMs, hero, playing ? target : undefined);
+    if (!this.away) this.guide.update(deltaMs, hero, target);
     if (!playing || this.away || this.barks.isBusy || isSulking()) return;
     this.wait -= deltaMs;
     if (this.wait <= 0) this.tip();

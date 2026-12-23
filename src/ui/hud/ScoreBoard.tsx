@@ -1,5 +1,6 @@
 import { useStore } from 'zustand';
 import { guideName, guides } from '@/content/guides';
+import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
@@ -11,7 +12,8 @@ export function ScoreBoard() {
   const name = useStore(playerStore, (state) => state.name);
   const phase = useStore(sessionStore, (state) => state.phase);
   const kind = guides.find(({ id }) => id === guide);
-  if (!kind || isSulking || guidePoints + heroPoints === 0) return null;
+  const isCinema = useStore(cutsceneStore, ({ active }) => active);
+  if (isCinema || !kind || isSulking || guidePoints + heroPoints === 0) return null;
   if (phase !== 'playing' && phase !== 'cutscene') return null;
   return (
     <p className="score-board">

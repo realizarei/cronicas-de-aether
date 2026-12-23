@@ -23,16 +23,17 @@ export const guideArrives: readonly DialogueLine[] = [
   say(GUIDE, 'Combinado. Bora? Para que lado é a porta?'),
 ];
 
-/** A luta que começa em cima da mesa de comida. */
+/** A luta que cai em cima da mesa de comida. */
 export const partyFight = {
-  crash: [say(IVO, 'GOSMA NA MESA! GOSMA NA MESA! Você aí, que caiu do céu! Sabe bater?')],
+  crash: [say(IVO, 'GOSMA NA MESA! GOSMA NA MESA! {nome}! Lembra do treino? É AGORA!')],
   start: [
-    say(IVO, '{Segure o botão esquerdo|Segure o botão grandão} e bata! Pode bater! Ela merece!'),
+    say(
+      IVO,
+      'Igual aos bonecos! Só que esses mordem! {Segura o botão esquerdo|Segura o botão grandão}!',
+    ),
     say(GUIDE, 'Eu cuido das que estão embaixo da mesa!'),
   ],
-  roll: [
-    say(IVO, '{Aperte Espaço|Toque na seta que gira}! Rola! ROLA! Isso! Não, para o outro lado!'),
-  ],
+  roll: [say(IVO, 'Rola! ROLA! Isso! Não, para o outro lado!')],
   firstKill: [
     say(GUIDE, 'Três pontos para mim.'),
     say(HERO, 'Você estava embaixo da mesa.'),
@@ -175,11 +176,18 @@ export const lastMinute = {
     say(HERO, 'Eu matei o Rei.'),
     say(GUIDE, 'Com o meu apoio mor...'),
   ],
-  after: [say(GUIDE, 'Não fui eu que fiz isso.')],
+  after: [
+    say(HERO, 'O que... foi isso?'),
+    say(GUIDE, 'Não sei. E eu sempre sei. Ou finjo.'),
+    say(HERO, 'Tinha luzes no peito. E ele olhou para mim.'),
+    say(HERO, 'A sua setinha apontou para ele.'),
+    say(GUIDE, 'Não fui eu que fiz isso.'),
+    say(GUIDE, 'Vamos para casa? Agora? Correndo?'),
+  ],
   home: [
     say('', 'Vocês correm até Aurora. Ninguém fala do placar.'),
     say(GUIDE, 'Era uma árvore. Né? Uma árvore que anda. Existe isso.'),
-    say(HERO, 'A setinha apontou para ela.'),
+    say(HERO, 'Árvore não vira a cabeça.'),
     say(GUIDE, '...'),
   ],
 };

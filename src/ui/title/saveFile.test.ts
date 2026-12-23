@@ -16,6 +16,8 @@ const save: SaveData = {
   area: 'Raizalta',
   progress: {
     prologue: 'camped',
+    lesson: 3,
+    practice: 2,
     items: ['bolo'],
     promised: ['duda'],
     kept: [],

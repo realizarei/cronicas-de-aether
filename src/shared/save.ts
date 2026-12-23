@@ -43,9 +43,22 @@ const RAIZALTA_STEPS = ['unseen', 'arrived', 'heard', 'prayed', 'finished', 'des
 const AMBARRA_STEPS = ['unseen', 'crossing', 'arrived', 'heard', 'prayed', 'finished'];
 const MINE_STEPS = ['sealed', 'open', 'switched', 'met', 'defeated', 'told'];
 const MARAVEU_STEPS = ['unseen', 'adrift', 'arrived', 'heard', 'prayed', 'finished'];
-const PROLOGUE_STEPS = ['fight', 'party', 'leaving', 'camped', 'shadow', 'home', 'done'];
+const PROLOGUE_STEPS = [
+  'day',
+  'training',
+  'dusk',
+  'fight',
+  'party',
+  'leaving',
+  'camped',
+  'shadow',
+  'home',
+  'done',
+];
 const ADDED_LATER = {
   prologue: 'done',
+  lesson: 0,
+  practice: 0,
   items: [],
   promised: [],
   kept: [],
@@ -82,8 +95,11 @@ const isOneOf = (value: unknown, options: readonly string[]) => options.includes
 
 /** Quem parou no começo antigo, antes de vencer o Rei, continua no ponto equivalente do novo. */
 function moveToNewStart(filled: ProgressState, saved: Partial<ProgressState>): ProgressState {
+  // A luta já foi a primeira coisa do jogo. Sem treino, ela volta para a manhã.
+  if (saved.prologue === 'fight' && filled.training === 'new')
+    return { ...filled, prologue: 'day' };
   if (saved.prologue || filled.king === 'defeated') return filled;
-  if (filled.training !== 'finished') return { ...filled, prologue: 'fight', training: 'new' };
+  if (filled.training !== 'finished') return { ...filled, prologue: 'day', training: 'new' };
   return { ...filled, prologue: 'leaving', items: ['bolo'] };
 }
 
@@ -127,6 +143,8 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.coral, ['unseen', 'arrived', 'asked', 'open', 'told']) &&
     isTextList(progress?.knots) &&
     isOneOf(progress?.prologue, PROLOGUE_STEPS) &&
+    isCount(progress?.lesson) &&
+    isCount(progress?.practice) &&
     isTextList(progress?.items) &&
     isTextList(progress?.promised) &&
     isTextList(progress?.kept) &&

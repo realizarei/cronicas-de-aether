@@ -181,3 +181,6 @@ Capital do primeiro reino.
 - `tell` mostra uma conversa, `choose` faz uma pergunta com respostas, e `bark` solta falas em balão sem parar o jogo.
 - `VillageScene` tem a festa, `ForestScene` tem a volta, a fogueira e a sombra (`Stalker`), e `KingScene` tem o Rei. Os atos dele são `Giant`, `Belly` e `Twins`.
 - `combo.ts` guarda o golpe de três e a rolada na hora certa. `losses.ts` diz o que a tecla "Só mais um pouco" leva embora.
+- `training.ts` tem a chegada de dia e as lições do Mestre Ivo. `Evening` desce o sol conforme `lesson` e `practice`, e cada luz da vila acende na sua hora.
+- `Wind` balança toda planta listada em `content/plants.ts`, em qualquer área. Planta nova só precisa entrar na lista.
+- A sombra tem 32 quadros, feitos por `tools/art/devourer.mjs`. Com ela na tela, o jogo trava, a câmera a acompanha e a conversa vem depois.

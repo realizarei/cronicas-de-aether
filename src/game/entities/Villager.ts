@@ -41,6 +41,23 @@ export class Villager extends Phaser.GameObjects.Sprite {
     this.setDepth(this.y);
   }
 
+  /** Vai andando até outro ponto. */
+  async walkTo(to: Point): Promise<void> {
+    const direction = directionFromVector(to.x - this.x, to.y - this.y) ?? 'down';
+    this.play(bodyAnimation(bodyOf(this.npc), 'move', direction));
+    await new Promise<void>((resolve) => {
+      this.scene.tweens.add({
+        targets: this,
+        x: to.x,
+        y: to.y,
+        duration: Math.hypot(to.x - this.x, to.y - this.y) * 13,
+        onUpdate: () => this.settleShadow(),
+        onComplete: () => resolve(),
+      });
+    });
+    this.face('down');
+  }
+
   /** Muda de lugar de uma vez. */
   settleAt({ x, y }: Point): void {
     this.setPosition(x, y);

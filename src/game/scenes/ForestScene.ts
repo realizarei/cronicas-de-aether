@@ -12,6 +12,7 @@ import { sceneSongs } from '@/content/songs';
 import type { Point } from '@/core/movement/ellipse';
 import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
+import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
@@ -110,7 +111,10 @@ export class ForestScene extends AdventureScene {
       this.pebble = this.add.image(stone.x, stone.y, key('pebble')).setOrigin(0.5, 1).setDepth(2);
       this.time.delayedCall(1700, () => this.bark(forestWalk.start));
     } else this.keepFire();
-    if (step() === 'shadow') this.time.delayedCall(1300, () => this.bark(lastMinute.walking));
+    if (step() === 'shadow')
+      this.time.delayedCall(1300, () => {
+        if (!this.isWatched) this.bark(lastMinute.walking);
+      });
 
     const { x, y } = WHISPERS.barrier;
     this.interactions = [
@@ -136,6 +140,11 @@ export class ForestScene extends AdventureScene {
     ];
   }
 
+  /** Diante da sombra, ela gira sozinha. */
+  protected override get pointsAlways(): boolean {
+    return this.stalker !== undefined;
+  }
+
   protected override guideTarget(): Point | undefined {
     if (this.stalker) return { ...this.stalker.position, y: this.stalker.position.y - 90 };
     if (step() === 'shadow') return WHISPERS.spawn;
@@ -145,8 +154,6 @@ export class ForestScene extends AdventureScene {
 
   protected tick(deltaMs: number): void {
     for (const slime of this.slimes) slime.update(deltaMs, this.slimes);
-    // Ele é alto demais para caber na tela: a câmera ergue os olhos sozinha.
-    if (this.stalker) this.focus = { x: this.hero.x, y: this.hero.y - 98 };
     this.refill(deltaMs);
     this.follow();
     if (this.hero.y < WHISPERS.exitY) {
@@ -154,6 +161,14 @@ export class ForestScene extends AdventureScene {
       this.leaveTo('Village');
     }
     if (this.hero.y > WHISPERS.passageY) this.leaveTo('King');
+  }
+
+  /** A câmera acompanha a sombra, que é quase da altura da tela. */
+  protected override settle(): void {
+    if (this.stalker) {
+      const { x, y } = this.stalker.position;
+      this.focus = { x, y: y - 86 };
+    }
   }
 
   /** O roteiro anda com os pés do jogador. */
@@ -224,25 +239,31 @@ export class ForestScene extends AdventureScene {
     lightCampfire(this, camp);
   }
 
-  /** Os grilos param. Depois a música. Ninguém ataca, e o jogador continua no controle. */
+  /** Os grilos param. Depois a música. A tela trava, e só dá para olhar. */
   private async beWatched(): Promise<void> {
     this.isWatched = true;
     this.barks.hush();
+    sessionStore.setState({ phase: 'cutscene' });
+    cutsceneStore.setState({ active: true, canSkip: false, subtitle: null });
     this.fireflies.stop();
     await this.wait(500);
     setSceneSong(undefined);
     playSound('flicker');
-    await this.wait(1900);
-    this.stalker = new Stalker(this, { x: this.hero.x + 10, y: this.hero.y - 34 });
+    await this.wait(1300);
+    this.hero.face('up');
+    this.stalker = new Stalker(this, { x: this.hero.x + 10, y: this.hero.y - 22 }, () =>
+      this.wind.gust(),
+    );
     await this.stalker.pass(() => {
       this.cameras.main.shake(900, 0.0015);
     });
     this.stalker = undefined;
     this.focus = undefined;
-    await this.wait(900);
+    cutsceneStore.setState({ active: false });
+    await this.wait(1500);
     this.fireflies.start();
-    this.bark(lastMinute.after);
-    await this.wait(2600);
+    await this.tell(lastMinute.after);
+    sessionStore.setState({ phase: 'playing' });
     setSceneSong(sceneSongs[this.scene.key]);
   }
 

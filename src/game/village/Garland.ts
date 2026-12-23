@@ -8,8 +8,14 @@ const POST = 62;
 const SAG = 16;
 const EVERY = 34;
 
-/** Varal de lanternas de papel entre dois postes: corda, lanternas balançando e luz no chão. */
-export function hangGarland(scene: Phaser.Scene, from: Point, to: Point, front: number): void {
+/** Varal de lanternas de papel entre dois postes: corda, lanternas balançando e luz no chão. Devolve as luzes. */
+export function hangGarland(
+  scene: Phaser.Scene,
+  from: Point,
+  to: Point,
+  front: number,
+): Phaser.GameObjects.Image[] {
+  const lights: Phaser.GameObjects.Image[] = [];
   const span = Math.hypot(to.x - from.x, to.y - from.y);
   const at = (t: number): Point => ({
     x: from.x + (to.x - from.x) * t,
@@ -46,8 +52,9 @@ export function hangGarland(scene: Phaser.Scene, from: Point, to: Point, front: 
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
-    addGlow(scene, px, py + 8, { radius: 18, alpha: 0.5, depth: depth + 0.2, color });
+    lights.push(addGlow(scene, px, py + 8, { radius: 18, alpha: 0.5, depth: depth + 0.2, color }));
     // A luz que chega ao chão, embaixo da lanterna.
-    addGlow(scene, px, py + POST, { radius: 26, alpha: 0.16, depth: 1, color });
+    lights.push(addGlow(scene, px, py + POST, { radius: 26, alpha: 0.16, depth: 1, color }));
   }
+  return lights;
 }

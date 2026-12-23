@@ -1,4 +1,5 @@
 import { useStore } from 'zustand';
+import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { guideStore } from '@/shared/stores/guideStore';
 import { Portrait } from '../dialogue/Portrait';
 import { useTypewriter } from '../dialogue/useTypewriter';
@@ -8,7 +9,8 @@ import './barkBubble.css';
 /** Balão de quem fala no meio do jogo, no canto. Some sozinho e não atrapalha. */
 export function GuideBubble() {
   const { id, name, text } = useStore(guideStore);
-  return text && <Bubble key={id} name={name} raw={text} />;
+  const isCinema = useStore(cutsceneStore, ({ active }) => active);
+  return !isCinema && text && <Bubble key={id} name={name} raw={text} />;
 }
 
 function Bubble({ name, raw }: { name: string; raw: string }) {

@@ -18,6 +18,14 @@ const SLOW_MS = 90;
 const FOE = 0xa8b4a4;
 const SHOT = 0xd8c8a0;
 
+/** A hora do dia, para os lugares em que ela muda. */
+export interface Daylight {
+  /** Cor do céu, no lugar da cor do clima. */
+  dark: number;
+  /** Quanto da noite já chegou, de 0 a 1. */
+  night: number;
+}
+
 interface Glowing {
   readonly center: Point;
   readonly radius: number;
@@ -75,6 +83,7 @@ export class Darkness {
   private readonly texture: Phaser.Textures.CanvasTexture;
   private readonly mist: Phaser.GameObjects.TileSprite | undefined;
   private rest = 0;
+  private daylight: Daylight = { dark: 0xffffff, night: 1 };
 
   static create(scene: Phaser.Scene, front: number): Darkness | undefined {
     const mood = moods[scene.scene.key];
@@ -111,7 +120,14 @@ export class Darkness {
   }
 
   /** `foes` e `shots` também se iluminam: o perigo nunca some no escuro. */
-  update(deltaMs: number, hero: Point, foes: readonly Glowing[], shots: readonly Point[]): void {
+  update(
+    deltaMs: number,
+    hero: Point,
+    foes: readonly Glowing[],
+    shots: readonly Point[],
+    daylight?: Daylight,
+  ): void {
+    this.daylight = daylight ?? { dark: this.mood.dark, night: 1 };
     const { lights } = settingsStore.getState();
     this.drift(lights === 'high');
     this.rest -= deltaMs;
@@ -129,7 +145,7 @@ export class Darkness {
     const { now } = scene.time;
     mist
       .setTilePosition(Math.round(scrollX + now * 0.011), Math.round(scrollY + now * 0.003))
-      .setAlpha(mood.mist.alpha * (0.85 + Math.sin(now / 2600) * 0.15));
+      .setAlpha(this.daylight.night * mood.mist.alpha * (0.85 + Math.sin(now / 2600) * 0.15));
   }
 
   private paint(
@@ -142,9 +158,14 @@ export class Darkness {
     const { scrollX, scrollY } = this.scene.cameras.main;
     context.globalCompositeOperation = 'source-over';
     context.globalAlpha = 1;
-    context.fillStyle = css(this.mood.dark);
+    const { dark, night } = this.daylight;
+    context.fillStyle = css(dark);
     context.fillRect(0, 0, WIDE, TALL + 1);
-    if (hasLamps) context.drawImage(edges(), 0, 0);
+    if (hasLamps) {
+      context.globalAlpha = night;
+      context.drawImage(edges(), 0, 0);
+      context.globalAlpha = 1;
+    }
     // Sem as luzes, a noite clareia: quem desliga quer enxergar.
     else {
       context.fillStyle = 'rgba(255, 255, 255, 0.42)';
@@ -160,7 +181,7 @@ export class Darkness {
     };
     if (this.mood.hero) {
       const { radius, color } = this.mood.hero;
-      shine(hero.x, hero.y - 12, radius, color, 0.75);
+      shine(hero.x, hero.y - 12, radius, color, 0.75 * night);
     }
     for (const { center, radius, alive } of foes)
       if (alive) shine(center.x, center.y, 34 + radius * 2.3, FOE, 0.85);

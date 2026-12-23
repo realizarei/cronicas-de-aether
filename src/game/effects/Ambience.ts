@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { settingsStore } from '@/shared/stores/settingsStore';
+import { mixColors } from './mixColors';
 
 const CLOUDS = 'ambience-clouds';
 const VIGNETTE = 'ambience-vignette';
@@ -38,6 +39,19 @@ export const MORNING: Mood = {
   rays: 0.085,
 };
 
+/** O clima no meio do caminho entre dois outros, com `t` de 0 a 1. */
+export function blendMoods(from: Mood, to: Mood, t: number): Mood {
+  const between = (a: number, b: number) => a + (b - a) * t;
+  return {
+    sun: mixColors(from.sun, to.sun, t),
+    sunAlpha: between(from.sunAlpha, to.sunAlpha),
+    edge: mixColors(from.edge, to.edge, t),
+    edgeAlpha: between(from.edgeAlpha, to.edgeAlpha),
+    clouds: between(from.clouds, to.clouds),
+    rays: between(from.rays, to.rays),
+  };
+}
+
 /**
  * O clima de um lugar: sol, beiradas escuras, sombra de nuvens e raios de luz.
  * Segue a opção de luz do jogador: completa, simples (sem nuvens nem raios) ou desligada.
@@ -45,12 +59,13 @@ export const MORNING: Mood = {
 export class Ambience {
   private readonly clouds: Phaser.GameObjects.TileSprite;
   private readonly rays: Phaser.GameObjects.Image[];
-  private readonly simple: Phaser.GameObjects.GameObject[];
+  private readonly sun: Phaser.GameObjects.Rectangle;
+  private readonly vignette: Phaser.GameObjects.Image;
 
   constructor(
     private readonly scene: Phaser.Scene,
     front: number,
-    private readonly mood: Mood,
+    private mood: Mood,
   ) {
     makeTextures(scene);
     const { width, height } = scene.scale;
@@ -71,13 +86,13 @@ export class Ambience {
         .setBlendMode(Phaser.BlendModes.ADD)
         .setDepth(front - 1),
     );
-    const sun = scene.add
+    this.sun = scene.add
       .rectangle(0, 0, width, height, mood.sun, mood.sunAlpha)
       .setOrigin(0)
       .setScrollFactor(0)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
       .setDepth(front - 1);
-    const vignette = scene.add
+    this.vignette = scene.add
       .image(0, 0, VIGNETTE)
       .setOrigin(0)
       .setScrollFactor(0)
@@ -85,10 +100,18 @@ export class Ambience {
       .setTint(mood.edge)
       .setAlpha(mood.edgeAlpha)
       .setDepth(front);
-    this.simple = [sun, vignette];
     const off = settingsStore.subscribe(() => this.apply());
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     this.apply();
+  }
+
+  /** Troca o clima com a cena correndo. */
+  setMood(mood: Mood): void {
+    this.mood = mood;
+    this.sun.setFillStyle(mood.sun, mood.sunAlpha);
+    this.vignette.setTint(mood.edge).setAlpha(mood.edgeAlpha);
+    this.clouds.setAlpha(mood.clouds);
+    for (const ray of this.rays) ray.setTint(mood.sun);
   }
 
   update(): void {
@@ -113,7 +136,8 @@ export class Ambience {
     const full = lights === 'high';
     this.clouds.setVisible(full);
     for (const ray of this.rays) ray.setVisible(full);
-    for (const part of this.simple) (part as Phaser.GameObjects.Image).setVisible(lights !== 'off');
+    this.sun.setVisible(lights !== 'off');
+    this.vignette.setVisible(lights !== 'off');
   }
 }
 

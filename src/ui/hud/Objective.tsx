@@ -1,6 +1,7 @@
 import { useStore } from 'zustand';
 import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
+import { LESSONS } from '@/content/dialogues/training';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { KNOTS } from '@/content/maps/coralVillage';
 import { MINE } from '@/content/maps/mine';
@@ -136,6 +137,9 @@ function songStep(progress: ProgressState, area: string | null): string | null {
 
 /** O capítulo 1, da festa até a volta para casa. */
 const PROLOGUE_STEPS: Record<ProgressState['prologue'], string | null> = {
+  day: 'Fale com o Mestre Ivo, a leste da praça',
+  training: null,
+  dusk: 'Volte para a praça. A festa vai começar',
   fight: null,
   party: 'Aproveite a festa. Maelis está dando bolo',
   leaving: 'Vá para a floresta, pelo portão do sul',
@@ -145,9 +149,15 @@ const PROLOGUE_STEPS: Record<ProgressState['prologue'], string | null> = {
   done: null,
 };
 
+function lessonStep({ lesson, practice }: ProgressState): string | null {
+  const current = LESSONS[lesson];
+  return current ? `${current.objective}: ${practice}/${current.goal}` : null;
+}
+
 function objectiveOf(progress: ProgressState, area: string | null): string | null {
   const { prologue, king, raizalta, puppeteer } = progress;
   if (prologue === 'fight') return null;
+  if (prologue === 'training') return lessonStep(progress);
   if (prologue === 'leaving' && area === WHISPERS.name) return 'Siga o guia para o sul';
   const step = PROLOGUE_STEPS[prologue];
   if (step) return step;

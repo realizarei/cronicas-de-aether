@@ -7,9 +7,10 @@ const at = (change: Partial<ProgressState>) =>
 const DESERT = { raizalta: 'saved', song: 'told', mother: 'farewell' } as const;
 
 describe('marcador de objetivo', () => {
-  it('na festa, leva ao bolo', () => {
+  it('de manhã leva ao treino, e na festa, ao bolo', () => {
     const start = progressStore.getInitialState();
-    expect(goalOf(start)).toBeNull();
+    expect(goalOf(start)).toEqual({ scene: 'Village', who: 'ivo' });
+    expect(goalOf({ ...start, prologue: 'fight' })).toBeNull();
     expect(goalOf({ ...start, prologue: 'party' })).toEqual({ scene: 'Village', who: 'maelis' });
   });
 

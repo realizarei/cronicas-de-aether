@@ -12,9 +12,14 @@ const CHEST: readonly (readonly [number, number])[] = [
   [11, -125],
   [-11, -108],
 ];
-const STEP_MS = 760;
-const STEPS = 6;
-const STRIDE = 30;
+/** Quadros de devourer.png: a passada inteira tem dois passos. */
+const WALK = 20;
+const TURN = [20, 21, 22, 23];
+const TILT = [24, 25, 26, 27];
+const BREATHE = [28, 29, 30, 31];
+const STEP_MS = 1050;
+const STEPS = 4;
+const STRIDE = 44;
 
 /** A coisa entre as árvores. Passa, para, olha e vai embora. Não ataca. */
 export class Stalker {
@@ -22,10 +27,13 @@ export class Stalker {
   private readonly body: Phaser.GameObjects.Image;
   private readonly lights: Phaser.GameObjects.Image[];
   private readonly haze: Phaser.GameObjects.Image;
+  private walked = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
     { x, y }: Point,
+    /** Cada passo sacode o que estiver em volta. */
+    private readonly onStep: () => void,
   ) {
     this.position = { x: x + STEPS * STRIDE, y };
     this.haze = addGlow(scene, x, y - 86, {
@@ -45,17 +53,29 @@ export class Stalker {
   async pass(onStare: () => void): Promise<void> {
     this.fade(1, 1400);
     for (let i = 0; i < STEPS; i++) await this.step(-1);
-    await this.wait(900);
-    this.body.setFrame(1);
+    await this.wait(700);
+    // Primeiro ele vira o rosto. Só depois entorta a cabeça.
+    await this.show(TURN, 130);
     playSound('heart');
     onStare();
-    await this.wait(4200);
-    this.body.setFrame(0);
+    await this.wait(1100);
+    await this.show(TILT, 95);
+    for (let i = 0; i < 3; i++) await this.show(BREATHE, 260);
+    await this.show([...TILT].reverse(), 60);
+    await this.show([...TURN].reverse(), 90);
     for (let i = 0; i < 4; i++) {
       if (i === 1) this.fade(0, 2400);
       await this.step(-1);
     }
     this.destroy();
+  }
+
+  /** Mostra uma sequência de quadros, um de cada vez. */
+  private async show(frames: readonly number[], each: number): Promise<void> {
+    for (const frame of frames) {
+      this.body.setFrame(frame);
+      await this.wait(each);
+    }
   }
 
   private async step(side: number): Promise<void> {
@@ -70,12 +90,17 @@ export class Stalker {
         onUpdate: (tween) => {
           const t = tween.getValue() ?? 1;
           position.x = from + side * STRIDE * t;
-          this.place(Math.sin(t * Math.PI) * 5);
+          // O desenho anda junto com o corpo, para o pé não escorregar.
+          const half = WALK / 2;
+          this.body.setFrame((this.walked * half + Math.floor(t * half)) % WALK);
+          this.place(Math.sin(t * Math.PI) * 4);
         },
         onComplete: () => resolve(),
       });
     });
-    scene.cameras.main.shake(130, 0.0025);
+    this.walked += 1;
+    this.onStep();
+    scene.cameras.main.shake(170, 0.003);
     playSound('sink');
   }
 

@@ -29,9 +29,10 @@ import { playSparks, preloadCombat } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
-import { Darkness } from '../effects/Darkness';
+import { Darkness, type Daylight } from '../effects/Darkness';
 import { DAWN } from '../effects/dawn';
 import { addPulse, GOLD } from '../effects/light';
+import { Wind } from '../effects/Wind';
 import { Guide } from '../entities/Guide';
 import { Hero, SOUL_BODY } from '../entities/Hero';
 import { playerBody } from '../entities/heroBody';
@@ -99,6 +100,8 @@ export abstract class AdventureScene extends Phaser.Scene {
   private heroShadow!: Phaser.GameObjects.Ellipse;
   private near: Interaction | undefined;
   private marker!: GoalMarker;
+  /** O vento nas plantas. */
+  protected wind!: Wind;
   private darkness: Darkness | undefined;
   private readonly villagers = new Map<string, Villager>();
   private frozen = 0;
@@ -163,6 +166,7 @@ export abstract class AdventureScene extends Phaser.Scene {
       onMove: (move) => this.onHeroMove(move),
     });
     this.buildWorld();
+    this.wind = new Wind(this);
     this.darkness = Darkness.create(this, this.front);
     this.companion = Companion.create(this, this.hero, this.barks);
     setSceneSong(sceneSongs[this.scene.key]);
@@ -210,9 +214,11 @@ export abstract class AdventureScene extends Phaser.Scene {
     } else this.heroShadow.setPosition(x, y);
     this.heroShadow.setVisible(!this.airborne);
     if (playing) this.barks.update(delta);
-    this.companion?.update(delta, { x, y }, playing, this.guideTarget());
+    const target = playing || this.pointsAlways ? this.guideTarget() : undefined;
+    this.companion?.update(delta, { x, y }, playing, target);
     this.moveCamera(this.focus ?? { x, y: y + CAMERA_OFFSET_Y });
-    this.darkness?.update(delta, { x, y }, this.targets(), this.shots.points);
+    this.wind.update(delta, { x, y });
+    this.darkness?.update(delta, { x, y }, this.targets(), this.shots.points, this.daylight);
     const free = sessionStore.getState().phase === 'playing';
     this.updateInteraction(free);
     if (free) this.marker.update(this.interactions, this.hero);
@@ -241,8 +247,18 @@ export abstract class AdventureScene extends Phaser.Scene {
     });
   }
 
+  /** A setinha também aparece com o jogador parado, no meio de uma cena. */
+  protected get pointsAlways(): boolean {
+    return false;
+  }
+
   /** Para onde a setinha do guia aponta. */
   protected guideTarget(): Point | undefined {
+    return undefined;
+  }
+
+  /** A hora do dia. Deixe assim onde ela não muda. */
+  protected get daylight(): Daylight | undefined {
     return undefined;
   }
 
@@ -579,7 +595,9 @@ export abstract class AdventureScene extends Phaser.Scene {
       label: `Falar com ${npc.name.replace(/^O /, 'o ')}`,
       run: async () => {
         villager.lookAt(this.hero);
-        this.hero.face(directionFromVector(npc.x - this.hero.x, npc.y - this.hero.y) ?? 'up');
+        this.hero.face(
+          directionFromVector(villager.x - this.hero.x, villager.y - this.hero.y) ?? 'up',
+        );
         if (speak) await speak(usual);
         else await usual();
         villager.face('down');
@@ -589,6 +607,16 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   protected villagerOf(id: string): Villager | undefined {
     return this.villagers.get(id);
+  }
+
+  /** O morador muda de lugar, e a conversa com ele vai junto. */
+  protected moveVillager(id: string, to: Point, isWalking = false): void {
+    const villager = this.villagers.get(id);
+    if (isWalking) void villager?.walkTo(to);
+    else villager?.settleAt(to);
+    this.interactions = this.interactions.map((item) =>
+      item.who === id ? { ...item, x: to.x, y: to.y } : item,
+    );
   }
 
   /** O morador vai embora no meio da visita. */
