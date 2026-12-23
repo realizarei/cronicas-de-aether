@@ -86,7 +86,7 @@ export class MaraveuScene extends AdventureScene {
     heroVitals.restore();
     this.breath = undefined;
     this.hasLost = false;
-    this.isNayaDue = progressStore.getState().naya !== 'found';
+    this.isNayaDue = progressStore.getState().naya === 'friend';
     if (state() === 'unseen' || state() === 'adrift')
       progressStore.setState({ maraveu: 'arrived' });
     this.add.image(0, 0, seaArt('harbor')).setOrigin(0);

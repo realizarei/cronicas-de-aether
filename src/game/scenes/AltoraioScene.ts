@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { clockLabels } from '@/content/dialogues/chapterEight';
 import {
   arrest,
   councilTalks,
@@ -34,6 +35,8 @@ import { resolveSkyCollision } from './skyLayout';
 const step = () => progressStore.getState().altoraio;
 /** Pousar a esta distância da beira ainda é pousar. */
 const LEDGE_GRACE = 20;
+/** A balsa que segue até Horavã. */
+const BOAT: Point = { x: 494, y: 888 };
 const ISLET_KEEPSAKE = 'pipa-velha';
 
 /** Altoraio, as ilhas presas por correntes. */
@@ -54,6 +57,7 @@ export class AltoraioScene extends AdventureScene {
     super.preload();
     for (const kind of new Set(SKY_PROPS.map((prop) => prop.kind)))
       this.load.image(skyArt(kind), `assets/sky/${kind}.png`);
+    this.load.image(skyArt('kite-boat'), 'assets/sky/kite-boat.png');
     this.load.image(skyArt('city'), 'assets/sky/city.png');
     Partner.preload(this);
     for (const npc of [...altoraioNpcs, beirinha]) Villager.preload(this, npc);
@@ -130,6 +134,17 @@ export class AltoraioScene extends AdventureScene {
         });
     }
     this.partner = Partner.join(this, this.hero, this.barks);
+    this.tweens.add({
+      targets: this.add
+        .image(BOAT.x, BOAT.y, skyArt('kite-boat'))
+        .setOrigin(0.5, 1)
+        .setDepth(BOAT.y),
+      y: BOAT.y - 5,
+      duration: 1700,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
     this.buildTalks();
     this.flyKites();
     this.blowClouds();
@@ -167,6 +182,13 @@ export class AltoraioScene extends AdventureScene {
         label: skyLabels.islet,
         isActive: () => !progressStore.getState().kept.includes(ISLET_KEEPSAKE),
         run: () => this.openIslet(),
+      },
+      {
+        x: BOAT.x + 40,
+        y: BOAT.y - 14,
+        label: clockLabels.climb,
+        isActive: () => step() === 'told',
+        run: async () => this.leaveTo('Horava'),
       },
       {
         x: spawn.x,

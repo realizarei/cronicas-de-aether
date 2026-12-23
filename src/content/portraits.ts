@@ -6,6 +6,7 @@ import { cantigaNpcs } from './npcs/cantiga';
 import { caravanNpcs } from './npcs/caravan';
 import { coralNpcs, nacar } from './npcs/coralVillage';
 import { guards } from './npcs/guards';
+import { horavaNpcs, mimica } from './npcs/horava';
 import { maraveuNpcs } from './npcs/maraveu';
 import { mineDorna, vesper } from './npcs/mine';
 import { barnabe, oasisNpcs, smallGula } from './npcs/oasis';
@@ -24,6 +25,8 @@ export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntri
     vesper,
     ...brasaNpcs,
     ...altoraioNpcs,
+    ...horavaNpcs,
+    mimica,
     beirinha,
     barnabe,
     smallGula,

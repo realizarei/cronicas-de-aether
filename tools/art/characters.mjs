@@ -14,6 +14,7 @@ import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { coralNpcs, nacar } from '../../src/content/npcs/coralVillage.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
+import { horavaNpcs, mimica } from '../../src/content/npcs/horava.ts';
 import { maraveuNpcs } from '../../src/content/npcs/maraveu.ts';
 import { scarredVesper, vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
@@ -93,6 +94,8 @@ for (const { id } of [
   nacar,
   ...brasaNpcs,
   ...altoraioNpcs,
+  ...horavaNpcs,
+  mimica,
   beirinha,
   ...oasisNpcs,
 ]) {

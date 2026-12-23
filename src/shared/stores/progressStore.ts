@@ -77,7 +77,7 @@ export interface ProgressState {
   fallenHouses: number;
   /** Maravéu: não visitado, náufrago no recife, à espera da capitã, atrás de Maresia, abençoado ou à espera do barco. */
   /** Antes do naufrágio, e depois que ela volta. */
-  naya: 'friend' | 'found';
+  naya: 'friend' | 'found' | 'gone' | 'saved';
   maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Vila de Coral: não visitada, à espera de Madrepérola, atrás dos nós, com a casa solta ou com Nácar bem. */
   /** A noite do fogo e o que sobrou. */
@@ -90,6 +90,17 @@ export interface ProgressState {
   altoraio: 'unseen' | 'judged' | 'letters' | 'met' | 'defeated' | 'told';
   /** Como Beira ficou depois da queda. */
   beira: 'whole' | 'broken';
+  /** Horavã: não visitada, os quatro dias iguais, diante da Mímica, com a Meia-Noite por vencer, com ela vencida ou no dia novo. */
+  horava:
+    | 'unseen'
+    | 'first'
+    | 'second'
+    | 'third'
+    | 'fourth'
+    | 'mimic'
+    | 'unmasked'
+    | 'calm'
+    | 'told';
   hydra: 'unseen' | 'met' | 'defeated' | 'told';
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
@@ -141,6 +152,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   gone: [],
   brasa: 'unseen',
   altoraio: 'unseen',
+  horava: 'unseen',
   beira: 'whole',
   hydra: 'unseen',
   coral: 'unseen',
@@ -161,6 +173,9 @@ export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || az
 
 /** A quarta habilidade, forjada com o fogo velho de Brasaforte. */
 export const knowsForgeSkill = ({ brasa }: ProgressState) => brasa === 'told';
+
+/** Prêmio de Horavã: voltar dois segundos, uma vez por luta. */
+export const canRewind = ({ horava }: ProgressState) => horava === 'told';
 
 /** Prêmio de Altoraio: segurar o pulo para planar. */
 export const canGlide = ({ altoraio }: ProgressState) => altoraio === 'told';

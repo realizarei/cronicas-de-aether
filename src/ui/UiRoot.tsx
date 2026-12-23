@@ -12,6 +12,7 @@ import { HeroStatus } from './hud/HeroStatus';
 import { Notice } from './hud/Notice';
 import { Objective } from './hud/Objective';
 import { PauseButton } from './hud/PauseButton';
+import { RewindKey } from './hud/RewindKey';
 import { ScoreBoard } from './hud/ScoreBoard';
 import { Wardrobe } from './look/Wardrobe';
 import { NamePrompt } from './name/NamePrompt';
@@ -32,6 +33,7 @@ export function UiRoot() {
       <Objective />
       <ScoreBoard />
       <CravingKey />
+      <RewindKey />
       <BossBar />
       <AreaBanner />
       <Notice />

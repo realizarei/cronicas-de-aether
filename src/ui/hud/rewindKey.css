@@ -1,0 +1,60 @@
+.rewind-key {
+  position: absolute;
+  top: calc(var(--px) * 34);
+  right: calc(var(--px) * 14);
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 30);
+  height: calc(var(--px) * 30);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  cursor: pointer;
+}
+
+.rewind-dial {
+  position: relative;
+  width: calc(var(--px) * 26);
+  height: calc(var(--px) * 26);
+  border: calc(var(--px) * 2) solid #c8923c;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff4c0 0 12%, #2c2e5c 14% 100%);
+  box-shadow: 0 0 calc(var(--px) * 8) rgb(255 214 106 / 60%);
+}
+
+/* O ponteiro anda para trás. */
+.rewind-dial::after {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - var(--px));
+  width: calc(var(--px) * 2);
+  height: calc(var(--px) * 9);
+  background: #ffd66a;
+  content: "";
+  transform-origin: 50% 100%;
+  animation: rewind-hand 2s steps(12) infinite;
+}
+
+.rewind-key kbd {
+  position: absolute;
+  right: calc(var(--px) * -3);
+  bottom: calc(var(--px) * -4);
+  padding: 0 calc(var(--px) * 3);
+  background: #e9dcc4;
+  color: #1a1426;
+  font: inherit;
+  font-size: calc(var(--px) * 13.3333);
+  line-height: calc(var(--px) * 12);
+}
+
+.ui-root[data-touch="true"] .rewind-key {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+@keyframes rewind-hand {
+  to {
+    rotate: -360deg;
+  }
+}

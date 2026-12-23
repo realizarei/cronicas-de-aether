@@ -73,6 +73,13 @@ export const voices: Record<string, Voice> = {
   Faísca: { pitch: 372, mouth: 1.3 },
   Nino: { pitch: 262, mouth: 1.2 },
   Lua: { pitch: 226, mouth: 1.12 },
+  'Regente Hora': { pitch: 346, mouth: 1.22 },
+  Otto: { pitch: 128, mouth: 0.94, rough: 0.35 },
+  'Seu Pêndulo': { pitch: 112, mouth: 0.9, rough: 0.4 },
+  'Dona Corda': { pitch: 224, mouth: 1.06, rough: 0.1 },
+  'Guarda Ponteiro': { pitch: 122, mouth: 0.9 },
+  // Quase a voz da Naya. Quase.
+  Mímica: { pitch: 228, mouth: 1.02, rough: 0.28 },
   Conselho: { pitch: 124, mouth: 0.9, rough: 0.35 },
   'Dona Rabiola': { pitch: 198, mouth: 1.04, rough: 0.45 },
   'Capitão Biruta': { pitch: 116, mouth: 0.96, rough: 0.3 },

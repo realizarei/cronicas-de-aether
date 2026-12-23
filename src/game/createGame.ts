@@ -4,6 +4,7 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { AltoraioScene } from './scenes/AltoraioScene';
 import { AmbarraScene } from './scenes/AmbarraScene';
 import { AshesScene } from './scenes/AshesScene';
+import { AtticScene } from './scenes/AtticScene';
 import { AzharScene } from './scenes/AzharScene';
 import { BanquetScene } from './scenes/BanquetScene';
 import { BeiraScene } from './scenes/BeiraScene';
@@ -18,11 +19,14 @@ import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
+import { HoravaScene } from './scenes/HoravaScene';
 import { HydraScene } from './scenes/HydraScene';
 import { KingScene } from './scenes/KingScene';
 import { LodgeScene } from './scenes/LodgeScene';
 import { MaraveuScene } from './scenes/MaraveuScene';
 import { MemoryScene } from './scenes/MemoryScene';
+import { MidnightScene } from './scenes/MidnightScene';
+import { MimicScene } from './scenes/MimicScene';
 import { MineScene } from './scenes/MineScene';
 import { OasisScene } from './scenes/OasisScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
@@ -79,6 +83,10 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       AltoraioScene,
       SkyfallScene,
       BeiraScene,
+      HoravaScene,
+      MimicScene,
+      MidnightScene,
+      AtticScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

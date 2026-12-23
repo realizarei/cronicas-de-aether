@@ -8,7 +8,15 @@ import type { Hit, LastingEffect, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
-import { canGlide, hasSeaBreath, knowsSunBlow, progressStore } from '@/shared/stores/progressStore';
+import { bossStore } from '@/shared/stores/bossStore';
+import { heroStore } from '@/shared/stores/heroStore';
+import {
+  canGlide,
+  canRewind,
+  hasSeaBreath,
+  knowsSunBlow,
+  progressStore,
+} from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
@@ -40,6 +48,8 @@ const HABIT = {
   bondCooldown: 'bond',
   forgeCooldown: 'forge',
 } as const;
+/** Quanto o prêmio de Horavã faz voltar. */
+const REWIND_MS = 2000;
 const SUN = [0xffffff, 0xfff3b0, GOLD, 0xff9a3c];
 
 export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
@@ -114,6 +124,9 @@ export class HeroController implements Target {
   private jumpCooldown = 0;
   /** Quanto ainda dá para planar neste pulo, e a pipa que segura. */
   private glide = 0;
+  /** Os últimos segundos, para voltar uma vez por luta. */
+  private past: { ago: number; x: number; y: number; health: number }[] = [];
+  private hasRewound = false;
   private kite: Phaser.GameObjects.Image | undefined;
   /** Caindo de propósito, com a arma na frente. */
   private slamming = 0;
@@ -178,7 +191,9 @@ export class HeroController implements Target {
     this.cool(deltaMs);
     this.lasting.update(deltaMs);
     heroVitals.regenerate(deltaMs);
+    this.remember(deltaMs);
     const pressed = this.input.presses();
+    if (pressed.rewind) this.rewind();
     const move = this.readMove();
     const length = Math.hypot(move.x, move.y);
     if (length) this.heading = { x: move.x / length, y: move.y / length };
@@ -353,6 +368,54 @@ export class HeroController implements Target {
     for (const radius of [60, 130])
       addPulse(this.scene, hero.x, hero.y - 14, { radius, depth: hero.y + 60, color: 0xc2333a });
     this.options.freeze(140);
+  }
+
+  /** Guarda onde o jogador esteve. O botão só acende em luta de chefe. */
+  private remember(deltaMs: number): void {
+    const isReady =
+      !this.hasRewound && bossStore.getState().name !== null && canRewind(progressStore.getState());
+    if (heroStore.getState().canRewind !== isReady) heroStore.setState({ canRewind: isReady });
+    if (!isReady) return;
+    const { x, y } = this.options.hero;
+    for (const spot of this.past) spot.ago += deltaMs;
+    this.past = this.past.filter(({ ago }) => ago <= REWIND_MS);
+    this.past.push({ ago: 0, x, y, health: heroVitals.health });
+  }
+
+  /** Dois segundos atrás: o mesmo lugar e a vida que ainda tinha. */
+  private rewind(): void {
+    const [then] = this.past;
+    if (!then || this.hasRewound || !this.alive || !heroStore.getState().canRewind) return;
+    this.hasRewound = true;
+    heroStore.setState({ canRewind: false });
+    const { hero } = this.options;
+    this.dropCharge();
+    this.push.reset();
+    for (const [i, spot] of this.past.entries())
+      if (i % 9 === 0) {
+        const ghost = this.scene.add
+          .image(spot.x, spot.y, hero.texture.key, hero.frame.name)
+          .setOrigin(0.5, 1)
+          .setDepth(spot.y)
+          .setAlpha(0.7)
+          .setTint(GOLD);
+        this.scene.tweens.add({
+          targets: ghost,
+          alpha: 0,
+          duration: 700,
+          delay: (this.past.length - i) * 5,
+          onComplete: () => ghost.destroy(),
+        });
+      }
+    hero.setPosition(then.x, then.y);
+    heroVitals.heal(Math.max(0, then.health - heroVitals.health));
+    this.safe = SAFE_AFTER_HIT;
+    this.past = [];
+    playSound('flicker');
+    playSound('shimmer');
+    this.scene.cameras.main.flash(260, 255, 226, 150);
+    addPulse(this.scene, hero.x, hero.y - 14, { radius: 90, depth: hero.y + 60, color: GOLD });
+    this.options.freeze(180);
   }
 
   private get power(): number {

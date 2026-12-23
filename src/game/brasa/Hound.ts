@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
+import { bossStore } from '@/shared/stores/bossStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { floatText, playSparks } from '../combat/combatEffects';
 import { addGlow } from '../effects/light';
@@ -179,7 +180,12 @@ export class Hound {
     this.still = this.running ? 0 : this.still + deltaMs;
     this.napIn -= deltaMs;
     this.napping = far > 120 ? 0 : Math.max(0, this.napping - deltaMs);
-    if (this.napIn > 0 || this.still < SIT_AFTER) return;
+    // No meio de uma luta, nem ele dorme.
+    if (bossStore.getState().name !== null) this.napping = 0;
+    else if (this.napIn <= 0 && this.still >= SIT_AFTER) this.lieDown();
+  }
+
+  private lieDown(): void {
     this.napIn = NAP.every;
     this.napping = NAP.lasts;
   }

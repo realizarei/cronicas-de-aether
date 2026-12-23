@@ -18,6 +18,8 @@ export interface HeroState {
   bondCooldown: number;
   /** E para a de Brasaforte. */
   forgeCooldown: number;
+  /** Ainda dá para voltar dois segundos nesta luta. */
+  canRewind: boolean;
 }
 
 /** Vida, mana e nível. Escrita pelo jogo e lida pela interface. */
@@ -34,4 +36,5 @@ export const heroStore = createStore<HeroState>()(() => ({
   starCooldown: 0,
   bondCooldown: 0,
   forgeCooldown: 0,
+  canRewind: false,
 }));

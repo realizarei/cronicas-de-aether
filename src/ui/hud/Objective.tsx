@@ -6,6 +6,7 @@ import { ALTORAIO, SKYFALL } from '@/content/maps/altoraio';
 import { BRASAFORTE } from '@/content/maps/brasaforte';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { KNOTS } from '@/content/maps/coralVillage';
+import { MASK_HALL } from '@/content/maps/horava';
 import { MINE } from '@/content/maps/mine';
 import { TREASURES } from '@/content/maps/oasis';
 import { RAIZALTA } from '@/content/maps/raizalta';
@@ -128,6 +129,18 @@ const BRASA_STEPS: Record<ProgressState['brasa'], string | null> = {
   told: NEXT_UPDATE.objective,
 };
 
+const HORAVA_STEPS: Record<ProgressState['horava'], string | null> = {
+  unseen: 'Siga na balsa até Horavã, no cais de Altoraio',
+  first: 'Conheça Otto, o relojoeiro, a oeste, e a Regente, na torre',
+  second: 'Impeça Otto de subir na torre',
+  third: 'Tire os perigos do caminho e leve Otto para a praça',
+  fourth: null,
+  mimic: 'Encare Mímica, na praça',
+  unmasked: 'Suba a torre de Horavã',
+  calm: null,
+  told: NEXT_UPDATE.objective,
+};
+
 const ALTORAIO_STEPS: Record<ProgressState['altoraio'], string | null> = {
   unseen: 'Suba na balsa de pipas, no cais de Brasaforte',
   judged: 'Visite o Ninho de Pipa, a oeste',
@@ -138,9 +151,10 @@ const ALTORAIO_STEPS: Record<ProgressState['altoraio'], string | null> = {
 };
 
 function seaStep(progress: ProgressState, area: string | null): string | null {
-  const { maraveu, coral, knots, hydra, aurora, brasa, altoraio } = progress;
+  const { maraveu, coral, knots, hydra, aurora, brasa, altoraio, horava } = progress;
   // No cais, antes do julgamento, ninguém sabe o que fazer.
   if (area === ALTORAIO.name && altoraio === 'unseen') return null;
+  if (altoraio === 'told') return HORAVA_STEPS[horava];
   if (brasa === 'told') return ALTORAIO_STEPS[altoraio];
   if (brasa !== 'unseen' || area === BRASAFORTE.name) return BRASA_STEPS[brasa];
   if (aurora !== 'whole') return AURORA_STEPS[aurora];
@@ -208,7 +222,13 @@ function lessonStep({ lesson, practice }: ProgressState): string | null {
 function objectiveOf(progress: ProgressState, area: string | null): string | null {
   const { prologue, king, raizalta, puppeteer } = progress;
   // No fundo do mar, só existe a mão dela.
-  if (prologue === 'fight' || area === VOYAGE.name || area === SKYFALL.name) return null;
+  if (
+    prologue === 'fight' ||
+    area === VOYAGE.name ||
+    area === SKYFALL.name ||
+    area === MASK_HALL.name
+  )
+    return null;
   if (prologue === 'training') return lessonStep(progress);
   if (prologue === 'leaving' && area === WHISPERS.name) return 'Siga o guia para o sul';
   const step = PROLOGUE_STEPS[prologue];

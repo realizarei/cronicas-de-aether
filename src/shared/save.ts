@@ -33,6 +33,10 @@ export const SAVE_AREAS = [
   'Altoraio',
   'Skyfall',
   'Beira',
+  'Horava',
+  'Mimic',
+  'Midnight',
+  'Attic',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -55,6 +59,17 @@ const RAIZALTA_STEPS = ['unseen', 'arrived', 'heard', 'prayed', 'finished', 'des
 const AMBARRA_STEPS = ['unseen', 'crossing', 'arrived', 'heard', 'prayed', 'finished'];
 const MINE_STEPS = ['sealed', 'open', 'switched', 'met', 'quiet', 'defeated', 'told'];
 const MARAVEU_STEPS = ['unseen', 'adrift', 'arrived', 'heard', 'prayed', 'finished'];
+const HORAVA_STEPS = [
+  'unseen',
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'mimic',
+  'unmasked',
+  'calm',
+  'told',
+];
 const ALTORAIO_STEPS = ['unseen', 'judged', 'letters', 'met', 'defeated', 'told'];
 const BRASA_STEPS = ['unseen', 'heard', 'dog', 'bells', 'met', 'defeated', 'told'];
 const PROLOGUE_STEPS = [
@@ -96,6 +111,7 @@ const ADDED_LATER = {
   gone: [],
   brasa: 'unseen',
   altoraio: 'unseen',
+  horava: 'unseen',
   beira: 'whole',
   hydra: 'unseen',
   forgotten: [],
@@ -168,9 +184,10 @@ export function parseSave(text: string | null): SaveData | null {
     isTextList(progress?.gone) &&
     isOneOf(progress?.brasa, BRASA_STEPS) &&
     isOneOf(progress?.altoraio, ALTORAIO_STEPS) &&
+    isOneOf(progress?.horava, HORAVA_STEPS) &&
     isOneOf(progress?.beira, ['whole', 'broken']) &&
     isOneOf(progress?.hydra, ['unseen', 'met', 'defeated', 'told']) &&
-    isOneOf(progress?.naya, ['friend', 'found']) &&
+    isOneOf(progress?.naya, ['friend', 'found', 'gone', 'saved']) &&
     isOneOf(progress?.oasis, ['unseen', 'arrived', 'asked', 'finished']) &&
     isTextList(progress?.treasures) &&
     isOneOf(progress?.gula, ['unseen', 'met', 'defeated', 'told']) &&

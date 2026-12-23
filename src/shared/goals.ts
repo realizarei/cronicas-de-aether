@@ -1,6 +1,7 @@
 import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
+import { clockLabels } from '@/content/dialogues/chapterEight';
 import { ashLabels } from '@/content/dialogues/chapterFive';
 import { skyLabels } from '@/content/dialogues/chapterSeven';
 import { brasaLabels } from '@/content/dialogues/chapterSix';
@@ -83,6 +84,19 @@ const CORAL: Record<ProgressState['coral'], Goal | null> = {
   told: null,
 };
 
+const HORAVA: Record<ProgressState['horava'], Goal | null> = {
+  unseen: { scene: 'Altoraio', label: clockLabels.climb },
+  first: { scene: 'Horava', who: 'otto' },
+  second: { scene: 'Horava', who: 'otto' },
+  // Quem precisa de aviso é por conta do jogador.
+  third: null,
+  fourth: null,
+  mimic: { scene: 'Horava', label: clockLabels.mimic },
+  unmasked: { scene: 'Horava', label: clockLabels.tower },
+  calm: null,
+  told: null,
+};
+
 const ALTORAIO: Record<ProgressState['altoraio'], Goal | null> = {
   unseen: { scene: 'Brasaforte', label: skyLabels.climb },
   judged: { scene: 'Altoraio', who: 'rabiola' },
@@ -92,7 +106,16 @@ const ALTORAIO: Record<ProgressState['altoraio'], Goal | null> = {
   told: null,
 };
 
-function seaGoal({ maraveu, coral, hydra, aurora, brasa, altoraio }: ProgressState): Goal | null {
+function seaGoal({
+  maraveu,
+  coral,
+  hydra,
+  aurora,
+  brasa,
+  altoraio,
+  horava,
+}: ProgressState): Goal | null {
+  if (altoraio === 'told') return HORAVA[horava];
   if (brasa === 'told') return ALTORAIO[altoraio];
   if (brasa === 'dog') return { scene: 'Brasaforte', who: 'cinira' };
   if (brasa === 'bells') return { scene: 'Brasaforte', who: 'ignea' };

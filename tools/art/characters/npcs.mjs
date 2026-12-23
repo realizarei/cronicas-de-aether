@@ -833,6 +833,99 @@ export const NPC_ART = {
       cape: ['#8ed488', '#4c9a5e', '#33704f', '#244e44'],
     },
   },
+  hora: {
+    body: {
+      skin: ['#f8d8bc', '#dcaa90', '#a87870', '#745058'],
+      hair: ['#5c4a7c', '#40345c', '#2c2444', '#1c1830'],
+      style: 'long',
+      eye: '#d9a02b',
+      drop: 5,
+    },
+    outfit: {
+      robe: true,
+      cloth: ['#7f86dc', '#5058a8', '#383c7c', '#262852'],
+      trim: ['#fff4c0', '#f4cc68', '#c8923c', '#8c5e34'],
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: ['#fff4c0', '#f4cc68', '#c8923c', '#8c5e34'],
+    },
+  },
+  otto: {
+    body: {
+      skin: ['#f4ccac', '#d49c84', '#a07068', '#6c4a50'],
+      hair: GREY_HAIR,
+      style: 'short',
+      eye: '#4a6a8a',
+      beard: true,
+      bulk: 1.08,
+    },
+    outfit: {
+      cloth: ['#e8b888', '#b8805c', '#845444', '#583638'],
+      trim: ['#fff4c0', '#f4cc68', '#c8923c', '#8c5e34'],
+      legs: ['#5c5a80', '#424064', '#2e2c4a', '#1e1c34'],
+      scarf: true,
+    },
+  },
+  pendulo: {
+    body: {
+      skin: ['#a87054', '#7c4e44', '#583840', '#3a262c'],
+      hair: ['#4a3c50', '#342a3c', '#241c2c', '#18121e'],
+      style: 'curly',
+      eye: '#3a5a3a',
+      beard: true,
+    },
+    outfit: {
+      cloth: ['#7fd0cc', '#3f98a4', '#2c6a84', '#234864'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'beret',
+      hatRamp: ['#d8505a', '#983048', '#5c2038', '#3c1428'],
+    },
+  },
+  corda: {
+    body: {
+      skin: ['#f0c49c', '#cc9270', '#98645a', '#684048'],
+      hair: ['#ffb070', '#dc7840', '#a04c34', '#6c302c'],
+      style: 'ponytail',
+      eye: '#3a8a6a',
+    },
+    outfit: {
+      cloth: ['#fffaf0', '#eee0cc', '#ccb4a8', '#9c8490'],
+      trim: ['#ff9a8a', '#d8505a', '#983048', '#5c2038'],
+      legs: ['#5058a8', '#383c7c', '#262852', '#1a1c3c'],
+    },
+  },
+  ponteiro: {
+    body: {
+      skin: ['#e0b090', '#b8846c', '#885c58', '#5c3e44'],
+      hair: ['#6c5c4c', '#4c4038', '#342c2c', '#221c20'],
+      style: 'short',
+      eye: '#4a4a6a',
+      bulk: 1.12,
+    },
+    outfit: {
+      weapon: 'espada',
+      cloth: ['#5c62ac', '#40447e', '#2c2e5c', '#1e1e42'],
+      trim: ['#fff4c0', '#f4cc68', '#c8923c', '#8c5e34'],
+      legs: ['#4a4a70', '#343454', '#24243c', '#181828'],
+      hat: 'headband',
+      hatRamp: ['#fff4c0', '#f4cc68', '#c8923c', '#8c5e34'],
+    },
+  },
+  mimica: {
+    body: {
+      skin: ['#fff4f0', '#ecd4d8', '#c4a0b0', '#8c6c84'],
+      hair: ['#c8a8c0', '#8c6484', '#5c3c5c', '#38243c'],
+      style: 'long',
+      eye: '#e2304a',
+    },
+    outfit: {
+      robe: true,
+      cloth: ['#4a3a58', '#32263e', '#20182a', '#140f1c'],
+      trim: ['#ff8a9a', '#d8304a', '#981c38', '#5c1028'],
+      legs: LEATHER,
+    },
+  },
   conselho: {
     body: {
       skin: ['#e8d0c0', '#c0a098', '#8c7078', '#5c4a58'],
