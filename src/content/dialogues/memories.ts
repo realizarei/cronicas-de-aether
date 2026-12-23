@@ -2,12 +2,13 @@
 export const TRAVELER = 'Viajante';
 export const GIRL = 'Menina';
 export const GODDESS = 'Deusa';
+export const FISHER = 'Pescador';
 
 /**
  * As lembranças do Viajante. A história dele volta aos poucos, uma por vez, e o herói só entende
  * de quem são na última batalha.
  */
-export type MemoryId = 'farewell' | 'calling' | 'hunger' | 'water' | 'gate';
+export type MemoryId = 'farewell' | 'calling' | 'hunger' | 'water' | 'lie' | 'gate';
 
 export const memoryLines = {
   /** A abertura do jogo: ele parte e promete voltar. */
@@ -39,6 +40,17 @@ export const memoryLines = {
     crying: 'Você está chorando?',
     rain: 'É a chuva, ué.',
     keep: 'Se desse para guardar um dia só, um, da vida inteira... eu guardava este.',
+  },
+  /** Na Vila de Coral: a primeira mentira, pequena, para não preocupar ninguém. */
+  lie: {
+    late: 'Ainda por aqui? A maré já vai virar.',
+    view: 'Só vim ver o pôr do sol. Dizem que este é de graça.',
+    eyes: 'Seus olhos estão inchados.',
+    salt: 'É o sal.',
+    ask: 'Ei. Está tudo bem?',
+    lie: 'Está! Está tudo ótimo.',
+    fine: 'Então está bem. Boa noite, meu amigo.',
+    night: 'Boa noite.',
   },
   /** Na metade do jogo: a porta onde tudo termina. Corta antes de ela abrir. */
   gate: { here: 'É aqui.' },
@@ -75,6 +87,27 @@ export const awakenings: Partial<Record<MemoryId, Awakening>> = {
     reply: [
       'Tinha gente dançando. Uma cidade inteira.',
       'Essa pessoa... era boa. Era boa de verdade. O que foi que aconteceu com ela?',
+    ],
+  },
+  lie: {
+    helpers: [
+      {
+        id: 'nacar',
+        text: '{nome}! Abre o olho! Eu só fiz uma pergunta! Era só dizer sim ou não!',
+      },
+      {
+        id: 'baiacu',
+        text: 'Ninguém entra em pânico! EU NÃO ESTOU EM PÂNICO! Eu incho assim sempre!',
+      },
+      {
+        id: 'madreperola',
+        text: 'Respire devagar. Agora me diga, sem pressa. Está tudo bem?',
+      },
+    ],
+    reply: [
+      '...Não. Acho que não está.',
+      'Alguém fez essa mesma pergunta, uma vez. E a pessoa sorriu. Eu conheço esse sorriso.',
+      'Ela só precisava ter dito a verdade. Só isso.',
     ],
   },
   hunger: {

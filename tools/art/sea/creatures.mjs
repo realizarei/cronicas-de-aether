@@ -8,7 +8,7 @@ const [W, H] = [60, 52];
 const FLOOR = 47;
 const CX = W / 2;
 
-function sheet(width, height, frames, draw) {
+export function sheet(width, height, frames, draw) {
   const canvas = new Canvas(width * frames, height);
   for (let frame = 0; frame < frames; frame++) {
     const layer = new Layer(width, height);

@@ -19,6 +19,7 @@ export const SAVE_AREAS = [
   'Azhar',
   'Reef',
   'Maraveu',
+  'Coral',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -56,6 +57,8 @@ const ADDED_LATER = {
   azhar: 'asleep',
   splinters: [],
   maraveu: 'unseen',
+  coral: 'unseen',
+  knots: [],
   memories: [],
   guide: null,
 } as const;
@@ -102,6 +105,8 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.azhar, ['asleep', 'climbing', 'calm', 'told']) &&
     isTextList(progress?.splinters) &&
     isOneOf(progress?.maraveu, MARAVEU_STEPS) &&
+    isOneOf(progress?.coral, ['unseen', 'arrived', 'asked', 'open', 'told']) &&
+    isTextList(progress?.knots) &&
     isOneOf(progress?.puppeteer, ['unseen', 'met', 'defeated']) &&
     isCount(progress?.trainingHits) &&
     isCount(progress?.lesson) &&

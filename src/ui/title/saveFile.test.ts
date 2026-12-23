@@ -35,6 +35,8 @@ const save: SaveData = {
     azhar: 'asleep',
     splinters: [],
     maraveu: 'unseen',
+    coral: 'unseen',
+    knots: [],
     memories: [],
     guide: null,
   },

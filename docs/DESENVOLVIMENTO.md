@@ -153,6 +153,7 @@ Capital do primeiro reino.
 - `src/core/sea/tide.ts` conta a maré: cheia, vazando, seca e enchendo. `Tide` desenha a água e a tábua de maré, e `Swimmer` afunda o herói.
 - O recife fica em `src/content/maps/reef.ts`. Barreira `coral` abre na cheia, e `current`, na seca. A cidade fica em `maraveu.ts`. O desenho dos dois sai de `node tools/art/sea.mjs`.
 - `BreathGame` é a reza de Maresia, com a ordem das caretas no topo do arquivo.
+- A Vila de Coral fica em `src/content/maps/coralVillage.ts`, e o desenho sai de `node tools/art/coral.mjs`. `src/core/sea/roll.ts` faz o ouriço rolar, bater e voltar. `CoralKnot` conta as batidas, e cada nó pede as suas em `KNOTS`.
 
 ## Controles de toque
 

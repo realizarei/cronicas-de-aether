@@ -5,6 +5,7 @@ import { ambarraNpcs } from './npcs/ambarra';
 import { auroraNpcs } from './npcs/aurora';
 import { cantigaNpcs } from './npcs/cantiga';
 import { caravanNpcs } from './npcs/caravan';
+import { coralNpcs, nacar } from './npcs/coralVillage';
 import { guards } from './npcs/guards';
 import { maraveuNpcs } from './npcs/maraveu';
 import { mineDorna, vesper } from './npcs/mine';
@@ -28,6 +29,8 @@ describe('visual dos personagens', () => {
         smallGula,
         ...caravanNpcs,
         ...maraveuNpcs,
+        ...coralNpcs,
+        nacar,
         ...oasisNpcs,
       ].map(({ id }) => `npc-${id}`),
     );

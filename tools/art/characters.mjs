@@ -6,6 +6,7 @@ import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
+import { coralNpcs, nacar } from '../../src/content/npcs/coralVillage.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
 import { maraveuNpcs } from '../../src/content/npcs/maraveu.ts';
 import { vesper } from '../../src/content/npcs/mine.ts';
@@ -84,6 +85,8 @@ for (const { id } of [
   smallGula,
   ...caravanNpcs,
   ...maraveuNpcs.filter(({ id }) => id !== 'naya'),
+  ...coralNpcs,
+  nacar,
   ...oasisNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);

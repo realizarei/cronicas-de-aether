@@ -32,8 +32,8 @@ export const KYLURI = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Alguma coisa no fundo do mar está bebendo as marés. E ela tem mais de uma cabeça.',
-    'A próxima atualização vai à Vila de Coral, onde as casas crescem sozinhas, e ao Farol.',
+    'Nácar falou a verdade, e a casa dele floresceu. Mas a irmã ainda não voltou do Farol.',
+    'A próxima atualização vai até lá: uma luz acesa há sessenta anos, para um navio que não chega.',
   ],
-  objective: 'Atualização em breve: a Vila de Coral',
+  objective: 'Atualização em breve: a Vila do Farol',
 };

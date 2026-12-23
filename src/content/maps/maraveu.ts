@@ -14,6 +14,8 @@ export const MARAVEU = {
   /** A concha de Maresia, no fundo da praça. */
   shell: { x: 520, y: 470 } as Point,
   throne: { x: 520, y: 716 } as Point,
+  /** A boia que marca o caminho da Vila de Coral. */
+  buoy: { x: 230, y: 860 } as Point,
 };
 
 /** Conveses que a maré não cobre. */

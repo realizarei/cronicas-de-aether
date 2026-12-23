@@ -737,4 +737,83 @@ export const NPC_ART = {
       pack: true,
     },
   },
+  // Vila de Coral.
+  madreperola: {
+    body: {
+      skin: ['#f3e6ff', '#cdb6e6', '#9a82bc', '#6c5a90'],
+      hair: ['#ffffff', '#ffe0ea', '#f3b6cf', '#c98aae'],
+      style: 'topknot',
+      eye: '#2fb0b3',
+      drop: 1,
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#fff6f0', '#ffd4e0', '#e8a0c0', '#b06a9c'],
+      trim: GOLD,
+      robe: true,
+      hat: 'circlet',
+      hatRamp: ['#ffffff', '#d2fff2', '#6fe3d3', '#2fb0b3'],
+    },
+  },
+  nacar: {
+    body: {
+      skin: ['#ffe2c4', '#e2ac84', '#b47860', '#80504c'],
+      hair: ['#d2fff2', '#6fe3d3', '#2fb0b3', '#247b91'],
+      style: 'wild',
+      eye: '#5e3a95',
+      drop: 4,
+    },
+    outfit: {
+      cloth: ['#f1d2ff', '#c08cec', '#8a58c0', '#5e3a95'],
+      trim: ['#fffbd0', '#ffe07a', '#f6b13f', '#c4742f'],
+      legs: ['#5a64a8', '#3a4080', '#282c60', '#1a1c44'],
+    },
+  },
+  baiacu: {
+    body: {
+      skin: ['#fff3b0', '#f5cf62', '#cf9440', '#966038'],
+      hair: ['#ffe07a', '#f6b13f', '#c4742f', '#874536'],
+      style: 'crest',
+      eye: '#241b45',
+      bulk: 1.35,
+      drop: 1,
+    },
+    outfit: {
+      cloth: ['#c9fff2', '#7be8dc', '#3fc4cf', '#2a9bbd'],
+      trim: ['#ffffff', '#f1e4d8', '#d3bfc4', '#a08fae'],
+      legs: ['#c48f66', '#946253', '#6a454b', '#473141'],
+    },
+  },
+  pipoca: {
+    body: {
+      skin: ['#ffd9e4', '#ff9fbe', '#d8668f', '#9a4470'],
+      hair: ['#fffbd0', '#ffe07a', '#f6b13f', '#c4742f'],
+      style: 'wild',
+      eye: '#274f86',
+      drop: 5,
+    },
+    outfit: {
+      cloth: ['#ffb59a', '#f2695f', '#bf3f58', '#842d52'],
+      trim: ['#ffffff', '#ffe0ea', '#ff9fbe', '#ee5f92'],
+      robe: true,
+      hat: 'headband',
+      hatRamp: ['#d2fff2', '#6fe3d3', '#2fb0b3', '#247b91'],
+    },
+  },
+  cracas: {
+    body: {
+      skin: ['#dfe6e0', '#a9bdb8', '#7a939a', '#566d80'],
+      hair: WHITE_HAIR,
+      style: 'long',
+      eye: '#f6b13f',
+      bulk: 1.12,
+    },
+    outfit: {
+      cloth: ['#8fbf62', '#5b8f5a', '#3c6656', '#28484a'],
+      trim: ['#dfe6e0', '#a9bdb8', '#7a939a', '#566d80'],
+      robe: true,
+      hat: 'antlers',
+      hatRamp: ['#fffaf0', '#f1e4d8', '#d3bfc4', '#a08fae'],
+    },
+  },
 };

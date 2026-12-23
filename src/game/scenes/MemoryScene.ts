@@ -1,5 +1,12 @@
 import * as Phaser from 'phaser';
-import { GIRL, GODDESS, type MemoryId, memoryLines, TRAVELER } from '@/content/dialogues/memories';
+import {
+  FISHER,
+  GIRL,
+  GODDESS,
+  type MemoryId,
+  memoryLines,
+  TRAVELER,
+} from '@/content/dialogues/memories';
 import { sceneSongs } from '@/content/songs';
 import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
@@ -18,6 +25,9 @@ const IMAGES = [
   'hug-light',
   'yard',
   'rain-city',
+  'pier',
+  'face-shut',
+  'face-smiling',
   'gate',
   'clouds',
 ] as const;
@@ -26,6 +36,7 @@ const SHEETS = {
   'traveler-far': { frameWidth: 33, frameHeight: 40 },
   baker: { frameWidth: 120, frameHeight: 129 },
   dancer: { frameWidth: 51, frameHeight: 78 },
+  fisher: { frameWidth: 87, frameHeight: 106 },
   girl: { frameWidth: 99, frameHeight: 144 },
 };
 const NIGHT = [6, 4, 15] as const;
@@ -107,6 +118,7 @@ export class MemoryScene extends Phaser.Scene {
       calling: () => this.answerCall(),
       hunger: () => this.holdLights(),
       water: () => this.danceInRain(),
+      lie: () => this.tellLie(),
       gate: () => this.reachGate(),
     };
     await this.director.play(shots[memory]);
@@ -290,6 +302,63 @@ export class MemoryScene extends Phaser.Scene {
     await director.say({ text: lines.rain, voice: TRAVELER }, 700);
     this.tweens.add({ targets: this.shot, y: 14, duration: 5200, ease: 'Sine.easeInOut' });
     await director.say({ text: lines.keep, voice: TRAVELER }, 1500);
+  }
+
+  /** O cais, no fim da tarde. A pergunta era fácil. */
+  private async tellLie(): Promise<void> {
+    const { director } = this;
+    const lines = memoryLines.lie;
+    this.cut();
+    this.image('pier', 0, 0);
+    const fisher = this.sprite('fisher', 372, 252);
+    const traveler = this.sprite('traveler', 96, 262).play(key('traveler'));
+    this.dust();
+    this.addOrbit(46, 2);
+    const follow = () => {
+      this.center = { x: traveler.x, y: traveler.y - 62, reach: 46 };
+    };
+    follow();
+    void director.fade('in', 1500, WHITE);
+    await director.move({
+      targets: traveler,
+      x: 232,
+      y: 250,
+      duration: 4200,
+      ease: 'Linear',
+      onUpdate: follow,
+    });
+    traveler.anims.stop();
+    traveler.setFrame(STILL);
+    await director.say({ text: lines.late, voice: FISHER }, 200);
+    await director.say({ text: lines.view, voice: TRAVELER }, 400);
+    fisher.setFrame(1);
+    await director.say({ text: lines.eyes, voice: FISHER }, 300);
+    await director.say({ text: lines.salt, voice: TRAVELER }, 700);
+    fisher.setFrame(2);
+    await director.say({ text: lines.ask, voice: FISHER }, 900);
+
+    // De perto, e só até a ponta do nariz.
+    await director.fade('out', 350, NIGHT);
+    this.cut();
+    const face = this.image('face-shut', 0, 0);
+    this.addOrbit(120, 1);
+    this.center = { x: GAME_WIDTH / 2, y: 214, reach: 176 };
+    void director.fade('in', 700, NIGHT);
+    await director.wait(2600);
+    face.setTexture(key('face-smiling'));
+    await director.wait(500);
+    await director.say({ text: lines.lie, voice: TRAVELER }, 500);
+    await director.say({ text: lines.fine, voice: FISHER }, 300);
+    await director.say({ text: lines.night, voice: TRAVELER }, 600);
+    // Os passos vão embora. O sorriso também, um pouco depois.
+    const tear = this.add.rectangle(276, 62, 3, 5, 0xe8fbff).setAlpha(0);
+    this.shot.add(tear);
+    await director.move({ targets: tear, alpha: 1, duration: 500 });
+    await director.move({ targets: tear, x: 280, y: 112, duration: 1700, ease: 'Quad.easeIn' });
+    face.setTexture(key('face-shut'));
+    await director.move({ targets: tear, x: 268, y: 146, duration: 900, ease: 'Quad.easeIn' });
+    playSound('flicker');
+    await director.wait(1500);
   }
 
   /** O quintal da padaria, na noite em que a Estrela se partiu. */

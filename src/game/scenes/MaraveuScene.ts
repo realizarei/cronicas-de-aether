@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { coralLabels } from '@/content/dialogues/coral';
 import {
   MARESIA_GIFT,
   maresiaLines,
@@ -23,7 +24,6 @@ import { BreathGame } from '../sea/BreathGame';
 import { FACE_FRAME } from '../sea/face';
 import { Swimmer } from '../sea/Swimmer';
 import { Tide } from '../sea/Tide';
-import { openPanel } from '../systems/openPanel';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { isOnDeck, resolveMaraveuCollision } from './seaLayout';
 
@@ -53,6 +53,7 @@ export class MaraveuScene extends AdventureScene {
       'harbor',
       'water',
       'shell-open',
+      'buoy',
       ...DECKS.map(({ name }) => `deck-${name}`),
       ...[...MARAVEU_FLOOR, ...MARAVEU_PROPS].map(({ kind }) => kind),
     ];
@@ -61,8 +62,9 @@ export class MaraveuScene extends AdventureScene {
     for (const npc of maraveuNpcs) Villager.preload(this, npc);
   }
 
-  protected spawnPoint(_arrival: Arrival): Point {
-    return MARAVEU.spawn;
+  protected spawnPoint(arrival: Arrival): Point {
+    const { buoy, spawn } = MARAVEU;
+    return arrival === 'returned' ? { x: buoy.x + 40, y: buoy.y + 4 } : spawn;
   }
 
   protected resolveCollision(point: Point): Point {
@@ -98,9 +100,10 @@ export class MaraveuScene extends AdventureScene {
       if (kind === 'lantern')
         addGlow(this, x, y - 56, { radius: 44, alpha: 0.5, depth: y + 1, color: 0xffd27a });
     }
+    this.placeBuoy();
     this.tide = new Tide(this, MARAVEU, 0, this.front);
     this.swimmer = new Swimmer(this, this.hero);
-    const { shell } = MARAVEU;
+    const { shell, buoy } = MARAVEU;
     const spot = { x: shell.x, y: shell.y + 14 };
     this.interactions = [
       ...maraveuNpcs.map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
@@ -126,6 +129,15 @@ export class MaraveuScene extends AdventureScene {
           this.leaveTo('Ambarra', 'sailed');
         },
       },
+      {
+        ...buoy,
+        label: coralLabels.travel,
+        isActive: () => state() === 'finished',
+        run: async () => {
+          playSound('splash');
+          this.leaveTo('Coral');
+        },
+      },
     ];
   }
 
@@ -139,6 +151,21 @@ export class MaraveuScene extends AdventureScene {
 
   protected override settle(deltaMs: number): void {
     if (this.breath && !this.breath.update(Math.min(deltaMs, 50))) this.breath = undefined;
+  }
+
+  /** A boia balança com a água e acende quando o caminho está aberto. */
+  private placeBuoy(): void {
+    const { x, y } = MARAVEU.buoy;
+    const buoy = this.add.image(x, y, seaArt('buoy')).setOrigin(0.5, 1).setDepth(y);
+    this.tweens.add({
+      targets: buoy,
+      angle: { from: -4, to: 4 },
+      duration: 1700,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+    addGlow(this, x, y - 72, { radius: 40, alpha: 0.55, depth: y + 1, color: 0xffd27a });
   }
 
   private speechOf(id: string): ((usual: () => Promise<void>) => Promise<void>) | undefined {
@@ -158,9 +185,7 @@ export class MaraveuScene extends AdventureScene {
     if (now === 'unseen' || now === 'adrift') return;
     await this.talk('Capitã Marina', marinaTalks[now]);
     if (now === 'arrived') progressStore.setState({ maraveu: 'heard' });
-    if (now !== 'prayed') return;
-    progressStore.setState({ maraveu: 'finished' });
-    await openPanel('ending');
+    if (now === 'prayed') progressStore.setState({ maraveu: 'finished' });
   }
 
   /** Prende a respiração com a deusa, até alguém rir. */

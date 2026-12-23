@@ -77,6 +77,10 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Maravéu**
 
+<img src="docs/imagens/coral.png" alt="Vila de Coral: casas redondas de coral colorido em volta de uma praça, e uma casa cinza toda fechada" width="80%">
+
+**Vila de Coral**
+
 </div>
 
 Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, uma mina que bate como um coração, e uma vila de barcos num lago que virou espelho.
@@ -122,7 +126,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌊 Atualização em breve
 
-A **Vila de Coral**, onde as casas crescem sozinhas, e o **Farol**, aceso há sessenta anos para um navio que não chega.
+A **Vila do Farol**, com uma luz acesa há sessenta anos para um navio que não chega.
 
 ---
 

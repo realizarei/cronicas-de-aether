@@ -27,5 +27,9 @@ describe('marcador de objetivo', () => {
     const sea = { ...lake, oasis: 'finished', gula: 'told', caravan: 'finished' } as const;
     expect(at({ ...sea, azhar: 'told' })?.who).toBe('naya');
     expect(at({ ...sea, azhar: 'told', maraveu: 'prayed' })?.who).toBe('marina');
+    const reef = { ...sea, azhar: 'told', maraveu: 'finished' } as const;
+    expect(at(reef)?.scene).toBe('Maraveu');
+    expect(at({ ...reef, coral: 'arrived' })?.who).toBe('madreperola');
+    expect(at({ ...reef, coral: 'told' })).toBeNull();
   });
 });

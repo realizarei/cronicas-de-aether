@@ -41,6 +41,10 @@ export interface ProgressState {
   splinters: readonly string[];
   /** Maravéu: não visitado, náufrago no recife, à espera da capitã, atrás de Maresia, abençoado ou à espera do barco. */
   maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
+  /** Vila de Coral: não visitada, à espera de Madrepérola, atrás dos nós, com a casa solta ou com Nácar bem. */
+  coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
+  /** Nós de coral já quebrados, pelo id. */
+  knots: readonly string[];
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -69,6 +73,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   azhar: 'asleep',
   splinters: [],
   maraveu: 'unseen',
+  coral: 'unseen',
+  knots: [],
   memories: [],
   guide: null,
 }));
@@ -98,6 +104,11 @@ export const hasAllTreasures = () =>
 export function pullSplinter(id: string): void {
   const { splinters } = progressStore.getState();
   if (!splinters.includes(id)) progressStore.setState({ splinters: [...splinters, id] });
+}
+
+export function breakKnot(id: string): void {
+  const { knots } = progressStore.getState();
+  if (!knots.includes(id)) progressStore.setState({ knots: [...knots, id] });
 }
 
 export const isBlessedByMaresia = () =>

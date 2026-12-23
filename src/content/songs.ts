@@ -312,6 +312,32 @@ export const songs = {
     },
     drums: { kick: 'x.....', hat: '..x..x' },
   },
+  /** Caixinha de música debaixo d'água. */
+  coral: {
+    bpm: 92,
+    bar: 6,
+    chords: [
+      'F2 C3 A3',
+      'C3 G3 E4',
+      'D3 A3 F4',
+      'A2 E3 C4',
+      'A#2 F3 D4',
+      'F2 C3 A3',
+      'G2 D3 A#3',
+      'C3 G3 E4',
+    ],
+    pad: 0.1,
+    bass: { pattern: 'r.....', gain: 0.2 },
+    arp: { pattern: '012.21', voice: 'wood', octave: 1, gain: 0.1 },
+    melody: {
+      notes:
+        'A5 - - C6 - - G5 - - E5 - - F5 - G5 A5 - - E5 - - - . . ' +
+        'D5 - F5 A#5 - - A5 - G5 F5 - - G5 - - A#5 - A5 G5 - - - . .',
+      voice: 'bell',
+      gain: 0.1,
+    },
+    drums: { hat: '...x..' },
+  },
   /** Marujada: todo mundo bate o pé no convés. */
   maraveu: {
     bpm: 126,
@@ -507,6 +533,7 @@ export const sceneSongs: Record<string, SongId> = {
   Azhar: 'giant',
   Reef: 'reef',
   Maraveu: 'maraveu',
+  Coral: 'coral',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */

@@ -46,10 +46,11 @@ export const marinaTalks = {
     'Você fez MARESIA rir primeiro? Quarenta anos eu tento! QUARENTA!',
     'Então tem alguma coisa presa no fundo, comendo as marés... E ela tem mais de uma cabeça. Que notícia horrível.',
     'Vamos precisar de quem conhece o mar aberto. A Vila de Coral guarda os caminhos velhos, e o Farol enxerga longe.',
-    "Me dê um tempo para achar um barco que não vaze. Até lá, a cidade é sua. Quando não estiver debaixo d'água.",
+    'Vou procurar um barco que não vaze. Enquanto isso, vá até a Vila de Coral. É só seguir as boias, ao sul daqui.',
   ],
   finished: [
     'Os carpinteiros estão tapando os buracos do barco. São muitos. Um deles é a porta.',
+    'As boias ao sul levam à Vila de Coral. Se alguém lá disser que está tudo bem, desconfie.',
     'Se a água bater no queixo, nade. Se bater no fundo, ande. É a lei daqui.',
   ],
 } as const;

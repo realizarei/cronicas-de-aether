@@ -1,6 +1,7 @@
 import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
+import { coralLabels } from '@/content/dialogues/coral';
 import { seaLabels } from '@/content/dialogues/maraveu';
 import { oasisLabels } from '@/content/dialogues/oasis';
 import type { ProgressState } from './stores/progressStore';
@@ -68,7 +69,16 @@ function desertGoal(progress: ProgressState): Goal | null {
   return seaGoal(progress);
 }
 
-function seaGoal({ maraveu }: ProgressState): Goal | null {
+const CORAL: Record<ProgressState['coral'], Goal | null> = {
+  unseen: { scene: 'Maraveu', label: coralLabels.travel },
+  arrived: { scene: 'Coral', who: 'madreperola' },
+  asked: { scene: 'Coral', label: coralLabels.knot },
+  open: { scene: 'Coral', label: coralLabels.house },
+  told: null,
+};
+
+function seaGoal({ maraveu, coral }: ProgressState): Goal | null {
+  if (maraveu === 'finished') return CORAL[coral];
   if (maraveu === 'unseen') return inAmbarra({ who: 'naya' });
   if (maraveu === 'arrived' || maraveu === 'prayed') return { scene: 'Maraveu', who: 'marina' };
   return maraveu === 'heard' ? { scene: 'Maraveu', label: seaLabels.dive } : null;

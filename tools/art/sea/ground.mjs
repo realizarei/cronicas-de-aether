@@ -218,3 +218,37 @@ export function paintDeck({ left, right, top, bottom }, paint) {
   }
   return canvas;
 }
+
+/** Fundo da vila: areia clara com um caminho de conchinhas ligando `path`. */
+export function paintVillage({ width, height, bounds }, path) {
+  const canvas = new Canvas(width, height);
+  const toPath = (x, y) => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = [path[i - 1], path[i]];
+      const [dx, dy] = [b.x - a.x, b.y - a.y];
+      const t = ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy);
+      const k = Math.max(0, Math.min(1, t));
+      best = Math.min(best, Math.hypot(x - a.x - dx * k, y - a.y - dy * k));
+    }
+    return best;
+  };
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const deep = outside(bounds, x, y);
+      canvas.set(x, y, bedColor(x, y, deep));
+      if (deep > 0) continue;
+      const trail = toPath(x, y) + (fractalNoise(x / 20, y / 17) - 0.5) * 22;
+      if (trail < 25) {
+        const pebble = fractalNoise(x / 3.4, y / 2.8);
+        canvas.set(
+          x,
+          y,
+          pebble > 0.66
+            ? pick(PINK, (pebble - 0.6) * 5)
+            : rampColor(BEACH, 0.5 + trail / 18 + (pebble - 0.5) * 1.8, x, y),
+        );
+      }
+    }
+  return canvas;
+}

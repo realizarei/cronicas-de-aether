@@ -3,6 +3,7 @@ import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
 import { LESSONS } from '@/content/dialogues/ivoTraining';
 import { CANTIGA } from '@/content/maps/cantiga';
+import { KNOTS } from '@/content/maps/coralVillage';
 import { MINE } from '@/content/maps/mine';
 import { TREASURES } from '@/content/maps/oasis';
 import { RAIZALTA } from '@/content/maps/raizalta';
@@ -77,17 +78,31 @@ const AZHAR_STEPS: Record<ProgressState['azhar'], string | null> = {
   told: null,
 };
 
-const SEA_STEPS: Record<ProgressState['maraveu'], string> = {
+const SEA_STEPS: Record<ProgressState['maraveu'], string | null> = {
   unseen: 'Fale com Naya, na praça de Âmbarra',
   adrift: 'Atravesse o recife até Maravéu, ao sul',
   arrived: 'Fale com a Capitã Marina, no trono de âncoras',
   heard: 'Mergulhe até a concha de Maresia, na maré cheia',
   prayed: 'Volte à Capitã Marina',
-  finished: NEXT_UPDATE.objective,
+  finished: null,
 };
 
-function lakeStep({ oasis, treasures, gula, caravan, azhar, maraveu }: ProgressState): string {
-  if (azhar === 'told') return SEA_STEPS[maraveu];
+const CORAL_STEPS: Record<ProgressState['coral'], string> = {
+  unseen: 'Siga as boias até a Vila de Coral',
+  arrived: 'Fale com Dona Madrepérola, na praça',
+  asked: 'Role os ouriços até os nós de coral',
+  open: 'Fale com quem está na casa cinza',
+  told: NEXT_UPDATE.objective,
+};
+
+function seaStep({ maraveu, coral, knots }: ProgressState): string {
+  if (coral === 'asked') return `${CORAL_STEPS.asked}: ${knots.length}/${KNOTS.length}`;
+  return SEA_STEPS[maraveu] ?? CORAL_STEPS[coral];
+}
+
+function lakeStep(progress: ProgressState): string {
+  const { oasis, treasures, gula, caravan, azhar } = progress;
+  if (azhar === 'told') return seaStep(progress);
   if (gula === 'told') return AZHAR_STEPS[azhar] ?? CARAVAN_STEPS[caravan];
   if (gula === 'defeated') return 'Volte ao Oásis e veja o Seu Tonho';
   if (gula === 'met') return 'Termine o jantar com Gula';
