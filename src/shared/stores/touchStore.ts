@@ -31,7 +31,13 @@ export function watchTouch(): void {
     true,
   );
   // Segurar o dedo abriria o menu do navegador no meio da luta.
-  window.addEventListener('contextmenu', (event) => {
-    if (isTouch()) event.preventDefault();
-  });
+  // No mouse, o botão direito em cima do jogo é o golpe pesado. Na captura e antes de todos, para
+  // `HeldKeys` saber que o menu não abriu.
+  window.addEventListener(
+    'contextmenu',
+    (event) => {
+      if (isTouch() || event.target instanceof HTMLCanvasElement) event.preventDefault();
+    },
+    true,
+  );
 }

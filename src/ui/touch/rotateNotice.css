@@ -48,7 +48,7 @@
 .rotate-phone {
   width: 120px;
   height: 120px;
-  background: url("/assets/ui/touch-icons.png") -240px 0 / 360px 120px no-repeat;
+  background: url("/assets/ui/touch-icons.png") -240px 0 / 600px 120px no-repeat;
   image-rendering: pixelated;
   animation: rotate-phone 2.4s steps(8) infinite;
 }

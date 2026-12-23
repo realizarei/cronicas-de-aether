@@ -10,10 +10,8 @@ export const raizaltaNpcs: readonly Npc[] = [
     y: 906,
     talks: [
       [
-        'Uau! Você veio voando do buraco das gosmas? Ninguém chega por ali!',
-        'Eu sou Naya. Estou desenhando um mapa de Aether inteiro, até onde ninguém pisou.',
-        'Aqui é Raizalta. Os cogumelos levam para onde as pontes não vão. É só pisar e não olhar para baixo.',
-        'A rainha recebe lá em cima, no pé da árvore-mãe.',
+        'Os cogumelos levam para onde as pontes não vão. É só pisar e não olhar para baixo.',
+        'Eu olhei para baixo. Foi assim que eu caí no seu amigo.',
       ],
       [
         'Todo mapa que eu acho está incompleto, sabia? Param sempre no mesmo ponto, como se quem desenhava tivesse sumido.',

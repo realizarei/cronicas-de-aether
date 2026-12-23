@@ -1,0 +1,32 @@
+/** Golpe pesado: segurar carrega, soltar bate. */
+export const HEAVY = {
+  /** Tempo segurando até a carga cheia. */
+  chargeMs: 750,
+  cooldownMs: 850,
+  /** Quanto do dano comum sai num toque e com a carga cheia. */
+  damage: [1.5, 3.4],
+  knockback: [1.6, 3],
+  /** De perto, o corpo avança junto. */
+  lunge: [26, 74],
+  /** Enquanto carrega, anda devagar. */
+  slowdown: 0.42,
+} as const;
+
+/** Pulo: no ar nada acerta, e atacar no ar vira pancada no chão. */
+export const JUMP = {
+  ms: 540,
+  height: 34,
+  speed: 1.3,
+  cooldownMs: 320,
+  slamMs: 110,
+  slamReach: 50,
+  slamDamage: 1.9,
+  slamKnockback: 190,
+} as const;
+
+/** Força de um golpe pesado pela carga, de 0 a 1. */
+export const heavyAt = (range: readonly [number, number], charge: number): number =>
+  range[0] + (range[1] - range[0]) * Math.max(0, Math.min(1, charge));
+
+/** Altura do pulo, de 0 a 1 no tempo dele. */
+export const jumpHeight = (t: number): number => 4 * t * (1 - t) * JUMP.height;

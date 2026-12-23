@@ -3,6 +3,7 @@ import { ROLL_COOLDOWN } from '@/content/combat';
 import { CRAVING } from '@/content/losses';
 import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
+import { HEAVY, heavyAt, JUMP, jumpHeight } from '@/core/combat/moves';
 import type { Hit, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
@@ -15,7 +16,7 @@ import { flash, floatText, playSlash, playSparks } from '../combat/combatEffects
 import { heroClass, heroMoveSpeed, heroVitals } from '../combat/heroVitals';
 import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
-import { AETHER, addPulse, GOLD } from '../effects/light';
+import { AETHER, addGlow, addPulse, GOLD } from '../effects/light';
 import type { Hero } from '../entities/Hero';
 import { CombatInput } from './CombatInput';
 import { MoveInput } from './MoveInput';
@@ -30,6 +31,10 @@ const ATTACK_SLOWDOWN = 0.45;
 const WINDUP = 70;
 const BODY_HEIGHT = 13;
 
+export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
+/** O que um fio pode tirar do jogador: esquerda e direita, cima e baixo ou a mão da arma. */
+export type Cord = 'sides' | 'depth' | 'hand';
+
 type Slot = 'skillCooldown' | 'starCooldown';
 
 interface ControllerOptions {
@@ -39,8 +44,8 @@ interface ControllerOptions {
   /** Congela o mundo por um instante, para o golpe ter peso. */
   freeze: (ms: number) => void;
   onFall: () => void;
-  /** Avisa que ele rolou ou usou a habilidade da classe. O treino conta. */
-  onMove: (move: 'roll' | 'skill') => void;
+  /** Avisa o que ele acabou de fazer. O treino conta. */
+  onMove: (move: HeroMove) => void;
 }
 
 /** Tudo o que o jogador faz com o personagem: andar, rolar, atacar e usar a habilidade. */
@@ -71,8 +76,19 @@ export class HeroController implements Target {
   private ghostIn = 0;
   /** No ar, nada acerta o jogador. */
   airborne = false;
-  /** Amarrado por fios: anda ao contrário até rolar as vezes que faltam. */
-  private threads: { rolls: number; onFree: () => void } | undefined;
+  /** Fios amarrados nele agora. */
+  private readonly cords = new Set<Cord>();
+  /** Tempo que resta da poção do guia, que desfaz a troca dos comandos. */
+  private potion = 0;
+  private twitchIn = 0;
+  /** Quanto já segurou do golpe pesado, ou nada se não está segurando. */
+  private charge: number | undefined;
+  private heavyCooldown = 0;
+  private chargeGlow: Phaser.GameObjects.Image | undefined;
+  private jumping = 0;
+  private jumpCooldown = 0;
+  /** Caindo de propósito, com a arma na frente. */
+  private slamming = 0;
 
   /** Quanto da velocidade sobra dentro da água. */
   wading = 1;
@@ -120,6 +136,11 @@ export class HeroController implements Target {
     const move = this.readMove();
     const length = Math.hypot(move.x, move.y);
     if (length) this.heading = { x: move.x / length, y: move.y / length };
+    if (this.isInAir) {
+      this.fly(move, deltaMs);
+      return;
+    }
+    if (pressed.jump && this.jump()) return;
     if (pressed.roll) this.startRoll(move);
     if (this.rolling > 0) {
       this.continueRoll(deltaMs);
@@ -128,36 +149,84 @@ export class HeroController implements Target {
     if (pressed.crave) this.crave();
     if (pressed.skill && heroVitals.knowsSkill) this.cast('skillCooldown');
     if (pressed.star && heroVitals.knowsStarSkill) this.cast('starCooldown');
-    if (this.input.isAttacking() && this.attackCooldown <= 0) this.attack();
+    this.twitch(deltaMs);
+    this.holdHeavy(deltaMs);
+    const isBusy = this.charge !== undefined;
+    if (!isBusy && this.input.isAttacking() && this.attackCooldown <= 0) this.attack();
 
     const { hero } = this.options;
-    hero.speedFactor = heroMoveSpeed() * this.wading * (this.attacking > 0 ? ATTACK_SLOWDOWN : 1);
+    hero.speedFactor =
+      heroMoveSpeed() *
+      this.wading *
+      (isBusy ? HEAVY.slowdown : this.attacking > 0 ? ATTACK_SLOWDOWN : 1);
     hero.move(move.x, move.y, deltaMs);
     hero.x += (this.push.x * deltaMs) / 1000;
     hero.y += (this.push.y * deltaMs) / 1000;
     this.push.scale(Math.max(0, 1 - deltaMs / 90));
   }
 
-  /** Amarra o jogador. Quem está rolando escapa, e aí devolve falso. */
-  tangle(rolls: number, onFree: () => void): boolean {
-    if (this.rolling > 0 || !this.alive) return false;
-    this.threads = { rolls, onFree };
-    return true;
+  /** Amarra o jogador. */
+  bind(cords: readonly Cord[]): void {
+    for (const cord of cords) this.cords.add(cord);
+    this.twitchIn = 900;
   }
 
-  /** Solta sem contar como fuga. */
+  /** Corta um fio e devolve o comando dele. Devolve qual era. */
+  cutCord(): Cord | undefined {
+    const [cord] = this.cords;
+    if (cord) this.cords.delete(cord);
+    return cord;
+  }
+
+  get cordCount(): number {
+    return this.cords.size;
+  }
+
+  /** Rolando ou no ar, nenhum fio pega. */
+  get canBeCaught(): boolean {
+    return this.alive && this.rolling <= 0 && !this.isInAir;
+  }
+
+  /** Solta todos de uma vez. */
   release(): void {
-    this.threads = undefined;
+    this.cords.clear();
+    this.potion = 0;
+  }
+
+  /** A poção do guia inverte o que já estava invertido: por um tempo, tudo volta ao normal. */
+  drinkPotion(ms: number): void {
+    this.potion = ms;
+  }
+
+  /** Parte da poção que ainda resta, em milissegundos. */
+  get potionLeft(): number {
+    return this.potion;
+  }
+
+  private isTwisted(cord: Cord): boolean {
+    return this.potion <= 0 && this.cords.has(cord);
   }
 
   private readMove(): Point {
     const { x, y } = this.moveInput.read();
-    return this.threads ? { x: -x, y: -y } : { x, y };
+    return { x: this.isTwisted('sides') ? -x : x, y: this.isTwisted('depth') ? -y : y };
+  }
+
+  /** Com a mão amarrada, a arma às vezes ataca sozinha. */
+  private twitch(deltaMs: number): void {
+    if (!this.isTwisted('hand')) return;
+    this.twitchIn -= deltaMs;
+    if (this.twitchIn > 0 || this.attackCooldown > 0) return;
+    this.twitchIn = 1100 + Math.random() * 1300;
+    const { x, y } = this.options.hero;
+    floatText(this.scene, { x, y: y - 44 }, '!', '#ff9fb4', true);
+    this.attack(Math.random() * Math.PI * 2);
   }
 
   hurt({ damage, from, knockback }: Hit): void {
     if (this.rolling > 0) this.dodge();
-    if (this.airborne || this.safe > 0 || this.rolling > 0 || !this.alive) return;
+    if (this.airborne || this.isInAir || this.safe > 0 || this.rolling > 0 || !this.alive) return;
+    this.dropCharge();
     const { hero } = this.options;
     const taken = heroVitals.hurt(damage);
     playSound('hurt');
@@ -216,6 +285,9 @@ export class HeroController implements Target {
     this.safe = tick(this.safe);
     this.riposte = tick(this.riposte);
     this.frenzy = tick(this.frenzy);
+    this.potion = tick(this.potion);
+    this.heavyCooldown = tick(this.heavyCooldown);
+    this.jumpCooldown = tick(this.jumpCooldown);
     if (this.attackCooldown <= 0) this.pause += deltaMs;
     for (const slot of ['skillCooldown', 'starCooldown'] as const) {
       this.cooldowns[slot] = tick(this.cooldowns[slot]);
@@ -230,6 +302,7 @@ export class HeroController implements Target {
 
   private startRoll(move: Point): void {
     if (this.rollCooldown > 0 || this.rolling > 0) return;
+    this.dropCharge();
     const angle =
       move.x || move.y ? Math.atan2(move.y, move.x) : this.angleTo(this.input.rollAim());
     this.rollDirection = { x: Math.cos(angle), y: Math.sin(angle) };
@@ -239,7 +312,6 @@ export class HeroController implements Target {
     this.attacking = 0;
     this.ghostIn = 0;
     this.push.reset();
-    this.struggle();
     playSound('roll');
     this.options.onMove('roll');
     const direction = directionFromVector(this.rollDirection.x, this.rollDirection.y);
@@ -253,13 +325,167 @@ export class HeroController implements Target {
     );
   }
 
-  private struggle(): void {
-    const { threads } = this;
-    if (!threads) return;
-    threads.rolls -= 1;
-    if (threads.rolls > 0) return;
-    this.threads = undefined;
-    threads.onFree();
+  private get isInAir(): boolean {
+    return this.jumping > 0 || this.slamming > 0;
+  }
+
+  private jump(): boolean {
+    if (this.jumpCooldown > 0 || this.rolling > 0 || this.airborne) return false;
+    this.dropCharge();
+    this.jumping = JUMP.ms;
+    this.attacking = 0;
+    this.push.reset();
+    playSound('roll');
+    const { hero } = this.options;
+    playSparks(this.scene, hero, [0xf3d6a2, 0xffffff], 6, hero.y - 1);
+    return true;
+  }
+
+  /** No ar: anda, e o ataque vira uma queda com a arma na frente. */
+  private fly(move: Point, deltaMs: number): void {
+    const { hero } = this.options;
+    if (this.slamming > 0) {
+      this.slamming -= deltaMs;
+      hero.lift = JUMP.height * Math.max(0, this.slamming / JUMP.slamMs);
+      if (this.slamming <= 0) this.land(true);
+      return;
+    }
+    this.jumping -= deltaMs;
+    if (this.input.isAttacking() || this.input.isCharging()) {
+      this.jumping = 0;
+      this.slamming = JUMP.slamMs;
+      return;
+    }
+    hero.speedFactor = heroMoveSpeed() * this.wading * JUMP.speed;
+    hero.move(move.x, move.y, deltaMs);
+    hero.lift = jumpHeight(1 - Math.max(0, this.jumping) / JUMP.ms);
+    if (this.jumping <= 0) this.land(false);
+  }
+
+  private land(isSlam: boolean): void {
+    const { hero } = this.options;
+    this.jumping = 0;
+    this.slamming = 0;
+    hero.lift = 0;
+    this.jumpCooldown = JUMP.cooldownMs;
+    const feet = { x: hero.x, y: hero.y };
+    playSparks(this.scene, feet, [0xf3d6a2, 0xe3bb82], isSlam ? 26 : 7, hero.y + 1);
+    if (!isSlam) return;
+    playSound('stomp');
+    this.scene.cameras.main.shake(170, 0.008);
+    addPulse(this.scene, hero.x, hero.y - 4, {
+      radius: JUMP.slamReach + 14,
+      depth: 3,
+      color: GOLD,
+    });
+    this.attackCooldown = 260;
+    // O chão protege quem caiu com vontade, só por um instante.
+    this.safe = Math.max(this.safe, 220);
+    this.options.onMove('slam');
+    const { slamReach, slamDamage, slamKnockback } = JUMP;
+    for (const target of this.options.targets())
+      if (
+        target.alive &&
+        Math.hypot(target.center.x - feet.x, target.center.y - feet.y) < slamReach + target.radius
+      )
+        this.strike(target, feet, {
+          damage: this.job.attack.damage * slamDamage,
+          knockback: slamKnockback,
+        });
+  }
+
+  /** Segurar o botão direito carrega, soltar bate. */
+  private holdHeavy(deltaMs: number): void {
+    const { hero } = this.options;
+    if (this.input.isCharging()) {
+      if (this.charge === undefined) {
+        if (this.heavyCooldown > 0 || this.attackCooldown > 0) return;
+        this.charge = 0;
+        this.chargeGlow = addGlow(this.scene, hero.x, hero.y - 16, {
+          radius: 34,
+          alpha: 0,
+          depth: hero.y + 1,
+          color: GOLD,
+        });
+      }
+      const wasFull = this.charge >= HEAVY.chargeMs;
+      this.charge += deltaMs;
+      const share = Math.min(1, this.charge / HEAVY.chargeMs);
+      this.chargeGlow
+        ?.setPosition(hero.x, hero.y - 16)
+        .setDepth(hero.y + 1)
+        .setScale(0.5 + share * 0.7)
+        .setAlpha(share * (share < 1 ? 0.6 : 0.8 + Math.sin(this.charge / 45) * 0.2));
+      if (!wasFull && share >= 1) {
+        playSound('shimmer');
+        addPulse(this.scene, hero.x, hero.y - 14, { radius: 40, depth: hero.y + 2, color: GOLD });
+      }
+      return;
+    }
+    if (this.charge === undefined) return;
+    const share = Math.min(1, this.charge / HEAVY.chargeMs);
+    this.dropCharge();
+    this.heavy(share);
+  }
+
+  private dropCharge(): void {
+    this.charge = undefined;
+    this.chargeGlow?.destroy();
+    this.chargeGlow = undefined;
+  }
+
+  private heavy(share: number): void {
+    const { attack } = this.job;
+    const { hero, shots, targets } = this.options;
+    const angle = this.gesture(300);
+    this.heavyCooldown = HEAVY.cooldownMs;
+    this.attackCooldown = 380;
+    this.blow = 0;
+    const options = {
+      damage: attack.damage * heavyAt(HEAVY.damage, share),
+      knockback: attack.knockback * heavyAt(HEAVY.knockback, share),
+    };
+    this.options.onMove('heavy');
+    this.scene.cameras.main.shake(120 + share * 120, 0.004 + share * 0.006);
+    const strike = (target: Target, from: Point) => {
+      this.strike(target, from, options);
+      this.options.freeze(60 + share * 70);
+    };
+    if (attack.kind === 'shot') {
+      playSound('skill');
+      // De longe, um tiro grande que atravessa. Com a carga cheia, vira um leque.
+      const heavyShot = {
+        ...attack.shot,
+        pierce: true,
+        radius: attack.shot.radius + 5,
+        homing: false,
+      };
+      for (const turn of share >= 1 ? [-0.2, 0, 0.2] : [0])
+        shots.fire(
+          heavyShot,
+          this.hand(angle + turn),
+          angle + turn,
+          targets,
+          strike,
+          1.5 + share * 0.5,
+        );
+      this.push.set(-Math.cos(angle), -Math.sin(angle)).setLength(60 + share * 90);
+      return;
+    }
+    playSound('slash');
+    const lunge = heavyAt(HEAVY.lunge, share);
+    this.push.set(Math.cos(angle), Math.sin(angle)).setLength(lunge * 11);
+    const from = {
+      x: this.center.x + Math.cos(angle) * lunge * 0.5,
+      y: this.center.y + Math.sin(angle) * lunge * 0.5,
+    };
+    playSlash(this.scene, this.job.id, from, angle, hero.y + 1, true, 1.5 + share * 0.5);
+    const reach = attack.reach * (1.3 + share * 0.4) + lunge * 0.5;
+    const arc = Math.min(320, attack.arc + 60 + share * 80);
+    const origin = this.center;
+    for (const target of targets())
+      if (target.alive && isInArc(target.center, target.radius, { origin, angle, arc, reach }))
+        strike(target, origin);
   }
 
   private continueRoll(deltaMs: number): void {
@@ -297,22 +523,22 @@ export class HeroController implements Target {
   }
 
   /** Vira para o cursor e faz o gesto. Devolve o ângulo da mira. */
-  private gesture(ms: number): number {
-    const angle = this.angleTo(this.input.aim());
+  private gesture(ms: number, forced?: number): number {
+    const angle = forced ?? this.angleTo(this.input.aim());
     const direction = directionFromVector(Math.cos(angle), Math.sin(angle));
     if (direction) this.options.hero.strike(direction, ms);
     this.attacking = ms;
     return angle;
   }
 
-  private attack(): void {
+  private attack(forced?: number): void {
     const { attack } = this.job;
     const cooldown = attack.cooldown / heroVitals.stats.haste;
     this.blow = nextBlow(this.blow, this.pause);
     this.pause = 0;
     const isLast = this.blow === COMBO.length;
     this.attackCooldown = cooldown * (isLast ? 1.25 : 1);
-    const angle = this.gesture(Math.min(320, cooldown * 0.85));
+    const angle = this.gesture(Math.min(320, cooldown * 0.85), forced);
     this.scene.time.delayedCall(WINDUP, () => {
       if (!this.alive || this.rolling > 0) return;
       const damage = attack.damage * (isLast ? COMBO.damage : 1);

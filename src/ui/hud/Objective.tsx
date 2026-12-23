@@ -32,8 +32,8 @@ const RAIZALTA_STEPS: Record<ProgressState['raizalta'], string | null> = {
 /** O caminho pelas raízes, do poço até o Titereiro. */
 function rootsStep({ roots, puppeteer }: ProgressState): string {
   if (puppeteer === 'defeated') return 'Volte à Rainha Ysolde';
-  const freed = roots.filter((id) => !id.startsWith('bulbo')).length;
-  const bulbs = roots.length - freed;
+  const freed = guards.filter(({ id }) => roots.includes(id)).length;
+  const bulbs = roots.filter((id) => id.startsWith('bulbo')).length;
   if (bulbs < BULBS) return `Bulbos de seiva: ${bulbs}/${BULBS} · Guardas: ${freed}/${GUARDS}`;
   return `Ache quem mexe os fios · Guardas: ${freed}/${GUARDS}`;
 }

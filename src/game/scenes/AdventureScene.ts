@@ -42,7 +42,7 @@ import { Barks } from '../systems/Barks';
 import { Companion } from '../systems/Companion';
 import { fillNames } from '../systems/fillNames';
 import { GoalMarker } from '../systems/GoalMarker';
-import { HeroController } from '../systems/HeroController';
+import { HeroController, type HeroMove } from '../systems/HeroController';
 import { cancelDialogue, playDialogue } from '../systems/playDialogue';
 import { saveOnArrival } from '../systems/saveGame';
 import type { MemoryRequest } from './MemoryScene';
@@ -267,8 +267,8 @@ export abstract class AdventureScene extends Phaser.Scene {
     return undefined;
   }
 
-  /** O jogador rolou ou usou a habilidade. */
-  protected onHeroMove(_move: 'roll' | 'skill'): void {}
+  /** O que o jogador acabou de fazer. */
+  protected onHeroMove(_move: HeroMove): void {}
 
   /** Roda enquanto o jogador não está no controle. */
   protected settle(_deltaMs: number): void {}

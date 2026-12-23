@@ -65,6 +65,16 @@ export class Companion {
     this.say(guideCheer);
   }
 
+  /** Onde ele está, para quem vai jogar alguma coisa. */
+  get position(): Point {
+    return this.guide.position;
+  }
+
+  /** Alguém caiu em cima dele. */
+  squash(): void {
+    this.guide.squash();
+  }
+
   comeBack(to: Point): void {
     this.away = false;
     this.guide.comeTo(to);

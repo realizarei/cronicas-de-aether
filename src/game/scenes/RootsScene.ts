@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { guideInRoots } from '@/content/dialogues/chapterTwo';
 import { rescueTalks } from '@/content/dialogues/roots';
 import {
   ROOT_COCOONS,
@@ -113,6 +114,7 @@ export class RootsScene extends AdventureScene {
     ];
     this.addFoes();
     this.createAir();
+    if (!done().length) this.time.delayedCall(2000, () => this.bark(guideInRoots.enter));
   }
 
   protected tick(deltaMs: number): void {
@@ -130,6 +132,7 @@ export class RootsScene extends AdventureScene {
       onDeath: (dead) => {
         this.foes = this.foes.filter((foe) => foe !== dead);
         this.reward(dead.enemy.xp);
+        this.companion?.countKill();
       },
     };
     for (const spot of ROOT_ENEMIES)
@@ -228,6 +231,9 @@ export class RootsScene extends AdventureScene {
         await this.wait(500);
         await this.talk(guard.name, rescueTalks[guard.id]);
         markInRoots(guard.id);
+        const freed = guards.filter((other) => done().includes(other.id)).length;
+        if (freed === 1) this.bark(guideInRoots.firstGuard);
+        if (freed === ROOT_COCOONS.length) this.bark(guideInRoots.lastGuard);
       },
     };
   }

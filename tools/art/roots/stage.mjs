@@ -96,7 +96,26 @@ function handle() {
   return finish(layer);
 }
 
+/** A poção do guia: metade de cada cor, porque desvira o que estava virado. */
+function potion() {
+  const layer = new Layer(24, 30);
+  for (let y = 2; y < 6; y++) for (let x = 10; x < 14; x++) layer.set(x, y, PLANK[y % 2 ? 1 : 2]);
+  for (let y = 6; y < 12; y++) for (let x = 9; x < 15; x++) layer.set(x, y, '#cfe8f0');
+  layer.ellipse(12, 19, 9, 9, '#cfe8f0');
+  layer.ellipse(12, 20, 7.4, 7, (x, y, u, v) => {
+    if (v < -0.45) return '#eefcff';
+    const left = x + Math.sin(y / 2) * 1.4 < 12;
+    return pick(
+      left ? ['#ffb8ea', '#ee6fc8', '#b44aa8'] : ['#a6fff0', '#4fe3dc', '#2aa3b8'],
+      1 + u * (left ? -0.6 : 0.6) + v * 0.6,
+    );
+  });
+  layer.ellipse(8.5, 15.5, 1.6, 2.4, '#ffffff');
+  return finish(layer);
+}
+
 export const STAGE_ART = {
+  potion,
   'scissors-open': scissors(27),
   'scissors-shut': scissors(3),
   pinecone,

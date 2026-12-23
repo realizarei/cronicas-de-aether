@@ -35,6 +35,11 @@ export class Hero extends Phaser.GameObjects.Sprite {
     });
   }
 
+  /** Sobe o desenho sem tirar o pé do lugar: a posição continua sendo a do chão. */
+  set lift(height: number) {
+    this.setOrigin(0.5, 1 + Math.round(height) / this.height);
+  }
+
   /** Fica parado olhando para a direção. */
   face(direction: Direction): void {
     this.striking = false;

@@ -1,4 +1,4 @@
-export type TouchPress = 'roll' | 'skill' | 'star' | 'crave';
+export type TouchPress = 'roll' | 'skill' | 'star' | 'crave' | 'jump';
 
 interface Vector {
   x: number;
@@ -14,6 +14,8 @@ export const touchInput = {
   /** Mira arrastada no botão de ataque. Sem ela, o jogo mira sozinho. */
   aim: null as Vector | null,
   attacking: false,
+  /** Segurando o golpe pesado. */
+  charging: false,
   /** Toques nos botões ainda não lidos pelo jogo. */
   presses: new Set<TouchPress>(),
   /** Teclas que a tela finge segurar nos minijogos. */
@@ -28,6 +30,7 @@ export const touchInput = {
     this.move = STILL;
     this.aim = null;
     this.attacking = false;
+    this.charging = false;
     this.presses.clear();
     this.keys.clear();
   },

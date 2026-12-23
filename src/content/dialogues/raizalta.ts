@@ -1,11 +1,5 @@
 /** Falas da Rainha Ysolde em cada etapa da história. */
 export const ysoldeTalks = {
-  arrived: [
-    'Então os cogumelos trouxeram alguém. Eu sou Ysolde, e esta cidade é tudo o que restou do meu povo.',
-    'Vejo um pedaço da Estrela em você, {nome}. Brilha mais do que deveria.',
-    'Outro pedaço caiu aqui. A terra o engoliu, e desde então as raízes têm sede.',
-    'Antes de falarmos disso, vá ao templo de Mirwen, a oeste, e reze. Em Raizalta, só ouvimos quem ela ouviu.',
-  ],
   heard: ['O templo fica a oeste. Siga o cogumelo, deste mesmo tronco.'],
   prayed: [
     'Você também sentiu? O tronco inteiro tremeu.',
@@ -20,7 +14,7 @@ export const ysoldeTalks = {
     'Debaixo de nós só há raízes. E todas elas são da mesma árvore.',
     'Minha avó dizia que a árvore-mãe sonha com a gente. Nunca perguntei o que acontece quando ela acorda.',
     'Havia uma canção para ela dormir. Vovó Olma cantava, e esqueceu. Mas em Cantiga ninguém esquece música.',
-    'Desça pelo cipó, no mirante do leste, e aprenda essa canção. Não conte isso ao povo. Ainda não.',
+    'Desça pelo cipó, no mirante do leste, e aprenda essa canção. A Naya também está procurando. Não conte isso ao povo. Ainda não.',
   ],
   saved: [
     'Eu governo encostada nela, {nome}. Todos os dias. Vá a Cantiga. O cipó fica no mirante do leste.',
@@ -49,19 +43,9 @@ export const ysoldeTalks = {
   peace: ['Ela está sonhando com a gente. Dá para sentir daqui.'],
 } as const;
 
-/** O Capitão Toren abre o caminho das raízes. */
+/** O Capitão Toren à espera. A promessa dele está em dialogues/chapterTwo.ts. */
 export const torenTalks = {
-  finished: [
-    'A rainha deixou? Então está decidido.',
-    'A seiva deste poço baixou de um dia para o outro. Ficou um buraco que vai até as raízes.',
-    'Desci com seis. Fui o único a subir, e não falei disso com ninguém. Tenho vergonha.',
-    'Cinco dos meus ainda estão lá embaixo: Elva, Runo, Pico, Sanna e Dara. O poço é todo seu.',
-  ],
   descending: ['Pule no poço quando estiver com fôlego. É fundo, mas a seiva amortece.'],
-  defeated: [
-    'Eles voltaram. Contei duas vezes para ter certeza.',
-    'Eu devo a você mais do que uma capitania, {nome}.',
-  ],
 } as const;
 
 /** O que Faelar lembra depois que a árvore volta a dormir. */

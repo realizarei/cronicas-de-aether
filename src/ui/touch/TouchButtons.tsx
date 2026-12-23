@@ -17,7 +17,9 @@ export function TouchButtons() {
   return (
     <div className="touch-buttons">
       <AttackButton />
+      <HeavyButton />
       <PressButton press="roll" label="Rolar" />
+      <PressButton press="jump" label="Pular" />
       {learned && <PressButton press="skill" label="Habilidade" cooldown={skillCooldown} />}
       {hasStar && (
         <PressButton press="star" label="Habilidade da estrela" cooldown={starCooldown} />
@@ -57,6 +59,30 @@ function AttackButton() {
       onLostPointerCapture={stop}
     >
       <span className="touch-weapon" />
+    </button>
+  );
+}
+
+/** Segurar carrega, soltar bate. A mira é a automática. */
+function HeavyButton() {
+  const stop = () => {
+    touchInput.charging = false;
+  };
+  return (
+    <button
+      type="button"
+      className="touch-button"
+      data-press="heavy"
+      aria-label="Golpe pesado"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        touchInput.charging = true;
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onLostPointerCapture={stop}
+    >
+      <span className="touch-icon" />
     </button>
   );
 }

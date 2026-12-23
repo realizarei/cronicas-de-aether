@@ -15,7 +15,9 @@ import { useTouch } from '../touch/useTouch';
 const CONTROLS: readonly (readonly [string, string])[] = [
   ['WASD ou setas', 'andar'],
   ['Mouse', 'mirar e atacar'],
+  ['Botão direito', 'golpe pesado: segure e solte'],
   ['Espaço', 'rolar, sem levar dano'],
+  ['C', 'pular. Atacar no ar bate no chão'],
   ['Q e R', 'habilidades'],
   ['E', 'conversar e interagir'],
   ['Esc ou P', 'pausar'],
@@ -25,7 +27,9 @@ const TOUCH_CONTROLS: typeof CONTROLS = [
   ['Lado esquerdo', 'arraste para andar'],
   ['Botão grande', 'atacar, com mira automática'],
   ['Arrastar o grande', 'mirar você mesmo'],
+  ['Punho', 'golpe pesado: segure e solte'],
   ['Seta que gira', 'rolar, sem levar dano'],
+  ['Seta para cima', 'pular. Atacar no ar bate no chão'],
   ['Faísca e estrela', 'habilidades'],
   ['Balão embaixo', 'conversar e interagir'],
 ];

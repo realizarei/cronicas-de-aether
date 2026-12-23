@@ -46,5 +46,9 @@ export class HeldKeys {
     else this.held.delete(code);
   };
 
-  private readonly clear = () => this.held.clear();
+  private readonly clear = (event?: Event) => {
+    // O menu do botão direito não chegou a abrir: nenhuma soltura se perdeu.
+    if (event?.type === 'contextmenu' && event.defaultPrevented) return;
+    this.held.clear();
+  };
 }

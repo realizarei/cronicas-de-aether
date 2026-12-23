@@ -1,9 +1,11 @@
 import type * as Phaser from 'phaser';
-import { puppeteerLines, rescueTalks } from '@/content/dialogues/roots';
+import { daraStrung, guideInTheater, strungHero } from '@/content/dialogues/chapterTwo';
+import { puppeteerLines } from '@/content/dialogues/roots';
 import { AUDIENCE, THEATER, THEATER_PROPS } from '@/content/maps/theater';
 import { guards } from '@/content/npcs/guards';
-import { PUPPETEER } from '@/content/puppeteer';
+import { DARA_BRUISED, PUPPETEER } from '@/content/puppeteer';
 import type { Point } from '@/core/movement/ellipse';
+import { prepareSong, setHeat } from '@/shared/audio/music';
 import { bossStore } from '@/shared/stores/bossStore';
 import { heroStore } from '@/shared/stores/heroStore';
 import { showNotice } from '@/shared/stores/noticeStore';
@@ -16,13 +18,16 @@ import { addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { BouncePad } from '../entities/BouncePad';
 import { Villager } from '../entities/Villager';
-import { FUNGUS_LIGHTS, loadRootImages, rootArt, SILK_COLORS } from '../roots/art';
+import { FUNGUS_LIGHTS, loadRootImages, rootArt } from '../roots/art';
 import { Audience } from '../theater/Audience';
-import { Finale } from '../theater/Finale';
+import { LastAct } from '../theater/LastAct';
 import { Marionette } from '../theater/Marionette';
 import { Master } from '../theater/Master';
+import { Scissors } from '../theater/Scissors';
+import { Strings } from '../theater/Strings';
+import { StrungDara } from '../theater/StrungDara';
 import { type Show, type ShowAct, STAGE } from '../theater/show';
-import { AdventureScene, type Arrival } from './AdventureScene';
+import { AdventureScene, type Arrival, type Interaction } from './AdventureScene';
 import { keepOnStage, resolveTheaterCollision } from './theaterLayout';
 
 const LIFT = 'raizalta-pad-giant';
@@ -34,6 +39,9 @@ const CENTER: Point = { x: STAGE.x, y: STAGE.y - 14 };
 const WARM = 0xffd9a0;
 const DARA = guards.find(({ id }) => id === 'dara');
 
+/** Quem cai na luta volta do ato em que estava. Some ao fechar o jogo. */
+let reached: 'giant' | 'dara' | 'strings' | 'last' = 'giant';
+
 const isBeaten = () => progressStore.getState().puppeteer === 'defeated';
 
 /** O Grande Teatro das Raízes: a luta em dois atos contra o Titereiro. */
@@ -44,6 +52,7 @@ export class TheaterScene extends AdventureScene {
   private master: Master | undefined;
   private show!: Show;
   private audience!: Audience;
+  private scissors: Scissors | undefined;
   private curtains: Phaser.GameObjects.Image[] = [];
   private lift: BouncePad | undefined;
   private onStage = false;
@@ -67,6 +76,12 @@ export class TheaterScene extends AdventureScene {
       'giant-hand',
       'giant-fist',
       'giant-bead',
+      'scissors-open',
+      'scissors-shut',
+      'pinecone',
+      'fruit',
+      'handle',
+      'potion',
       ...THEATER_PROPS.map(({ kind }) => kind),
       ...AUDIENCE.flatMap(({ kind }) => [kind, `${kind}-face`]),
     ]);
@@ -98,6 +113,8 @@ export class TheaterScene extends AdventureScene {
   protected buildWorld(): void {
     this.act = undefined;
     this.master = undefined;
+    this.scissors = undefined;
+    this.interactions = [this.ropeInteraction()];
     this.lift = undefined;
     this.onStage = false;
     this.stroll = 0;
@@ -121,6 +138,11 @@ export class TheaterScene extends AdventureScene {
     if (isBeaten()) {
       this.audience.slump();
       this.growLift();
+    } else {
+      prepareSong('theater');
+      this.time.delayedCall(1800, () => {
+        if (!this.onStage) this.bark(guideInTheater);
+      });
     }
   }
 
@@ -176,7 +198,8 @@ export class TheaterScene extends AdventureScene {
 
   protected tick(deltaMs: number): void {
     this.act?.update(deltaMs);
-    if (this.act instanceof Marionette && this.master) {
+    this.scissors?.update(deltaMs);
+    if ((this.act instanceof Marionette || this.act instanceof StrungDara) && this.master) {
       this.stroll += deltaMs;
       this.master.ground.x = BALCONY.x + Math.sin(this.stroll / 1400) * STROLL;
       this.master.place(deltaMs);
@@ -194,7 +217,7 @@ export class TheaterScene extends AdventureScene {
   }
 
   protected override settle(deltaMs: number): void {
-    if (!(this.act instanceof Finale)) this.master?.place(deltaMs);
+    if (!this.act) this.master?.place(deltaMs);
     this.act?.settle(deltaMs);
   }
 
@@ -210,13 +233,12 @@ export class TheaterScene extends AdventureScene {
     const boss = bossStore.getState();
     const share = boss.health / boss.maxHealth;
     if (this.act instanceof Marionette && share < PUPPETEER.snapAt) this.act.snap();
-    if (this.act instanceof Finale && share < PUPPETEER.furyAt) this.act.furious = true;
   }
 
   private async begin(): Promise<void> {
-    const { puppeteer, roots } = progressStore.getState();
-    const firstTime = puppeteer === 'unseen';
+    const firstTime = progressStore.getState().puppeteer === 'unseen';
     sessionStore.setState({ phase: 'cutscene' });
+    this.barks.hush();
     this.onStage = true;
     this.hero.face('up');
     this.tweens.add({ targets: this.hero, y: STAGE.y + 62, duration: 500 });
@@ -229,18 +251,29 @@ export class TheaterScene extends AdventureScene {
     this.master.feel('laugh');
     await this.talk(PUPPETEER.name, firstTime ? puppeteerLines.welcome : puppeteerLines.again);
     sessionStore.setState({ phase: 'cutscene' });
-    this.master.feel('cast');
+    progressStore.setState({ puppeteer: 'met' });
+    if (reached === 'giant') await this.openShow(firstTime);
+    else if (reached === 'dara') await this.stringDara(CENTER);
+    else if (reached === 'strings') await this.stringHero();
+    else await this.raiseMaster();
+  }
+
+  /** Primeiro ato: a marionete gigante, com alguém dentro. */
+  private async openShow(firstTime: boolean): Promise<void> {
+    const { master } = this;
+    if (!master) return;
+    master.feel('cast');
     const giant = new Marionette(
       this.show,
-      this.master,
+      master,
       CENTER,
-      roots.includes('dara'),
+      false,
       () => {
         this.audience.cheer(4);
         this.cameras.main.shake(300, 0.006);
         showNotice('Um fio arrebentou!', 'A marionete ficou furiosa.');
       },
-      () => void this.changeActs(giant),
+      () => void this.breakGiant(giant),
     );
     this.act = giant;
     await giant.descend(1100);
@@ -253,57 +286,175 @@ export class TheaterScene extends AdventureScene {
       bossStore.setState({ intro: null });
       giant.roar(false);
     }
-    this.master.feel('idle');
+    master.feel('idle');
     this.setBoss(PUPPETEER.giant, PUPPETEER.giantHealth);
-    progressStore.setState({ puppeteer: 'met' });
     sessionStore.setState({ phase: 'playing' });
   }
 
-  private setBoss(name: string, health: number): void {
-    bossStore.setState({ name, health, maxHealth: health });
+  private setBoss(name: string, health: number, maxHealth = health): void {
+    bossStore.setState({ name, health, maxHealth });
   }
 
-  /** A marionete despenca, a Dara sai de dentro e o Titereiro escolhe outra marionete: o jogador. */
-  private async changeActs(giant: Marionette): Promise<void> {
-    if (!this.controller.alive || !this.master) return;
+  /** Para a luta entre um ato e outro. Falso se o jogador já caiu. */
+  private pauseShow(): boolean {
+    if (!this.controller.alive || !this.master) return false;
     sessionStore.setState({ phase: 'cutscene' });
     this.shots.clear();
+    this.barks.hush();
+    this.hero.setAlpha(1);
+    return true;
+  }
+
+  /** A marionete despenca, e quem sai do peito dela é a Dara. Ainda amarrada. */
+  private async breakGiant(giant: Marionette): Promise<void> {
+    if (!this.pauseShow()) return;
     this.focus = { x: STAGE.x, y: STAGE.y - 50 };
-    this.master.feel('stunned');
+    this.master?.feel('stunned');
     const at = await giant.collapse();
-    bossStore.setState({ name: null });
     await this.wait(900);
-    if (DARA && !progressStore.getState().roots.includes('dara')) {
-      playSparks(this, { x: at.x, y: at.y - 30 }, SILK_COLORS, 40, this.front);
-      const spot = keepOnStage({ x: at.x - 34, y: at.y + 26 });
-      const dara = new Villager(this, { ...DARA, x: spot.x, y: spot.y });
-      dara.lookAt(this.hero);
-      await this.wait(700);
-      await this.talk(DARA.name, rescueTalks.dara);
-      sessionStore.setState({ phase: 'cutscene' });
-      markInRoots('dara');
-      this.tweens.add({ targets: dara, alpha: 0, duration: 500, onComplete: () => dara.leave() });
-    }
     giant.sweep();
-    this.focus = { x: STAGE.x, y: STAGE.y - 90 };
-    this.master.feel('idle');
-    await this.wait(900);
-    await this.talk(PUPPETEER.name, puppeteerLines.recast);
-    sessionStore.setState({ phase: 'cutscene' });
-    this.master.feel('cast');
-    const { ground } = this.master;
-    const landing = { x: STAGE.x, y: STAGE.y - 40 };
-    this.tweens.add({ targets: ground, ...landing, duration: 900, ease: 'Sine.easeInOut' });
-    await this.wait(950);
+    reached = 'dara';
+    await this.stringDara({ x: at.x, y: at.y });
     giant.destroy();
+  }
+
+  private raiseScissors(): Scissors {
+    this.scissors ??= new Scissors(this);
+    return this.scissors;
+  }
+
+  /** Segundo ato: bater nela é bater numa pessoa. As tesouras é que resolvem. */
+  private async stringDara(at: Point): Promise<void> {
+    const { master } = this;
+    if (!master || !DARA) return;
+    this.audience.cheer(3);
+    this.focus = { x: STAGE.x, y: STAGE.y - 40 };
+    const scissors = this.raiseScissors();
+    playSparks(this, { x: at.x, y: at.y - 30 }, [0xff9fb4, 0xffffff], 40, this.front);
+    const dara = new StrungDara(this.show, master, scissors, DARA, at, {
+      onPain: (text) => this.bark([{ speaker: DARA.name, text }]),
+      onCut: (left) => {
+        this.audience.cheer(3);
+        const text = daraStrung.cut[3 - left];
+        if (text) this.bark([{ speaker: DARA.name, text }]);
+      },
+      onFree: () => void this.freeDara(dara),
+    });
+    this.act = dara;
+    master.feel('cast');
+    await this.wait(700);
+    await this.tell(daraStrung.out);
+    this.setBoss(DARA.name, PUPPETEER.daraHealth);
+    setHeat(1);
+    showNotice('Não bata na Dara!', 'Faça ela correr até as tesouras para cortar os fios.');
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  private async freeDara(dara: StrungDara): Promise<void> {
+    if (!this.pauseShow()) return;
+    const { health, maxHealth } = bossStore.getState();
+    const isBruised = health / maxHealth < PUPPETEER.daraBruised;
+    this.audience.cheer(4);
+    this.master?.feel('stunned');
+    this.focus = { x: dara.center.x, y: dara.center.y - 20 };
+    await this.wait(900);
+    dara.body.lookAt(this.hero);
+    await this.tell(isBruised ? daraStrung.bruised : daraStrung.free);
+    bossStore.setState({ name: null });
+    markInRoots('dara');
+    if (isBruised) markInRoots(DARA_BRUISED);
+    this.tweens.add({ targets: dara.body, alpha: 0, duration: 500 });
+    await this.wait(520);
+    dara.destroy();
+    this.act = undefined;
+    reached = 'strings';
+    await this.stringHero();
+  }
+
+  /** Terceiro ato: ele escolhe outra marionete. */
+  private async stringHero(): Promise<void> {
+    const { master } = this;
+    if (!master) return;
+    this.focus = { x: STAGE.x, y: STAGE.y - 90 };
+    master.feel('idle');
+    await this.tell(strungHero.recast);
+    master.feel('cast');
+    const landing = { x: STAGE.x, y: STAGE.y - 46 };
+    this.tweens.add({
+      targets: master.ground,
+      ...landing,
+      duration: 900,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => master.place(0),
+    });
+    await this.wait(950);
     heroVitals.heal(heroVitals.stats.maxHealth * PUPPETEER.respite);
     this.setBoss(PUPPETEER.name, PUPPETEER.health);
-    this.act = new Finale(this.show, this.master, {
-      onTangle: () => this.audience.cheer(4),
-      onBreakFree: () => this.audience.cheer(3),
+    setHeat(1);
+    this.act = new Strings(this.show, master, this.raiseScissors(), {
+      guideAt: () => this.companion?.position,
+      onThrow: () => this.bark(strungHero.potion),
+      onBind: () => {
+        this.audience.cheer(4);
+        this.bark(strungHero.hint);
+        showNotice('Você está nos fios!', 'Os comandos trocaram. Cada tesoura devolve um.');
+      },
+      onFree: () => this.audience.cheer(3),
+      onDone: () => void this.startFinale(),
+    });
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  private async startFinale(): Promise<void> {
+    if (!this.pauseShow()) return;
+    this.act?.destroy();
+    this.act = undefined;
+    reached = 'last';
+    await this.raiseMaster();
+  }
+
+  /** Último ato: a plateia escolhe um lado, e os fios dele descem até o palco. */
+  private async raiseMaster(): Promise<void> {
+    const { master } = this;
+    if (!master) return;
+    this.scissors?.destroy();
+    this.scissors = undefined;
+    this.focus = { x: STAGE.x, y: STAGE.y - 80 };
+    master.feel('laugh');
+    await this.tell(strungHero.finale);
+    this.audience.cheer(6);
+    heroVitals.heal(heroVitals.stats.maxHealth * PUPPETEER.respite);
+    const left = Math.round(PUPPETEER.health * PUPPETEER.finaleAt);
+    this.setBoss(PUPPETEER.name, left, PUPPETEER.health);
+    setHeat(2);
+    this.act = new LastAct(this.show, master, AUDIENCE, {
+      onPull: (pulls) =>
+        this.bark([{ speaker: '@guia', text: pulls > 1 ? 'Isso! Mais dois!' : 'SÓ MAIS UM!' }]),
+      onFall: () => {
+        this.audience.cheer(4);
+        this.bark([{ speaker: '@guia', text: 'CAIU! Agora bate! Bate nele! Por mim!' }]);
+      },
       onWin: () => void this.win(),
     });
     sessionStore.setState({ phase: 'playing' });
+  }
+
+  /** O fio que pende no palco segue o que o ato mostra. */
+  private ropeInteraction(): Interaction {
+    const grip = () => (this.act instanceof LastAct ? this.act.grip : undefined);
+    return {
+      get x() {
+        return grip()?.x ?? 0;
+      },
+      get y() {
+        return grip()?.y ?? 0;
+      },
+      label: 'Puxar o fio dele',
+      isActive: () => grip() !== undefined,
+      run: async () => {
+        if (this.act instanceof LastAct) this.act.pull();
+      },
+    };
   }
 
   /** O fim da peça: quem puxava os fios também estava pendurado. */
@@ -351,6 +502,7 @@ export class TheaterScene extends AdventureScene {
     await this.talk('Grande Teatro das Raízes', puppeteerLines.silence);
     this.onStage = false;
     progressStore.setState({ puppeteer: 'defeated' });
+    reached = 'giant';
     this.reward(PUPPETEER.xp);
     this.growLift().sprout();
     addPulse(this, THEATER.lift.x, THEATER.lift.y, { radius: 110, depth: this.front });

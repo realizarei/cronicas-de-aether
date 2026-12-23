@@ -9,6 +9,7 @@ import {
   VERSES,
   type VerseId,
 } from '@/content/dialogues/cantiga';
+import { guideInCantiga } from '@/content/dialogues/chapterTwo';
 import { BELLS, CANTIGA, CANTIGA_FERRIES, CANTIGA_PROPS } from '@/content/maps/cantiga';
 import { cantigaNpcs, type LakeNpc } from '@/content/npcs/cantiga';
 import type { Point } from '@/core/movement/ellipse';
@@ -91,7 +92,10 @@ export class CantigaScene extends AdventureScene {
 
   protected buildWorld(): void {
     heroVitals.restore();
-    if (progressStore.getState().song === 'unseen') progressStore.setState({ song: 'searching' });
+    if (progressStore.getState().song === 'unseen') {
+      progressStore.setState({ song: 'searching' });
+      this.time.delayedCall(2200, () => this.bark(guideInCantiga));
+    }
     const isNight = this.singing || isSongSung();
     this.fireflies = undefined;
     this.garden = undefined;

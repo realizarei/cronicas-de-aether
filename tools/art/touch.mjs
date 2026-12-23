@@ -70,7 +70,7 @@ base.save(`${OUT}/touch-base.png`);
 
 /** Ícones de 20x20 desenhados por fórmula e contornados depois. */
 const ICON = 20;
-const icons = new Canvas(ICON * 3, ICON);
+const icons = new Canvas(ICON * 5, ICON);
 function icon(index, colorAt) {
   const cells = new Map();
   for (let y = 1; y < ICON - 1; y++)
@@ -118,5 +118,22 @@ icon(2, (x, y) => {
   if (Math.abs(x) > 8.6 || Math.abs(y) > 4.6) return null;
   if (Math.abs(x) > 6.6 || Math.abs(y) > 3.6) return y < 0 ? VIOLET[0] : VIOLET[1];
   return x + y * 1.4 < -2 ? AETHER[1] : AETHER[2];
+});
+
+// Golpe pesado: um punho fechado.
+icon(3, (x, y) => {
+  if (y > 4 && y < 8.5 && Math.abs(x) < 3.6) return y < 5.6 ? VIOLET[0] : VIOLET[1];
+  if (Math.abs(x + 0.5) > 6.6 || y < -6.5 || y > 4) return null;
+  if (y < -1 && Math.abs((x + 7) % 3.4) < 0.7) return GOLD[3];
+  if (y > -1 && y < 1.6 && x > -5) return y < 0.2 ? GOLD[0] : GOLD[1];
+  return y < -4 ? '#ffffff' : y < 0 ? GOLD[0] : y < 3 ? GOLD[1] : GOLD[2];
+});
+
+// Pulo: uma seta para cima saindo do chão.
+icon(4, (x, y) => {
+  if (y > 6 && y < 8 && Math.abs(x) < 7) return VIOLET[0];
+  if (y < 0 && y > -8 && Math.abs(x) < (y + 8) * 0.86) return y < -4 ? AETHER[1] : AETHER[2];
+  if (y >= 0 && y < 4.4 && Math.abs(x) < 2.6) return y < 2 ? AETHER[2] : AETHER[3];
+  return null;
 });
 icons.save(`${OUT}/touch-icons.png`);

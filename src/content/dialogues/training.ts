@@ -1,7 +1,7 @@
 import type { DialogueLine } from '@/core/dialogue/types';
 import { GUIDE } from './chapterOne';
 
-export type LessonId = 'attack' | 'roll' | 'dodge' | 'skill';
+export type LessonId = 'attack' | 'heavy' | 'roll' | 'slam' | 'dodge' | 'skill';
 
 export interface Lesson {
   id: LessonId;
@@ -30,6 +30,15 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
+    id: 'heavy',
+    goal: 2,
+    objective: 'Dê golpes pesados com {o botão direito|o botão do punho}',
+    intro: [
+      ivo('Agora com vontade! {Segure o botão direito do mouse|Segure o botão do punho} e solte.'),
+      ivo('Quanto mais segura, mais forte sai. Mostre dois.'),
+    ],
+  },
+  {
     id: 'roll',
     goal: 3,
     objective: 'Role com {o Espaço|a seta que gira}',
@@ -37,6 +46,16 @@ export const LESSONS: readonly Lesson[] = [
       ivo('Postura horrível. Resultado bom. Agora, as pernas!'),
       ivo('{Aperte Espaço|Toque na seta que gira} para rolar. Enquanto rola, nada acerta você.'),
       ivo('Role três vezes.'),
+    ],
+  },
+  {
+    id: 'slam',
+    goal: 2,
+    objective: 'Pule e ataque no ar',
+    intro: [
+      ivo('{Aperte C|Toque na seta para cima} para pular. No ar, nada pega você.'),
+      ivo('E se atacar lá de cima, você desce com TUDO. Duas vezes!'),
+      guide('Eu também sei pular. Olha. Viu? Você piscou.'),
     ],
   },
   {

@@ -72,11 +72,12 @@ export function playSlash(
   depth: number,
   /** O último golpe da sequência deixa um rastro maior e mais quente. */
   isHeavy = false,
+  size = 1.35,
 ): void {
   const texture = asset(`slash-${look}`);
   const first = turnOf(angle) * SLASH_FRAMES;
   const slash = scene.add.sprite(Math.round(x), Math.round(y), texture, first).setDepth(depth);
-  if (isHeavy) slash.setScale(1.35).setTint(0xffd0a0);
+  if (isHeavy) slash.setScale(size).setTint(0xffd0a0);
   slash.play(animation(scene, texture, first, SLASH_FRAMES, { duration: 200 }));
   slash.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => slash.destroy());
 }

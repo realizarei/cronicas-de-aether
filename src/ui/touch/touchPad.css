@@ -85,6 +85,16 @@
   --bottom: 0px;
 }
 
+.touch-button[data-press="heavy"] {
+  --right: calc(var(--big) + var(--small) + 18px);
+  --bottom: 0px;
+}
+
+.touch-button[data-press="jump"] {
+  --right: calc(var(--big) * 0.72 + var(--small) + 10px);
+  --bottom: calc(var(--small) + 12px);
+}
+
 .touch-button[data-press="skill"] {
   --right: calc(var(--big) * 0.72);
   --bottom: calc(var(--big) * 0.84);
@@ -113,11 +123,19 @@
 .touch-icon {
   position: absolute;
   inset: 19%;
-  background: url("/assets/ui/touch-icons.png") 0 0 / 300% 100%;
+  background: url("/assets/ui/touch-icons.png") 0 0 / 500% 100%;
 }
 
 [data-press="skill"] .touch-icon {
-  background-position: 50% 0;
+  background-position: 25% 0;
+}
+
+[data-press="heavy"] .touch-icon {
+  background-position: 75% 0;
+}
+
+[data-press="jump"] .touch-icon {
+  background-position: 100% 0;
 }
 
 [data-press="star"] .touch-icon {

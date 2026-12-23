@@ -66,6 +66,20 @@ export class Guide {
     for (const part of [this.sprite, this.shadow, this.glow, this.arrow]) part.setVisible(visible);
   }
 
+  get position(): Point {
+    return { ...this.ground };
+  }
+
+  squash(): void {
+    this.scene.tweens.add({
+      targets: this.sprite,
+      scaleY: { from: 0.25, to: 1 },
+      scaleX: { from: 1.7, to: 1 },
+      duration: 900,
+      ease: 'Elastic.easeOut',
+    });
+  }
+
   /** Reaparece ao lado de alguém. */
   comeTo({ x, y }: Point): void {
     Object.assign(this.ground, { x: x - NEAR - 4, y: y + 3 });

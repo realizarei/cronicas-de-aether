@@ -46,6 +46,7 @@ import { pixelTexture } from '../effects/textures';
 import { CrateDrill } from '../entities/CrateDrill';
 import { TrainingDummy } from '../entities/TrainingDummy';
 import { Villager } from '../entities/Villager';
+import type { HeroMove } from '../systems/HeroController';
 import { openPanel } from '../systems/openPanel';
 import { Brawl } from '../village/Brawl';
 import { Butterfly } from '../village/Butterfly';
@@ -231,7 +232,7 @@ export class VillageScene extends AdventureScene {
     return Math.hypot((this.hero.x - x) / rx, (this.hero.y - y) / ry) < 1.05;
   }
 
-  protected override onHeroMove(move: 'roll' | 'skill'): void {
+  protected override onHeroMove(move: HeroMove): void {
     // Treinando o golpe da classe, a mana não pode faltar.
     if (move === 'skill' && this.isPractising('skill')) heroVitals.restore();
     this.practice(move);

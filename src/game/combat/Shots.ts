@@ -42,9 +42,10 @@ export class Shots {
     angle: number,
     targets: () => readonly Target[],
     onHit: (target: Target, from: Point) => void,
+    size = 1,
   ): void {
     const sprite = createShotSprite(this.scene, shot.look, from, angle);
-    sprite.setDepth(from.y + FLIGHT);
+    sprite.setDepth(from.y + FLIGHT).setScale(size);
     const struck = new Set<Target>();
     this.flying.push({ shot, sprite, angle, travelled: 0, targets, onHit, struck });
   }
