@@ -28,7 +28,13 @@ import type { Point } from '@/core/movement/ellipse';
 import { cutMusic, prepareSong, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { gainItem, progressStore, promise, score } from '@/shared/stores/progressStore';
+import {
+  gainItem,
+  progressStore,
+  promise,
+  score,
+  seeksMushroom,
+} from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroClass, heroVitals } from '../combat/heroVitals';
@@ -188,7 +194,9 @@ export class VillageScene extends AdventureScene {
     if (this.isPractising('attack')) return this.dummies[0]?.center;
     if (step() === 'dusk') return this.isInPlaza() ? undefined : AURORA.plaza;
     if (step() === 'party') return PARTY_SPOT;
-    return step() === 'leaving' ? { x: AURORA.gate.x, y: AURORA.gateY } : undefined;
+    return step() === 'leaving' || seeksMushroom()
+      ? { x: AURORA.gate.x, y: AURORA.gateY }
+      : undefined;
   }
 
   /** Na festa, Maelis desce para a praça com o bolo, e Ivo sai do dojo. */
@@ -494,9 +502,10 @@ export class VillageScene extends AdventureScene {
   private async comeHome(): Promise<void> {
     await this.tell(lastMinute.home);
     progressStore.setState({ prologue: 'done' });
-    sessionStore.setState({ phase: 'playing' });
     showNotice('Fim do capítulo 1', 'O que era aquilo, e por que a setinha apontou para lá?');
-    this.time.delayedCall(5200, () => this.bark(nextTrip));
+    await this.wait(4800);
+    await this.tell(nextTrip);
+    sessionStore.setState({ phase: 'playing' });
   }
 
   private showGate(): void {

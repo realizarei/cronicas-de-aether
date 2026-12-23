@@ -211,8 +211,10 @@ export const lastMinute = {
 
 /** Em casa, para onde ir depois. */
 export const nextTrip = [
-  say(GUIDE, 'Quando quiser continuar, a gente volta para a clareira do Rei, no sul da floresta.'),
-  say(GUIDE, 'Nasceu um cogumelo gigante lá. É só pisar que ele joga a gente para o alto!'),
+  say(GUIDE, 'Ei, lembrei! Quando o Rei caiu, nasceu um cogumelo GIGANTE lá na clareira dele.'),
+  say(HERO, 'E daí?'),
+  say(GUIDE, 'E daí que a gente precisa voltar lá e pisar nele! Ele joga a gente para o alto!'),
+  say(GUIDE, 'É pelo portão do sul, atravessando a floresta. Vai seguindo a setinha!'),
 ];
 
 /** A peça da Duda, para quem volta. */

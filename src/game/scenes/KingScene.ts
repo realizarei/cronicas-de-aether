@@ -15,7 +15,7 @@ import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { progressStore, score } from '@/shared/stores/progressStore';
+import { progressStore, score, seeksMushroom } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroClass, heroVitals } from '../combat/heroVitals';
@@ -156,7 +156,8 @@ export class KingScene extends AdventureScene {
 
   /** O Rei cai no meio da clareira e a gosma fecha a saída. */
   protected override guideTarget(): Point | undefined {
-    return progressStore.getState().prologue === 'shadow' ? THRONE.spawn : undefined;
+    if (progressStore.getState().prologue === 'shadow') return THRONE.spawn;
+    return seeksMushroom() ? THRONE.lift : undefined;
   }
 
   protected override get song(): SongId | undefined {

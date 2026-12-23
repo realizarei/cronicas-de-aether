@@ -12,7 +12,7 @@ import type { Point } from '@/core/movement/ellipse';
 import { cutMusic, prepareSong, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
-import { progressStore } from '@/shared/stores/progressStore';
+import { progressStore, seeksMushroom } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
@@ -150,7 +150,8 @@ export class ForestScene extends AdventureScene {
     if (this.stalker) return { ...this.stalker.position, y: this.stalker.position.y - 90 };
     if (step() === 'shadow') return WHISPERS.spawn;
     if (step() === 'leaving') return this.hasStone ? fork : stone;
-    return progressStore.getState().king === 'defeated' ? undefined : WHISPERS.barrier;
+    if (progressStore.getState().king !== 'defeated') return WHISPERS.barrier;
+    return seeksMushroom() ? { x: WHISPERS.barrier.x, y: WHISPERS.passageY } : undefined;
   }
 
   protected tick(deltaMs: number): void {

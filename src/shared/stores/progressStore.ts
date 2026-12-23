@@ -156,6 +156,12 @@ export function breakKnot(id: string): void {
   if (!knots.includes(id)) progressStore.setState({ knots: [...knots, id] });
 }
 
+/** Terminou o capítulo 1 e ainda não pisou no cogumelo que leva a Raizalta. */
+export const seeksMushroom = () => {
+  const { prologue, king, raizalta } = progressStore.getState();
+  return prologue === 'done' && king === 'defeated' && raizalta === 'unseen';
+};
+
 export const isBlessedByMaresia = () =>
   ['prayed', 'finished'].includes(progressStore.getState().maraveu);
 
