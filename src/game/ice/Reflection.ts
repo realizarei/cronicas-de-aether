@@ -4,6 +4,7 @@ import { MIRROR } from '@/content/maps/cristalys';
 import type { Hit } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
+import { rollSide, type Side, sideStep } from '@/core/movement/rollSide';
 import { playSound } from '@/shared/audio/playSound';
 import {
   flash,
@@ -23,7 +24,6 @@ import { drawMark } from '../mine/art';
 import type { HeroController } from '../systems/HeroController';
 import { ICE_COLORS } from './art';
 
-export type Side = 'back' | 'front' | 'left' | 'right';
 type State =
   | 'circle'
   | 'line'
@@ -123,16 +123,7 @@ export class Reflection implements Target {
   /** O jogador rolou. Ele presta atenção. */
   learn(direction: Point): void {
     const { dx, dy, far } = this.toHero();
-    const away = (direction.x * dx + direction.y * dy) / far;
-    const cross = (direction.x * dy - direction.y * dx) / far;
-    const side: Side =
-      Math.abs(away) > Math.abs(cross)
-        ? away > 0
-          ? 'back'
-          : 'front'
-        : cross > 0
-          ? 'left'
-          : 'right';
+    const side = rollSide(direction, { x: dx / far, y: dy / far });
     this.rolls = [...this.rolls, side].slice(-REFLEX.memory);
   }
 
@@ -361,13 +352,7 @@ export class Reflection implements Target {
     const { habit } = this;
     if (!habit) return;
     const { x, y } = this.feet;
-    const { x: hx, y: hy } = this.heading;
-    const to = {
-      back: { x: hx, y: hy },
-      front: { x: -hx, y: -hy },
-      left: { x: -hy, y: hx },
-      right: { x: hy, y: -hx },
-    }[habit];
+    const to = sideStep(habit, this.heading);
     const at = this.world.keep({ x: x + to.x * 62, y: y + to.y * 62 });
     this.spots.push({ ...at, time: 420, whole: 420, reach: 36, damage: REFLEX.damage.guess });
   }
