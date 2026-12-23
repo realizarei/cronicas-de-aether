@@ -143,9 +143,9 @@ export class ShoreScene extends AdventureScene {
     this.tweens.add({ targets: glare, alpha: 0.78, duration: 260, yoyo: true, repeat: -1 });
     await this.wait(1900);
     await this.tell(shoreLines.red);
-    progressStore.setState({ hydra: 'told' });
+    progressStore.setState({ hydra: 'told', aurora: 'burning' });
     this.cameras.main.fadeOut(1400, 60, 10, 14);
     await this.wait(1700);
-    this.scene.start('Maraveu', { arrival: 'returned' });
+    this.scene.start('Ashes', { arrival: 'walked' });
   }
 }

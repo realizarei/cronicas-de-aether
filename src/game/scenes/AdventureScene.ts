@@ -594,7 +594,9 @@ export abstract class AdventureScene extends Phaser.Scene {
     if (sessionStore.getState().phase !== 'playing') return;
     sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(400, 13, 10, 34);
-    this.time.delayedCall(450, () => this.scene.start(scene, { arrival }));
+    // A vila de antes não existe mais.
+    const isGone = scene === 'Village' && progressStore.getState().aurora !== 'whole';
+    this.time.delayedCall(450, () => this.scene.start(isGone ? 'Ashes' : scene, { arrival }));
   }
 
   /** Sem vida, o jogador volta a ser alma e a luz o leva para um lugar seguro. */

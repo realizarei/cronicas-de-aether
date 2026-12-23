@@ -13,6 +13,7 @@ import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
 import { flash, floatText, playSlash, playSparks, playSunPillar } from '../combat/combatEffects';
+import { noteHabit } from '../combat/habits';
 import { heroClass, heroMoveSpeed, heroVitals } from '../combat/heroVitals';
 import { Lasting } from '../combat/Lasting';
 import type { Shots } from '../combat/Shots';
@@ -32,6 +33,7 @@ const ATTACK_SLOWDOWN = 0.45;
 const WINDUP = 70;
 const BODY_HEIGHT = 13;
 
+const HABIT = { skillCooldown: 'skill', starCooldown: 'star', bondCooldown: 'bond' } as const;
 const SUN = [0xffffff, 0xfff3b0, GOLD, 0xff9a3c];
 
 export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
@@ -717,6 +719,7 @@ export class HeroController implements Target {
     }
     this.cooldowns[slot] = skill.cooldown * heroVitals.recharge * 1000;
     if (slot === 'skillCooldown') this.options.onMove('skill');
+    noteHabit(HABIT[slot]);
     const angle = this.gesture(320);
     playSound('skill');
     for (const effect of skill.effects)

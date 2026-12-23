@@ -18,7 +18,7 @@ export function BossBar() {
         <section
           className="boss-bar"
           data-sleep={name.startsWith('Sono')}
-          data-endless={name === 'Devorador'}
+          data-endless={maxHealth === 1}
           aria-label={`Vida do ${name}`}
         >
           {name}

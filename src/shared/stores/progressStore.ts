@@ -80,6 +80,10 @@ export interface ProgressState {
   naya: 'friend' | 'found';
   maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Vila de Coral: não visitada, à espera de Madrepérola, atrás dos nós, com a casa solta ou com Nácar bem. */
+  /** A noite do fogo e o que sobrou. */
+  aurora: 'whole' | 'burning' | 'besieged' | 'mourning' | 'ashes';
+  /** Quem não deu tempo de salvar. */
+  gone: readonly string[];
   hydra: 'unseen' | 'met' | 'defeated' | 'told';
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
@@ -127,6 +131,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   fallenHouses: 0,
   naya: 'friend',
   maraveu: 'unseen',
+  aurora: 'whole',
+  gone: [],
   hydra: 'unseen',
   coral: 'unseen',
   knots: [],

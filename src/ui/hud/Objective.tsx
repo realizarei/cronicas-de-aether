@@ -108,14 +108,24 @@ const CORAL_STEPS: Record<ProgressState['coral'], string> = {
   told: NEXT_UPDATE.objective,
 };
 
-function seaStep({ maraveu, coral, knots, hydra }: ProgressState): string {
+const AURORA_STEPS: Record<ProgressState['aurora'], string | null> = {
+  whole: null,
+  burning: 'Salve quem está gritando',
+  besieged: 'Enfrente o Devorador',
+  mourning: null,
+  ashes: 'Parta para Brasaforte, pelo portão de Aurora',
+};
+
+function seaStep(progress: ProgressState): string | null {
+  const { maraveu, coral, knots, hydra, aurora } = progress;
+  if (aurora !== 'whole') return AURORA_STEPS[aurora];
   if (coral === 'told' && hydra !== 'told')
     return hydra === 'met' ? 'Vença a Hidra das Marés' : 'Fale com a Capitã Marina, em Maravéu';
   if (coral === 'asked') return `${CORAL_STEPS.asked}: ${knots.length}/${KNOTS.length}`;
   return SEA_STEPS[maraveu] ?? CORAL_STEPS[coral];
 }
 
-function lakeStep(progress: ProgressState): string {
+function lakeStep(progress: ProgressState): string | null {
   const { oasis, treasures, gula, caravan, azhar } = progress;
   if (azhar === 'told') return seaStep(progress);
   if (gula === 'told') return AZHAR_STEPS[azhar] ?? CARAVAN_STEPS[caravan];

@@ -12,6 +12,7 @@ import type { HeroController } from '../systems/HeroController';
 /** Quadros de devourer.png. */
 const WALK = 20;
 const FACE = 23;
+const TILT = [24, 25, 26, 27];
 const BREATHE = [28, 29, 30, 31];
 const GRAB = [32, 33, 34, 35];
 const BOW = [36, 37, 38, 39];
@@ -228,6 +229,11 @@ export class Devourer implements Target {
     return this.show([...GRAB].reverse(), 150).then(() => {
       this.body.setFrame(FACE);
     });
+  }
+
+  /** Entorta a cabeça, como quem ouviu o próprio nome. */
+  tilt(): Promise<void> {
+    return this.show(TILT, 260);
   }
 
   bow(): Promise<void> {
