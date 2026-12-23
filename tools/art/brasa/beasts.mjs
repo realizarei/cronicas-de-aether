@@ -7,8 +7,10 @@ import { COPPER, GOLD, IRON, LAVA } from './palette.mjs';
 
 const COAL = ['#8a7f92', '#5e5468', '#403848', '#2a2434', '#181420'];
 const rock =
-  (seed, heat = 0.02) =>
-  (x, y, u, v) => {
+  (seed, heat = 0.02, drop = 0) =>
+  (x, wet, u, v) => {
+    // As rachaduras andam com o corpo, em vez de trocar de lugar a cada quadro.
+    const y = wet - drop;
     const vein = Math.abs(fractalNoise(x / 8 + seed, y / 7 + seed) - 0.5);
     return vein < heat
       ? LAVA[vein < heat * 0.45 ? 1 : 3]
@@ -16,34 +18,39 @@ const rock =
   };
 
 /**
- * Carvão. 0-3 correndo, 4-5 sentado abanando, 6-7 abaixado para brincar, 8-9 rosnando, 10 deitado, 11 mordendo.
+ * Carvão. 0-7 correndo, 8-9 sentado abanando, 10-11 abaixado para brincar, 12-13 rosnando, 14 deitado,
+ * 15 mordendo, 16-17 em pé.
  */
 function hound(layer, frame) {
-  const isRun = frame < 4;
-  const isSit = frame === 4 || frame === 5;
-  const isBow = frame === 6 || frame === 7;
-  const isGrowl = frame === 8 || frame === 9;
-  const isLying = frame === 10;
-  const t = (frame / 4) * Math.PI * 2;
-  const hop = isRun ? Math.sin(t) * 2 : 0;
+  const isRun = frame < 8;
+  const isSit = frame === 8 || frame === 9;
+  const isBow = frame === 10 || frame === 11;
+  const isGrowl = frame === 12 || frame === 13;
+  const isLying = frame === 14;
+  const isBite = frame === 15;
+  const t = (frame / 8) * Math.PI * 2;
+  // O corpo sobe duas vezes por passada, uma para cada par de patas.
+  const hop = isRun ? Math.round(Math.cos(t * 2 + 0.6) * 1.2) : 0;
   const chest = [46, (isLying ? 45 : isBow ? 42 : 33) + hop];
   const hip = [24, (isLying ? 46 : isSit ? 42 : 33) + hop];
   const head = [
     chest[0] + (isSit ? 6 : 13),
-    chest[1] - (isLying ? 3 : isGrowl || frame === 11 ? 5 : isBow ? 6 : 14),
+    chest[1] - (isLying ? 3 : isGrowl || isBite ? 5 : isBow ? 6 : 14),
   ];
   // Rabo de brasa.
   const wag = isSit
-    ? frame === 4
+    ? frame === 8
       ? -9
       : 7
     : isBow
-      ? frame === 6
+      ? frame === 10
         ? -8
         : 8
       : isRun
         ? Math.sin(t + 1) * 4
-        : 0;
+        : frame === 17
+          ? 4
+          : 0;
   layer.stroke(
     bezier(
       [hip[0] - 9, hip[1] - 3],
@@ -54,17 +61,24 @@ function hound(layer, frame) {
     (k) => 4 - k * 2,
     (k) => (k > 0.7 ? LAVA[1] : k > 0.5 ? LAVA[3] : COAL[2]),
   );
-  const leg = (x, y, reach, near) => {
+  const leg = (x, y, [reach, lift], near) => {
     if (isLying) return layer.ellipse(x + 7, 50, 9, 3.4, COAL[near ? 2 : 3]);
     layer.stroke(
-      bezier([x, y], [x + reach * 0.3, y + 8], [x + reach, 46], [x + reach, 52]),
+      bezier(
+        [x, y],
+        [x + reach * 0.3 + lift * 0.7, y + 8 - lift * 0.3],
+        [x + reach + lift * 0.3, 46 - lift],
+        [x + reach, 52 - lift],
+      ),
       (k) => 4.6 - k * 1.2,
       (k, u) => (k > 0.86 ? LAVA[3] : pick(COAL, (near ? 1.4 : 2.6) + u)),
     );
   };
-  const step = (o) => (isRun ? Math.sin(t + o) * 9 : 0);
-  leg(chest[0] - 1, chest[1] + 5, (isBow ? 12 : 0) + step(2), false);
-  leg(hip[0] + 1, hip[1] + 5, (isSit ? 9 : 0) + step(0.4), false);
+  // A pata vai para trás no chão e volta para a frente no ar.
+  const step = (rest, phase) =>
+    isRun ? [Math.cos(t + phase) * 9, Math.max(0, -Math.sin(t + phase)) * 6] : [rest, 0];
+  leg(chest[0] - 1, chest[1] + 5, step(isBow ? 12 : 0, Math.PI), false);
+  leg(hip[0] + 1, hip[1] + 5, step(isSit ? 9 : 0, 0.35), false);
   layer.stroke(
     (k) => [
       hip[0] + (chest[0] - hip[0]) * k,
@@ -73,10 +87,10 @@ function hound(layer, frame) {
     (k) => 9 + k * 2,
     (k, u) => rock(2, 0.03)(k * 30, u * 9, 0, u),
   );
-  layer.ellipse(chest[0], chest[1] + 1, 11, 11, rock(5, 0.03));
-  layer.ellipse(hip[0], hip[1] + 1, 10, 9, rock(9));
-  leg(chest[0] + 4, chest[1] + 6, (isBow ? 13 : 0) + step(0), true);
-  leg(hip[0] - 3, hip[1] + 6, (isSit ? 12 : 0) + step(3.1), true);
+  layer.ellipse(chest[0], chest[1] + 1, 11, 11, rock(5, 0.03, hop));
+  layer.ellipse(hip[0], hip[1] + 1, 10, 9, rock(9, 0.02, hop));
+  leg(chest[0] + 4, chest[1] + 6, step(isBow ? 13 : 0, 0), true);
+  leg(hip[0] - 3, hip[1] + 6, step(isSit ? 12 : 0, Math.PI + 0.35), true);
   // Cabeça grande, orelhas em pé e olhos acesos.
   layer.stroke(
     (k) => [
@@ -98,10 +112,10 @@ function hound(layer, frame) {
       ],
       (x) => COAL[x < head[0] + dx ? 1 : 3],
     );
-  layer.ellipse(head[0], head[1], 10, 9, rock(12));
-  layer.ellipse(head[0] + 9, head[1] + 3, 8, isGrowl || frame === 11 ? 4 : 5, rock(15, 0.01));
+  layer.ellipse(head[0], head[1], 10, 9, rock(12, 0.02, hop));
+  layer.ellipse(head[0] + 9, head[1] + 3, 8, isGrowl || isBite ? 4 : 5, rock(15, 0.01, hop));
   layer.ellipse(head[0] + 16, head[1] + 1, 2.4, 2, INK);
-  if (isGrowl || frame === 11) {
+  if (isGrowl || isBite) {
     layer.ellipse(head[0] + 9, head[1] + 8, 7, 3, LAVA[4]);
     for (let i = 0; i < 4; i++)
       layer.polygon(
@@ -368,7 +382,7 @@ function gauntlet() {
 }
 
 export const BEAST_ART = {
-  hound: () => sheet(78, 58, 12, hound),
+  hound: () => sheet(78, 58, 18, hound),
   slag: () => sheet(180, 170, 4, slag),
   cinder: () => sheet(56, 64, 8, cinder),
   'piece-escudo': shield,

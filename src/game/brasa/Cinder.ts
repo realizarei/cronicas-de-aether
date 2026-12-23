@@ -174,7 +174,7 @@ export class Cinder implements Target {
     const far = Math.max(1, Math.hypot(dx, dy));
     const pace = this.free > TIMES.freeMs ? 250 : 118;
     const step = Math.min(Math.max(0, far - 30), (pace * deltaMs) / 1000);
-    hound.act('run', this.at);
+    hound.act(step > 0.2 ? 'run' : 'growl', this.at);
     hound.settleAt({ x: hound.x + (dx / far) * step, y: hound.y + (dy / far) * step });
   }
 

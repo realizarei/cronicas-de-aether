@@ -7,17 +7,26 @@ import { addGlow } from '../effects/light';
 import { brasaArt, HOUND_FRAME, LAVA_COLORS } from './art';
 
 const FRAMES = {
-  run: [0, 1, 2, 3],
-  sit: [4, 5],
-  bow: [6, 7],
-  growl: [8, 9],
-  lie: [10],
-  bite: [11],
+  run: [0, 1, 2, 3, 4, 5, 6, 7],
+  sit: [8, 9],
+  bow: [10, 11],
+  growl: [12, 13],
+  lie: [14],
+  bite: [15],
+  stand: [16, 17],
 };
 export type HoundPose = keyof typeof FRAMES;
-const NEAR = 46;
-const FAR = 260;
+/** Ele sai quando o herói passa de `go` e só para em `stop`: a folga evita o senta e levanta. */
+const LEASH = { stop: 40, go: 66, lost: 280 };
 const PACE = 132;
+/** Por segundo, quanto da distância ele tira: perto acompanha o passo, longe dispara. */
+const CATCH_UP = 1.45;
+/** Quanto chão ele cobre em uma passada inteira. */
+const STRIDE = 52;
+/** Quanto tempo parado até resolver sentar. */
+const SIT_AFTER = 900;
+/** Distância entre as pegadas do herói que ele segue. */
+const PRINT = 8;
 /** De quanto em quanto tempo ele resolve deitar no meio do caminho. */
 const NAP = { every: 38000, lasts: 9000 };
 
@@ -34,6 +43,12 @@ export class Hound {
   private napIn = NAP.every;
   private napping = 0;
   private busy = false;
+  private running = false;
+  private still = 0;
+  private travelled = 0;
+  private last: Point;
+  /** Por onde o herói passou: o Carvão segue o rastro, sem cortar por dentro das paredes. */
+  private trail: Point[] = [];
 
   static preload(scene: Phaser.Scene): void {
     scene.load.spritesheet(brasaArt('hound'), 'assets/brasa/hound.png', HOUND_FRAME);
@@ -49,8 +64,11 @@ export class Hound {
     private readonly scene: Phaser.Scene,
     at: Point,
   ) {
+    this.last = { x: at.x, y: at.y };
     this.shadow = scene.add.ellipse(at.x, at.y, 44, 12, 0x0c0814, 0.35).setDepth(1);
-    this.sprite = scene.add.sprite(at.x, at.y, brasaArt('hound'), 4).setOrigin(0.5, 0.94);
+    this.sprite = scene.add
+      .sprite(at.x, at.y, brasaArt('hound'), FRAMES.sit[0])
+      .setOrigin(0.5, 0.94);
     this.glow = addGlow(scene, at.x, at.y, {
       radius: 34,
       alpha: 0.3,
@@ -75,19 +93,25 @@ export class Hound {
   /** Uma cena manda nele. */
   act(pose: HoundPose | null, lookAt?: Point): void {
     this.busy = pose !== null;
+    this.running = false;
+    this.still = 0;
+    this.trail = [];
     if (pose) this.pose = pose;
-    if (lookAt) this.sprite.setFlipX(lookAt.x < this.x);
+    if (lookAt) this.face(lookAt.x - this.x, 4);
     this.place();
   }
 
   settleAt({ x, y }: Point): void {
     this.sprite.setPosition(x, y);
+    this.trail = [];
     this.place();
   }
 
   /** Só a respiração, para as cenas. */
   breathe(deltaMs: number): void {
     this.time += deltaMs;
+    // Numa conversa ele para também, em vez de correr no lugar.
+    if (!this.busy && this.pose === 'run') this.pose = 'stand';
     this.place();
   }
 
@@ -103,7 +127,11 @@ export class Hound {
         y: to.y,
         duration: (far / speed) * 1000,
         onUpdate: () => this.place(),
-        onComplete: () => resolve(),
+        onComplete: () => {
+          this.pose = 'stand';
+          this.place();
+          resolve();
+        },
       });
     });
   }
@@ -114,27 +142,70 @@ export class Hound {
       this.place();
       return;
     }
-    const [dx, dy] = [hero.x - this.x, hero.y - this.y];
-    const far = Math.hypot(dx, dy);
-    if (far > FAR) this.settleAt({ x: hero.x + 34, y: hero.y + 4 });
-    this.napIn -= deltaMs;
-    this.napping = Math.max(0, this.napping - deltaMs);
-    if (this.napIn <= 0 && far < 90) {
-      this.napIn = NAP.every;
-      this.napping = NAP.lasts;
+    const far = Math.hypot(hero.x - this.x, hero.y - this.y);
+    if (far > LEASH.lost) {
+      this.napping = 0;
+      this.settleAt({ x: hero.x + 34, y: hero.y + 4 });
     }
+    this.follow(hero);
+    this.rest(deltaMs, far);
     const foe = growlAt && Math.hypot(growlAt.x - this.x, growlAt.y - this.y) < 74;
     if (this.napping) this.pose = 'lie';
-    else if (far > NEAR) {
+    else if (this.running) {
       this.pose = 'run';
-      const step = Math.min(far - NEAR + 1, (PACE * (far > 110 ? 1.6 : 1) * deltaMs) / 1000);
-      this.sprite.setPosition(this.x + (dx / far) * step, this.y + (dy / far) * step);
-      this.sprite.setFlipX(dx < 0);
+      this.chase(deltaMs, hero);
     } else if (foe) {
       this.pose = 'growl';
-      this.sprite.setFlipX(growlAt.x < this.x);
-    } else this.pose = 'sit';
+      this.face(growlAt.x - this.x);
+    } else this.pose = this.still < SIT_AFTER ? 'stand' : 'sit';
     this.place();
+  }
+
+  /** Guarda as pegadas do herói e decide se é hora de sair ou de parar. */
+  private follow(hero: Point): void {
+    const print = this.trail.at(-1);
+    if (!print || Math.hypot(hero.x - print.x, hero.y - print.y) > PRINT)
+      this.trail.push({ x: hero.x, y: hero.y });
+    const far = Math.hypot(hero.x - this.x, hero.y - this.y);
+    if (far > LEASH.go) this.running = true;
+    else if (far < LEASH.stop) {
+      this.running = false;
+      this.trail = [];
+    }
+  }
+
+  /** Só cochila com o herói parado por perto, e acorda se ele for embora. */
+  private rest(deltaMs: number, far: number): void {
+    this.still = this.running ? 0 : this.still + deltaMs;
+    this.napIn -= deltaMs;
+    this.napping = far > 120 ? 0 : Math.max(0, this.napping - deltaMs);
+    if (this.napIn > 0 || this.still < SIT_AFTER) return;
+    this.napIn = NAP.every;
+    this.napping = NAP.lasts;
+  }
+
+  /** Corre de pegada em pegada, mais rápido quanto mais ficou para trás. */
+  private chase(deltaMs: number, hero: Point): void {
+    const behind = Math.hypot(hero.x - this.x, hero.y - this.y) + this.trail.length;
+    let step = (Math.min(PACE * 2, behind * CATCH_UP) * deltaMs) / 1000;
+    const from = this.x;
+    let { x, y } = this.sprite;
+    while (step > 0 && this.trail[0]) {
+      const [dx, dy] = [this.trail[0].x - x, this.trail[0].y - y];
+      const gap = Math.hypot(dx, dy);
+      const part = gap > step ? step / gap : 1;
+      x += dx * part;
+      y += dy * part;
+      step -= gap;
+      if (part === 1) this.trail.shift();
+    }
+    this.sprite.setPosition(x, y);
+    // Olha para onde o herói está; andando reto para cima ou para baixo, não vira.
+    if (Math.abs(x - from) > 0.01) this.face(hero.x - x);
+  }
+
+  private face(dx: number, slack = 14): void {
+    if (Math.abs(dx) > slack) this.sprite.setFlipX(dx < 0);
   }
 
   async pet(): Promise<void> {
@@ -185,9 +256,16 @@ export class Hound {
 
   private place(): void {
     const frames = FRAMES[this.pose];
-    const speed = this.pose === 'run' ? 80 : this.pose === 'sit' || this.pose === 'bow' ? 130 : 200;
     const { x, y } = this.sprite;
-    this.sprite.setFrame(frames[Math.floor(this.time / speed) % frames.length] ?? 0).setDepth(y);
+    const moved = Math.hypot(x - this.last.x, y - this.last.y);
+    this.last = { x, y };
+    // Na corrida, quem manda nas patas é o chão percorrido: assim ele não patina.
+    if (moved < STRIDE) this.travelled += moved;
+    const beat =
+      this.pose === 'run'
+        ? (this.travelled / STRIDE) * frames.length
+        : this.time / (this.pose === 'stand' ? 320 : this.pose === 'growl' ? 200 : 130);
+    this.sprite.setFrame(frames[Math.floor(beat) % frames.length] ?? 0).setDepth(y);
     this.shadow.setPosition(x, y - 1);
     this.glow.setPosition(x, y - 22).setDepth(y - 1);
   }
