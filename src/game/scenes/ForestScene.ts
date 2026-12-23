@@ -8,9 +8,8 @@ import {
   WHISPER_TREES,
   WHISPERS,
 } from '@/content/maps/whispers';
-import { sceneSongs } from '@/content/songs';
 import type { Point } from '@/core/movement/ellipse';
-import { setSceneSong } from '@/shared/audio/music';
+import { cutMusic, prepareSong, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { progressStore } from '@/shared/stores/progressStore';
@@ -111,6 +110,8 @@ export class ForestScene extends AdventureScene {
       this.pebble = this.add.image(stone.x, stone.y, key('pebble')).setOrigin(0.5, 1).setDepth(2);
       this.time.delayedCall(1700, () => this.bark(forestWalk.start));
     } else this.keepFire();
+    if (step() === 'shadow') prepareSong('dread');
+    if (step() === 'leaving') prepareSong('campfire');
     if (step() === 'shadow')
       this.time.delayedCall(1300, () => {
         if (!this.isWatched) this.bark(lastMinute.walking);
@@ -224,13 +225,14 @@ export class ForestScene extends AdventureScene {
     this.companion?.comeBack({ x: camp.x - 4, y: camp.y + 10 });
     lightCampfire(this, camp);
     heroVitals.restore();
+    setSceneSong('campfire');
     this.focus = { x: camp.x, y: camp.y - 24 };
     camera.fadeIn(1400, 6, 4, 15);
     await this.wait(1700);
     await this.tell(campfire.night);
     progressStore.setState({ prologue: 'camped', isSulking: false });
     this.fireflies.start();
-    setSceneSong(sceneSongs[this.scene.key]);
+    setSceneSong(this.song);
     this.focus = undefined;
     sessionStore.setState({ phase: 'playing' });
   }
@@ -247,24 +249,26 @@ export class ForestScene extends AdventureScene {
     cutsceneStore.setState({ active: true, canSkip: false, subtitle: null });
     this.fireflies.stop();
     await this.wait(500);
-    setSceneSong(undefined);
+    cutMusic();
     playSound('flicker');
     await this.wait(1300);
     this.hero.face('up');
     this.stalker = new Stalker(this, { x: this.hero.x + 10, y: this.hero.y - 22 }, () =>
       this.wind.gust(),
     );
+    setSceneSong('dread');
     await this.stalker.pass(() => {
       this.cameras.main.shake(900, 0.0015);
     });
     this.stalker = undefined;
     this.focus = undefined;
+    setSceneSong(undefined);
     cutsceneStore.setState({ active: false });
     await this.wait(1500);
     this.fireflies.start();
     await this.tell(lastMinute.after);
     sessionStore.setState({ phase: 'playing' });
-    setSceneSong(sceneSongs[this.scene.key]);
+    setSceneSong(this.song);
   }
 
   /** A parede abre os olhos: era o Rei o tempo todo. Ele pula por cima da mata e o caminho fica livre. */

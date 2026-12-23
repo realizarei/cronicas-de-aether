@@ -22,7 +22,9 @@ import {
 } from '@/content/maps/aurora';
 import { auroraNpcs, duda, IVO } from '@/content/npcs/aurora';
 import type { Npc } from '@/content/npcs/types';
+import type { SongId } from '@/content/songs';
 import type { Point } from '@/core/movement/ellipse';
+import { cutMusic, prepareSong, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
 import { gainItem, progressStore, promise, score } from '@/shared/stores/progressStore';
@@ -153,6 +155,9 @@ export class VillageScene extends AdventureScene {
       ...item,
       isActive: () => step() !== 'fight' && (item.isActive?.() ?? true),
     }));
+    // Deixa a noite inteira afinada desde a manhã.
+    if (isBeforeParty() || step() === 'fight')
+      for (const id of ['lanterns', 'party', 'brawl'] as const) prepareSong(id);
     if (step() === 'day') this.time.delayedCall(2400, () => this.bark(daytime.arrival));
     if (step() === 'fight') this.time.delayedCall(1500, () => void this.crash());
     if (step() === 'home') this.time.delayedCall(700, () => void this.comeHome());
@@ -191,6 +196,12 @@ export class VillageScene extends AdventureScene {
     if (npc.id === 'maelis') return { ...npc, ...PARTY_SPOT };
     if (npc.id === 'ivo') return { ...npc, ...IVO_SPOT };
     return npc;
+  }
+
+  /** De dia, alegre. Na festa, dança. Nas outras noites, saudade. */
+  protected override get song(): SongId {
+    if (isDaytime()) return 'aurora';
+    return ['fight', 'party', 'leaving'].includes(step()) ? 'party' : 'lanterns';
   }
 
   protected override get daylight(): Daylight {
@@ -281,6 +292,7 @@ export class VillageScene extends AdventureScene {
     await this.tell(daytime.done);
     this.moveVillager('maelis', PARTY_SPOT);
     progressStore.setState({ prologue: 'dusk' });
+    setSceneSong(this.song);
     this.focus = { x: AURORA.plaza.x, y: AURORA.plaza.y - 20 };
     while (!this.evening.isNight) await this.wait(100);
     await this.wait(700);
@@ -295,6 +307,7 @@ export class VillageScene extends AdventureScene {
   /** O último minuto de paz, antes de as gosmas caírem. */
   private async startFeast(): Promise<void> {
     progressStore.setState({ prologue: 'fight' });
+    setSceneSong(this.song);
     showNotice('Festa das Lanternas', 'A vila inteira desceu para a praça.');
     sessionStore.setState({ phase: 'cutscene' });
     await this.wait(1900);
@@ -356,9 +369,11 @@ export class VillageScene extends AdventureScene {
     });
     this.brawl.next();
     await this.wait(720);
+    cutMusic();
     playSound('stomp');
     playSparks(this, { x: 688, y: 530 }, [0xf0c078, 0xb8543a, 0x9ccc58], 40, this.front);
     await this.tell(partyFight.crash);
+    setSceneSong('brawl');
     sessionStore.setState({ phase: 'playing' });
     this.bark([...partyFight.start, ...partyFight.roll]);
   }
@@ -371,8 +386,10 @@ export class VillageScene extends AdventureScene {
     }
     this.brawl = undefined;
     heroVitals.restore();
+    setSceneSong(undefined);
     await this.tell(partyFight.end);
     progressStore.setState({ prologue: 'party' });
+    setSceneSong(this.song);
     sessionStore.setState({ phase: 'playing' });
     showNotice('A festa continua', 'Dança, martelo, copos e bolo. Ninguém tem pressa.');
   }

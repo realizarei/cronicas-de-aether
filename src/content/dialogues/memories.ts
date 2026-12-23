@@ -70,10 +70,7 @@ export interface Awakening {
 export const awakenings: Partial<Record<MemoryId, Awakening>> = {
   calling: {
     helpers: [],
-    reply: [
-      'Cheiro de pão queimado...',
-      'Ei, você também viu is... Ah. É verdade. Não tem mais ninguém aqui.',
-    ],
+    reply: ['Cheiro de pão queimado...'],
   },
   water: {
     helpers: [

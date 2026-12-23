@@ -157,6 +157,19 @@ export const kingFight = {
 };
 
 /** A Deusa chama o guia de volta. */
+/** O herói cai depois de pegar a Estrela, e só o guia está ali para acudir. */
+export const wakeUp = {
+  calling: [
+    say(GUIDE, 'Ei. Ei! {nome}! Acorda!'),
+    say(GUIDE, 'Não faz isso comigo. Eu não sei voltar sozinho.'),
+  ],
+  after: [
+    say(GUIDE, 'Pão? Você cai duro no chão e acorda falando de PÃO?'),
+    say(HERO, 'Tinha um padeiro. E uma luz falando com ele.'),
+    say(GUIDE, 'Sei. E o pão, prestava?'),
+  ],
+};
+
 export const heStays = {
   light: [
     say('', 'Uma luz desce do céu. O perigo passou, e o trabalho dele acabou.'),

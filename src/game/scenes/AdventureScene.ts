@@ -10,7 +10,7 @@ import {
 } from '@/content/dialogues/memories';
 import { hasLost } from '@/content/losses';
 import type { Npc } from '@/content/npcs/types';
-import { sceneSongs } from '@/content/songs';
+import { type SongId, sceneSongs } from '@/content/songs';
 import type { DialogueLine } from '@/core/dialogue/types';
 import { nearestWithin } from '@/core/movement/arc';
 import { directionFromVector } from '@/core/movement/direction';
@@ -169,7 +169,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.wind = new Wind(this);
     this.darkness = Darkness.create(this, this.front);
     this.companion = Companion.create(this, this.hero, this.barks);
-    setSceneSong(sceneSongs[this.scene.key]);
+    setSceneSong(this.song);
     saveOnArrival(this.scene.key as SaveArea);
 
     this.marker = new GoalMarker(this, this.front);
@@ -255,6 +255,11 @@ export abstract class AdventureScene extends Phaser.Scene {
   /** Para onde a setinha do guia aponta. */
   protected guideTarget(): Point | undefined {
     return undefined;
+  }
+
+  /** Música do lugar, neste ponto da história. */
+  protected get song(): SongId | undefined {
+    return sceneSongs[this.scene.key];
   }
 
   /** A hora do dia. Deixe assim onde ela não muda. */
@@ -388,11 +393,16 @@ export abstract class AdventureScene extends Phaser.Scene {
    * O herói sente a cabeça doer, desmaia e lembra de um pedaço da vida do Viajante. Acorda no
    * chão, com `people` em volta ou sozinho, e sempre se levanta falando. A área dorme enquanto isso e continua do mesmo ponto.
    */
-  protected async remember(memory: MemoryId, people: readonly Npc[]): Promise<void> {
+  protected async remember(
+    memory: MemoryId,
+    people: readonly Npc[],
+    /** O que se ouve enquanto o herói ainda está no chão. */
+    calls: readonly DialogueLine[] = [],
+  ): Promise<void> {
     await this.faint();
     await this.watchMemory(memory);
     keepMemory(memory);
-    setSceneSong(sceneSongs[this.scene.key]);
+    setSceneSong(this.song);
     const awakening = awakenings[memory];
     const helpers = people.map((npc, i) => {
       const side = AROUND[i % AROUND.length] ?? { x: 0, y: 0 };
@@ -408,6 +418,7 @@ export abstract class AdventureScene extends Phaser.Scene {
       const helper = helpers.find(({ npc }) => npc.id === id);
       if (helper) await this.sayInScene(helper.npc.name, [text]);
     }
+    if (calls.length) await this.tell(calls);
     await this.standUp();
     await this.sayInScene(playerStore.getState().name ?? 'Você', awakening?.reply ?? []);
   }

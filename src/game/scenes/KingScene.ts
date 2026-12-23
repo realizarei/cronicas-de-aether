@@ -1,7 +1,8 @@
 import type * as Phaser from 'phaser';
-import { GUIDE, heStays, kingFight } from '@/content/dialogues/chapterOne';
+import { GUIDE, heStays, kingFight, wakeUp } from '@/content/dialogues/chapterOne';
 import { KING, KING_FRAME, kingLines } from '@/content/king';
 import { BELLY, MENHIRS, THRONE, THRONE_PROPS, THRONE_TREES } from '@/content/maps/throne';
+import type { SongId } from '@/content/songs';
 import {
   type Ellipse,
   keepInside,
@@ -9,8 +10,10 @@ import {
   keepOutside,
   type Point,
 } from '@/core/movement/ellipse';
+import { prepareSong, setHeat, setMuffled, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
+import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { showNotice } from '@/shared/stores/noticeStore';
 import { progressStore, score } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
@@ -42,6 +45,8 @@ export class KingScene extends AdventureScene {
   protected override readonly respawn = 'King';
   private act: (Act & { settle?(deltaMs: number): void }) | undefined;
   private fight!: Fight;
+  /** Entre a queda do Rei e a luz, nenhuma música. */
+  private isHushed = false;
   private place: 'open' | 'ring' | 'belly' = 'open';
   private lift: BouncePad | undefined;
   private gate!: Phaser.GameObjects.Image;
@@ -94,6 +99,8 @@ export class KingScene extends AdventureScene {
   protected buildWorld(): void {
     this.act = undefined;
     this.place = 'open';
+    this.isHushed = false;
+    prepareSong('king');
     bossStore.setState({ name: null, intro: null });
     this.events.once('shutdown', () => bossStore.setState({ name: null, intro: null }));
     this.fight = {
@@ -148,6 +155,10 @@ export class KingScene extends AdventureScene {
   }
 
   /** O Rei cai no meio da clareira e a gosma fecha a saída. */
+  protected override get song(): SongId | undefined {
+    return this.isHushed ? undefined : super.song;
+  }
+
   private async begin(): Promise<void> {
     const firstTime = progressStore.getState().king !== 'met';
     sessionStore.setState({ phase: 'cutscene' });
@@ -201,6 +212,8 @@ export class KingScene extends AdventureScene {
     this.changeAct();
     heroVitals.heal(heroVitals.stats.maxHealth * KING.respite);
     this.place = 'belly';
+    setHeat(1);
+    setMuffled(true);
     this.hero.setScale(1).setAngle(0).setVisible(true);
     this.hero.setPosition(BELLY_FLOOR.x, BELLY_FLOOR.y + 72).face('up');
     this.showArea({ x: BELLY.x, y: 0, width: BELLY.width, height: BELLY.height });
@@ -237,6 +250,8 @@ export class KingScene extends AdventureScene {
     this.changeAct();
     heroVitals.heal(heroVitals.stats.maxHealth * KING.respite);
     this.place = 'ring';
+    setHeat(2);
+    setMuffled(false);
     this.focus = undefined;
     this.hero.setPosition(CENTER.x, CENTER.y + 12).face('down');
     this.showArea({ x: 0, y: 0, width: THRONE.width, height: THRONE.height });
@@ -268,6 +283,9 @@ export class KingScene extends AdventureScene {
     bossStore.setState({ health: 0 });
     playSparks(this, at, GOO_COLORS, 60, this.front);
     await this.wait(900);
+    // Depois do último golpe, só o silêncio.
+    this.isHushed = true;
+    setSceneSong(this.song);
     bossStore.setState({ name: null });
     this.changeAct();
     const crown = this.add
@@ -345,13 +363,16 @@ export class KingScene extends AdventureScene {
     star.destroy();
     progressStore.setState({ king: 'defeated', prologue: 'shadow' });
     heroVitals.gainXp(KING.xp);
-    const { starSkill } = heroClass();
-    showNotice(starSkill.name, `${starSkill.description} {Aperte R|Toque na estrela}.`);
-    await this.wait(3400);
+    await this.wait(1200);
+    await this.remember('calling', [], wakeUp.calling);
+    await this.tell(wakeUp.after);
+    await this.wait(700);
     await this.stay();
     this.moveGate(0);
     this.place = 'open';
     sessionStore.setState({ phase: 'playing' });
+    const { starSkill } = heroClass();
+    showNotice(starSkill.name, `${starSkill.description} {Aperte R|Toque na estrela}.`);
   }
 
   /** A Deusa chama o guia de volta. Ele vai até a luz, para, e volta. */
@@ -359,28 +380,41 @@ export class KingScene extends AdventureScene {
     const { companion, hero } = this;
     if (!companion) return;
     const spot = { x: hero.x + (hero.x < CENTER.x ? 84 : -84), y: hero.y + 4 };
-    const beam = this.add
-      .rectangle(spot.x, spot.y, 46, 340, 0xfff3cf, 0.32)
-      .setOrigin(0.5, 1)
-      .setDepth(this.front)
-      .setBlendMode('ADD')
-      .setScale(0, 1);
+    // Um facho dentro do outro, para a borda ficar macia.
+    const beam = this.add.container(
+      spot.x,
+      spot.y,
+      [74, 54, 36, 18].map((width) =>
+        this.add.rectangle(0, 0, width, 340, 0xfff3cf, 0.11).setOrigin(0.5, 1).setBlendMode('ADD'),
+      ),
+    );
+    beam.setDepth(this.front).setScale(0, 1);
+    this.focus = { x: (hero.x + spot.x) / 2, y: hero.y - 44 };
+    hero.face(spot.x > hero.x ? 'right' : 'left');
+    const cinema = (active: boolean) =>
+      cutsceneStore.setState({ active, canSkip: false, subtitle: null });
+    cinema(true);
     const pool = addGlow(this, spot.x, spot.y, { radius: 70, alpha: 0, depth: 2, color: 0xfff3cf });
     playSound('shimmer');
     this.tweens.add({ targets: beam, scaleX: 1, duration: 900, ease: 'Sine.easeOut' });
     this.tweens.add({ targets: pool, alpha: 0.7, duration: 900 });
-    await this.wait(1100);
+    await this.wait(1500);
+    setSceneSong('campfire');
+    cinema(false);
     await this.tell(heStays.light);
+    cinema(true);
     await companion.guide.walkTo({ x: spot.x, y: spot.y });
     await this.wait(1900);
     await companion.guide.walkTo({ x: hero.x - 26, y: hero.y + 3 });
     await this.wait(300);
+    cinema(false);
     await this.tell(heStays.back);
     this.tweens.add({ targets: beam, alpha: 0, scaleX: 0.1, duration: 2200 });
     this.tweens.add({ targets: pool, alpha: 0, duration: 2200 });
     await this.wait(2300);
     beam.destroy();
     pool.destroy();
+    this.focus = undefined;
   }
 
   private growLift(): BouncePad {

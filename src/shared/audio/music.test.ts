@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { scores } from '@/content/scores';
 import { bossSongs, type Song, sceneSongs, songs } from '@/content/songs';
-import { hertz } from './music';
+import { hertz } from '@/core/audio/pitch';
+import { notesAt, placeAt } from './orchestra';
 import { voiceOf } from './speak';
 
 describe('músicas', () => {
@@ -23,9 +25,28 @@ describe('músicas', () => {
     }
   });
 
+  it('cada partitura tem notas válidas e linhas que cabem na seção', () => {
+    for (const [id, score] of Object.entries(scores)) {
+      for (const [name, { chords, parts }] of Object.entries(score.sections)) {
+        const steps = chords.split(' | ').length * score.bar;
+        for (const chord of chords.split(/ \| | /)) expect(chord, id).toMatch(/^[A-G]#?\d$/);
+        for (const { voice, tune, pattern, hits } of parts) {
+          const where = `${id} ${name} ${voice}`;
+          const line = tune?.split(' ') ?? pattern ?? hits;
+          if (line) expect(steps % line.length, where).toBe(0);
+          for (const note of tune?.split(' ') ?? [])
+            expect(note, where).toMatch(/^([A-G]#?\d|-|\.)$/);
+        }
+      }
+      const { total } = placeAt(score, 0);
+      for (let step = 0; step < total; step++)
+        for (const { hz } of notesAt(score, step, 9)) expect(hz, id).toBeGreaterThan(15);
+    }
+  });
+
   it('toda cena e toda luta apontam para uma música que existe', () => {
     for (const id of [...Object.values(sceneSongs), ...Object.values(bossSongs)])
-      expect(songs[id]).toBeDefined();
+      expect(scores[id]).toBeDefined();
   });
 
   it('dá a mesma voz ao mesmo nome e nenhuma à narração', () => {

@@ -1,5 +1,7 @@
+import type { chapterOne } from './scores/chapterOne';
+
 /**
- * Músicas do jogo. Cada passo é uma colcheia: uma nota ("D5"), `-` para segurar a anterior
+ * Músicas simples dos reinos depois do capítulo 1, que tem partituras inteiras em `scores`. Cada passo é uma colcheia: uma nota ("D5"), `-` para segurar a anterior
  * ou `.` para silêncio. Os acordes duram um compasso.
  */
 export interface Song {
@@ -25,21 +27,6 @@ const LULLABY =
   'B4 - - - D5 - E5 - - - F#5 - D5 - - - - - . . . . . .';
 
 export const songs = {
-  title: {
-    bpm: 72,
-    bar: 8,
-    chords: ['D3 F#3 A3 C#4', 'B2 D3 F#3 A3', 'G2 B2 D3 F#3', 'A2 C#3 E3 A3'],
-    pad: 0.1,
-    bass: { pattern: 'r.......', gain: 0.2 },
-    arp: { pattern: '0.2.3.1.', voice: 'bell', octave: 2, gain: 0.07 },
-    melody: {
-      notes:
-        'F#5 - - A5 - - E5 - D5 - - - - - . . B4 - - D5 - - F#5 - E5 - - - - - . . ' +
-        'A5 - - F#5 - - E5 - D5 - - B4 - - . . G5 - - F#5 - - D5 - E5 - - - - - . .',
-      voice: 'flute',
-      gain: 0.1,
-    },
-  },
   /** A canção de ninar, lenta e quase sem nada em volta. */
   memory: {
     bpm: 66,
@@ -57,67 +44,6 @@ export const songs = {
     pad: 0.15,
     arp: { pattern: '0..2..', voice: 'bell', octave: 1, gain: 0.05 },
     melody: { notes: LULLABY, voice: 'bell', gain: 0.12 },
-  },
-  sanctuary: {
-    bpm: 58,
-    bar: 8,
-    chords: ['D3 A3 E4 F#4', 'G2 D3 B3 F#4', 'E3 B3 F#4 G4', 'A2 E3 B3 C#4'],
-    pad: 0.15,
-    arp: { pattern: '3...1.2.', voice: 'bell', octave: 1, gain: 0.08 },
-  },
-  aurora: {
-    bpm: 92,
-    bar: 8,
-    chords: ['G3 B3 D4', 'E3 G3 B3', 'C3 E3 G3', 'D3 F#3 A3'],
-    pad: 0.05,
-    bass: { pattern: 'r...f...', gain: 0.2 },
-    arp: { pattern: '0.1.2.1.', voice: 'pluck', octave: 1, gain: 0.09 },
-    melody: {
-      notes:
-        'D5 - B4 D5 G5 - - - E5 - D5 B4 A4 - - - C5 - E5 G5 E5 - D5 - A4 - B4 - D5 - - - ' +
-        'G5 - F#5 E5 D5 - B4 - G4 - A4 B4 E5 - - - C5 - B4 C5 E5 - G5 - F#5 - E5 - D5 - . .',
-      voice: 'flute',
-      gain: 0.11,
-    },
-  },
-  forest: {
-    bpm: 80,
-    bar: 8,
-    chords: ['E3 G3 B3', 'C3 E3 G3', 'A2 C3 E3', 'B2 D3 F#3'],
-    pad: 0.09,
-    bass: { pattern: 'r.....f.', gain: 0.2 },
-    arp: { pattern: '0..2.1..', voice: 'wood', octave: 1, gain: 0.12 },
-    melody: {
-      notes:
-        'B4 - - - G4 - - - E4 - - - . . . . A4 - - B4 C5 - - - B4 - - - . . . . ' +
-        'E5 - - - D5 - B4 - G4 - - - . . . . F#4 - - G4 A4 - - - B4 - - - . . . .',
-      voice: 'flute',
-      gain: 0.09,
-    },
-  },
-  king: {
-    bpm: 138,
-    bar: 8,
-    chords: [
-      'E3 G3 B3',
-      'E3 G3 B3',
-      'F3 A3 C4',
-      'E3 G3 B3',
-      'A3 C4 E4',
-      'E3 G3 B3',
-      'B2 D#3 F#3',
-      'E3 G3 B3',
-    ],
-    bass: { pattern: 'rr.rf.rf', gain: 0.32 },
-    arp: { pattern: '0.12.210', voice: 'pluck', octave: 1, gain: 0.08 },
-    melody: {
-      notes:
-        'E5 - . E5 G5 - E5 - B4 - - - . . . . F5 - . F5 A5 - F5 - E5 - - - . . . . ' +
-        'C5 - . C5 E5 - A5 - G5 - E5 - B4 - . . D#5 - . F#5 B5 - A5 - G5 - E5 - . . . .',
-      voice: 'flute',
-      gain: 0.12,
-    },
-    drums: { kick: 'x...x.x.', snare: '..x...x.', hat: 'x.x.x.xx' },
   },
   raizalta: {
     bpm: 100,
@@ -508,7 +434,7 @@ export const songs = {
   },
 } satisfies Record<string, Song>;
 
-export type SongId = keyof typeof songs;
+export type SongId = keyof typeof songs | keyof typeof chapterOne;
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {

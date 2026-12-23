@@ -184,3 +184,9 @@ Capital do primeiro reino.
 - `training.ts` tem a chegada de dia e as lições do Mestre Ivo. `Evening` desce o sol conforme `lesson` e `practice`, e cada luz da vila acende na sua hora.
 - `Wind` balança toda planta listada em `content/plants.ts`, em qualquer área. Planta nova só precisa entrar na lista.
 - A sombra tem 32 quadros, feitos por `tools/art/devourer.mjs`. Com ela na tela, o jogo trava, a câmera a acompanha e a conversa vem depois.
+
+## Música
+
+- Os instrumentos são fabricados por código em `src/core/audio/instruments.ts`, num worker, na primeira vez que são usados. Não há arquivo de som.
+- As partituras do capítulo 1 estão em `src/content/scores/chapterOne.ts`, em seções. As dos outros reinos ainda são as simples de `songs.ts`, tocadas pela mesma orquestra.
+- Cada cena diz a música dela em `song`. `cutMusic` corta no meio da nota, `setHeat` acorda mais instrumentos na luta e `setMuffled` abafa tudo.

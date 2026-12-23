@@ -1,146 +1,86 @@
-import { type Song, type SongId, songs } from '@/content/songs';
-import { type Rig, rigOf } from './engine';
-import { envelope, playHiss, playTone } from './synth';
+import { scores } from '@/content/scores';
+import type { SongId } from '@/content/songs';
+import { rigOf } from './engine';
+import { isReady, Orchestra, stepSeconds } from './orchestra';
 
-const AHEAD = 0.3;
+const AHEAD = 0.35;
 const TICK_MS = 80;
-const FADE = 0.9;
-const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-
-/** "C#4" vira hertz. */
-export function hertz(note: string): number {
-  const [, name = 'A', sharp, octave = '4'] = /^([A-G])(#?)(\d)$/.exec(note) ?? [];
-  const semitone = (SEMITONES[name] ?? 9) + (sharp ? 1 : 0) + (Number(octave) - 4) * 12 - 9;
-  return 440 * 2 ** (semitone / 12);
-}
-
-export const stepSeconds = ({ bpm }: Song) => 30 / bpm;
-
-type Instrument = 'pluck' | 'bell' | 'wood' | 'flute';
-
-function playNote(
-  rig: Rig,
-  voice: Instrument,
-  from: number,
-  at: number,
-  long: number,
-  gain: number,
-) {
-  if (voice === 'flute') {
-    const ms = Math.max(0.25, long * 1.08) * 1000;
-    playTone(rig, { wave: 'triangle', from, ms, gain, attack: 0.05 }, at);
-    playTone(rig, { wave: 'sine', from: from * 1.003, ms, gain: gain * 0.7, attack: 0.09 }, at);
-    return;
-  }
-  const ms = { pluck: 420, bell: 1300, wood: 190 }[voice];
-  playTone(rig, { wave: voice === 'pluck' ? 'triangle' : 'sine', from, ms, gain }, at);
-  const second = { pluck: 2, bell: 3.01, wood: 3.9 }[voice];
-  playTone(rig, { wave: 'sine', from: from * second, ms: ms * 0.4, gain: gain * 0.28 }, at);
-}
-
-/** Acorde longo e macio, no fundo de tudo. */
-function playPad(rig: Rig, notes: readonly number[], at: number, long: number, gain: number) {
-  const { context } = rig;
-  const soft = new BiquadFilterNode(context, { type: 'lowpass', frequency: 900 });
-  soft.connect(envelope(rig, at, long * 1.25, gain, long * 0.4));
-  for (const note of notes)
-    for (const drift of [0.997, 1.003]) {
-      const osc = new OscillatorNode(context, { type: 'sawtooth', frequency: note * drift });
-      const share = new GainNode(context, { gain: 0.5 / notes.length });
-      osc.connect(share).connect(soft);
-      osc.start(at);
-      osc.stop(at + long * 1.3);
-    }
-}
-
-/** Toca tudo o que começa num passo da música. */
-export function renderStep(rig: Rig, song: Song, step: number, at: number): void {
-  const seconds = stepSeconds(song);
-  const beat = step % song.bar;
-  const chord = (song.chords[Math.floor(step / song.bar) % song.chords.length] ?? '')
-    .split(' ')
-    .map(hertz);
-  const root = chord[0] ?? 110;
-  if (beat === 0 && song.pad) playPad(rig, chord, at, seconds * song.bar, song.pad);
-
-  const low = song.bass?.pattern[beat];
-  if (song.bass && low && low !== '.') {
-    const from = (root > 130 ? root / 2 : root) * (low === 'f' ? 1.498 : 1);
-    playTone(rig, { wave: 'triangle', from, ms: 380, gain: song.bass.gain }, at);
-  }
-  const place = song.arp?.pattern[beat];
-  if (song.arp && place && place !== '.') {
-    const note = (chord[Number(place) % chord.length] ?? root) * 2 ** song.arp.octave;
-    playNote(rig, song.arp.voice, note, at, seconds, song.arp.gain);
-  }
-  if (song.melody) {
-    const notes = melodyOf(song.melody.notes);
-    const now = step % notes.length;
-    const note = notes[now];
-    if (note && note !== '-' && note !== '.') {
-      let held = 1;
-      while (notes[now + held] === '-') held += 1;
-      playNote(rig, song.melody.voice, hertz(note), at, held * seconds, song.melody.gain);
-    }
-  }
-  const { kick, snare, hat } = song.drums ?? {};
-  if (kick?.[beat] === 'x')
-    playTone(rig, { wave: 'sine', from: 130, to: 42, ms: 170, gain: 0.5 }, at);
-  if (snare?.[beat] === 'x') playHiss(rig, { from: 1900, to: 900, ms: 130, gain: 0.26 }, at);
-  if (hat?.[beat] === 'x')
-    playHiss(rig, { from: 7000, to: 6000, ms: 40, gain: 0.1, filter: 'highpass' }, at);
-}
-
-const melodies = new Map<string, string[]>();
-function melodyOf(text: string): string[] {
-  const known = melodies.get(text) ?? text.split(' ');
-  melodies.set(text, known);
-  return known;
-}
+const FADE = 1.4;
+const PREPARE_MS = 700;
 
 let sceneSong: SongId | undefined;
 let bossSong: SongId | undefined;
-let playing: { id: SongId; rig: Rig; fade: GainNode; step: number; next: number } | undefined;
+let heat = 0;
+let isMuffled = false;
+let playing: { id: SongId; orchestra: Orchestra; step: number; next: number } | undefined;
 
 export function setSceneSong(id: SongId | undefined): void {
   sceneSong = id;
 }
+
 /** Enquanto houver luta, a música dela vale no lugar da do lugar. */
 export function setBossSong(id: SongId | undefined): void {
+  if (id === bossSong) return;
   bossSong = id;
+  heat = 0;
+  setMuffled(false);
+}
+
+/** Corta a música no meio da nota. */
+export function cutMusic(): void {
+  sceneSong = undefined;
+  stop(0.06);
+}
+
+/**
+ * Fabrica os instrumentos de uma música que vem logo, para ela entrar na hora. Espera a música
+ * de agora ser atendida primeiro.
+ */
+export function prepareSong(id: SongId): void {
+  setTimeout(() => isReady(scores[id]), PREPARE_MS);
+}
+
+/** Quanto a luta já esquentou: 0, 1 ou 2. Cada grau acorda mais instrumentos. */
+export function setHeat(degree: number): void {
+  heat = degree;
+}
+
+/** Abafa a música, para quem está dentro de alguma coisa. */
+export function setMuffled(value: boolean): void {
+  isMuffled = value;
+  playing?.orchestra.muffle(value);
 }
 
 /** Mantém a música certa tocando. Chame uma vez, ao abrir o jogo. */
 export function startMusic(): void {
   setInterval(() => {
-    const bus = rigOf('music');
-    if (!bus) return;
+    const rig = rigOf('music');
+    if (!rig) return;
     const wanted = bossSong ?? sceneSong;
-    if (playing?.id !== wanted) change(bus, wanted);
-    if (!playing) return;
-    const { currentTime } = bus.context;
-    const song = songs[playing.id];
+    if (playing && playing.id !== wanted) stop();
+    if (!playing) {
+      if (!wanted || !isReady(scores[wanted])) return;
+      const orchestra = new Orchestra(rig, scores[wanted]);
+      orchestra.fadeTo(1, 0.5);
+      if (isMuffled) orchestra.muffle(true);
+      playing = { id: wanted, orchestra, step: 0, next: rig.context.currentTime + 0.12 };
+    }
+    const { currentTime } = rig.context;
     // Depois de um travamento, segue do ponto atual em vez de tocar o atraso de uma vez.
     if (playing.next < currentTime) playing.next = currentTime + 0.05;
     while (playing.next < currentTime + AHEAD) {
-      renderStep(playing.rig, song, playing.step, playing.next);
+      playing.orchestra.play(playing.step, playing.next, heat);
       playing.step += 1;
-      playing.next += stepSeconds(song);
+      playing.next += stepSeconds(playing.orchestra.score);
     }
   }, TICK_MS);
 }
 
-function change({ context, output }: Rig, id: SongId | undefined): void {
-  const { currentTime } = context;
-  if (playing) {
-    const { fade } = playing;
-    fade.gain.setTargetAtTime(0, currentTime, FADE / 3);
-    setTimeout(() => fade.disconnect(), FADE * 2000);
-  }
+function stop(seconds = FADE): void {
+  const orchestra = playing?.orchestra;
   playing = undefined;
-  if (!id) return;
-  const fade = new GainNode(context, { gain: 0 });
-  fade.gain.setTargetAtTime(1, currentTime, FADE / 3);
-  fade.connect(output);
-  playing = { id, fade, rig: { context, output: fade }, step: 0, next: currentTime + 0.12 };
+  if (!orchestra) return;
+  orchestra.fadeTo(0, seconds);
+  // Espera o eco morrer antes de desmontar o palco.
+  setTimeout(() => orchestra.close(), (FADE + 3) * 1000);
 }
