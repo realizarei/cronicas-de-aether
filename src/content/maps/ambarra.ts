@@ -95,3 +95,13 @@ export const AMBARRA_PROPS: readonly Prop[] = [
   { kind: 'palm', x: 392, y: 996 },
   { kind: 'palm', x: 608, y: 996 },
 ];
+
+/** Casas que Azhar derruba quando o jogador demora, na ordem em que caem. */
+export const FALLEN_HOUSES: readonly Point[] = [
+  { x: 330, y: 304 },
+  { x: 902, y: 452 },
+  { x: 104, y: 794 },
+  { x: 700, y: 900 },
+  { x: 800, y: 312 },
+  { x: 906, y: 968 },
+];

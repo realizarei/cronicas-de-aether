@@ -73,6 +73,8 @@ export interface ProgressState {
   azhar: 'asleep' | 'climbing' | 'calm' | 'told';
   /** Farpas já tiradas dele, pelo id. */
   splinters: readonly string[];
+  /** Casas de Âmbarra que caíram enquanto o jogador subia. */
+  fallenHouses: number;
   /** Maravéu: não visitado, náufrago no recife, à espera da capitã, atrás de Maresia, abençoado ou à espera do barco. */
   maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Vila de Coral: não visitada, à espera de Madrepérola, atrás dos nós, com a casa solta ou com Nácar bem. */
@@ -119,6 +121,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   caravan: 'unseen',
   azhar: 'asleep',
   splinters: [],
+  fallenHouses: 0,
   maraveu: 'unseen',
   coral: 'unseen',
   knots: [],

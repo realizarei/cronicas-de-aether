@@ -25,7 +25,7 @@ Você acorda como uma alma sem forma, diante de uma deusa. Escolhe seu sangue, s
 
 <img src="docs/imagens/readme/classes.png" alt="As 14 classes do jogo" width="100%">
 
-**14 classes**, cada uma com ataque e duas habilidades próprias, e **11 raças**, de humano a anjo. Cada combinação tem o próprio desenho.
+**14 classes**, cada uma com ataque, golpe pesado e três habilidades, e **11 raças**, de humano a anjo. Cada combinação tem o próprio desenho.
 
 ## 🐾 Ninguém começa sem companhia
 
@@ -33,14 +33,14 @@ Você acorda como uma alma sem forma, diante de uma deusa. Escolhe seu sangue, s
 <img src="docs/imagens/readme/guias.png" alt="Dragão, gato, coruja e raposa" width="80%">
 </div>
 
-A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele aponta o caminho, dá dicas e torce por você até o primeiro grande perigo.
+A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele aponta o caminho, dá dicas e briga com você pela pontuação.
 
 ## 👑 Chefes que você não esquece
 
-|                                                        Rei Gosma                                                         |                                               Titereiro                                               |                                           Árvore-mãe                                           |
-| :----------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: |
-| <img src="docs/imagens/readme/rei-gosma.png" alt="Rei Gosma, com a coroa e um pedaço da Estrela na barriga" width="260"> | <img src="docs/imagens/readme/titereiro.png" alt="Titereiro, de cartola e quatro braços" width="260"> | <img src="docs/imagens/readme/arvore-mae.png" alt="O rosto furioso da Árvore-mãe" width="260"> |
-|                                          Engoliu a Estrela. Talvez engula você.                                          |                                    O palco é dele. Os fios também.                                    |                          Uma cidade inteira mora nela. E ela acordou.                          |
+|                                                                  Rei Gosma                                                                   |                                                            Forja Viva                                                            |                                                                     Gula                                                                     |
+| :------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/imagens/readme/rei-gosma.png" alt="Rei Gosma na clareira, com caveiras e um pedaço da Estrela dentro da barriga" width="260"> | <img src="docs/imagens/readme/forja-viva.png" alt="Forja Viva, uma escavadeira com olhos que ocupa o túnel inteiro" width="260"> | <img src="docs/imagens/readme/gula.png" alt="Gula, um cozinheiro enorme de olhos acesos, com a barriga aberta mostrando rostos" width="260"> |
+|                                                    Engoliu a Estrela. Talvez engula você.                                                    |                                                 Aqui não se luta. Aqui se corre.                                                 |                                                   A comida dele cura tudo. Custa um nome.                                                    |
 
 ## 🗺️ Um mundo para explorar
 
@@ -61,7 +61,7 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Oásis de Sal**
 
-<img src="docs/imagens/banquete.png" alt="Gula, um cozinheiro enorme de bigode, debruçado sobre uma mesa sem fim cheia de bolos e assados" width="80%">
+<img src="docs/imagens/banquete.png" alt="Gula, um cozinheiro enorme e pálido, debruçado sobre uma mesa manchada de vinho" width="80%">
 
 **Banquete de Gula**
 
@@ -69,7 +69,7 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Caravançará**
 
-<img src="docs/imagens/azhar.png" alt="Azhar, um gigante de pedra do tamanho de uma montanha, com o caminho da subida pelo braço, ombro e rosto" width="60%">
+<img src="docs/imagens/azhar.png" alt="Azhar, um gigante de pedra do tamanho de uma montanha, com uma farpa roxa cravada no ombro e outra no olho" width="60%">
 
 **Azhar**
 
@@ -87,14 +87,16 @@ Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, 
 
 ## 🎮 Controles
 
-|                            Tecla                             | O que faz             |
-| :----------------------------------------------------------: | --------------------- |
-| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas | Andar                 |
-|                            Mouse                             | Mirar e atacar        |
-|                      <kbd>Espaço</kbd>                       | Rolar, sem levar dano |
-|                  <kbd>Q</kbd> <kbd>R</kbd>                   | Habilidades           |
-|                         <kbd>E</kbd>                         | Conversar e interagir |
-|                <kbd>Esc</kbd> ou <kbd>P</kbd>                | Pausar                |
+|                            Tecla                             | O que faz                    |
+| :----------------------------------------------------------: | ---------------------------- |
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas | Andar                        |
+|                            Mouse                             | Mirar e atacar               |
+|                      <kbd>Espaço</kbd>                       | Rolar, sem levar dano        |
+|                        Botão direito                         | Golpe pesado: segure e solte |
+|                         <kbd>C</kbd>                         | Pular                        |
+|            <kbd>Q</kbd> <kbd>R</kbd> <kbd>T</kbd>            | Habilidades                  |
+|                         <kbd>E</kbd>                         | Conversar e interagir        |
+|                <kbd>Esc</kbd> ou <kbd>P</kbd>                | Pausar                       |
 
 Funciona no **computador** e no **celular**. No celular, abra o link, vire a tela de lado e jogue com os polegares: a esquerda anda, a direita ataca, e a mira se acerta sozinha.
 
@@ -126,7 +128,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌊 Atualização em breve
 
-A **Vila do Farol**, com uma luz acesa há sessenta anos para um navio que não chega.
+Os capítulos 1, 2 e 3 já estão na versão nova. **Maravéu** e a **Vila de Coral** são os próximos a serem refeitos.
 
 ---
 

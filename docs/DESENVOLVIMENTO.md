@@ -131,6 +131,11 @@ Capital do primeiro reino.
 - Os doces apagam nomes: a lista e as falas ficam em `SWEET_NAMES`, em `dialogues/banquet.ts`, e o save guarda em `forgotten` e `hurtByForgetting`.
 - A entrada é a porta que só aparece no espelho do Oásis, em `OasisScene.openDoor`.
 
+## Azhar e a chuva
+
+- `Pain` é o relógio da dor: a miniatura da cidade, os tremores e as casas que caem. O save guarda quantas caíram em `fallenHouses`, e a ordem fica em `FALLEN_HOUSES`, em `maps/ambarra.ts`.
+- `RainDance` cuida da dança na praça e da poça.
+
 ## Caravançará
 
 - O mapa fica em `src/content/maps/caravan.ts`, e o desenho sai de `node tools/art/caravan.mjs`. A areia é um azulejo que emenda nos quatro lados e corre debaixo do casco.

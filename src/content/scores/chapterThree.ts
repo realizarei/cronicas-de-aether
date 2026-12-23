@@ -363,7 +363,101 @@ const banquet: Score = {
   },
 };
 
+/** Passos de gigante. Cada farpa que sai acrescenta alguém à orquestra. */
+const steps: readonly Part[] = [
+  { voice: 'taiko', gain: 0.46, hits: 'X.....x.' },
+  { voice: 'drone', gain: 0.2, pattern: 'r...............', octave: -1 },
+  { voice: 'cello', gain: 0.26, pattern: 'r.rrr.r.', octave: 0 },
+  { voice: 'drum', gain: 0.2, hits: '..x..xxx', heat: 1 },
+  { voice: 'stabs', gain: 0.24, pattern: 'r..r..r.', heat: 2, pan: -0.25 },
+  { voice: 'shaker', gain: 0.07, hits: 'xxxxxxxx', heat: 2 },
+];
+
+const giant: Score = {
+  bpm: 132,
+  bar: 8,
+  form: 'IABA',
+  sections: {
+    I: { chords: c(CM, CM), parts: steps },
+    A: {
+      chords: c(CM, CM, 'G#2 C3 D#3', AS, CM, 'F2 G#2 C3', GM, 'G2 B2 D3'),
+      parts: [
+        {
+          voice: 'brass',
+          gain: 0.27,
+          tune:
+            'C4 - - - G4 - - - D#4 - - D4 C4 - - - C4 - - - G#4 - - - G4 - F4 - D4 - - - ' +
+            'C4 - - - G4 - - - C5 - - A#4 G#4 - - - G4 - - - D4 - F4 - G4 - - - - - - .',
+        },
+        { voice: 'choir', gain: 0.22, hold: true, heat: 1 },
+        ...steps,
+      ],
+    },
+    B: {
+      chords: c('G#2 C3 D#3', AS, CM, CM, 'G#2 C3 D#3', AS, 'G2 B2 D3', 'G2 B2 D3'),
+      parts: [
+        {
+          voice: 'strings',
+          gain: 0.3,
+          tune:
+            'D#5 - - - C5 - D#5 - F5 - - - D5 - A#4 - G5 - - - D#5 - C5 - G4 - - - - - - . ' +
+            'G#5 - - - G5 - D#5 - F5 - - - D5 - F5 - G5 - - - F5 - D5 - B4 - - - - - - .',
+        },
+        { voice: 'choir', gain: 0.26, hold: true },
+        ...steps,
+      ],
+    },
+  },
+};
+
+const [C1, G1, A1, F1] = ['C3 E3 G3', 'G2 B2 D3', 'A2 C3 E3', 'F2 A2 C3'];
+/** A primeira chuva em cem anos: palmas, rabeca e gente que não sabe dançar. */
+const rain: Score = {
+  bpm: 168,
+  bar: 6,
+  form: 'AB',
+  sections: {
+    A: {
+      chords: c(C1, G1, A1, F1, C1, G1, F1, G1),
+      parts: [
+        {
+          voice: 'fiddle',
+          gain: 0.22,
+          pan: 0.15,
+          tune:
+            'E5 F5 G5 G5 - E5 D5 E5 D5 B4 - G4 C5 D5 E5 E5 - C5 A4 C5 F5 E5 - D5 ' +
+            'E5 F5 G5 C6 - G5 B5 A5 G5 D5 - G5 A5 G5 F5 E5 - C5 D5 - B4 G4 - .',
+        },
+        { voice: 'harp', gain: 0.22, pattern: '012121', octave: 1, pan: -0.3 },
+        { voice: 'bass', gain: 0.3, pattern: 'r..f..', octave: -1 },
+        { voice: 'drum', gain: 0.24, hits: 'X..x.x' },
+        { voice: 'snap', gain: 0.14, hits: '...x..' },
+        { voice: 'shaker', gain: 0.08, hits: 'x.xx.x' },
+      ],
+    },
+    B: {
+      chords: c(F1, C1, G1, A1, F1, C1, G1, C1),
+      parts: [
+        {
+          voice: 'flute',
+          gain: 0.22,
+          tune:
+            'A5 - F5 C5 - F5 G5 - E5 C5 - E5 D5 - G5 B5 - G5 A5 - - E5 - - ' +
+            'A5 - F5 C6 - A5 G5 - E5 C5 - E5 D5 E5 F5 G5 - B4 C5 - - - - .',
+        },
+        { voice: 'marimba', gain: 0.24, pattern: '0.12.1', octave: 1, pan: -0.3 },
+        { voice: 'choir', gain: 0.14, hold: true },
+        { voice: 'bass', gain: 0.3, pattern: 'r..f..', octave: -1 },
+        { voice: 'drum', gain: 0.26, hits: 'X.xx.x' },
+        { voice: 'snap', gain: 0.15, hits: '...x..' },
+      ],
+    },
+  },
+};
+
 export const chapterThree = {
+  giant,
+  rain,
   banquet,
   ambarra,
   dunes,

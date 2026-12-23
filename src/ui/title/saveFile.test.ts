@@ -47,6 +47,7 @@ const save: SaveData = {
     caravan: 'unseen',
     azhar: 'asleep',
     splinters: [],
+    fallenHouses: 0,
     maraveu: 'unseen',
     coral: 'unseen',
     knots: [],

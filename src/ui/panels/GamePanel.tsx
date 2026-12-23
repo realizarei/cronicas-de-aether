@@ -1,8 +1,9 @@
 import { type ReactNode, useState } from 'react';
 import { useStore } from 'zustand';
-import { type Donation, GAME, KYLURI, NEXT_UPDATE } from '@/content/credits';
+import { CHAPTER_THREE_END, type Donation, GAME, KYLURI, NEXT_UPDATE } from '@/content/credits';
 import { commands } from '@/shared/commands';
 import { type PanelId, panelStore } from '@/shared/stores/panelStore';
+import { progressStore } from '@/shared/stores/progressStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
 import './gamePanel.css';
@@ -30,14 +31,16 @@ export function GamePanel() {
 
 function Ending() {
   const [supporting, setSupporting] = useState(false);
+  const isAtSea = useStore(progressStore, ({ maraveu }) => maraveu === 'finished');
+  const { title, lines } = isAtSea ? NEXT_UPDATE : CHAPTER_THREE_END;
   if (supporting) return <Support />;
   return (
     <>
-      <h2>{NEXT_UPDATE.title}</h2>
-      {[...NEXT_UPDATE.lines, GAME.about].map((line) => (
+      <h2>{title}</h2>
+      {[...lines, GAME.about].map((line) => (
         <p key={line}>{line}</p>
       ))}
-      <ButtonMenu label={NEXT_UPDATE.title} className="game-panel-menu">
+      <ButtonMenu label={title} className="game-panel-menu">
         <PixelButton onClick={close}>Seguir explorando</PixelButton>
         <PixelButton onClick={() => setSupporting(true)}>Apoiar o autor</PixelButton>
         <PixelButton onClick={() => visit(KYLURI.page)}>Visitar {KYLURI.site}</PixelButton>

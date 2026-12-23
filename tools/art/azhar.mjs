@@ -9,14 +9,15 @@ import {
 } from '../../src/content/maps/azhar.ts';
 import { paintBody, paintSky } from './azhar/body.mjs';
 import { AZHAR_ART } from './azhar/props.mjs';
+import { SKYLINE_ART } from './azhar/skyline.mjs';
 import { composeMap, saveArt } from './world/compose.mjs';
 
 const OUT = 'public/assets/azhar';
 const [preview] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 
-const images = saveArt(OUT, AZHAR_ART, AZHAR_PROPS);
-const body = paintBody({ ...AZHAR, rooms: AZHAR_ROOMS, paths: AZHAR_PATHS });
+const images = saveArt(OUT, { ...AZHAR_ART, ...SKYLINE_ART }, AZHAR_PROPS);
+const body = paintBody({ ...AZHAR, splinters: SPLINTERS, rooms: AZHAR_ROOMS, paths: AZHAR_PATHS });
 body.save(`${OUT}/body.png`);
 paintSky(AZHAR.width, 760).save(`${OUT}/sky.png`);
 

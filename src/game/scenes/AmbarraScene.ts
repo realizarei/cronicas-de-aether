@@ -11,7 +11,14 @@ import { rainLines } from '@/content/dialogues/azhar';
 import { samirOnStatue } from '@/content/dialogues/chapterThree';
 import { nayaInvites, seaLabels } from '@/content/dialogues/maraveu';
 import { barnabeTalks, oasisLabels } from '@/content/dialogues/oasis';
-import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
+import {
+  AMBARRA,
+  AMBARRA_PROPS,
+  CANOPIES,
+  FALLEN_HOUSES,
+  MIRRORS,
+  SUN_BEAM,
+} from '@/content/maps/ambarra';
 import { ambarraNpcs } from '@/content/npcs/ambarra';
 import { barnabe } from '@/content/npcs/oasis';
 import type { Point } from '@/core/movement/ellipse';
@@ -30,6 +37,7 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { Afternoon } from '../ambarra/Afternoon';
 import { ambarraArt, SAND_COLORS } from '../ambarra/art';
 import { Rain } from '../ambarra/Rain';
+import { danceInRain } from '../ambarra/RainDance';
 import { playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
@@ -89,6 +97,10 @@ export class AmbarraScene extends AdventureScene {
     for (const kind of [
       'carpet',
       'mannequin',
+      'puddle',
+      'house-dome-fallen',
+      'house-tall-fallen',
+      'house-flat-fallen',
       'city',
       'temple-lit',
       'cistern-full',
@@ -129,13 +141,16 @@ export class AmbarraScene extends AdventureScene {
       progressStore.setState({ ambarra: 'arrived' });
     this.solved = isBlessedByAmeth();
     this.add.image(0, 0, ambarraArt('city')).setOrigin(0);
+    const fallen = FALLEN_HOUSES.slice(0, progressStore.getState().fallenHouses);
     for (const { kind, x, y } of AMBARRA_PROPS) {
       const look =
         kind === 'temple' && this.solved
           ? 'temple-lit'
           : kind === 'cistern' && progressStore.getState().azhar === 'told'
             ? 'cistern-full'
-            : kind;
+            : fallen.some((house) => house.x === x && house.y === y)
+              ? `${kind}-fallen`
+              : kind;
       const image = this.add.image(x, y, ambarraArt(look)).setOrigin(0.5, 1).setDepth(y);
       if (kind === 'temple') this.temple = image;
       if (kind === 'cistern') this.cistern = image;
@@ -322,7 +337,23 @@ export class AmbarraScene extends AdventureScene {
     place('kadir', -48, 80);
     place('samir', -14, 116);
     await this.wait(1200);
-    await this.speak('Sultão Kadir', rainLines.kadir);
+    await this.speak('Sultão Kadir', [
+      ...rainLines.kadir.slice(0, 1),
+      rainLines.homes(progressStore.getState().fallenHouses),
+      ...rainLines.kadir.slice(1),
+    ]);
+    await danceInRain({
+      scene: this,
+      hero: this.hero,
+      front: this.front,
+      tell: (lines) => this.tell(lines),
+      wait: (ms) => this.wait(ms),
+      villager: (id) => this.villagerOf(id),
+      look: (at) => {
+        this.focus = at;
+      },
+    });
+    sessionStore.setState({ phase: 'cutscene' });
     const people = ambarraNpcs.filter(({ id }) => ['kadir', 'nuri', 'samir'].includes(id));
     // Quem vai acudir já está aqui; a lembrança traz cada um de volta para perto.
     for (const { id } of people) this.villagerOf(id)?.setVisible(false);

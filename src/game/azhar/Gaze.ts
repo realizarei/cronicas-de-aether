@@ -6,17 +6,18 @@ import type { Target } from '../combat/target';
 
 const WARN_MS = 950;
 const SWEEP_MS = 2300;
-const LENGTH = 520;
+const LENGTH = 560;
 const HALF = 11;
 const DAMAGE = 26;
 const AGAIN_MS = 800;
-/** De onde até onde o feixe varre, em volta da vertical. */
-const SPREAD = 0.62;
+/** De onde até onde o feixe varre, em radianos abaixo da horizontal. */
+const SWEEP = { from: 0.06, to: 0.5 };
 
-/** O olhar de Azhar: um feixe de sol por vez, que varre a testa. */
+/** O olhar de Azhar: o olho bom solta um feixe de sol que varre o rosto. */
 export class Gaze {
   private time = 0;
-  private side = 0;
+  /** Uma vez de cima para baixo, outra de baixo para cima. */
+  private isRising = false;
   private immune = 0;
   private wasSweeping = false;
   private readonly drawing: Phaser.GameObjects.Graphics;
@@ -39,18 +40,17 @@ export class Gaze {
     this.time += deltaMs;
     const now = this.time - restMs;
     if (now < 0) return;
-    const eye = AZHAR.eyes[this.side];
+    const eye = AZHAR.eyes[0];
     if (!eye) return;
-    const inward = this.side ? -1 : 1;
     const k = Math.max(0, (now - WARN_MS) / SWEEP_MS);
     if (k >= 1) {
       this.time = 0;
-      this.side = 1 - this.side;
+      this.isRising = !this.isRising;
       this.wasSweeping = false;
       return;
     }
-    // Zero aponta para cima; o feixe corre para dentro, passando pela farpa.
-    const angle = -Math.PI / 2 + inward * (-0.12 + (SPREAD + 0.34) * k);
+    const share = this.isRising ? 1 - k : k;
+    const angle = SWEEP.from + (SWEEP.to - SWEEP.from) * share;
     const end = { x: eye.x + Math.cos(angle) * LENGTH, y: eye.y + Math.sin(angle) * LENGTH };
     if (now < WARN_MS) {
       const blink = 0.25 + Math.abs(Math.sin(now / 80)) * 0.4;

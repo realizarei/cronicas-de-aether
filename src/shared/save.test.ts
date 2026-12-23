@@ -43,6 +43,7 @@ const save: SaveData = {
     caravan: 'arrived',
     azhar: 'climbing',
     splinters: ['mao'],
+    fallenHouses: 0,
     maraveu: 'adrift',
     coral: 'asked',
     knots: ['raiz'],
@@ -78,6 +79,42 @@ describe('parseSave', () => {
       prologue: 'leaving',
       items: ['bolo'],
     });
+  });
+
+  it('abre salvamentos da primeira versão publicada, em qualquer ponto da história', () => {
+    const published = {
+      training: 'finished',
+      lesson: 3,
+      trainingHits: 8,
+      enteredForest: true,
+      king: 'defeated',
+      raizalta: 'saved',
+      roots: ['elva'],
+      puppeteer: 'defeated',
+      song: 'told',
+      verses: ['lume'],
+      mother: 'farewell',
+      ambarra: 'finished',
+      oasis: 'finished',
+      treasures: ['sino'],
+      caravan: 'arrived',
+      splinters: ['mao', 'ombro'],
+      maraveu: 'unseen',
+      coral: 'unseen',
+      knots: [],
+      memories: ['hunger'],
+      guide: 'gato',
+    };
+    const stale = { ...published, training: 'done', mine: 'told', gula: 'told', azhar: 'told' };
+    const old = parseSave(JSON.stringify({ ...save, area: 'Ambarra', progress: stale }));
+    expect(old?.progress.training).toBe('finished');
+    for (const mine of ['switched', 'met', 'defeated', 'told'])
+      for (const gula of ['unseen', 'met', 'told'])
+        for (const azhar of ['asleep', 'climbing', 'calm', 'told']) {
+          const progress = { ...published, mine, gula, azhar };
+          const loaded = parseSave(JSON.stringify({ ...save, area: 'Ambarra', progress }));
+          expect(loaded?.progress).toMatchObject({ ...progress, forgotten: [], fallenHouses: 0 });
+        }
   });
 
   it('recusa nada, texto estragado e dados inválidos', () => {

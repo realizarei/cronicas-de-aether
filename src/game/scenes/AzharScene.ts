@@ -9,6 +9,7 @@ import {
   WINDY,
 } from '@/content/maps/azhar';
 import type { Point } from '@/core/movement/ellipse';
+import { setHeat } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
 import { showNotice } from '@/shared/stores/noticeStore';
@@ -19,6 +20,7 @@ import { Storm } from '../ambarra/Storm';
 import { azharArt, STONE_COLORS } from '../azhar/art';
 import { Gaze } from '../azhar/Gaze';
 import { Hands } from '../azhar/Hands';
+import { Pain } from '../azhar/Pain';
 import { RockSlide } from '../azhar/RockSlide';
 import { Thorn } from '../azhar/Thorn';
 import { floatText, playSparks } from '../combat/combatEffects';
@@ -43,7 +45,7 @@ const POOL_MS = 22000;
 const XP = 420;
 const done = () => progressStore.getState().splinters;
 
-/** Azhar de pé: a subida da palma até a testa, tirando o que dói. */
+/** Azhar de pé: a subida da palma até o olho, tirando o que dói, antes que a cidade caia. */
 export class AzharScene extends AdventureScene {
   protected readonly area = AZHAR;
   protected override readonly respawn = 'Azhar';
@@ -53,6 +55,7 @@ export class AzharScene extends AdventureScene {
   private hands!: Hands;
   private rocks!: RockSlide;
   private gaze!: Gaze;
+  private pain!: Pain;
   private storm!: Storm;
   private isWindy = false;
   private isDrifting = false;
@@ -74,6 +77,10 @@ export class AzharScene extends AdventureScene {
       'boulder',
       'hand',
       'curtain',
+      'skyline',
+      'mini-a',
+      'mini-b',
+      'mini-c',
       ...AZHAR_PROPS.map(({ kind }) => kind),
     ];
     for (const kind of new Set(kinds)) this.load.image(azharArt(kind), `assets/azhar/${kind}.png`);
@@ -119,6 +126,7 @@ export class AzharScene extends AdventureScene {
     this.rocks = new RockSlide(this, this.controller);
     this.gaze = new Gaze(this, this.controller, this.front);
     this.storm = new Storm(this, WIND_ROCKS, this.front, () => this.explainWind());
+    this.pain = new Pain(this, this.front, (line) => this.bark([line]));
     this.thorns = SPLINTERS.map(
       (splinter) =>
         new Thorn(
@@ -159,12 +167,16 @@ export class AzharScene extends AdventureScene {
     const near = current && Math.hypot(this.hero.x - current.x, this.hero.y - current.y) < 250;
     this.hands.update(deltaMs, near ? SLAPS[current.id] : null);
     this.rocks.update(deltaMs);
-    const onBrow = current?.id === 'testa' && this.hero.y < 600;
-    this.gaze.update(deltaMs, onBrow ? GAZE_REST : null);
-    this.focus = onBrow
-      ? { x: 340 + (this.hero.x - 340) * 0.7, y: 505 + (this.hero.y - 470) * 0.7 }
+    this.pain.update(deltaMs);
+    const isByEye = current?.id === 'testa' && this.hero.y < 884 && this.hero.x > 376;
+    this.gaze.update(deltaMs, isByEye ? GAZE_REST : null);
+    this.focus = isByEye
+      ? { x: 420 + (this.hero.x - 480) * 0.5, y: 736 + (this.hero.y - 790) * 0.6 }
       : undefined;
-    for (const eye of this.eyes) eye.setFrame(onBrow ? EYE.open : EYE.narrow);
+    // O olho ferido fica fechado em volta da farpa; o outro vigia.
+    this.eyes.forEach((eye, i) => {
+      eye.setFrame(i ? EYE.shut : isByEye ? EYE.open : EYE.narrow);
+    });
     this.blow(deltaMs);
   }
 
@@ -217,7 +229,10 @@ export class AzharScene extends AdventureScene {
     const maxHealth = SPLINTERS.reduce((sum, splinter) => sum + splinter.health, 0);
     bossStore.setState({ name: BAR, health, maxHealth });
     progressStore.setState({ azhar: 'climbing' });
+    setHeat(done().length);
     sessionStore.setState({ phase: 'playing' });
+    if (firstTime)
+      showNotice('A cidade está balançando', 'Tire a farpa antes que a barra roxa acabe.');
   }
 
   private drink(): void {
@@ -301,6 +316,9 @@ export class AzharScene extends AdventureScene {
     this.gaze.clear();
     this.shots.clear();
     pullSplinter(id);
+    this.pain.soothe();
+    setHeat(done().length);
+    this.barks.hush();
     this.cameras.main.shake(900, 0.008);
     this.cameras.main.flash(300, 201, 184, 255);
     await this.wait(1100);
@@ -328,6 +346,7 @@ export class AzharScene extends AdventureScene {
   /** Sem dor, ele reconhece o passo do herói e se deita de novo. */
   private async finish(): Promise<void> {
     bossStore.setState({ name: null });
+    this.pain.hide();
     for (const eye of this.eyes) eye.setFrame(EYE.shut);
     this.focus = { x: AZHAR.face.x, y: 640 };
     await this.wait(2200);
@@ -338,7 +357,7 @@ export class AzharScene extends AdventureScene {
     await this.wait(900);
     await this.say(azharTalks.recognize);
     await this.wait(800);
-    await this.talk(playerStore.getState().name ?? 'Você', ['Nada. Eu só vim tirar as farpas.']);
+    await this.talk(playerStore.getState().name ?? 'Você', [azharTalks.answer]);
     sessionStore.setState({ phase: 'cutscene' });
     await this.wait(700);
     await this.say(azharTalks.nothing);

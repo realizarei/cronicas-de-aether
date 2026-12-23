@@ -87,6 +87,7 @@ const ADDED_LATER = {
   caravan: 'unseen',
   azhar: 'asleep',
   splinters: [],
+  fallenHouses: 0,
   maraveu: 'unseen',
   coral: 'unseen',
   knots: [],
@@ -105,7 +106,9 @@ function moveToNewStart(filled: ProgressState, saved: Partial<ProgressState>): P
   // A luta já foi a primeira coisa do jogo. Sem treino, ela volta para a manhã.
   if (saved.prologue === 'fight' && filled.training === 'new')
     return { ...filled, prologue: 'day' };
-  if (saved.prologue || filled.king === 'defeated') return filled;
+  // `done` só existia na primeira versão. Quem já venceu o Rei terminou o treino.
+  if (filled.king === 'defeated') return { ...filled, training: 'finished' };
+  if (saved.prologue) return filled;
   if (filled.training !== 'finished') return { ...filled, prologue: 'day', training: 'new' };
   return { ...filled, prologue: 'leaving', items: ['bolo'] };
 }
@@ -148,6 +151,7 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.caravan, ['unseen', 'arrived', 'asked', 'finished']) &&
     isOneOf(progress?.azhar, ['asleep', 'climbing', 'calm', 'told']) &&
     isTextList(progress?.splinters) &&
+    isCount(progress?.fallenHouses) &&
     isOneOf(progress?.maraveu, MARAVEU_STEPS) &&
     isOneOf(progress?.coral, ['unseen', 'arrived', 'asked', 'open', 'told']) &&
     isTextList(progress?.knots) &&

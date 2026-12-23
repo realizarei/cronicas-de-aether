@@ -13,13 +13,14 @@ import {
 } from './ambarra/ground.mjs';
 import { RED, TURQUOISE, VIOLET } from './ambarra/palette.mjs';
 import { CREATURES, PROPS } from './ambarra/props.mjs';
+import { RUINS } from './ambarra/ruins.mjs';
 import { composeMap, saveArt } from './world/compose.mjs';
 
 const OUT = 'public/assets/ambarra';
 const [preview] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 
-const images = saveArt(OUT, { ...BUILDINGS, ...PROPS, ...CREATURES }, [
+const images = saveArt(OUT, { ...BUILDINGS, ...RUINS, ...PROPS, ...CREATURES }, [
   ...DUNE_PROPS,
   ...AMBARRA_PROPS,
   ...CANOPIES,

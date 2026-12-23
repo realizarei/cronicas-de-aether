@@ -2,7 +2,7 @@ import type { Ellipse, Point } from '../../core/movement/ellipse';
 import type { Rect } from '../../core/movement/rect';
 import type { Path, Prop } from './types';
 
-/** O corpo de Azhar em pé, da palma da mão até a testa. Usado pelo jogo e por tools/art/azhar.mjs. */
+/** O corpo de Azhar em pé, da palma da mão até o olho. Usado pelo jogo e por tools/art/azhar.mjs. */
 export const AZHAR = {
   name: 'Azhar',
   width: 680,
@@ -25,7 +25,7 @@ export const AZHAR_ROOMS: readonly Ellipse[] = [
   { x: 330, y: 1920, rx: 216, ry: 118 },
   { x: 214, y: 1436, rx: 140, ry: 84 },
   { x: 446, y: 1040, rx: 176, ry: 106 },
-  { x: 340, y: 470, rx: 236, ry: 124 },
+  { x: 500, y: 796, rx: 150, ry: 72 },
 ];
 
 export const AZHAR_PATHS: readonly Path[] = [
@@ -50,14 +50,15 @@ export const AZHAR_PATHS: readonly Path[] = [
     points: [
       [410, 970],
       [350, 860],
-      [340, 700],
-      [340, 560],
+      [352, 800],
+      [430, 790],
     ],
   },
 ];
 
 /** Lascas da Estrela que ficaram cravadas. Enquanto cada uma dói, ninguém passa dali. */
 export interface Splinter extends Point {
+  /** `testa` é o nome antigo, guardado nos saves: a última farpa fica no olho. */
   id: 'mao' | 'ombro' | 'testa';
   health: number;
   /** De onde se recomeça depois de tirar as anteriores. */
@@ -83,7 +84,7 @@ export const SPLINTERS: readonly Splinter[] = [
     start: { x: 214, y: 1476 },
     gate: { x: 390, y: 938 },
   },
-  { id: 'testa', x: 340, y: 450, health: 2300, start: { x: 420, y: 1096 } },
+  { id: 'testa', x: 508, y: 752, health: 2300, start: { x: 420, y: 1096 } },
 ];
 
 /** Trechos em que rolam pedras, de cima para baixo. */
@@ -98,7 +99,7 @@ export const ROCK_SLIDES: readonly { zone: Rect; line: readonly Point[] }[] = [
     ],
   },
   {
-    zone: { left: 0, right: 680, top: 590, bottom: 940 },
+    zone: { left: 0, right: 404, top: 700, bottom: 950 },
     line: [
       { x: 340, y: 540 },
       { x: 340, y: 700 },
@@ -122,8 +123,5 @@ export const AZHAR_PROPS: readonly Prop[] = [
   { kind: 'palm', x: 300, y: 1408 },
   { kind: 'palm', x: 566, y: 990 },
   { kind: 'ruin', x: 336, y: 1010 },
-  { kind: 'palm', x: 168, y: 430 },
-  { kind: 'palm', x: 520, y: 436 },
-  { kind: 'ruin', x: 226, y: 384 },
-  { kind: 'ruin', x: 458, y: 380 },
+  { kind: 'palm', x: 612, y: 832 },
 ];

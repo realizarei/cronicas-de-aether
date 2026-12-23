@@ -49,7 +49,18 @@ const crack = (x, y, scale, seed) =>
   Math.abs(fractalNoise(x / scale + seed, y / scale + seed) - 0.5);
 
 /** O corpo inteiro num fundo transparente: silhueta atrás e, por cima, onde dá para pisar. */
-export function paintBody({ width, height, rooms, paths, chest, scar, face, eyes, mouth }) {
+export function paintBody({
+  splinters,
+  width,
+  height,
+  rooms,
+  paths,
+  chest,
+  scar,
+  face,
+  eyes,
+  mouth,
+}) {
   const canvas = new Canvas(width, height);
   const field = measure(width, height, rooms, [...paths, ...FINGERS]);
   const at = (x, y) => (y < 0 || y >= height ? 99 : field[y * width + x]);
@@ -142,6 +153,16 @@ export function paintBody({ width, height, rooms, paths, chest, scar, face, eyes
       y,
     );
   }
+  // A dor corre em rachaduras acesas a partir de cada farpa.
+  for (const { x: cx, y: cy } of splinters)
+    for (let y = cy - 150; y < cy + 130; y++)
+      for (let x = Math.max(0, cx - 170); x < Math.min(width, cx + 170); x++) {
+        const far = Math.hypot(x - cx, (y - cy) * 1.3) / 170;
+        const vein = crack(x, y, 34, 21);
+        const thin = 0.03 * (1 - far);
+        if (far > 1 || vein > thin || canvas.data[(y * width + x) * 4 + 3] === 0) continue;
+        canvas.set(x, y, vein < thin * 0.4 ? '#e6dcff' : far < 0.55 ? '#a58cff' : '#6a50c4');
+      }
   return canvas;
 }
 

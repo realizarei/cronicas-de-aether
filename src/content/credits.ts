@@ -29,6 +29,15 @@ export const KYLURI = {
 };
 
 /** Fim do que já existe. Atualize ao lançar um reino novo. */
+/** Depois da chuva em Âmbarra, onde a história refeita acaba por enquanto. */
+export const CHAPTER_THREE_END = {
+  title: 'Fim do capítulo 3',
+  lines: [
+    'A história nova vem até aqui, por enquanto. Obrigado por chegar tão longe!',
+    'Maravéu e a Vila de Coral ainda estão na versão antiga e vão ser refeitos. Dá para seguir jogando.',
+  ],
+};
+
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
