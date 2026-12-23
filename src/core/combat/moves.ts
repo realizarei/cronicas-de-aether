@@ -12,6 +12,24 @@ export const HEAVY = {
   slowdown: 0.42,
 } as const;
 
+/** Segundo nível do golpe pesado: quem segura além da carga cheia solta uma trilha de clarões. */
+export const SUN_BLOW = {
+  /** Quanto segurar a mais, depois da carga cheia. */
+  extraMs: 850,
+  bursts: 5,
+  first: 34,
+  step: 36,
+  everyMs: 65,
+  radius: 36,
+  /** Soma com o golpe pesado. Cada inimigo só leva um clarão. */
+  damage: 3.2,
+  knockback: 3.4,
+} as const;
+
+/** Quanto falta para o segundo nível, de 0 a 1, pelo tempo segurando. */
+export const sunCharge = (heldMs: number): number =>
+  Math.max(0, Math.min(1, (heldMs - HEAVY.chargeMs) / SUN_BLOW.extraMs));
+
 /** Pulo: no ar nada acerta, e atacar no ar vira pancada no chão. */
 export const JUMP = {
   ms: 540,

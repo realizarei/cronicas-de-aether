@@ -346,6 +346,13 @@ export class AzharScene extends AdventureScene {
     await this.say(azharTalks.lieDown);
     this.reward(XP);
     progressStore.setState({ azhar: 'calm' });
+    // O prêmio: a luz que sobrou das farpas entra no golpe de quem as arrancou.
+    const { hero } = this;
+    playSound('skill');
+    for (const radius of [50, 90, 140])
+      addPulse(this, hero.x, hero.y - 14, { radius, depth: this.front });
+    showNotice('Golpe do Sol', 'Segure o golpe pesado até a luz estourar.');
+    await this.wait(4200);
     playSound('gate');
     this.cameras.main.shake(2600, 0.005);
     for (const x of [140, 340, 540]) playSparks(this, { x, y: 640 }, STONE_COLORS, 30, this.front);

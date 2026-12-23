@@ -189,3 +189,49 @@ export function flash(
 
 export const aimTexture = asset('aim');
 export const enemyTexture = asset;
+
+/** Coluna de luz que irrompe do chão: larga embaixo, some afinando. */
+export function playSunPillar(scene: Phaser.Scene, { x, y }: Point, size: number): void {
+  const layers = [
+    { width: 44, height: 92, color: 0xff8a2c, alpha: 0.4 },
+    { width: 28, height: 112, color: 0xffc94d, alpha: 0.7 },
+    { width: 12, height: 126, color: 0xffffff, alpha: 1 },
+  ];
+  const ring = scene.add
+    .ellipse(x, y, 30 * size, 30 * size * SQUASH)
+    .setStrokeStyle(3, 0xfff3b0)
+    .setDepth(y - 1);
+  scene.tweens.add({
+    targets: ring,
+    scale: 3.2,
+    alpha: 0,
+    duration: 380,
+    ease: 'Quad.easeOut',
+    onComplete: () => ring.destroy(),
+  });
+  for (const { width, height, color, alpha } of layers) {
+    const pillar = scene.add
+      .rectangle(Math.round(x), Math.round(y), width * size, height * size, color, alpha)
+      .setOrigin(0.5, 1)
+      .setBlendMode('ADD')
+      .setDepth(y + 30)
+      .setScale(1, 0.1);
+    const base = scene.add
+      .ellipse(x, y, width * size * 1.5, width * size * 1.5 * SQUASH, color, alpha)
+      .setBlendMode('ADD')
+      .setDepth(y + 29);
+    scene.tweens.add({ targets: pillar, scaleY: 1, duration: 80, ease: 'Quad.easeOut' });
+    scene.tweens.add({
+      targets: [pillar, base],
+      scaleX: 0,
+      alpha: 0,
+      delay: 130,
+      duration: 260,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        pillar.destroy();
+        base.destroy();
+      },
+    });
+  }
+}

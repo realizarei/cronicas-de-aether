@@ -128,6 +128,9 @@ export const knowsClassSkill = ({ training }: ProgressState) => training !== 'ne
 export const knowsBondSkill = ({ night, mother }: ProgressState) =>
   night === 'after' || mother === 'farewell';
 
+/** O golpe pesado ganha o segundo nível quando Azhar se deita: é o prêmio do capítulo 3. */
+export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || azhar === 'told';
+
 export function gainItem(id: string): void {
   const { items } = progressStore.getState();
   if (!items.includes(id)) progressStore.setState({ items: [...items, id] });

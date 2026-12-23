@@ -3,16 +3,16 @@ import { ROLL_COOLDOWN } from '@/content/combat';
 import { CRAVING } from '@/content/losses';
 import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
-import { HEAVY, heavyAt, JUMP, jumpHeight } from '@/core/combat/moves';
+import { HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from '@/core/combat/moves';
 import type { Hit, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
-import { progressStore } from '@/shared/stores/progressStore';
+import { knowsSunBlow, progressStore } from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
-import { flash, floatText, playSlash, playSparks } from '../combat/combatEffects';
+import { flash, floatText, playSlash, playSparks, playSunPillar } from '../combat/combatEffects';
 import { heroClass, heroMoveSpeed, heroVitals } from '../combat/heroVitals';
 import { Lasting } from '../combat/Lasting';
 import type { Shots } from '../combat/Shots';
@@ -31,6 +31,8 @@ const ATTACK_SLOWDOWN = 0.45;
 /** Tempo do gesto até o golpe sair. */
 const WINDUP = 70;
 const BODY_HEIGHT = 13;
+
+const SUN = [0xffffff, 0xfff3b0, GOLD, 0xff9a3c];
 
 export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
 /** O que um fio pode tirar do jogador: esquerda e direita, cima e baixo ou a mão da arma. */
@@ -90,6 +92,8 @@ export class HeroController implements Target {
   private twitchIn = 0;
   /** Quanto já segurou do golpe pesado, ou nada se não está segurando. */
   private charge: number | undefined;
+  /** Carga do segundo nível, de 0 a 1. */
+  private sun = 0;
   private heavyCooldown = 0;
   private chargeGlow: Phaser.GameObjects.Image | undefined;
   private jumping = 0;
@@ -461,10 +465,13 @@ export class HeroController implements Target {
       const wasFull = this.charge >= HEAVY.chargeMs;
       this.charge += deltaMs;
       const share = Math.min(1, this.charge / HEAVY.chargeMs);
+      const hadSun = this.sun >= 1;
+      this.sun = knowsSunBlow(progressStore.getState()) ? sunCharge(this.charge) : 0;
+      if (this.sun > 0) this.gatherSun(!hadSun && this.sun >= 1);
       this.chargeGlow
         ?.setPosition(hero.x, hero.y - 16)
         .setDepth(hero.y + 1)
-        .setScale(0.5 + share * 0.7)
+        .setScale(0.5 + share * 0.7 + this.sun * 0.9)
         .setAlpha(share * (share < 1 ? 0.6 : 0.8 + Math.sin(this.charge / 45) * 0.2));
       if (!wasFull && share >= 1) {
         playSound('shimmer');
@@ -474,17 +481,75 @@ export class HeroController implements Target {
     }
     if (this.charge === undefined) return;
     const share = Math.min(1, this.charge / HEAVY.chargeMs);
+    const isSun = this.sun >= 1;
     this.dropCharge();
-    this.heavy(share);
+    this.heavy(share, isSun);
+  }
+
+  /** A luz é puxada para dentro, e estoura quando o segundo nível está pronto. */
+  private gatherSun(isReady: boolean): void {
+    const { hero } = this.options;
+    if (Math.random() < 0.25 + this.sun * 0.4) {
+      const angle = Math.random() * Math.PI * 2;
+      const far = 30 + this.sun * 16;
+      const spark = this.scene.add
+        .rectangle(hero.x + Math.cos(angle) * far, hero.y - 14 + Math.sin(angle) * far, 2, 2)
+        .setFillStyle(SUN[Math.floor(Math.random() * SUN.length)])
+        .setDepth(hero.y + 2);
+      this.scene.tweens.add({
+        targets: spark,
+        x: hero.x,
+        y: hero.y - 14,
+        duration: 220,
+        ease: 'Quad.easeIn',
+        onComplete: () => spark.destroy(),
+      });
+    }
+    if (!isReady) return;
+    playSound('critical');
+    this.scene.cameras.main.shake(140, 0.004);
+    for (const radius of [44, 76])
+      addPulse(this.scene, hero.x, hero.y - 14, { radius, depth: hero.y + 2, color: GOLD });
+    playSparks(this.scene, { x: hero.x, y: hero.y - 14 }, SUN, 26, hero.y + 3);
+  }
+
+  /** Clarões andando em linha reta a partir do herói. */
+  private sunBlow(angle: number): void {
+    const { attack } = this.job;
+    const feet = { x: this.options.hero.x, y: this.options.hero.y };
+    const hit = new Set<Target>();
+    playSound('skill');
+    for (let i = 0; i < SUN_BLOW.bursts; i++) {
+      const far = SUN_BLOW.first + i * SUN_BLOW.step;
+      const at = { x: feet.x + Math.cos(angle) * far, y: feet.y + Math.sin(angle) * far };
+      this.scene.time.delayedCall(i * SUN_BLOW.everyMs, () => {
+        const depth = at.y + 30;
+        playSunPillar(this.scene, at, 0.8 + i * 0.12);
+        addPulse(this.scene, at.x, at.y - 6, { radius: 70 + i * 8, depth, color: GOLD });
+        playSparks(this.scene, { x: at.x, y: at.y - 6 }, SUN, 30, depth);
+        this.scene.cameras.main.shake(110, 0.009);
+        for (const target of this.options.targets()) {
+          if (!target.alive || hit.has(target)) continue;
+          const { x, y } = target.center;
+          if (Math.hypot(x - at.x, y - at.y) > SUN_BLOW.radius + target.radius) continue;
+          hit.add(target);
+          this.strike(target, feet, {
+            damage: attack.damage * SUN_BLOW.damage,
+            knockback: attack.knockback * SUN_BLOW.knockback,
+          });
+        }
+      });
+    }
   }
 
   private dropCharge(): void {
     this.charge = undefined;
+    this.sun = 0;
     this.chargeGlow?.destroy();
     this.chargeGlow = undefined;
   }
 
-  private heavy(share: number): void {
+  private heavy(share: number, isSun: boolean): void {
     const { attack } = this.job;
     const { hero, shots, targets } = this.options;
     const angle = this.gesture(300);
@@ -496,6 +561,7 @@ export class HeroController implements Target {
       knockback: attack.knockback * heavyAt(HEAVY.knockback, share),
     };
     this.options.onMove('heavy');
+    if (isSun) this.sunBlow(angle);
     this.scene.cameras.main.shake(120 + share * 120, 0.004 + share * 0.006);
     const strike = (target: Target, from: Point) => {
       this.strike(target, from, options);
