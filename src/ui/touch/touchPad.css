@@ -1,0 +1,183 @@
+/* Os controles seguem o tamanho da tela, e não o do pixel do jogo: o dedo não encolhe. */
+.touch-pad {
+  --big: clamp(64px, 21vh, 100px);
+  --small: clamp(50px, 15.5vh, 74px);
+  --edge-right: calc(env(safe-area-inset-right, 0px) + 14px);
+  --edge-left: calc(env(safe-area-inset-left, 0px) + 26px);
+  --edge-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+
+  position: fixed;
+  inset: 0;
+  image-rendering: pixelated;
+}
+
+.touch-zone {
+  position: absolute;
+  inset: 22% 55% 0 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-stick {
+  --stick: clamp(96px, 32vh, 140px);
+
+  position: absolute;
+  bottom: calc(var(--edge-bottom) + 8px);
+  left: var(--edge-left);
+  width: var(--stick);
+  height: var(--stick);
+  background: url("/assets/ui/touch-base.png") center / 100% 100%;
+  opacity: 0.5;
+}
+
+/* Encostou: o prato vai para debaixo do dedo. */
+.touch-stick[data-held="true"] {
+  position: fixed;
+  bottom: auto;
+  top: var(--y);
+  left: var(--x);
+  opacity: 0.85;
+  translate: -50% -50%;
+}
+
+.touch-knob {
+  position: absolute;
+  inset: 29%;
+  background: url("/assets/ui/touch-knob.png") center / 100% 100%;
+  translate: var(--dx, 0) var(--dy, 0);
+}
+
+.ui-root .touch-button {
+  --size: var(--small);
+
+  position: absolute;
+  right: calc(var(--edge-right) + var(--right));
+  bottom: calc(var(--edge-bottom) + var(--bottom));
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+  background: url("/assets/ui/touch-button.png") 0 0 / 200% 100%;
+  opacity: 0.86;
+  touch-action: none;
+}
+
+.ui-root .touch-button:active {
+  background-position: 100% 0;
+  opacity: 1;
+  scale: 0.94;
+}
+
+/* Um leque em volta do ataque, onde o polegar já alcança. */
+.ui-root .touch-button[data-press="attack"] {
+  --size: var(--big);
+  --right: 0px;
+  --bottom: 0px;
+
+  background-position: 100% 0;
+}
+
+.touch-button[data-press="roll"] {
+  --right: calc(var(--big) + 10px);
+  --bottom: 0px;
+}
+
+.touch-button[data-press="skill"] {
+  --right: calc(var(--big) * 0.72);
+  --bottom: calc(var(--big) * 0.84);
+}
+
+.touch-button[data-press="star"] {
+  --right: 0px;
+  --bottom: calc(var(--big) + 12px);
+}
+
+/* O mesmo recorte da arma usado no canto da tela, na escala do botão. */
+.touch-weapon {
+  --px: calc(var(--big) / 34);
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--px) * 26);
+  height: calc(var(--px) * 26);
+  background: url("/assets/characters/weapons.png");
+  background-position: calc(var(--px) * -40 * var(--job) - var(--px) * 8) calc(var(--px) * -13);
+  background-size: calc(var(--px) * 560) auto;
+  translate: -50% -50%;
+}
+
+.touch-icon {
+  position: absolute;
+  inset: 19%;
+  background: url("/assets/ui/touch-icons.png") 0 0 / 300% 100%;
+}
+
+[data-press="skill"] .touch-icon {
+  background-position: 50% 0;
+}
+
+[data-press="star"] .touch-icon {
+  background: url("/assets/king/star-piece.png") center / contain no-repeat;
+}
+
+/* A recarga desce como uma cortina escura. */
+.touch-button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(13 10 34 / 72%);
+  clip-path: inset(calc(100% - var(--cooldown, 0) * 100%) 0 0);
+  content: "";
+}
+
+.touch-wide {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  image-rendering: pixelated;
+}
+
+.touch-wide div {
+  position: relative;
+  flex: 1;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Uma seta em cada lado mostra o que a metade faz. */
+.touch-wide[data-layout="steer"] div::after {
+  position: absolute;
+  bottom: 24px;
+  left: calc(env(safe-area-inset-left, 0px) + 24px);
+  width: 72px;
+  height: 72px;
+  background: url("/assets/ui/touch-button.png") 0 0 / 200% 100%;
+  opacity: 0.8;
+  content: "";
+}
+
+.touch-wide[data-layout="steer"] div::before {
+  position: absolute;
+  z-index: 1;
+  bottom: 46px;
+  left: calc(env(safe-area-inset-left, 0px) + 48px);
+  border: solid transparent;
+  border-width: 14px 20px 14px 0;
+  border-right-color: #6ef3e0;
+  content: "";
+}
+
+.touch-wide[data-layout="steer"] div:last-child::after {
+  right: calc(env(safe-area-inset-right, 0px) + 24px);
+  left: auto;
+}
+
+.touch-wide[data-layout="steer"] div:last-child::before {
+  right: calc(env(safe-area-inset-right, 0px) + 48px);
+  left: auto;
+  border-width: 14px 0 14px 20px;
+  border-left-color: #6ef3e0;
+}

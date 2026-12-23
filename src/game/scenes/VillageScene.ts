@@ -163,7 +163,7 @@ export class VillageScene extends AdventureScene {
     heroVitals.restore();
     const { skill } = heroClass();
     addPulse(this, this.hero.x, this.hero.y - 14, { radius: 100, depth: this.front });
-    showNotice(skill.name, `${skill.description} Aperte Q.`);
+    showNotice(skill.name, `${skill.description} {Aperte Q|Toque na faísca}.`);
   }
 
   /** Conversa com o Mestre Ivo, que passa o treino e depois libera o portão. */

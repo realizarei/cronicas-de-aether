@@ -25,7 +25,7 @@ export const jasmimTalks = {
 export const runLines = {
   tip: {
     title: 'Guie a Vó Casca',
-    text: 'A e D viram a cabeça. Coma as melancias e fuja dos espinhos.',
+    text: '{A e D|Os lados da tela} viram a cabeça. Coma as melancias e fuja dos espinhos.',
   },
   hurt: ['Ai!', 'Coitada!', 'O nariz!'],
 };

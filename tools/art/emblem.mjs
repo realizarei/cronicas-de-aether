@@ -124,4 +124,5 @@ paint(isGem, [[1, INK]], (x, y) =>
 
 mkdirSync(OUT, { recursive: true });
 canvas.save('public/icone.png');
+canvas.scaled(8).save('public/icone-app.png');
 canvas.scaled(16).save(`${OUT}/simbolo.png`);

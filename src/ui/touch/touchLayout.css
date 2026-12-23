@@ -1,0 +1,61 @@
+/* Ajustes da interface para caber entre os dois polegares. */
+.ui-root[data-touch="true"] .hero-skill {
+  display: none;
+}
+
+.ui-root[data-touch="true"] .pause-button {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  right: calc(env(safe-area-inset-right, 0px) + 6px);
+  bottom: auto;
+  justify-content: center;
+  width: 46px;
+  height: 42px;
+  padding: 0;
+}
+
+/* Abre espaço para a pausa quando a tela não tem sobra dos lados. */
+.ui-root[data-touch="true"] .objective {
+  right: max(var(--px) * 5, 60px - (100vw - var(--px) * 480) / 2);
+  max-width: calc(var(--px) * 300);
+}
+
+.ui-root[data-touch="true"] .guide-bubble {
+  top: calc(var(--px) * 72);
+  bottom: auto;
+  left: calc(var(--px) * 92);
+}
+
+.ui-root[data-touch="true"] .action-hint {
+  min-height: 44px;
+  padding-inline: calc(var(--px) * 14);
+}
+
+/* O altar fica à direita, longe do dedo que anda. */
+.ui-root[data-touch="true"] .action-panel[data-kind="choice"] {
+  left: calc(var(--px) * 176);
+  width: calc(var(--px) * 298);
+}
+
+/* No alto, para o teclado do celular não cobrir o nome. */
+.ui-root[data-touch="true"] .name-prompt {
+  top: calc(var(--px) * 4);
+  bottom: auto;
+}
+
+.ui-root[data-touch="true"] .cutscene-skip {
+  min-height: 44px;
+  padding-inline: calc(var(--px) * 10);
+}
+
+.action-panel-arrow {
+  display: inline-block;
+  border: solid transparent;
+  border-width: calc(var(--px) * 6) calc(var(--px) * 5) 0;
+  border-top-color: currentcolor;
+}
+
+/* Abaixo do objetivo, que no celular pode ocupar duas linhas. */
+.ui-root[data-touch="true"] .area-banner {
+  top: calc(var(--px) * 48);
+}

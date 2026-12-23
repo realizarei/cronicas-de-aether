@@ -6,5 +6,6 @@
   padding: calc(var(--px) * 1) calc(var(--px) * 8) calc(var(--px) * 3);
   background: rgb(13 10 34 / 80%);
   color: #f7eeda;
+  white-space: nowrap;
   translate: -50%;
 }

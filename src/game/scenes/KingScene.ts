@@ -335,7 +335,7 @@ export class KingScene extends AdventureScene {
     sessionStore.setState({ phase: 'playing' });
     heroVitals.gainXp(KING.xp);
     const { starSkill } = heroClass();
-    showNotice(starSkill.name, `${starSkill.description} Aperte R.`);
+    showNotice(starSkill.name, `${starSkill.description} {Aperte R|Toque na estrela}.`);
     await this.wait(4200);
     this.cameras.main.shake(500, 0.003);
     this.growLift().sprout();

@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { audioStore, type Channel, setVolume } from '@/shared/stores/audioStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
+import { canGoFullscreen } from '../touch/landscape';
 import { useFullscreen } from './useFullscreen';
 
 const CHANNELS: readonly (readonly [Channel, string])[] = [
@@ -32,9 +33,11 @@ export function SettingsMenu({ onClose, className = 'title-menu' }: SettingsMenu
 
   return (
     <ButtonMenu label="Configurações" className={className}>
-      <PixelButton onClick={toggleFullscreen}>
-        Tela cheia: {isFullscreen ? 'sim' : 'não'}
-      </PixelButton>
+      {canGoFullscreen() && (
+        <PixelButton onClick={toggleFullscreen}>
+          Tela cheia: {isFullscreen ? 'sim' : 'não'}
+        </PixelButton>
+      )}
       {CHANNELS.map(([channel, label]) => (
         <PixelButton key={channel} onClick={() => setVolume(channel, nextVolume(volumes[channel]))}>
           {label}: {volumes[channel] ? `${Math.round(volumes[channel] * 100)}%` : 'mudo'}

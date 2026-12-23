@@ -13,12 +13,16 @@ import { PauseButton } from './hud/PauseButton';
 import { NamePrompt } from './name/NamePrompt';
 import { GamePanel } from './panels/GamePanel';
 import { TitleScreen } from './title/TitleScreen';
-import { TouchNotice } from './title/TouchNotice';
+import { RotateNotice } from './touch/RotateNotice';
+import { TouchPad } from './touch/TouchPad';
+import { useTouch } from './touch/useTouch';
 import './ui.css';
+import './touch/touchLayout.css';
 
 export function UiRoot() {
   return (
-    <div className="ui-root">
+    <div className="ui-root" data-touch={useTouch()}>
+      <TouchPad />
       <TitleScreen />
       <HeroStatus />
       <Objective />
@@ -34,7 +38,7 @@ export function UiRoot() {
       <DialogueBox />
       <CutsceneOverlay />
       <GamePanel />
-      <TouchNotice />
+      <RotateNotice />
     </div>
   );
 }

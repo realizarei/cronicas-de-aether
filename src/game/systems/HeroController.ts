@@ -47,6 +47,8 @@ export class HeroController implements Target {
   private readonly job = heroClass();
   private readonly push = new Phaser.Math.Vector2();
   private rollDirection: Point = { x: 0, y: 1 };
+  /** Última direção andada, com comprimento 1. */
+  private heading: Point = { x: 0, y: 1 };
   private rolling = 0;
   private rollCooldown = 0;
   private attacking = 0;
@@ -65,7 +67,11 @@ export class HeroController implements Target {
   constructor(private readonly options: ControllerOptions) {
     this.scene = options.hero.scene;
     this.moveInput = new MoveInput(this.scene);
-    this.input = new CombatInput(this.scene);
+    this.input = new CombatInput(this.scene, {
+      origin: () => this.center,
+      heading: () => this.heading,
+      targets: options.targets,
+    });
     options.hero.speedFactor = heroMoveSpeed();
   }
 
@@ -99,6 +105,8 @@ export class HeroController implements Target {
     heroVitals.regenerate(deltaMs);
     const pressed = this.input.presses();
     const move = this.readMove();
+    const length = Math.hypot(move.x, move.y);
+    if (length) this.heading = { x: move.x / length, y: move.y / length };
     if (pressed.roll) this.startRoll(move);
     if (this.rolling > 0) {
       this.continueRoll(deltaMs);
@@ -169,7 +177,8 @@ export class HeroController implements Target {
 
   private startRoll(move: Point): void {
     if (this.rollCooldown > 0 || this.rolling > 0) return;
-    const angle = move.x || move.y ? Math.atan2(move.y, move.x) : this.angleTo(this.input.aim());
+    const angle =
+      move.x || move.y ? Math.atan2(move.y, move.x) : this.angleTo(this.input.rollAim());
     this.rollDirection = { x: Math.cos(angle), y: Math.sin(angle) };
     this.rolling = ROLL_MS;
     this.rollCooldown = ROLL_COOLDOWN * heroVitals.agility;

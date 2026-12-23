@@ -14,6 +14,11 @@ body,
 body {
   background: #06040f;
   overflow: hidden;
+  /* O dedo joga: nada de zoom, rolagem ou recarregar puxando a página. */
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 #root {

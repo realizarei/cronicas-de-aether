@@ -11,6 +11,7 @@ import { guards } from '@/content/npcs/guards';
 import { bossStore } from '@/shared/stores/bossStore';
 import { type ProgressState, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { useDeviceText } from '../touch/useTouch';
 import './objective.css';
 
 const BULBS = ROOT_GATES.flatMap(({ bulbs }) => bulbs).length;
@@ -144,5 +145,6 @@ export function Objective() {
   const text = useStore(progressStore, (progress) => objectiveOf(progress, area));
   const playing = useStore(sessionStore, ({ phase }) => phase === 'playing') && area !== null;
   const inFight = useStore(bossStore, ({ name }) => name !== null);
-  return playing && !inFight && text && <p className="objective">{text}</p>;
+  const shown = useDeviceText(text ?? '');
+  return playing && !inFight && shown && <p className="objective">{shown}</p>;
 }

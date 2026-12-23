@@ -1,15 +1,34 @@
 import * as Phaser from 'phaser';
+import { nearestTarget } from '@/core/combat/autoAim';
 import type { Point } from '@/core/movement/ellipse';
+import { isTouch } from '@/shared/stores/touchStore';
+import { touchInput } from '@/shared/touchInput';
 import { aimTexture } from '../combat/combatEffects';
+import type { Target } from '../combat/target';
 
-/** Mouse para mirar e atacar, Espaço para rolar e Q e R para as habilidades. */
+/** Até onde a mira automática enxerga: pouco menos que meia tela. */
+const AUTO_AIM_RANGE = 215;
+/** Distância do ponto mirado quando não há alvo. */
+const REACH = 90;
+
+interface AimOptions {
+  origin: () => Point;
+  /** Última direção em que o personagem andou. */
+  heading: () => Point;
+  targets: () => readonly Target[];
+}
+
+/** Mira, ataque, rolamento e habilidades, pelo mouse e teclado ou pelos botões da tela. */
 export class CombatInput {
   private readonly roll: Phaser.Input.Keyboard.Key;
   private readonly skill: Phaser.Input.Keyboard.Key;
   private readonly star: Phaser.Input.Keyboard.Key;
   private readonly cursor: Phaser.GameObjects.Image;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly options: AimOptions,
+  ) {
     const keyboard = scene.input.keyboard;
     if (!keyboard) throw new Error('Teclado indisponível');
     const { SPACE, Q, R } = Phaser.Input.Keyboard.KeyCodes;
@@ -26,17 +45,28 @@ export class CombatInput {
 
   update(): void {
     const { x, y } = this.scene.input.activePointer;
-    this.cursor.setPosition(Math.round(x), Math.round(y));
+    this.cursor.setPosition(Math.round(x), Math.round(y)).setVisible(!isTouch());
   }
 
-  /** Ponto do mundo sob o cursor. */
+  /** Ponto do mundo sob o cursor. No toque, o arrasto, o alvo mais próximo ou a frente. */
   aim(): Point {
+    if (isTouch()) {
+      if (touchInput.aim) return this.ahead(touchInput.aim);
+      const { origin, targets, heading } = this.options;
+      return nearestTarget(origin(), targets(), AUTO_AIM_RANGE) ?? this.ahead(heading());
+    }
     const { x, y } = this.scene.input.activePointer;
     return this.scene.cameras.main.getWorldPoint(x, y);
   }
 
+  /** Para onde rolar parado: no toque não é a mira, que levaria direto ao inimigo. */
+  rollAim(): Point {
+    return isTouch() ? this.ahead(this.options.heading()) : this.aim();
+  }
+
   /** Cliques que começaram na interface não atacam. */
   isAttacking(): boolean {
+    if (isTouch()) return touchInput.attacking;
     const pointer = this.scene.input.activePointer;
     return pointer.leftButtonDown() && pointer.downElement === this.scene.game.canvas;
   }
@@ -44,6 +74,20 @@ export class CombatInput {
   /** Consome os toques desde a última leitura. Leia também quando for ignorá-los. */
   presses(): { roll: boolean; skill: boolean; star: boolean } {
     const { JustDown } = Phaser.Input.Keyboard;
-    return { roll: JustDown(this.roll), skill: JustDown(this.skill), star: JustDown(this.star) };
+    // As duas leituras sempre acontecem, para nenhuma ficar guardada para depois.
+    const read = (key: Phaser.Input.Keyboard.Key, press: 'roll' | 'skill' | 'star') => {
+      const tapped = touchInput.take(press);
+      return JustDown(key) || tapped;
+    };
+    return {
+      roll: read(this.roll, 'roll'),
+      skill: read(this.skill, 'skill'),
+      star: read(this.star, 'star'),
+    };
+  }
+
+  private ahead(direction: Point): Point {
+    const { x, y } = this.options.origin();
+    return { x: x + direction.x * REACH, y: y + direction.y * REACH };
   }
 }

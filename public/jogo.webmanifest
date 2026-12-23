@@ -1,0 +1,18 @@
+{
+  "name": "Crônicas de Aether",
+  "short_name": "Aether",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0820",
+  "theme_color": "#0b0820",
+  "icons": [
+    {
+      "src": "icone-app.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

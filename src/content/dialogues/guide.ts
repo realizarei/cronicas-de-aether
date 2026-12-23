@@ -30,14 +30,26 @@ export const guideTips: readonly GuideTip[] = [
     when: ({ area, progress }) => area === 'Village' && progress.training === 'new',
     text: 'Oi, {nome}! Vou com você neste comecinho. Siga a minha setinha: ela leva ao Mestre Ivo.',
   },
-  { id: 'golpe', when: inLesson(0), text: 'Aponte o mouse no boneco e segure o botão esquerdo!' },
-  { id: 'rolar', when: inLesson(1), text: 'Ande para um lado e aperte Espaço. Rolar é o melhor!' },
+  {
+    id: 'golpe',
+    when: inLesson(0),
+    text: '{Aponte o mouse no boneco e segure o botão esquerdo|Chegue perto do boneco e segure o botão grandão}!',
+  },
+  {
+    id: 'rolar',
+    when: inLesson(1),
+    text: 'Ande para um lado e {aperte Espaço|toque na seta que gira}. Rolar é o melhor!',
+  },
   {
     id: 'esquiva',
     when: inLesson(2),
     text: 'Olha o chão! Quando o círculo aparecer, saia de dentro dele.',
   },
-  { id: 'habilidade', when: inLesson(3), text: 'Aperte Q! Se faltar mana, é só esperar um pouco.' },
+  {
+    id: 'habilidade',
+    when: inLesson(3),
+    text: '{Aperte Q|Toque na faísca}! Se faltar mana, é só esperar um pouco.',
+  },
   {
     id: 'portao',
     when: ({ area, progress }) =>

@@ -59,9 +59,9 @@ export const maresiaLines = {
   hello: [
     'Psiu! Fala baixo. Ou melhor: não fala.',
     'Eu sou Maresia. Quem reza comigo prende o ar. Quem rir primeiro perde. Quem perder... perde, ué. Mas rindo.',
-    'Segure Espaço e não solte. Aconteça o que acontecer com a minha cara.',
+    'Segure {Espaço|o dedo na tela} e não solte. Aconteça o que acontecer com a minha cara.',
   ],
-  again: ['De novo? DE NOVO! Segure Espaço. E olha bem nos meus olhos.'],
+  again: ['De novo? DE NOVO! Segure {Espaço|o dedo na tela}. E olha bem nos meus olhos.'],
   lost: [
     'PFFFT! Você RIU! Eu vi! Saiu bolha do seu nariz!',
     'Volta quando quiser perder outra vez.',

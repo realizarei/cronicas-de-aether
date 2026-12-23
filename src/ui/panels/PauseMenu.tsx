@@ -7,6 +7,7 @@ import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
 import { SettingsMenu } from '../title/SettingsMenu';
 import { downloadSave } from '../title/saveFile';
+import { useTouch } from '../touch/useTouch';
 
 const CONTROLS: readonly (readonly [string, string])[] = [
   ['WASD ou setas', 'andar'],
@@ -15,6 +16,15 @@ const CONTROLS: readonly (readonly [string, string])[] = [
   ['Q e R', 'habilidades'],
   ['E', 'conversar e interagir'],
   ['Esc ou P', 'pausar'],
+];
+
+const TOUCH_CONTROLS: typeof CONTROLS = [
+  ['Lado esquerdo', 'arraste para andar'],
+  ['Botão grande', 'atacar, com mira automática'],
+  ['Arrastar o grande', 'mirar você mesmo'],
+  ['Seta que gira', 'rolar, sem levar dano'],
+  ['Faísca e estrela', 'habilidades'],
+  ['Balão embaixo', 'conversar e interagir'],
 ];
 
 const resume = () => commands.emit('panel:close', undefined);
@@ -79,12 +89,13 @@ function Main({ onOpen }: { onOpen: (page: 'settings' | 'controls') => void }) {
 }
 
 function Controls({ onClose }: { onClose: () => void }) {
+  const touch = useTouch();
   useCloseKey(onClose);
   return (
     <>
       <h2>Controles</h2>
       <dl className="pause-controls">
-        {CONTROLS.map(([key, use]) => (
+        {(touch ? TOUCH_CONTROLS : CONTROLS).map(([key, use]) => (
           <div key={key}>
             <dt>{key}</dt>
             <dd>{use}</dd>

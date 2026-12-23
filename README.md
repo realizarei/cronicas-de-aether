@@ -92,7 +92,11 @@ Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, 
 |                         <kbd>E</kbd>                         | Conversar e interagir |
 |                <kbd>Esc</kbd> ou <kbd>P</kbd>                | Pausar                |
 
-Feito para computador. O jogo salva sozinho no navegador, e o menu exporta o save para um arquivo.
+Funciona no **computador** e no **celular**. No celular, abra o link, vire a tela de lado e jogue com os polegares: a esquerda anda, a direita ataca, e a mira se acerta sozinha.
+
+<div align="center"><img src="docs/imagens/celular.png" alt="O jogo no celular, com direcional e botões na tela" width="70%"></div>
+
+O jogo salva sozinho no navegador, e o menu exporta o save para um arquivo.
 
 ## ✨ Feito à mão, em código
 

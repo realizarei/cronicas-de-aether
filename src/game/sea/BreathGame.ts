@@ -1,6 +1,8 @@
 import type * as Phaser from 'phaser';
 import type { Point } from '@/core/movement/ellipse';
+import { forDevice } from '@/core/text/forDevice';
 import { playSound } from '@/shared/audio/playSound';
+import { isTouch, setTouchLayout } from '@/shared/stores/touchStore';
 import { floatText } from '../combat/combatEffects';
 import { HeldKeys } from '../systems/HeldKeys';
 import { seaArt } from './art';
@@ -53,6 +55,7 @@ export class BreathGame {
       duration: 420,
       ease: 'Back.easeOut',
     });
+    setTouchLayout('hold');
     this.bar = scene.add.graphics().setDepth(front + 2);
   }
 
@@ -68,7 +71,7 @@ export class BreathGame {
         floatText(
           this.scene,
           { x: this.at.x, y: this.at.y + 70 },
-          'Segure Espaço!',
+          forDevice('Segure {Espaço|a tela}!', isTouch()),
           '#ffe07a',
           true,
         );
@@ -125,6 +128,7 @@ export class BreathGame {
 
   release(): void {
     this.keys.destroy();
+    setTouchLayout('hero');
   }
 
   private finish(won: boolean): false {

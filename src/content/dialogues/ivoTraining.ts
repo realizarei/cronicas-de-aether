@@ -17,16 +17,16 @@ export const LESSONS: readonly Lesson[] = [
     objective: 'Acerte os bonecos',
     intro: [
       'Primeiro, o golpe. Está vendo os bonecos ali ao lado?',
-      'Aponte com o mouse e clique com o botão esquerdo. Pode segurar para bater sem parar.',
+      '{Aponte com o mouse e clique com o botão esquerdo. Pode segurar|Chegue perto e toque no botão da arma. A mira se acerta sozinha, e dá para segurar} para bater sem parar.',
       'Acerte cinco vezes.',
     ],
   },
   {
     id: 'roll',
     goal: 3,
-    objective: 'Role com o Espaço',
+    objective: 'Role com {o Espaço|a seta que gira}',
     intro: [
-      'Bom braço. Agora, as pernas: aperte Espaço para rolar na direção em que você anda.',
+      'Bom braço. Agora, as pernas: {aperte Espaço|toque na seta que gira} para rolar na direção em que você anda.',
       'Enquanto rola, nada acerta você. Nem dente, nem gosma, nem flecha.',
       'Role três vezes.',
     ],
@@ -45,11 +45,11 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'skill',
     goal: 2,
-    objective: 'Use sua habilidade com o Q',
+    objective: 'Use sua habilidade com {o Q|a faísca}',
     intro: [
       'Falta o golpe que só a sua classe tem. Está aí dentro, eu só vou acordar.',
-      'Aperte Q. Isso gasta mana, a barra azul, que volta sozinha com o tempo.',
-      'O desenho ao lado do Q escurece depois do uso. Quando acender, pode usar de novo.',
+      '{Aperte Q|Toque na faísca}. Isso gasta mana, a barra azul, que volta sozinha com o tempo.',
+      'O {desenho ao lado do Q|botão da faísca} escurece depois do uso. Quando acender, pode usar de novo.',
       'Mostre duas vezes.',
     ],
   },

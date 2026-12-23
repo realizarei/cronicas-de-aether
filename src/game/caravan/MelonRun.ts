@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { runLines } from '@/content/dialogues/caravan';
 import { CARAVAN } from '@/content/maps/caravan';
 import { playSound } from '@/shared/audio/playSound';
+import { setTouchLayout } from '@/shared/stores/touchStore';
 import { floatText, playSparks } from '../combat/combatEffects';
 import { HeldKeys } from '../systems/HeldKeys';
 import { caravanArt, MELON_COLORS } from './art';
@@ -43,7 +44,8 @@ export class MelonRun {
     private readonly front: number,
     private readonly onEnd: () => void,
   ) {
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.keys.destroy());
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
+    setTouchLayout('steer');
   }
 
   update(deltaMs: number): void {
@@ -61,11 +63,16 @@ export class MelonRun {
     });
   }
 
+  private release(): void {
+    this.keys.destroy();
+    setTouchLayout('hero');
+  }
+
   /** Limpa a areia e solta a cabeça. */
   stop(): void {
     for (const { image } of this.things) image.destroy();
     this.things = [];
-    this.keys.destroy();
+    this.release();
     this.turtle.steer(0);
   }
 

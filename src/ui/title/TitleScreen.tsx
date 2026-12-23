@@ -5,16 +5,23 @@ import { commands } from '@/shared/commands';
 import type { SaveData } from '@/shared/save';
 import { eraseSave, saveStore, writeSave } from '@/shared/stores/saveStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { isTouch } from '@/shared/stores/touchStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
+import { goLandscape } from '../touch/landscape';
 import { ConfirmMenu } from './ConfirmMenu';
 import { KyluriScreen } from './KyluriScreen';
 import { SaveFileButtons } from './SaveFileButtons';
 import { SettingsMenu } from './SettingsMenu';
 import './title.css';
 
-const start = () => commands.emit('game:start', undefined);
-const resume = () => commands.emit('game:continue', undefined);
+/** No celular, começar também deita e enche a tela. */
+const enter = (command: 'game:start' | 'game:continue') => {
+  if (isTouch()) void goLandscape();
+  commands.emit(command, undefined);
+};
+const start = () => enter('game:start');
+const resume = () => enter('game:continue');
 
 /** A apresentação aparece uma vez a cada vez que o jogo é aberto. */
 let welcomed = false;

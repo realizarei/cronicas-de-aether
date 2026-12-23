@@ -40,9 +40,10 @@ function applyVolumes(): void {
     gain.gain.setTargetAtTime(volumes[channel] * LOUDNESS[channel], gain.context.currentTime, 0.04);
 }
 
-/** O navegador só libera som depois de um clique ou tecla. Em outra aba, o jogo se cala. */
+/** O navegador só libera som depois de um clique ou tecla e, no celular, só quando o dedo sai da tela. Em outra aba, o jogo se cala. */
 export function startAudio(): void {
-  for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, open, true);
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown'])
+    window.addEventListener(type, open, true);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) void context?.suspend();
     else if (context) void context.resume();

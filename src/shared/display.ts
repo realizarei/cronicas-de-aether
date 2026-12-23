@@ -9,11 +9,14 @@ export function computePixelScale(
   viewportWidth: number,
   viewportHeight: number,
   devicePixelRatio: number,
+  /** No celular, encher a tela vale mais que pixels exatos: eles são pequenos demais para notar. */
+  fill = false,
 ): number {
   const fit = Math.min(
     (viewportWidth * devicePixelRatio) / GAME_WIDTH,
     (viewportHeight * devicePixelRatio) / GAME_HEIGHT,
   );
+  if (fill) return Math.max(0.25, fit / devicePixelRatio);
   // A tolerância evita perder um nível por erro de ponto flutuante em tela cheia.
   return Math.max(1, Math.floor(fit + 0.001)) / devicePixelRatio;
 }

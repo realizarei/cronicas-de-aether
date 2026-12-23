@@ -1,3 +1,5 @@
+import { touchInput } from '@/shared/touchInput';
+
 /** Situações em que o navegador pode engolir a soltura de uma tecla. */
 const LOST_FOCUS = ['blur', 'contextmenu', 'visibilitychange', 'fullscreenchange'];
 
@@ -21,7 +23,7 @@ export class HeldKeys {
   }
 
   has(...codes: string[]): boolean {
-    return codes.some((code) => this.held.has(code));
+    return codes.some((code) => this.held.has(code) || touchInput.keys.has(code));
   }
 
   destroy(): void {

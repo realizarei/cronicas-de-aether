@@ -11,7 +11,7 @@ export function ChoicePanel() {
   const confirm = useCallback(() => commands.emit('choice:confirm', undefined), []);
   if (!option) return null;
   return (
-    <ActionPanel title={option.name} actionLabel="Escolher" onAction={confirm}>
+    <ActionPanel title={option.name} kind="choice" actionLabel="Escolher" onAction={confirm}>
       {option.description}
       <span className="choice-bonus">{option.effect}</span>
     </ActionPanel>
