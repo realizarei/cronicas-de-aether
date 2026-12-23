@@ -12,10 +12,12 @@ import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
 import { KingScene } from './scenes/KingScene';
+import { MaraveuScene } from './scenes/MaraveuScene';
 import { MemoryScene } from './scenes/MemoryScene';
 import { MineScene } from './scenes/MineScene';
 import { OasisScene } from './scenes/OasisScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
+import { ReefScene } from './scenes/ReefScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
 import { TheaterScene } from './scenes/TheaterScene';
@@ -62,6 +64,8 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       BanquetScene,
       CaravanScene,
       AzharScene,
+      ReefScene,
+      MaraveuScene,
     ],
   });
 

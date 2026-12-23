@@ -59,6 +59,9 @@ export class HeroController implements Target {
   /** Amarrado por fios: anda ao contrário até rolar as vezes que faltam. */
   private threads: { rolls: number; onFree: () => void } | undefined;
 
+  /** Quanto da velocidade sobra dentro da água. */
+  wading = 1;
+
   constructor(private readonly options: ControllerOptions) {
     this.scene = options.hero.scene;
     this.moveInput = new MoveInput(this.scene);
@@ -106,7 +109,7 @@ export class HeroController implements Target {
     if (this.input.isAttacking() && this.attackCooldown <= 0) this.attack();
 
     const { hero } = this.options;
-    hero.speedFactor = heroMoveSpeed() * (this.attacking > 0 ? ATTACK_SLOWDOWN : 1);
+    hero.speedFactor = heroMoveSpeed() * this.wading * (this.attacking > 0 ? ATTACK_SLOWDOWN : 1);
     hero.move(move.x, move.y, deltaMs);
     hero.x += (this.push.x * deltaMs) / 1000;
     hero.y += (this.push.y * deltaMs) / 1000;

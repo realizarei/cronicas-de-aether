@@ -553,6 +553,73 @@ export const NPC_ART = {
       pack: true,
     },
   },
+  // Maravéu.
+  marina: {
+    body: {
+      skin: ['#e0a878', '#b87c52', '#8c5840', '#633c36'],
+      hair: ['#ff9fbe', '#ee5f92', '#b53a7c', '#752a66'],
+      style: 'long',
+      eye: '#2fb0b3',
+      bulk: 1.1,
+    },
+    outfit: {
+      weapon: 'sabre',
+      cloth: ['#5a64a8', '#3a4080', '#282c60', '#1a1c44'],
+      trim: GOLD,
+      legs: ['#fffaf0', '#f1e4d8', '#d3bfc4', '#a08fae'],
+      hat: 'beret',
+      hatRamp: ['#ffb59a', '#f2695f', '#bf3f58', '#842d52'],
+    },
+  },
+  sardinha: {
+    body: {
+      skin: ['#ffe9cc', '#f0c08a', '#c98a5a', '#965f48'],
+      hair: ['#fff4e0', '#f0a052', '#b8683a', '#7c4434'],
+      style: 'short',
+      eye: '#9fce5c',
+      ears: 'wolf',
+      tail: 'fur',
+      snout: true,
+    },
+    outfit: {
+      cloth: ['#d2fff2', '#6fe3d3', '#2fb0b3', '#247b91'],
+      trim: ['#ffffff', '#f1e4d8', '#d3bfc4', '#a08fae'],
+      robe: true,
+      hat: 'headband',
+      hatRamp: ROSE,
+    },
+  },
+  bolha: {
+    body: {
+      skin: ['#eafffb', '#a6f0ea', '#5fcfdc', '#3a9bc0'],
+      hair: ['#ffffff', '#c9fff2', '#7be8dc', '#3fc4cf'],
+      style: 'wild',
+      eye: '#274f86',
+      drop: 4,
+    },
+    outfit: {
+      cloth: ['#c9fff2', '#7be8dc', '#3fc4cf', '#2a9bbd'],
+      trim: ['#ffffff', '#c9fff2', '#7be8dc', '#3fc4cf'],
+      robe: true,
+    },
+  },
+  anzol: {
+    body: {
+      skin: ['#ffd9b8', '#dca080', '#ab7062', '#7a4c50'],
+      hair: WHITE_HAIR,
+      style: 'short',
+      eye: '#5a4a3a',
+      drop: 1,
+    },
+    outfit: {
+      weapon: 'bastao',
+      cloth: ['#fffbd0', '#ffe07a', '#f6b13f', '#c4742f'],
+      trim: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      legs: ['#6b6d9c', '#4b4a70', '#363552', '#25243b'],
+      hat: 'hood',
+      hatRamp: ['#fffbd0', '#ffe07a', '#f6b13f', '#c4742f'],
+    },
+  },
   // Rival: a mesma luz do herói, com roupa de quem já andou demais.
   vesper: {
     body: {

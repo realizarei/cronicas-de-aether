@@ -7,6 +7,7 @@ import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
+import { maraveuNpcs } from '../../src/content/npcs/maraveu.ts';
 import { vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
 import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
@@ -82,6 +83,7 @@ for (const { id } of [
   barnabe,
   smallGula,
   ...caravanNpcs,
+  ...maraveuNpcs.filter(({ id }) => id !== 'naya'),
   ...oasisNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);

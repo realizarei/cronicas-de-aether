@@ -8,6 +8,7 @@ import {
   statueLines,
 } from '@/content/dialogues/ambarra';
 import { rainLines } from '@/content/dialogues/azhar';
+import { nayaInvites, seaLabels } from '@/content/dialogues/maraveu';
 import { barnabeTalks, oasisLabels } from '@/content/dialogues/oasis';
 import { AMBARRA, AMBARRA_PROPS, CANOPIES, MIRRORS, SUN_BEAM } from '@/content/maps/ambarra';
 import { ambarraNpcs } from '@/content/npcs/ambarra';
@@ -42,6 +43,9 @@ const FIRE = 0xffab45;
 const RAIN_XP = 200;
 /** Dorna está na mina, do dia em que ela abre até a volta. */
 const isDornaBelow = () => isMineOpen() && !isForgeAsleep();
+/** Naya embarca para Maravéu e não volta. */
+const hasSailed = () => progressStore.getState().maraveu !== 'unseen';
+const awayFromCity = () => [...(isDornaBelow() ? ['dorna'] : []), ...(hasSailed() ? ['naya'] : [])];
 const BEAM_RANGE = 190;
 const CITY = { x: AMBARRA.width / 2, y: 660, rx: 440, ry: 380 };
 const CANOPY = { half: 104, up: 64, down: 20, hidden: 0.2 };
@@ -88,7 +92,7 @@ export class AmbarraScene extends AdventureScene {
   }
 
   protected resolveCollision(point: Point): Point {
-    return resolveAmbarraCollision(point, isDornaBelow() ? 'dorna' : undefined);
+    return resolveAmbarraCollision(point, awayFromCity());
   }
 
   protected blocksShot(): boolean {
@@ -134,7 +138,7 @@ export class AmbarraScene extends AdventureScene {
     const turning = this.addMirrors();
     this.interactions = [
       ...ambarraNpcs
-        .filter(({ id }) => id !== 'dorna' || !isDornaBelow())
+        .filter(({ id }) => !awayFromCity().includes(id))
         .map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
       this.addVillager(barnabe, () => this.talk(barnabe.name, barnabeTalks.ask)),
       ...turning,
@@ -146,6 +150,16 @@ export class AmbarraScene extends AdventureScene {
         run: async () => {
           playSound('wind');
           this.leaveTo('Oasis', 'sailed');
+        },
+      },
+      {
+        x: dock.x - 46,
+        y: dock.y + 14,
+        label: seaLabels.sail,
+        isActive: () => progressStore.getState().maraveu === 'finished',
+        run: async () => {
+          playSound('wave');
+          this.leaveTo('Maraveu', 'sailed');
         },
       },
       {
@@ -199,6 +213,7 @@ export class AmbarraScene extends AdventureScene {
   private speechOf(id: string): ((usual: () => Promise<void>) => Promise<void>) | undefined {
     if (id === 'kadir') return () => this.talkToKadir();
     if (id === 'dorna' && isForgeAsleep()) return () => this.talk('Mestra Dorna', dornaBack);
+    if (id === 'naya' && progressStore.getState().azhar === 'told') return () => this.sail();
     if (id === 'luri')
       return async (usual) => {
         await usual();
@@ -278,6 +293,13 @@ export class AmbarraScene extends AdventureScene {
   private async speak(name: string, lines: readonly string[]): Promise<void> {
     await this.talk(name, lines);
     sessionStore.setState({ phase: 'cutscene' });
+  }
+
+  /** Naya comprou um barco. Quase não vaza. */
+  private async sail(): Promise<void> {
+    await this.talk('Naya', nayaInvites);
+    playSound('wave');
+    this.leaveTo('Reef', 'sailed');
   }
 
   private addMineGate(): void {

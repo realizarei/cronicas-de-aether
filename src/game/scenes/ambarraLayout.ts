@@ -62,10 +62,11 @@ const cityRounds: Ellipse[] = [
   ...MIRRORS.map(({ x, y }) => ({ x, y: y + MIRROR_FOOT - 4, rx: 14, ry: 6 })),
 ];
 
-/** Mantém o jogador nas ruas de Âmbarra. `away` é o morador que saiu da cidade. */
-export function resolveAmbarraCollision(point: Point, away?: string): Point {
+/** Mantém o jogador nas ruas de Âmbarra. `away` são os moradores que saíram da cidade. */
+export function resolveAmbarraCollision(point: Point, away: readonly string[] = []): Point {
   let position = keepInsideRect(point, AMBARRA.bounds);
-  for (const npc of ambarraNpcs) if (npc.id !== away) position = keepOutside(position, feetOf(npc));
+  for (const npc of ambarraNpcs)
+    if (!away.includes(npc.id)) position = keepOutside(position, feetOf(npc));
   for (const wall of walls) position = keepOutsideRect(position, wall);
   for (const round of cityRounds) position = keepOutside(position, round);
   return position;

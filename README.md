@@ -73,6 +73,10 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 
 **Azhar**
 
+<img src="docs/imagens/maraveu.png" alt="Maravéu: conveses de navio com cabines coloridas em volta de uma concha gigante" width="80%">
+
+**Maravéu**
+
 </div>
 
 Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, o que se esconde debaixo dela, um deserto em que o vento decide por onde você anda, uma mina que bate como um coração, e uma vila de barcos num lago que virou espelho.
@@ -114,7 +118,7 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 ## 🌊 Atualização em breve
 
-**Maravéu**, o reino do mar, onde a cidade sobe e desce com a maré.
+A **Vila de Coral**, onde as casas crescem sozinhas, e o **Farol**, aceso há sessenta anos para um navio que não chega.
 
 ---
 

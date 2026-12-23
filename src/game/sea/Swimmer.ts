@@ -1,0 +1,47 @@
+import type * as Phaser from 'phaser';
+import type { Hero } from '../entities/Hero';
+import { Tide } from './Tide';
+
+const FRAME = 40;
+/** Quanto do corpo some na água funda. */
+const SUNK = 15;
+const DIP = 7;
+const RING_MS = 620;
+
+/** Mostra o herói afundado até o peito, com anéis em volta, quando ele está na água. */
+export class Swimmer {
+  private rest = 0;
+  private wasIn = false;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly hero: Hero,
+  ) {}
+
+  /** `depth` vai de 0, no seco, a 1, na água cheia. */
+  update(deltaMs: number, depth: number): void {
+    const sunk = Math.round(SUNK * depth);
+    if (!sunk) {
+      if (this.wasIn) this.hero.setCrop().setOrigin(0.5, 1);
+      this.wasIn = false;
+      return;
+    }
+    this.wasIn = true;
+    const bob = Math.round(Math.sin(this.scene.time.now / 300) * depth);
+    this.hero.setCrop(0, 0, FRAME, FRAME - sunk).setOrigin(0.5, 1 - (DIP * depth + bob) / FRAME);
+    this.rest -= deltaMs;
+    if (this.rest > 0 || depth < 0.4) return;
+    this.rest = RING_MS;
+    const ring = this.scene.add
+      .ellipse(this.hero.x, this.hero.y - 6, 22, 9)
+      .setStrokeStyle(1, 0xffffff, 0.9)
+      .setDepth(Tide.DEPTH + 0.1);
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 1.9,
+      alpha: 0,
+      duration: 900,
+      onComplete: () => ring.destroy(),
+    });
+  }
+}

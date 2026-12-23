@@ -17,6 +17,8 @@ export const SAVE_AREAS = [
   'Banquet',
   'Caravan',
   'Azhar',
+  'Reef',
+  'Maraveu',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -36,6 +38,7 @@ export interface SaveData {
 const RAIZALTA_STEPS = ['unseen', 'arrived', 'heard', 'prayed', 'finished', 'descending', 'saved'];
 const AMBARRA_STEPS = ['unseen', 'crossing', 'arrived', 'heard', 'prayed', 'finished'];
 const MINE_STEPS = ['sealed', 'open', 'switched', 'met', 'defeated', 'told'];
+const MARAVEU_STEPS = ['unseen', 'adrift', 'arrived', 'heard', 'prayed', 'finished'];
 const ADDED_LATER = {
   raizalta: 'unseen',
   roots: [],
@@ -52,6 +55,7 @@ const ADDED_LATER = {
   caravan: 'unseen',
   azhar: 'asleep',
   splinters: [],
+  maraveu: 'unseen',
   memories: [],
   guide: null,
 } as const;
@@ -97,6 +101,7 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.caravan, ['unseen', 'arrived', 'asked', 'finished']) &&
     isOneOf(progress?.azhar, ['asleep', 'climbing', 'calm', 'told']) &&
     isTextList(progress?.splinters) &&
+    isOneOf(progress?.maraveu, MARAVEU_STEPS) &&
     isOneOf(progress?.puppeteer, ['unseen', 'met', 'defeated']) &&
     isCount(progress?.trainingHits) &&
     isCount(progress?.lesson) &&

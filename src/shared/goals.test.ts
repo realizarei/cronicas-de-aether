@@ -24,8 +24,8 @@ describe('marcador de objetivo', () => {
     expect(at({ ...lake, oasis: 'finished', gula: 'told', caravan: 'arrived' })?.who).toBe(
       'jasmim',
     );
-    expect(
-      at({ ...lake, oasis: 'finished', gula: 'told', caravan: 'finished', azhar: 'told' }),
-    ).toBeNull();
+    const sea = { ...lake, oasis: 'finished', gula: 'told', caravan: 'finished' } as const;
+    expect(at({ ...sea, azhar: 'told' })?.who).toBe('naya');
+    expect(at({ ...sea, azhar: 'told', maraveu: 'prayed' })?.who).toBe('marina');
   });
 });

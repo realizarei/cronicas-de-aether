@@ -10,7 +10,7 @@ const hash = (x, y) => {
   return n - Math.floor(n);
 };
 /** Ruído que se repete a cada `period` casas, para o chão rolar sem emenda. */
-function loopNoise(x, y, period) {
+export function loopNoise(x, y, period) {
   const ease = (t) => t * t * (3 - 2 * t);
   const [x0, y0] = [Math.floor(x), Math.floor(y)];
   const [fx, fy] = [ease(x - x0), ease(y - y0)];

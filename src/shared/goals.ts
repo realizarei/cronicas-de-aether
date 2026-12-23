@@ -1,6 +1,7 @@
 import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
+import { seaLabels } from '@/content/dialogues/maraveu';
 import { oasisLabels } from '@/content/dialogues/oasis';
 import type { ProgressState } from './stores/progressStore';
 
@@ -62,9 +63,15 @@ function desertGoal(progress: ProgressState): Goal | null {
   if (caravan === 'unseen') return { scene: 'Oasis', label: caravanLabels.climb };
   if (caravan === 'arrived') return { scene: 'Caravan', who: 'jasmim' };
   if (caravan === 'asked') return { scene: 'Caravan', label: caravanLabels.guide };
-  return azhar === 'asleep' || azhar === 'climbing'
-    ? { scene: 'Caravan', label: azharLabels.go }
-    : null;
+  if (azhar !== 'told')
+    return azhar === 'calm' ? null : { scene: 'Caravan', label: azharLabels.go };
+  return seaGoal(progress);
+}
+
+function seaGoal({ maraveu }: ProgressState): Goal | null {
+  if (maraveu === 'unseen') return inAmbarra({ who: 'naya' });
+  if (maraveu === 'arrived' || maraveu === 'prayed') return { scene: 'Maraveu', who: 'marina' };
+  return maraveu === 'heard' ? { scene: 'Maraveu', label: seaLabels.dive } : null;
 }
 
 /** O próximo passo da história, quando ele é alguém ou alguma coisa em que dá para mexer. */

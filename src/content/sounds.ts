@@ -71,6 +71,14 @@ export const sounds = {
       { wave: 'sine', from: 70, to: 36, ms: 260, gain: 0.62, delay: 280 },
     ],
   },
+  wave: { hisses: [{ from: 320, to: 1500, ms: 1900, gain: 0.32, q: 0.8, attack: 0.7 }] },
+  zap: {
+    tones: [
+      { wave: 'square', from: 1400, to: 220, ms: 150, gain: 0.12 },
+      { wave: 'sawtooth', from: 900, to: 1500, ms: 120, gain: 0.08, delay: 70 },
+    ],
+    hisses: [{ from: 4200, to: 2000, ms: 170, gain: 0.24, q: 2 }],
+  },
   splash: {
     tones: [{ wave: 'sine', from: 620, to: 980, ms: 110, gain: 0.12 }],
     hisses: [{ from: 1400, to: 3200, ms: 260, gain: 0.26, q: 1.4 }],

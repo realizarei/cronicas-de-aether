@@ -147,3 +147,9 @@ Capital do primeiro reino.
 - Esc ou P emitem `game:pause`. `AdventureScene` congela a cena e abre o painel `pause`, em `src/ui/panels/PauseMenu.tsx`.
 - `src/shared/goals.ts` diz quem ou o que é o próximo passo da história. Ao criar um passo novo, acrescente ali: o losango e a seta de `GoalMarker` aparecem sozinhos.
 - `TouchNotice` cobre a tela em aparelhos sem mouse.
+
+## Maravéu
+
+- `src/core/sea/tide.ts` conta a maré: cheia, vazando, seca e enchendo. `Tide` desenha a água e a tábua de maré, e `Swimmer` afunda o herói.
+- O recife fica em `src/content/maps/reef.ts`. Barreira `coral` abre na cheia, e `current`, na seca. A cidade fica em `maraveu.ts`. O desenho dos dois sai de `node tools/art/sea.mjs`.
+- `BreathGame` é a reza de Maresia, com a ordem das caretas no topo do arquivo.

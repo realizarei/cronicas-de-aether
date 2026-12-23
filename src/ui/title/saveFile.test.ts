@@ -34,6 +34,7 @@ const save: SaveData = {
     caravan: 'unseen',
     azhar: 'asleep',
     splinters: [],
+    maraveu: 'unseen',
     memories: [],
     guide: null,
   },

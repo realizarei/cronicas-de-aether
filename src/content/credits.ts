@@ -32,8 +32,8 @@ export const KYLURI = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Âmbarra tem água de novo, e você salvou o segundo reino.',
-    'A próxima atualização vai para o mar: Maravéu, onde a cidade sobe e desce com a maré.',
+    'Alguma coisa no fundo do mar está bebendo as marés. E ela tem mais de uma cabeça.',
+    'A próxima atualização vai à Vila de Coral, onde as casas crescem sozinhas, e ao Farol.',
   ],
-  objective: 'Atualização em breve: Maravéu, o reino do mar',
+  objective: 'Atualização em breve: a Vila de Coral',
 };

@@ -39,6 +39,8 @@ export interface ProgressState {
   azhar: 'asleep' | 'climbing' | 'calm' | 'told';
   /** Farpas já tiradas dele, pelo id. */
   splinters: readonly string[];
+  /** Maravéu: não visitado, náufrago no recife, à espera da capitã, atrás de Maresia, abençoado ou à espera do barco. */
+  maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
@@ -66,6 +68,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   caravan: 'unseen',
   azhar: 'asleep',
   splinters: [],
+  maraveu: 'unseen',
   memories: [],
   guide: null,
 }));
@@ -96,6 +99,9 @@ export function pullSplinter(id: string): void {
   const { splinters } = progressStore.getState();
   if (!splinters.includes(id)) progressStore.setState({ splinters: [...splinters, id] });
 }
+
+export const isBlessedByMaresia = () =>
+  ['prayed', 'finished'].includes(progressStore.getState().maraveu);
 
 export const isAzharCalm = () => ['calm', 'told'].includes(progressStore.getState().azhar);
 

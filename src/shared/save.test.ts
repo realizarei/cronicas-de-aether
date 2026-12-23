@@ -30,6 +30,7 @@ const save: SaveData = {
     caravan: 'arrived',
     azhar: 'climbing',
     splinters: ['mao'],
+    maraveu: 'adrift',
     memories: ['hunger'],
     guide: 'gato',
   },
@@ -60,6 +61,7 @@ describe('parseSave', () => {
       caravan: 'unseen',
       azhar: 'asleep',
       splinters: [],
+      maraveu: 'unseen',
       memories: [],
       guide: null,
     });
