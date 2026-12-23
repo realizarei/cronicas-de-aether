@@ -10,6 +10,8 @@
   border-image: url("/assets/ui/panel.png") 6 fill / calc(var(--px) * 6) stretch;
   image-rendering: pixelated;
   translate: -50%;
+  /* A camada da interface deixa o clique passar. Aqui ele precisa chegar ao campo. */
+  pointer-events: auto;
 }
 
 .name-prompt label {
