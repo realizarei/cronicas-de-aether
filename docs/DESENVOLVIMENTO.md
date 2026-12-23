@@ -217,3 +217,11 @@ Capital do primeiro reino.
 - `VoyageScene` é a viagem, o naufrágio e o mergulho. O mapa fica em `src/content/maps/voyage.ts`, e o desenho, em `tools/art/sea/voyage.mjs`.
 - `Partner` faz a Naya andar junto e ajudar nas lutas. `Supper` é o jantar, e `HarborLife`, as gaivotas, os peixes e as bandeirinhas.
 - As falas novas ficam em `dialogues/chapterFour.ts`.
+
+## Hidra, Aurora em chamas e Brasaforte
+
+- **Hidra:** a cena é `HydraScene`. `HydraHead` é uma cabeça, `Debris` são as pedras e as bolhas, e `Flood` é a onda. Os números e as sequências ficam em `src/content/hydra.ts`.
+- **Aurora em chamas:** `AshesScene` é a noite e o que vem depois. `Rescues` cuida dos três gritos, `Hunger` é o Devorador, e `reckoning.ts`, a cena da Maelis. Os desenhos saem de `node tools/art/ashes.mjs`, que queima os da vila: rode depois de `tools/art/village.mjs`.
+- **Brasaforte:** o mapa fica em `src/content/maps/brasaforte.ts`, e o desenho sai de `node tools/art/brasa.mjs`. `Hound` é o Carvão, que anda junto em todas as cenas menos as de `NO_HOUND`, em `AdventureScene`.
+- **Rei Escória:** `SlagKing` é o corpo, `Armor`, as peças que ele e o jogador disputam, `Slabs`, o chão que afunda, e `Cinder`, o que sobra dele. Os números ficam em `src/content/slag.ts`.
+- **Quarta habilidade:** fica em `src/content/forgeSkills.ts`, na tecla G.

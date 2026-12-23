@@ -5,7 +5,12 @@ import { defaultLook } from '@/content/looks';
 import { dressed } from '@/shared/dressed';
 import { heroStore } from '@/shared/stores/heroStore';
 import { playerStore } from '@/shared/stores/playerStore';
-import { knowsBondSkill, knowsClassSkill, progressStore } from '@/shared/stores/progressStore';
+import {
+  knowsBondSkill,
+  knowsClassSkill,
+  knowsForgeSkill,
+  progressStore,
+} from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { Figure } from '../look/Figure';
 import './heroStatus.css';
@@ -20,6 +25,7 @@ export function HeroStatus() {
   );
   const hasStar = useStore(progressStore, ({ king }) => king === 'defeated');
   const hasBond = useStore(progressStore, knowsBondSkill);
+  const hasForge = useStore(progressStore, knowsForgeSkill);
   const learned = useStore(progressStore, knowsClassSkill);
   const phase = useStore(sessionStore, (state) => state.phase);
   if (!hero.ready || !race || !job || !who || (phase !== 'playing' && phase !== 'cutscene'))
@@ -48,13 +54,14 @@ export function HeroStatus() {
         <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
         {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} text="R" />}
         {hasBond && <SkillSlot icon="bond" cooldown={hero.bondCooldown} text="T" />}
+        {hasForge && <SkillSlot icon="forge" cooldown={hero.forgeCooldown} text="G" />}
       </div>
     </section>
   );
 }
 
 interface SkillSlotProps {
-  icon: 'weapon' | 'star' | 'bond';
+  icon: 'weapon' | 'star' | 'bond' | 'forge';
   cooldown: number;
   locked?: boolean;
   text: string;

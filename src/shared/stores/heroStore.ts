@@ -16,6 +16,8 @@ export interface HeroState {
   starCooldown: number;
   /** E para a que o guia deixou. */
   bondCooldown: number;
+  /** E para a de Brasaforte. */
+  forgeCooldown: number;
 }
 
 /** Vida, mana e nível. Escrita pelo jogo e lida pela interface. */
@@ -31,4 +33,5 @@ export const heroStore = createStore<HeroState>()(() => ({
   skillCooldown: 0,
   starCooldown: 0,
   bondCooldown: 0,
+  forgeCooldown: 0,
 }));

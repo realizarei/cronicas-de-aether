@@ -42,6 +42,7 @@ const save: SaveData = {
     naya: 'friend',
     aurora: 'whole',
     gone: [],
+    brasa: 'unseen',
     hydra: 'unseen',
     forgotten: [],
     hurtByForgetting: [],

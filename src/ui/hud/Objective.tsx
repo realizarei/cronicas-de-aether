@@ -2,6 +2,7 @@ import { useStore } from 'zustand';
 import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
 import { LESSONS } from '@/content/dialogues/training';
+import { BRASAFORTE } from '@/content/maps/brasaforte';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { KNOTS } from '@/content/maps/coralVillage';
 import { MINE } from '@/content/maps/mine';
@@ -116,8 +117,19 @@ const AURORA_STEPS: Record<ProgressState['aurora'], string | null> = {
   ashes: 'Parta para Brasaforte, pelo portão de Aurora',
 };
 
-function seaStep(progress: ProgressState): string | null {
-  const { maraveu, coral, knots, hydra, aurora } = progress;
+const BRASA_STEPS: Record<ProgressState['brasa'], string | null> = {
+  unseen: 'Fale com a Forjamestra Ígnea, em Brasaforte',
+  heard: 'Vá até a forja velha, a oeste',
+  dog: 'Escute a sineira, em Cinzal, a leste',
+  bells: 'Fale com a Ígnea',
+  met: 'Vença o Rei Escória, na cratera',
+  defeated: null,
+  told: NEXT_UPDATE.objective,
+};
+
+function seaStep(progress: ProgressState, area: string | null): string | null {
+  const { maraveu, coral, knots, hydra, aurora, brasa } = progress;
+  if (brasa !== 'unseen' || area === BRASAFORTE.name) return BRASA_STEPS[brasa];
   if (aurora !== 'whole') return AURORA_STEPS[aurora];
   if (coral === 'told' && hydra !== 'told')
     return hydra === 'met' ? 'Vença a Hidra das Marés' : 'Fale com a Capitã Marina, em Maravéu';
@@ -125,9 +137,9 @@ function seaStep(progress: ProgressState): string | null {
   return SEA_STEPS[maraveu] ?? CORAL_STEPS[coral];
 }
 
-function lakeStep(progress: ProgressState): string | null {
+function lakeStep(progress: ProgressState, area: string | null): string | null {
   const { oasis, treasures, gula, caravan, azhar } = progress;
-  if (azhar === 'told') return seaStep(progress);
+  if (azhar === 'told') return seaStep(progress, area);
   if (gula === 'told') return AZHAR_STEPS[azhar] ?? CARAVAN_STEPS[caravan];
   if (gula === 'defeated') return 'Volte ao Oásis e veja o Seu Tonho';
   if (gula === 'met') return 'Termine o jantar com Gula';
@@ -143,7 +155,7 @@ function desertStep(progress: ProgressState, area: string | null): string | null
   const { ambarra, mine } = progress;
   if (mine === 'told' && progress.oasis === 'unseen' && progress.tea === 'before')
     return 'Fale com a Naya, na praça';
-  if (mine === 'told') return lakeStep(progress);
+  if (mine === 'told') return lakeStep(progress, area);
   if (mine === 'open' && area === MINE.name)
     return 'Pegue o carrinho e ache a alavanca dos trilhos';
   return MINE_STEPS[mine] ?? AMBARRA_STEPS[ambarra];

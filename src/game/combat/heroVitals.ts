@@ -1,6 +1,7 @@
 import { blessings } from '@/content/blessings';
 import { bondSkills } from '@/content/bondSkills';
 import { classCombat } from '@/content/combat';
+import { forgeSkills } from '@/content/forgeSkills';
 import { starSkills } from '@/content/starSkills';
 import { gainXp, xpToNext } from '@/core/combat/level';
 import { type CombatStats, combatStats } from '@/core/combat/stats';
@@ -13,6 +14,7 @@ import {
   isMotherLulled,
   knowsBondSkill,
   knowsClassSkill,
+  knowsForgeSkill,
   progressStore,
 } from '@/shared/stores/progressStore';
 
@@ -26,7 +28,13 @@ const MIRWEN_REGEN = 0.02;
 /** Como a classe escolhida luta. */
 export function heroClass() {
   const id = (playerStore.getState().job?.id ?? 'guerreiro') as keyof typeof classCombat;
-  return { id, ...classCombat[id], starSkill: starSkills[id], bondSkill: bondSkills[id] };
+  return {
+    id,
+    ...classCombat[id],
+    starSkill: starSkills[id],
+    bondSkill: bondSkills[id],
+    forgeSkill: forgeSkills[id],
+  };
 }
 
 const heroBlessing = () => {
@@ -59,6 +67,7 @@ class HeroVitals {
       skillCooldown: 0,
       starCooldown: 0,
       bondCooldown: 0,
+      forgeCooldown: 0,
     });
     this.refreshStats();
     this.restore();
@@ -145,7 +154,15 @@ class HeroVitals {
     return isMotherLulled() ? STAR_RECHARGE : 1;
   }
 
-  setCooldown(slot: 'skillCooldown' | 'starCooldown' | 'bondCooldown', share: number): void {
+  /** A quarta é forjada em Brasaforte. */
+  get knowsForgeSkill(): boolean {
+    return knowsForgeSkill(progressStore.getState());
+  }
+
+  setCooldown(
+    slot: 'skillCooldown' | 'starCooldown' | 'bondCooldown' | 'forgeCooldown',
+    share: number,
+  ): void {
     const value = Math.ceil(share * SKILL_STEPS) / SKILL_STEPS;
     if (heroStore.getState()[slot] !== value) heroStore.setState({ [slot]: value });
   }

@@ -6,9 +6,11 @@ import { AshesScene } from './scenes/AshesScene';
 import { AzharScene } from './scenes/AzharScene';
 import { BanquetScene } from './scenes/BanquetScene';
 import { BootScene } from './scenes/BootScene';
+import { BrasaforteScene } from './scenes/BrasaforteScene';
 import { CantigaScene } from './scenes/CantigaScene';
 import { CaravanScene } from './scenes/CaravanScene';
 import { CoralScene } from './scenes/CoralScene';
+import { CraterScene } from './scenes/CraterScene';
 import { DunesScene } from './scenes/DunesScene';
 import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
@@ -16,6 +18,7 @@ import { ForgeScene } from './scenes/ForgeScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
 import { HydraScene } from './scenes/HydraScene';
 import { KingScene } from './scenes/KingScene';
+import { LodgeScene } from './scenes/LodgeScene';
 import { MaraveuScene } from './scenes/MaraveuScene';
 import { MemoryScene } from './scenes/MemoryScene';
 import { MineScene } from './scenes/MineScene';
@@ -67,6 +70,9 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       HydraScene,
       ShoreScene,
       AshesScene,
+      BrasaforteScene,
+      CraterScene,
+      LodgeScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

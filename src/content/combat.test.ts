@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bondSkills } from './bondSkills';
 import { classCombat } from './combat';
 import { enemies } from './enemies';
+import { forgeSkills } from './forgeSkills';
 import { starSkills } from './starSkills';
 
 describe('desenhos do combate', () => {
@@ -14,6 +15,7 @@ describe('desenhos do combate', () => {
         ...skill.effects,
         ...starSkills[id as keyof typeof starSkills].effects,
         ...bondSkills[id as keyof typeof bondSkills].effects,
+        ...forgeSkills[id as keyof typeof forgeSkills].effects,
       ]) {
         if (effect.kind === 'burst' || effect.kind === 'zone') names.push(`burst-${effect.look}`);
         if (effect.kind === 'ward' && effect.revenge) names.push(`burst-${effect.revenge.look}`);

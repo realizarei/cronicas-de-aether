@@ -4,7 +4,7 @@ import { CRAVING } from '@/content/losses';
 import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
 import { HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from '@/core/combat/moves';
-import type { Hit, Skill } from '@/core/combat/types';
+import type { Hit, LastingEffect, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
@@ -33,14 +33,19 @@ const ATTACK_SLOWDOWN = 0.45;
 const WINDUP = 70;
 const BODY_HEIGHT = 13;
 
-const HABIT = { skillCooldown: 'skill', starCooldown: 'star', bondCooldown: 'bond' } as const;
+const HABIT = {
+  skillCooldown: 'skill',
+  starCooldown: 'star',
+  bondCooldown: 'bond',
+  forgeCooldown: 'forge',
+} as const;
 const SUN = [0xffffff, 0xfff3b0, GOLD, 0xff9a3c];
 
 export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
 /** O que um fio pode tirar do jogador: esquerda e direita, cima e baixo ou a mão da arma. */
 export type Cord = 'sides' | 'depth' | 'hand';
 
-type Slot = 'skillCooldown' | 'starCooldown' | 'bondCooldown';
+type Slot = keyof typeof HABIT;
 
 interface ControllerOptions {
   hero: Hero;
@@ -69,7 +74,12 @@ export class HeroController implements Target {
   private hasRolledAgain = false;
   private attacking = 0;
   private attackCooldown = 0;
-  private readonly cooldowns = { skillCooldown: 0, starCooldown: 0, bondCooldown: 0 };
+  private readonly cooldowns = {
+    skillCooldown: 0,
+    starCooldown: 0,
+    bondCooldown: 0,
+    forgeCooldown: 0,
+  };
   /** O que a terceira habilidade deixa ligado. */
   private readonly lasting: Lasting;
   private safe = 0;
@@ -177,6 +187,7 @@ export class HeroController implements Target {
     if (pressed.skill && heroVitals.knowsSkill) this.cast('skillCooldown');
     if (pressed.star && heroVitals.knowsStarSkill) this.cast('starCooldown');
     if (pressed.bond && heroVitals.knowsBondSkill) this.cast('bondCooldown');
+    if (pressed.forge && heroVitals.knowsForgeSkill) this.cast('forgeCooldown');
     this.twitch(deltaMs);
     this.holdHeavy(deltaMs);
     const isBusy = this.charge !== undefined;
@@ -283,6 +294,11 @@ export class HeroController implements Target {
     return this.riposte > 0;
   }
 
+  /** Algo de fora dá um efeito que dura, como uma armadura apanhada do chão. */
+  bestow(effect: LastingEffect): void {
+    this.lasting.start(effect);
+  }
+
   /** Golpe de quem não dá para vencer: tira parte da vida cheia e nunca mata. */
   crush(share: number, from: Point, isCertain = false): boolean {
     if (!isCertain && (this.isInAir || this.safe > 0 || this.rolling > 0)) return false;
@@ -346,7 +362,12 @@ export class HeroController implements Target {
     this.heavyCooldown = tick(this.heavyCooldown);
     this.jumpCooldown = tick(this.jumpCooldown);
     if (this.attackCooldown <= 0) this.pause += deltaMs;
-    for (const slot of ['skillCooldown', 'starCooldown', 'bondCooldown'] as const) {
+    for (const slot of [
+      'skillCooldown',
+      'starCooldown',
+      'bondCooldown',
+      'forgeCooldown',
+    ] as const) {
       this.cooldowns[slot] = tick(this.cooldowns[slot]);
       heroVitals.setCooldown(
         slot,
@@ -706,8 +727,13 @@ export class HeroController implements Target {
   }
 
   private skillOf(slot: Slot): Skill {
-    const { skill, starSkill, bondSkill } = this.job;
-    return { skillCooldown: skill, starCooldown: starSkill, bondCooldown: bondSkill }[slot];
+    const { skill, starSkill, bondSkill, forgeSkill } = this.job;
+    return {
+      skillCooldown: skill,
+      starCooldown: starSkill,
+      bondCooldown: bondSkill,
+      forgeCooldown: forgeSkill,
+    }[slot];
   }
 
   private cast(slot: Slot): void {

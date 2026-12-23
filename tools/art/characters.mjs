@@ -8,6 +8,7 @@ import { RACE_ART } from '../../src/art/characters/races.mjs';
 import { classes } from '../../src/content/classes.ts';
 import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
 import { auroraNpcs, duda } from '../../src/content/npcs/aurora.ts';
+import { brasaNpcs } from '../../src/content/npcs/brasaforte.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { coralNpcs, nacar } from '../../src/content/npcs/coralVillage.ts';
@@ -89,6 +90,7 @@ for (const { id } of [
   ...maraveuNpcs.filter(({ id }) => id !== 'naya'),
   ...coralNpcs,
   nacar,
+  ...brasaNpcs,
   ...oasisNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);

@@ -1,4 +1,4 @@
-export type TouchPress = 'roll' | 'skill' | 'star' | 'crave' | 'jump' | 'bond';
+export type TouchPress = 'roll' | 'skill' | 'star' | 'crave' | 'jump' | 'bond' | 'forge';
 
 interface Vector {
   x: number;

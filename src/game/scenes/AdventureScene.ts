@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { SWEET_NAMES } from '@/content/dialogues/banquet';
 import { GUIDE, HERO } from '@/content/dialogues/chapterOne';
+import { brasaLabels, houndChoices, houndLines } from '@/content/dialogues/chapterSix';
 import { firstCraving } from '@/content/dialogues/craving';
 import {
   awakenings,
@@ -27,6 +28,7 @@ import { panelStore } from '@/shared/stores/panelStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { keepMemory, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { Hound } from '../brasa/Hound';
 import { playSparks, preloadCombat } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import { Shots } from '../combat/Shots';
@@ -89,6 +91,9 @@ export interface Interaction extends Point {
   run: () => Promise<void>;
 }
 
+/** Cenas em que o Carvão não entra, ou em que alguém manda nele. */
+const NO_HOUND = new Set(['Voyage', 'Shore', 'Lodge', 'Hydra']);
+
 /** Base das cenas em que se anda, conversa e luta. Cada área monta o próprio mundo. */
 export abstract class AdventureScene extends Phaser.Scene {
   protected hero!: Hero;
@@ -107,6 +112,10 @@ export abstract class AdventureScene extends Phaser.Scene {
   private darkness: Darkness | undefined;
   private readonly villagers = new Map<string, Villager>();
   private readonly greeted = new Set<string>();
+  /** O cachorro, depois que ele resolveu vir junto. */
+  protected hound: Hound | undefined;
+  /** Alguém de quem ele não gosta. */
+  protected growlTarget: Point | undefined;
   private frozen = 0;
   /** No ar, a sombra some e o personagem passa por cima de tudo. */
   private airborne = false;
@@ -139,6 +148,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   }
 
   preload(): void {
+    Hound.preload(this);
     Hero.preload(this);
     preloadCombat(this);
     Guide.preload(this);
@@ -170,6 +180,8 @@ export abstract class AdventureScene extends Phaser.Scene {
       onMove: (move) => this.onHeroMove(move),
     });
     this.buildWorld();
+    this.growlTarget = undefined;
+    this.hound = NO_HOUND.has(this.scene.key) ? undefined : Hound.join(this, this.hero);
     this.wind = new Wind(this);
     this.darkness = Darkness.create(this, this.front);
     this.companion = Companion.create(this, this.hero, this.barks);
@@ -220,6 +232,8 @@ export abstract class AdventureScene extends Phaser.Scene {
     if (playing) this.barks.update(delta);
     const target = playing || this.pointsAlways ? this.guideTarget() : undefined;
     this.companion?.update(delta, { x, y }, playing, target);
+    if (playing) this.hound?.update(delta, { x, y }, this.growlTarget);
+    else this.hound?.breathe(delta);
     this.moveCamera(this.focus ?? { x, y: y + CAMERA_OFFSET_Y });
     this.wind.update(delta, { x, y });
     this.darkness?.update(delta, { x, y }, this.targets(), this.shots.points, this.daylight);
@@ -560,8 +574,35 @@ export abstract class AdventureScene extends Phaser.Scene {
   private updateInteraction(playing: boolean): void {
     const active = playing ? this.interactions.filter((item) => item.isActive?.() ?? true) : [];
     this.near = active[nearestWithin(active, this.hero, REACH)];
+    // O cachorro só chama quando não há mais nada por perto.
+    if (playing && !this.near && !this.targets().length) this.near = this.houndInteraction();
     const label = this.near?.label ?? null;
     if (interactionStore.getState().label !== label) interactionStore.setState({ label });
+  }
+
+  private houndInteraction(): Interaction | undefined {
+    const { hound, hero } = this;
+    if (!hound || Math.hypot(hound.x - hero.x, hound.y - hero.y) > 52) return undefined;
+    return {
+      x: hound.x,
+      y: hound.y,
+      label: brasaLabels.hound,
+      run: () => this.playWithHound(hound),
+    };
+  }
+
+  private async playWithHound(hound: Hound): Promise<void> {
+    const { hero } = this;
+    if (hound.isNapping) {
+      await this.talk(playerStore.getState().name ?? 'Você', [houndLines.lying]);
+      sessionStore.setState({ phase: 'cutscene' });
+    }
+    const answer = await this.choose({ speaker: 'Carvão', text: '!' }, houndChoices);
+    sessionStore.setState({ phase: 'cutscene' });
+    hero.face(hound.x < hero.x ? 'left' : 'right');
+    if (answer === 0) await hound.pet();
+    else await hound.fetch(hero, (point) => this.resolveCollision(point));
+    sessionStore.setState({ phase: 'playing' });
   }
 
   private arrive(arrival: Arrival): void {

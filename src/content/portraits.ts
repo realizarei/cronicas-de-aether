@@ -1,5 +1,6 @@
 import { ambarraNpcs } from './npcs/ambarra';
 import { auroraNpcs, duda } from './npcs/aurora';
+import { brasaNpcs } from './npcs/brasaforte';
 import { cantigaNpcs } from './npcs/cantiga';
 import { caravanNpcs } from './npcs/caravan';
 import { coralNpcs, nacar } from './npcs/coralVillage';
@@ -20,6 +21,7 @@ export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntri
     ...ambarraNpcs,
     mineDorna,
     vesper,
+    ...brasaNpcs,
     barnabe,
     smallGula,
     ...oasisNpcs,

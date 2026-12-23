@@ -270,6 +270,18 @@ export function drawWeapon(id) {
 
 function drawArms(figure, race, outfit, { t, moving, body, bulk, strike }) {
   for (const side of [-1, 1]) {
+    if (side === outfit.missingArm) {
+      // A manga amarrada num nó.
+      figure.solid({
+        top: 25 + body,
+        bottom: 28 + body,
+        group: `arm${side}`,
+        half: (k) => 1.8 - k * 0.8,
+        at: () => [side * 5.8 * bulk, 0],
+        paint: (_az, _y, lit, k) => tone(k > 0.6 ? outfit.trim : outfit.cloth, lit),
+      });
+      continue;
+    }
     const phase = Math.sin(t + (side > 0 ? Math.PI : 0));
     // Quem tem duas armas golpeia com as duas; nos outros, o braço livre só acompanha.
     const striking = strike && (side < 0 || WEAPONS[outfit.weapon]?.left);

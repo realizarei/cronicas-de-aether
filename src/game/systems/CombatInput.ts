@@ -27,6 +27,7 @@ export class CombatInput {
   private readonly crave: Phaser.Input.Keyboard.Key;
   private readonly jump: Phaser.Input.Keyboard.Key;
   private readonly bond: Phaser.Input.Keyboard.Key;
+  private readonly forge: Phaser.Input.Keyboard.Key;
   private readonly cursor: Phaser.GameObjects.Image;
 
   constructor(
@@ -35,13 +36,14 @@ export class CombatInput {
   ) {
     const keyboard = scene.input.keyboard;
     if (!keyboard) throw new Error('Teclado indisponível');
-    const { SPACE, Q, R, F, C, T } = Phaser.Input.Keyboard.KeyCodes;
+    const { SPACE, Q, R, F, C, T, G } = Phaser.Input.Keyboard.KeyCodes;
     this.roll = keyboard.addKey(SPACE, false);
     this.skill = keyboard.addKey(Q, false);
     this.star = keyboard.addKey(R, false);
     this.crave = keyboard.addKey(F, false);
     this.jump = keyboard.addKey(C, false);
     this.bond = keyboard.addKey(T, false);
+    this.forge = keyboard.addKey(G, false);
     this.cursor = scene.add
       .image(0, 0, aimTexture)
       .setScrollFactor(0)
@@ -102,6 +104,7 @@ export class CombatInput {
     crave: boolean;
     jump: boolean;
     bond: boolean;
+    forge: boolean;
   } {
     const { JustDown } = Phaser.Input.Keyboard;
     // As duas leituras sempre acontecem, para nenhuma ficar guardada para depois.
@@ -116,6 +119,7 @@ export class CombatInput {
       crave: read(this.crave, 'crave'),
       jump: read(this.jump, 'jump'),
       bond: read(this.bond, 'bond'),
+      forge: read(this.forge, 'forge'),
     };
   }
 

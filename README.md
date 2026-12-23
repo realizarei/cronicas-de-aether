@@ -25,7 +25,7 @@ Você acorda como uma alma sem forma, diante de uma deusa. Escolhe seu sangue, s
 
 <img src="docs/imagens/readme/classes.png" alt="As 14 classes do jogo" width="100%">
 
-**14 classes**, cada uma com ataque, golpe pesado e três habilidades, e **11 raças**, de humano a anjo. Cada combinação tem o próprio desenho.
+**14 classes**, cada uma com ataque, golpe pesado e quatro habilidades, e **11 raças**, de humano a anjo. Cada combinação tem o próprio desenho.
 
 ## 🐾 Ninguém começa sem companhia
 
@@ -41,6 +41,11 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 | :------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/imagens/readme/rei-gosma.png" alt="Rei Gosma na clareira, com caveiras e um pedaço da Estrela dentro da barriga" width="260"> | <img src="docs/imagens/readme/forja-viva.png" alt="Forja Viva, uma escavadeira com olhos que ocupa o túnel inteiro" width="260"> | <img src="docs/imagens/readme/gula.png" alt="Gula, um cozinheiro enorme de olhos acesos, com a barriga aberta mostrando rostos" width="260"> |
 |                                                    Engoliu a Estrela. Talvez engula você.                                                    |                                                 Aqui não se luta. Aqui se corre.                                                 |                                                   A comida dele cura tudo. Custa um nome.                                                    |
+
+|                                                        Hidra das Marés                                                         |                                                       Devorador                                                       |                                                           Rei Escória                                                            |
+| :----------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/imagens/readme/hidra.png" alt="Uma cabeça de pedra da Hidra, com chifres de alga e dentes enormes" width="260"> | <img src="docs/imagens/readme/devorador.png" alt="Uma criatura de sombra na praça de uma vila em chamas" width="260"> | <img src="docs/imagens/readme/rei-escoria.png" alt="Um gigante de metal derretido, vestido com armaduras quebradas" width="260"> |
+|                                                    Três cabeças, um mar só.                                                    |                                             Ele aprendeu os seus golpes.                                              |                                              Tudo o que cai no chão é dele. Ou seu.                                              |
 
 ## 🗺️ Um mundo para explorar
 
@@ -94,7 +99,7 @@ Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, 
 |                      <kbd>Espaço</kbd>                       | Rolar, sem levar dano        |
 |                        Botão direito                         | Golpe pesado: segure e solte |
 |                         <kbd>C</kbd>                         | Pular                        |
-|            <kbd>Q</kbd> <kbd>R</kbd> <kbd>T</kbd>            | Habilidades                  |
+|     <kbd>Q</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>G</kbd>      | Habilidades                  |
 |                         <kbd>E</kbd>                         | Conversar e interagir        |
 |                <kbd>Esc</kbd> ou <kbd>P</kbd>                | Pausar                       |
 
@@ -126,9 +131,9 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 </details>
 
-## 🌊 Atualização em breve
+## ⛰️ Atualização em breve
 
-Os capítulos 1, 2 e 3 já estão na versão nova. **Maravéu** e a **Vila de Coral** são os próximos a serem refeitos.
+Os capítulos de 1 a 6 já estão na versão nova. O próximo sobe até **Altoraio**, onde quem chega precisa ser julgado.
 
 ---
 

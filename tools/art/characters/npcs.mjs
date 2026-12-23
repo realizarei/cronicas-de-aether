@@ -833,6 +833,87 @@ export const NPC_ART = {
       cape: ['#8ed488', '#4c9a5e', '#33704f', '#244e44'],
     },
   },
+  ignea: {
+    body: {
+      skin: ['#e09a72', '#b86c50', '#884a44', '#5c3238'],
+      hair: ['#ff9a4a', '#e2552c', '#a82c34', '#6c1c34'],
+      style: 'ponytail',
+      eye: '#ffd24a',
+      bulk: 1.12,
+    },
+    outfit: {
+      weapon: 'martelo',
+      missingArm: 1,
+      cloth: ['#6a5468', '#4a3a4e', '#32283a', '#201a2a'],
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: ['#ffb040', '#e2552c', '#a82c34', '#6c1c34'],
+    },
+  },
+  cinira: {
+    body: {
+      skin: ['#d8cce0', '#a898b8', '#7a6c92', '#544a6e'],
+      hair: ['#f4f0fa', '#c4bcd8', '#9088b0', '#605a84'],
+      style: 'long',
+      eye: '#6ab8e0',
+    },
+    outfit: {
+      robe: true,
+      cloth: ['#7a90b8', '#54688e', '#3a4a6c', '#26324c'],
+      trim: ['#eaf6ff', '#b0d4ec', '#7aa0c4', '#4c6c94'],
+      legs: ['#4a4470', '#343054', '#24213e', '#18162c'],
+      hat: 'hood',
+      hatRamp: ['#7a90b8', '#54688e', '#3a4a6c', '#26324c'],
+    },
+  },
+  fole: {
+    body: {
+      skin: ['#f0b48c', '#cc8468', '#985a54', '#683c44'],
+      hair: ['#8a8298', '#625a74', '#443e56', '#2c283c'],
+      style: 'short',
+      eye: '#4a3440',
+      beard: true,
+      bulk: 1.2,
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: ['#d88a5a', '#a85a44', '#743a3c', '#4a2632'],
+      trim: LEATHER,
+      legs: LEATHER,
+    },
+  },
+  fagulha: {
+    body: {
+      skin: ['#b87858', '#8c5444', '#643a3a', '#42282e'],
+      hair: ['#ffd66a', '#e89a34', '#a8602c', '#6c3a2c'],
+      style: 'curly',
+      eye: '#e2552c',
+    },
+    outfit: {
+      cloth: ['#e8545a', '#b03048', '#782040', '#4c1836'],
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  faisquinha: {
+    body: {
+      skin: ['#c88a6a', '#98604e', '#6c4242', '#482c34'],
+      hair: ['#5a4a5c', '#3c3044', '#281f32', '#1a1424'],
+      style: 'wild',
+      eye: '#ffb040',
+      freckles: true,
+      drop: 5,
+    },
+    outfit: {
+      cloth: ['#ffb866', '#e27a34', '#a84c30', '#6c2e2c'],
+      trim: LEATHER,
+      legs: ['#6a5468', '#4a3a4e', '#32283a', '#201a2a'],
+      scarf: true,
+    },
+  },
 };
 
 /** A mesma Vésper, com o corte do duelo. */

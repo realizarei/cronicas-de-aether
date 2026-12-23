@@ -54,11 +54,17 @@ function castVolley(
   const total = (spread * Math.PI) / 180;
   // Na volta completa o último cairia em cima do primeiro.
   const gap = total / (spread >= 360 ? count : count - 1);
+  // De perto, uma roda de tiros nasce em cima do alvo, e até os de costas acertariam.
+  const most = spread >= 180 ? Math.ceil(count / 3) : count;
+  const taken = new Map<Target, number>();
   for (let i = 0; i < count; i++) {
     const direction = angle - total / 2 + gap * i;
-    shots.fire(shot, hand, direction, targets, (target, from) =>
-      strike(target, from, { damage, knockback: 70 }),
-    );
+    shots.fire(shot, hand, direction, targets, (target, from) => {
+      const before = taken.get(target) ?? 0;
+      if (before >= most) return;
+      taken.set(target, before + 1);
+      strike(target, from, { damage, knockback: 70 });
+    });
   }
 }
 

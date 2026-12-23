@@ -352,7 +352,9 @@ export class Hunger implements Target {
     const habit: Habit = order[this.skills % order.length] ?? 'skill';
     this.skills += 1;
     const job = heroClass();
-    const source = { skill: job.skill, star: job.starSkill, bond: job.starSkill }[habit];
+    const source = { skill: job.skill, star: job.starSkill, bond: job.starSkill, forge: job.skill }[
+      habit
+    ];
     playSound('skill');
     onMimic();
     const { x, y } = this.center;

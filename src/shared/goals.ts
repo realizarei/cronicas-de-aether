@@ -2,6 +2,7 @@ import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
 import { ashLabels } from '@/content/dialogues/chapterFive';
+import { brasaLabels } from '@/content/dialogues/chapterSix';
 import { coralLabels } from '@/content/dialogues/coral';
 import { seaLabels } from '@/content/dialogues/maraveu';
 import { oasisLabels } from '@/content/dialogues/oasis';
@@ -81,7 +82,11 @@ const CORAL: Record<ProgressState['coral'], Goal | null> = {
   told: null,
 };
 
-function seaGoal({ maraveu, coral, hydra, aurora }: ProgressState): Goal | null {
+function seaGoal({ maraveu, coral, hydra, aurora, brasa }: ProgressState): Goal | null {
+  if (brasa === 'dog') return { scene: 'Brasaforte', who: 'cinira' };
+  if (brasa === 'bells') return { scene: 'Brasaforte', who: 'ignea' };
+  if (brasa === 'met') return { scene: 'Brasaforte', label: brasaLabels.lift };
+  if (brasa !== 'unseen') return null;
   if (aurora === 'ashes') return { scene: 'Ashes', label: ashLabels.leave };
   if (aurora !== 'whole') return null;
   if (coral === 'told' && hydra !== 'told') return { scene: 'Maraveu', who: 'marina' };

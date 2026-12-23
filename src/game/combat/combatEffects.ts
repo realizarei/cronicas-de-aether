@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { bondSkills } from '@/content/bondSkills';
 import { classCombat } from '@/content/combat';
 import { enemies } from '@/content/enemies';
+import { forgeSkills } from '@/content/forgeSkills';
 import { starSkills } from '@/content/starSkills';
 import type { Point } from '@/core/movement/ellipse';
 import { settingsStore } from '@/shared/stores/settingsStore';
@@ -36,6 +37,7 @@ export function preloadCombat(scene: Phaser.Scene): void {
     ...Object.values(classCombat).map(({ skill }) => skill),
     ...Object.values(starSkills),
     ...Object.values(bondSkills),
+    ...Object.values(forgeSkills),
   ];
   for (const effect of skills.flatMap(({ effects }) => effects)) {
     if (effect.kind === 'burst' || effect.kind === 'zone') sheet(`burst-${effect.look}`, 176, 168);

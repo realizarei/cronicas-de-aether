@@ -97,3 +97,26 @@ chart
   .ellipse(21, 12, 2, 3, '#5a64a8')
   .ellipse(15, 19, 4, 2, '#5a64a8');
 save(chart, 'mapa');
+
+/** A brasa da forja velha, que nunca apaga. */
+const ember = new Layer(32, 28);
+ember.ellipse(16, 17, 11, 9, (x, y, u, v) =>
+  Math.hypot(u, v) < 0.42
+    ? '#fff0a8'
+    : Math.hypot(u, v) < 0.7
+      ? '#ffb040'
+      : (x + y) % 3
+        ? '#e2552c'
+        : '#8a2c34',
+);
+for (const [dx, tall, color] of [
+  [-4, 12, '#ffb040'],
+  [4, 14, '#f0663a'],
+  [0, 16, '#fff0a8'],
+])
+  ember.stroke(
+    (t) => [16 + dx + Math.sin(t * 5) * 2, 14 - t * tall],
+    (t) => 3.4 * (1 - t),
+    color,
+  );
+save(ember, 'brasa');

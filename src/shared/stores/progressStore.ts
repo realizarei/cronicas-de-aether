@@ -84,6 +84,8 @@ export interface ProgressState {
   aurora: 'whole' | 'burning' | 'besieged' | 'mourning' | 'ashes';
   /** Quem não deu tempo de salvar. */
   gone: readonly string[];
+  /** Brasaforte, o Carvão e o Rei Escória. */
+  brasa: 'unseen' | 'heard' | 'dog' | 'bells' | 'met' | 'defeated' | 'told';
   hydra: 'unseen' | 'met' | 'defeated' | 'told';
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
@@ -133,6 +135,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   maraveu: 'unseen',
   aurora: 'whole',
   gone: [],
+  brasa: 'unseen',
   hydra: 'unseen',
   coral: 'unseen',
   knots: [],
@@ -149,6 +152,9 @@ export const knowsBondSkill = ({ night, mother }: ProgressState) =>
 
 /** O golpe pesado ganha o segundo nível quando Azhar se deita: é o prêmio do capítulo 3. */
 export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || azhar === 'told';
+
+/** A quarta habilidade, forjada com o fogo velho de Brasaforte. */
+export const knowsForgeSkill = ({ brasa }: ProgressState) => brasa === 'told';
 
 /** Prêmio da Hidra: rolar duas vezes seguidas e andar debaixo d'água. */
 export const hasSeaBreath = ({ hydra }: ProgressState) => hydra === 'defeated' || hydra === 'told';

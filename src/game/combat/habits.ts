@@ -1,5 +1,5 @@
 /** Quantas vezes cada habilidade foi usada desde que o jogo abriu. O Devorador presta atenção. */
-const uses = { skill: 0, star: 0, bond: 0 };
+const uses = { skill: 0, star: 0, bond: 0, forge: 0 };
 export type Habit = keyof typeof uses;
 
 export const noteHabit = (habit: Habit): void => {

@@ -110,6 +110,15 @@
   --bottom: calc(var(--big) * 0.84 + var(--small) + 8px);
 }
 
+.touch-button[data-press="forge"] {
+  --right: calc(var(--small) * 2 + 24px);
+  --bottom: calc(var(--big) * 0.84 + var(--small) + 10px);
+}
+
+[data-press="forge"] .touch-icon {
+  background: url("/assets/ui/item-brasa.png") center / contain no-repeat;
+}
+
 [data-press="bond"] .touch-icon {
   background: url("/assets/forest/pebble.png") center / contain no-repeat;
 }

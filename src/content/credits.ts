@@ -42,8 +42,8 @@ export const BIG_UPDATE = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Alguma coisa no fundo está bebendo as marés, e ela tem mais de uma cabeça.',
-    'A próxima parte de Maravéu traz a luta contra a Hidra das Marés.',
+    'O Carvão rosna para a mesma pessoa todas as noites. Ninguém sabe por quê.',
+    'O capítulo 7 sobe até Altoraio, onde quem chega precisa ser julgado.',
   ],
-  objective: 'Atualização em breve: a Hidra das Marés',
+  objective: 'Atualização em breve: Altoraio',
 };
