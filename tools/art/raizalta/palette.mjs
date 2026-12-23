@@ -1,8 +1,8 @@
 // Cores de Raizalta: luz verde filtrada pelas copas e lanternas quentes. Do claro ao escuro.
-export const RING = ['#ffe9b8', '#f0ca8c', '#d9a86c', '#b98358', '#8f5f4a', '#66413f'];
-export const BARK = ['#c08a63', '#94644f', '#6d4744', '#4e333d', '#372539', '#281c33'];
-export const MOSS = ['#d6ee86', '#a3d168', '#6fb25e', '#46905c', '#2f6f5a'];
-export const ABYSS = ['#7fcfa8', '#58ab93', '#3f8a83', '#2f6c74', '#255464', '#1d4054', '#173246'];
+export const RING = ['#e8cf9c', '#d0a873', '#b28559', '#91684b', '#6d4b40', '#4c3438'];
+export const BARK = ['#a67c5d', '#7d5849', '#5a3f40', '#412d39', '#2d2134', '#1f182c'];
+export const MOSS = ['#c4dc7e', '#8fbd60', '#5e9a58', '#3b7853', '#275a4e'];
+export const ABYSS = ['#6fb79c', '#4a9088', '#347078', '#285767', '#1f4358', '#183349', '#12263a'];
 export const PALE_BARK = ['#ffffff', '#e6efe6', '#bfd3cc', '#8fa8ac', '#667c8c', '#475a70'];
 export const CAPS = {
   red: ['#ffc2a1', '#f47f66', '#d1494f', '#98324b', '#662440'],

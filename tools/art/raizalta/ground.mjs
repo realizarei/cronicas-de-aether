@@ -27,7 +27,8 @@ export function paintAbyss(canvas, ramp = ABYSS) {
         const light = -(u * 0.5 + v * 0.8) + (fractalNoise(x / 3, y / 2.6) - 0.5) * 1.3;
         canvas.set(x, y, rampColor(ramp, 4.1 - light * 1.1, x, y));
       }
-  // Névoa em faixas e luz que desce pelas copas.
+  paintGiants(canvas, ramp);
+  // Névoa em faixas, que engole o pé de tudo, e luz que desce pelas copas.
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const mist = fractalNoise(x / 95 + 9, y / 34);
@@ -35,6 +36,32 @@ export function paintAbyss(canvas, ramp = ABYSS) {
       if (mist > 0.6 + dither(x, y) * 0.22) canvas.set(x, y, ramp[mist > 0.76 ? 2 : 3]);
       else if (shaft > 0.62 + dither(x, y) * 0.28) canvas.set(x, y, ramp[3]);
     }
+}
+
+/** Troncos imensos ao longe, com gente morando dentro. */
+function paintGiants(canvas, ramp) {
+  const { width: W, height: H } = canvas;
+  const random = createRandom(19);
+  for (let i = 0; i < 9; i++) {
+    const cx = ((i + 0.2 + random() * 0.6) / 9) * W;
+    const half = 17 + random() * 24;
+    const deep = ramp.length - 1 - (i % 3 === 0 ? 0 : 1);
+    for (let y = 0; y < H; y++) {
+      const wide = half * (1 + Math.sin(y / 90 + i) * 0.13);
+      const bend = Math.sin(y / 170 + i * 2) * 13;
+      for (let x = Math.floor(cx + bend - wide); x < cx + bend + wide; x++) {
+        const u = (x - cx - bend) / wide;
+        const groove = fractalNoise(x / 4, y / 60 + i);
+        canvas.set(x, y, rampColor(ramp, deep - 0.5 + u * 0.8 + (groove - 0.5) * 2, x, y));
+      }
+    }
+    for (let k = 0; k < 7; k++) {
+      const y = Math.floor(random() * H);
+      const x = Math.floor(cx + Math.sin(y / 170 + i * 2) * 13 + (random() - 0.5) * half);
+      for (let dy = 0; dy < 4; dy++)
+        for (let dx = 0; dx < 3; dx++) canvas.set(x + dx, y + dy, dy === 0 ? '#ffe9a0' : '#e89a4a');
+    }
+  }
 }
 
 export function paintTrunk(canvas, { x: cx, y: cy, rx, ry }, mistRamp = ABYSS) {
@@ -52,6 +79,43 @@ export function paintTrunk(canvas, { x: cx, y: cy, rx, ry }, mistRamp = ABYSS) {
       canvas.set(x, y, rampColor(misty ? mistRamp : BARK, misty ? tone + 1.4 : tone, x, y));
     }
   }
+}
+
+/** Cipós e raízes que pendem da borda, na frente do tronco. */
+export function paintFringe(canvas, { x: cx, y: cy, rx, ry }) {
+  const random = createRandom(Math.round(cx + cy));
+  for (let i = 0; i < rx / 2.4; i++) {
+    const u = random() * 1.9 - 0.95;
+    const from = cy + RIM - 3 + ry * Math.sqrt(1 - u * u);
+    const long = 8 + random() ** 2 * 62;
+    const isRoot = random() < 0.35;
+    for (let t = 0; t < long; t++) {
+      const x = Math.round(cx + u * rx + Math.sin(t / 9 + i) * (t / 22));
+      const y = Math.round(from + t);
+      const ramp = isRoot ? BARK : MOSS;
+      canvas.set(x, y, ramp[t < 4 ? 3 : 4]);
+      if (!isRoot && t % 5 < 2) canvas.set(x + (t % 2 ? 1 : -1), y, MOSS[t % 3 ? 3 : 2]);
+    }
+  }
+}
+
+/** Desenho entalhado no tampo: um anel de runas em volta do meio. */
+function carveTop(canvas, { x: cx, y: cy, rx, ry }) {
+  for (const [ring, gap] of [
+    [0.6, 0],
+    [0.5, 0],
+    [0.55, 9],
+  ])
+    for (let i = 0; i < 900; i++) {
+      const a = (i / 900) * Math.PI * 2;
+      if (gap && Math.floor(i / gap) % 3) continue;
+      const wild = fractalNoise(Math.cos(a) * 5 + cx, Math.sin(a) * 5);
+      // O tempo já apagou uns pedaços.
+      if (wild > 0.62) continue;
+      const [x, y] = [cx + Math.cos(a) * rx * ring, cy + Math.sin(a) * ry * ring];
+      canvas.set(Math.round(x), Math.round(y), RING[4]);
+      canvas.set(Math.round(x), Math.round(y) + 1, RING[1]);
+    }
 }
 
 /** Tampo de tronco cortado: anéis de crescimento, rachaduras e musgo na borda. */
@@ -130,6 +194,8 @@ export function drawCanopyCity({ plan, platforms, bridges, shadows }) {
   for (const platform of platforms.toSorted((a, b) => a.y - b.y)) {
     paintTrunk(canvas, platform);
     paintTop(canvas, platform);
+    paintFringe(canvas, platform);
+    if (platform.rx > 120) carveTop(canvas, platform);
   }
   for (const bridge of bridges) paintBridge(canvas, bridge);
   for (const { x: cx, y: cy, half } of shadows)

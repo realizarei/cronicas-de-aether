@@ -20,6 +20,7 @@ import { drawCave } from './roots/ground.mjs';
 import { CYAN, PINK, SAP } from './roots/palette.mjs';
 import { ROOTS_ART } from './roots/props.mjs';
 import { PUPPETEER_ART } from './roots/puppeteer.mjs';
+import { STAGE_ART } from './roots/stage.mjs';
 import { composeMap, saveArt } from './world/compose.mjs';
 
 const OUT = 'public/assets/roots';
@@ -44,7 +45,7 @@ const things = [
 ];
 
 const images = saveArt(OUT, ROOTS_ART, [...things, ...AUDIENCE, ...THEATER_PROPS]);
-saveArt(OUT, { ...CREATURES, ...PUPPETEER_ART }, []);
+saveArt(OUT, { ...CREATURES, ...PUPPETEER_ART, ...STAGE_ART }, []);
 const cave = drawCave({
   ...ROOTS,
   rooms: ROOT_ROOMS,

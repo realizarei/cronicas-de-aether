@@ -8,5 +8,5 @@ export const PINK = ['#fff0fb', '#ffb8ea', '#ee6fc8', '#b44aa8', '#773682', '#48
 export const SILK = ['#ffffff', '#e8e4f2', '#c0b8d6', '#8f86ae', '#625a84', '#413b62'];
 export const VELVET = ['#ff9fb4', '#e2557c', '#b0335f', '#7f2450', '#561a42', '#381333'];
 export const PLANK = ['#e2b083', '#c48b62', '#a06a50', '#7a4d45', '#59383d', '#3e2834'];
-export const MASK = ['#ffffff', '#f4ecdf', '#d8c8bd', '#a9959c', '#776680'];
-export const COAT = ['#8f6bb0', '#6a4a92', '#4b3373', '#342457', '#231940'];
+export const MASK = ['#fbf6e6', '#e3d8c4', '#bfae9f', '#8d7c80', '#5c4f64'];
+export const COAT = ['#7a5a86', '#51386a', '#36264f', '#241a39', '#171127'];

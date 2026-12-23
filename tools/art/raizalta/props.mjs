@@ -1,4 +1,5 @@
 import { FOREST_PROP_ART } from '../forest/props.mjs';
+import { drawAncient } from '../heartwood/ancient.mjs';
 import { bezier, Layer } from '../layer.mjs';
 import { fractalNoise } from '../noise.mjs';
 import { Canvas } from '../png.mjs';
@@ -113,115 +114,13 @@ function crown(layer, puffs, ramp, seed) {
     });
 }
 
-const MOTHER = { width: 420, height: 256 };
-
-/** A árvore-mãe. De longe é só casca; olhando bem, é um rosto. */
-const mother = (awake) => () => {
-  const layer = new Layer(MOTHER.width, MOTHER.height);
-  const cx = MOTHER.width / 2;
-  const skin = bark(PALE_BARK, 31, 2.6);
-  for (const [from, bend, to, wide] of [
-    [[156, 196], [120, 214], [84, 253], 17],
-    [[264, 196], [300, 214], [336, 253], 17],
-    [[175, 200], [150, 232], [110, 254], 13],
-    [[245, 200], [270, 232], [310, 254], 13],
-  ])
-    layer.stroke(
-      bezier(from, bend, bend, to),
-      (t) => wide * (1 - t * 0.72),
-      (_t, side, x, y) => skin(side * 0.7 + 0.2, x, y),
-    );
-  for (let y = 40; y < 250; y++) {
-    const half = 76 + Math.max(0, y - 170) * 0.42 + Math.max(0, 100 - y) * 0.5;
-    for (let x = Math.floor(cx - half); x < cx + half; x++)
-      layer.set(x, y, skin((x - cx) / half, x, y));
-  }
-  const line = (points, width, color) =>
-    layer.stroke(bezier(...points), (t) => width * Math.sin(Math.PI * (0.12 + t * 0.76)), color);
-  for (const s of [-1, 1]) {
-    const at = (x, y) => [cx + x * s, y];
-    // Sobrancelha, pálpebra e maçã do rosto feitas de veios.
-    line(
-      [at(12, 140), at(24, 122), at(48, 118), at(66, 132)],
-      awake ? 4 : 2.4,
-      PALE_BARK[awake ? 4 : 3],
-    );
-    line([at(12, 137), at(24, 119), at(48, 115), at(66, 129)], 2, PALE_BARK[1]);
-    if (awake) {
-      layer.ellipse(cx + 38 * s, 152, 21, 11, INK);
-      layer.ellipse(cx + 38 * s, 152, 18, 9, (_x, _y, u, v) =>
-        Math.hypot(u, v) < 0.42 ? INK : Math.hypot(u, v) < 0.62 ? GOLD[2] : GOLD[v < 0 ? 0 : 1],
-      );
-      layer.ellipse(cx + 38 * s, 152, 3, 8, INK);
-      layer.ellipse(cx + 34 * s, 148, 2.4, 2, '#ffffff');
-    } else {
-      line([at(16, 150), at(26, 163), at(50, 163), at(62, 150)], 2.2, PALE_BARK[4]);
-      line([at(18, 147), at(28, 158), at(48, 158), at(60, 147)], 1.6, PALE_BARK[0]);
-    }
-    line([at(26, 178), at(40, 186), at(54, 180), at(62, 170)], 2, PALE_BARK[3]);
-  }
-  line(
-    [
-      [cx - 4, 146],
-      [cx - 10, 168],
-      [cx - 12, 180],
-      [cx + 4, 182],
-    ],
-    awake ? 3 : 2,
-    PALE_BARK[awake ? 4 : 3],
-  );
-  line(
-    [
-      [cx - 26, 202],
-      [cx - 12, 209],
-      [cx + 12, 209],
-      [cx + 26, 202],
-    ],
-    awake ? 4.4 : 2,
-    awake ? INK : PALE_BARK[4],
-  );
-  line(
-    [
-      [cx - 22, 206],
-      [cx - 10, 213],
-      [cx + 10, 213],
-      [cx + 22, 206],
-    ],
-    1.6,
-    PALE_BARK[1],
-  );
-  crown(
-    layer,
-    [
-      [40, 62, 42],
-      [380, 62, 42],
-      [96, 84, 40],
-      [324, 84, 40],
-      [150, 70, 46],
-      [270, 70, 46],
-      [cx, 62, 50],
-      [70, 26, 44],
-      [350, 26, 44],
-      [130, 22, 48],
-      [290, 22, 48],
-      [cx, 14, 54],
-    ],
-    MOSS,
-    19,
-  );
-  // Cipós com flores acesas.
-  for (const [x, top, tall] of [
-    [62, 98, 44],
-    [112, 116, 30],
-    [308, 116, 36],
-    [360, 98, 50],
-    [22, 92, 30],
-  ]) {
-    for (let y = top; y < top + tall; y++)
-      layer.set(Math.round(x + Math.sin(y / 7) * 2), y, MOSS[3]);
-    layer.ellipse(x, top + tall, 3.4, 3.8, (_x, _y, _u, v) => AETHER[v < 0 ? 1 : 2]);
-  }
-  return finish(layer);
+/** Com os olhos na mesma altura em que a cidade acende os brilhos. */
+const MOTHER = {
+  width: 420,
+  height: 256,
+  eyes: { dx: 38, y: 152 },
+  half: 82,
+  top: 58,
 };
 
 /** Trono de raízes trançadas, atrás da rainha. */
@@ -378,9 +277,56 @@ const pad = (width, height) => () => {
   return finish(layer);
 };
 
+/** Cestos de fruta, potes e um banco: gente mora aqui. */
+function baskets() {
+  const layer = new Layer(44, 34);
+  for (const [x, y, r, ramp] of [
+    [13, 20, 10, CAPS.red],
+    [32, 23, 9, CAPS.gold],
+  ]) {
+    for (let i = 0; i < 7; i++)
+      layer.ellipse(x - 6 + (i % 4) * 4, y - 4 - Math.floor(i / 4) * 4, 3, 2.8, (_x, _y, u, v) =>
+        pick(ramp, 1.4 + u + v),
+      );
+    layer.polygon(
+      [
+        [x - r, y - 2],
+        [x + r, y - 2],
+        [x + r - 2, y + 9],
+        [x - r + 2, y + 9],
+      ],
+      (px, py) => WOOD[(px + (py % 2) * 2) % 4 < 2 ? 1 : 2],
+    );
+  }
+  return finish(layer);
+}
+
+/** Estandarte da casa de Ysolde: uma árvore e um olho fechado. */
+function banner() {
+  const layer = new Layer(34, 74);
+  rect(layer, 15, 4, 3, 69, WOOD[2]);
+  rect(layer, 5, 8, 24, 3, WOOD[1]);
+  layer.polygon(
+    [
+      [7, 11],
+      [27, 11],
+      [27, 44],
+      [17, 52],
+      [7, 44],
+    ],
+    (x, y) => pick(CAPS.violet, 2.4 + (x - 17) / 12 + (fractalNoise(x / 4, y / 9) - 0.5) * 1.4),
+  );
+  layer.ellipse(17, 23, 7, 6, (_x, _y, u, v) => (Math.hypot(u, v) > 0.6 ? GOLD[1] : null));
+  layer.stroke(bezier([12, 24], [15, 27], [19, 27], [22, 24]), () => 1, GOLD[0]);
+  rect(layer, 16, 29, 2, 12, GOLD[1]);
+  return finish(layer);
+}
+
 export const RAIZALTA_ART = {
-  mother: mother(false),
-  'mother-awake': mother(true),
+  baskets,
+  banner,
+  mother: drawAncient(MOTHER, 'asleep'),
+  'mother-awake': drawAncient(MOTHER, 'awake'),
   throne,
   shrine,
   sap,

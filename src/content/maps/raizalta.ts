@@ -95,6 +95,34 @@ export const RAIZALTA_PADS: readonly Pad[] = JUMPS.flatMap(([from, a, to, b]) =>
 /** Desce de volta para a clareira do Rei Gosma. */
 export const RAIZALTA_WAY_DOWN: Point = { x: 500, y: 968 };
 
+/** Varais de lanternas entre os troncos. */
+export const RAIZALTA_GARLANDS: readonly (readonly [Point, Point])[] = [
+  [
+    { x: 372, y: 530 },
+    { x: 628, y: 530 },
+  ],
+  [
+    { x: 400, y: 622 },
+    { x: 354, y: 716 },
+  ],
+  [
+    { x: 600, y: 622 },
+    { x: 652, y: 720 },
+  ],
+  [
+    { x: 152, y: 790 },
+    { x: 354, y: 716 },
+  ],
+  [
+    { x: 652, y: 720 },
+    { x: 850, y: 798 },
+  ],
+  [
+    { x: 420, y: 282 },
+    { x: 580, y: 282 },
+  ],
+];
+
 export const RAIZALTA_PROPS: readonly Prop[] = [
   { kind: 'mother', ...RAIZALTA.mother },
   { kind: 'throne', x: 500, y: 278 },
@@ -119,6 +147,17 @@ export const RAIZALTA_PROPS: readonly Prop[] = [
   { kind: 'lantern', x: 420, y: 282 },
   { kind: 'lantern', x: 580, y: 282 },
   { kind: 'lantern', x: 734, y: 456 },
+  { kind: 'banner', x: 446, y: 262 },
+  { kind: 'banner', x: 556, y: 262 },
+  { kind: 'banner', x: 438, y: 500 },
+  { kind: 'baskets', x: 282, y: 806 },
+  { kind: 'baskets', x: 150, y: 762 },
+  { kind: 'baskets', x: 826, y: 772 },
+  { kind: 'baskets', x: 858, y: 412 },
+  { kind: 'fern', x: 340, y: 760 },
+  { kind: 'fern', x: 854, y: 452 },
+  { kind: 'fern', x: 630, y: 590 },
+  { kind: 'fern', x: 366, y: 570 },
   { kind: 'fern', x: 560, y: 958 },
   { kind: 'fern', x: 188, y: 808 },
   { kind: 'fern', x: 684, y: 784 },

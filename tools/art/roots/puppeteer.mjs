@@ -117,11 +117,17 @@ function drawPose({ hands, bob, face, tilt = 0 }) {
     );
     layer.ellipse(...elbow, 3.2, 3.2, round(PLANK, 2));
     layer.ellipse(...to, 4, 4, round(MASK));
-    for (const dx of [-3, 0, 3])
+    // Dedos compridos demais.
+    for (const dx of [-4, -1, 2, 5])
       layer.stroke(
-        bezier(to, [to[0] + dx, to[1] + 3], [to[0] + dx, to[1] + 4], [to[0] + dx * 1.3, to[1] + 7]),
-        () => 1,
-        MASK[2],
+        bezier(
+          to,
+          [to[0] + dx * 1.4, to[1] + 3],
+          [to[0] + dx * 1.7, to[1] + 7],
+          [to[0] + dx, to[1] + 11],
+        ),
+        (t) => 1.3 - t * 0.7,
+        (t) => MASK[t < 0.5 ? 2 : 3],
       );
   };
   // Dois braços saem de trás do casaco.
@@ -180,91 +186,91 @@ function drawPose({ hands, bob, face, tilt = 0 }) {
   return layer.outline(INK);
 }
 
+/** Máscara de porcelana quebrada em volta de dois buracos. O sorriso é costurado. */
 function drawHead(layer, x, y, face) {
-  // Cartola torta de raiz.
-  layer.ellipse(x, y - 11, 17, 4.4, (_x, _y, u, v) => pick(COAT, 2.4 + u + v));
+  // Cartola torta, comida de traça.
+  layer.ellipse(x, y - 11, 19, 4.6, (_x, _y, u, v) => pick(COAT, 2.2 + u + v));
   layer.polygon(
     [
       [x - 9, y - 11],
-      [x - 11, y - 27],
-      [x + 8, y - 29],
+      [x - 13, y - 25],
+      [x - 9, y - 31],
+      [x + 3, y - 28],
+      [x + 10, y - 31],
       [x + 9, y - 11],
     ],
-    (px, py) => pick(COAT, 2 + (px - x) / 7 + (py % 5 === 0 ? 0.6 : 0)),
+    (px, py) => pick(COAT, 1.9 + (px - x) / 7 + (fractalNoise(px / 3, py / 4) - 0.5) * 2),
   );
   layer.polygon(
     [
       [x - 9, y - 12],
-      [x - 9.5, y - 16],
-      [x + 9, y - 17],
+      [x - 10.5, y - 16],
+      [x + 9.5, y - 17],
       [x + 9, y - 12],
     ],
-    (px) => pick(SAP, 1.7 + (px - x) / 8),
+    (px) => pick(VELVET, 1.6 + (px - x) / 8),
   );
-  // Máscara de porcelana rachada.
   layer.polygon(
     [
       [x - 11, y - 9],
       [x + 11, y - 9],
-      [x + 11, y + 2],
-      [x + 5, y + 13],
-      [x, y + 16],
-      [x - 5, y + 13],
-      [x - 11, y + 2],
+      [x + 12, y + 3],
+      [x + 7, y + 13],
+      [x + 2, y + 18],
+      [x - 3, y + 17],
+      [x - 8, y + 12],
+      [x - 12, y + 2],
     ],
-    (px, py) => pick(MASK, 0.7 + (px - x) / 9 + (py - y) / 14),
+    (px, py) =>
+      pick(MASK, 0.8 + (px - x) / 8 + (py - y) / 11 + (fractalNoise(px / 2, py / 3) - 0.5) * 1.2),
   );
-  const cut = (points) => {
-    for (const [dx, dy] of points) layer.set(Math.round(x + dx), Math.round(y + dy), MASK[4]);
+  const cut = (points, color = INK) => {
+    for (const [dx, dy] of points) layer.set(Math.round(x + dx), Math.round(y + dy), color);
   };
+  // Um pedaço da máscara já caiu. Embaixo não há rosto.
+  layer.polygon(
+    [
+      [x + 6, y - 9],
+      [x + 12, y - 9],
+      [x + 12, y - 3],
+      [x + 9, y - 4],
+    ],
+    INK,
+  );
   cut([
-    [5, -9],
-    [5, -8],
-    [6, -7],
-    [6, -6],
-    [7, -5],
-    [8, -4],
     [8, -3],
-    [9, -2],
+    [8, -2],
+    [7, -1],
+    [9, 1],
+    [9, 2],
+    [10, 3],
+    [9, 4],
+    [-9, 4],
+    [-8, 5],
+    [-9, 6],
+    [-7, 7],
   ]);
   for (const side of [-1, 1]) {
     const ex = x + side * 5;
-    if (face === 'laugh')
-      layer.stroke(
-        bezier([ex - 3, y], [ex - 1, y - 4], [ex + 1, y - 4], [ex + 3, y]),
-        () => 1.1,
-        INK,
-      );
-    else if (face === 'hurt')
-      for (let i = -2; i <= 2; i++) {
-        const [px, py] = [Math.round(ex + i), Math.round(y - 1)];
-        layer.set(px, py + i, INK).set(px, py - i, INK);
-      }
-    else {
-      layer.ellipse(ex, y - 1, 3.1, 4, INK);
-      if (face !== 'empty')
-        layer
-          .set(Math.round(ex), Math.round(y - 1), SAP[1])
-          .set(Math.round(ex), Math.round(y), SAP[2]);
-    }
-    layer
-      .set(Math.round(x + side * 8), Math.round(y + 5), VELVET[0])
-      .set(Math.round(x + side * 7), Math.round(y + 5), VELVET[1]);
+    layer.ellipse(ex, y - 1, 3.9, face === 'laugh' ? 3 : 4.8, INK);
+    // Tinta que escorreu dos olhos.
+    for (let i = 0; i < 9 - side * 2; i++)
+      if (i % 4 !== 3) layer.set(Math.round(ex + (i > 5 ? side : 0)), Math.round(y + 3 + i), INK);
+    if (face === 'hurt') layer.set(Math.round(ex), Math.round(y), MASK[4]);
+    else if (face !== 'empty')
+      layer
+        .set(Math.round(ex), Math.round(y - 1), '#ffffff')
+        .set(Math.round(ex), Math.round(y), VELVET[1])
+        .set(Math.round(ex + 1), Math.round(y - 1), VELVET[1]);
   }
-  if (face === 'hurt') layer.ellipse(x, y + 8, 2.6, 2.2, INK);
-  else if (face === 'open' || face === 'laugh') layer.ellipse(x, y + 8, 4.4, 3.2, INK);
-  else if (face === 'empty')
-    layer.stroke(
-      bezier([x - 4, y + 10], [x - 1, y + 8], [x + 1, y + 8], [x + 4, y + 10]),
-      () => 0.9,
-      INK,
-    );
-  else
-    layer.stroke(
-      bezier([x - 6, y + 6], [x - 3, y + 11], [x + 3, y + 11], [x + 6, y + 6]),
-      () => 0.9,
-      INK,
-    );
+  const wide = { open: 8, laugh: 9, hurt: 4, empty: 6 }[face] ?? 8;
+  const tall = { open: 4.6, laugh: 3.6, hurt: 2.6, empty: 0.8 }[face] ?? 1.6;
+  layer.ellipse(x, y + 9, wide, tall, INK);
+  // Pontos da costura, por cima da boca.
+  for (let i = -wide + 1; i <= wide - 1; i += 3)
+    for (let dy = -tall - 1; dy <= tall + 1; dy++)
+      if (Math.abs(dy) > tall - 1.4 || face === undefined)
+        layer.set(Math.round(x + i), Math.round(y + 9 + dy), VELVET[3]);
 }
 
 function sheet() {
