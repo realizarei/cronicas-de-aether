@@ -180,6 +180,10 @@ export const heStays = {
     say(HERO, 'Que compromisso?'),
     say(GUIDE, 'O placar está muito apertado.'),
   ],
+  home: [
+    say(GUIDE, 'Agora vamos voltar para Aurora! O povo precisa saber que o Rei caiu.'),
+    say(GUIDE, 'É só subir por onde a gente veio. Vai seguindo a setinha!'),
+  ],
 };
 
 /** O último minuto do capítulo. */
@@ -195,7 +199,7 @@ export const lastMinute = {
     say(HERO, 'Tinha luzes no peito. E ele olhou para mim.'),
     say(HERO, 'A sua setinha apontou para ele.'),
     say(GUIDE, 'Não fui eu que fiz isso.'),
-    say(GUIDE, 'Vamos para casa? Agora? Correndo?'),
+    say(GUIDE, 'Vamos para Aurora? Agora? Correndo?'),
   ],
   home: [
     say('', 'Vocês correm até Aurora. Ninguém fala do placar.'),
@@ -204,6 +208,12 @@ export const lastMinute = {
     say(GUIDE, '...'),
   ],
 };
+
+/** Em casa, para onde ir depois. */
+export const nextTrip = [
+  say(GUIDE, 'Quando quiser continuar, a gente volta para a clareira do Rei, no sul da floresta.'),
+  say(GUIDE, 'Nasceu um cogumelo gigante lá. É só pisar que ele joga a gente para o alto!'),
+];
 
 /** A peça da Duda, para quem volta. */
 export const dudaPlay = {

@@ -29,6 +29,16 @@ export const guideTips: readonly GuideTip[] = [
     text: 'Tem comida, tem dança e tem uma velhinha dando bolo. Melhor missão da minha vida.',
   },
   {
+    id: 'volta-do-rei',
+    when: ({ area, progress }) => area === 'King' && progress.prologue === 'shadow',
+    text: 'Aurora fica para cima, {nome}! Segue a setinha!',
+  },
+  {
+    id: 'volta-da-floresta',
+    when: inForest('shadow'),
+    text: 'Continua subindo que a gente chega em Aurora!',
+  },
+  {
     id: 'gosmas',
     when: ({ area, progress }) => area === 'Forest' && progress.king !== 'defeated',
     text: 'Elas se encolhem antes de pular. Rola na hora certa e devolve em dobro!',

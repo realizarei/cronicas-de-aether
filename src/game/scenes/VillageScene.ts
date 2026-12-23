@@ -4,6 +4,7 @@ import {
   dudaPlay,
   ivoTalks,
   lastMinute,
+  nextTrip,
   PROMISE,
   party,
   partyFight,
@@ -495,6 +496,7 @@ export class VillageScene extends AdventureScene {
     progressStore.setState({ prologue: 'done' });
     sessionStore.setState({ phase: 'playing' });
     showNotice('Fim do capítulo 1', 'O que era aquilo, e por que a setinha apontou para lá?');
+    this.time.delayedCall(5200, () => this.bark(nextTrip));
   }
 
   private showGate(): void {

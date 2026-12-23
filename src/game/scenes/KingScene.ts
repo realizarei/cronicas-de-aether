@@ -155,6 +155,10 @@ export class KingScene extends AdventureScene {
   }
 
   /** O Rei cai no meio da clareira e a gosma fecha a saída. */
+  protected override guideTarget(): Point | undefined {
+    return progressStore.getState().prologue === 'shadow' ? THRONE.spawn : undefined;
+  }
+
   protected override get song(): SongId | undefined {
     return this.isHushed ? undefined : super.song;
   }
@@ -415,6 +419,7 @@ export class KingScene extends AdventureScene {
     beam.destroy();
     pool.destroy();
     this.focus = undefined;
+    await this.tell(heStays.home);
   }
 
   private growLift(): BouncePad {
