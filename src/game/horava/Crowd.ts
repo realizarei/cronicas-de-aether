@@ -29,6 +29,7 @@ interface CrowdWorld {
 /** Um morador de Aurora correndo de medo. Ou alguém fingindo muito bem. */
 class Runner implements Target {
   readonly radius = 11;
+  readonly isDoubtful = true;
   alive = true;
   private readonly body: Villager;
   private readonly badge: Phaser.GameObjects.GameObject[] = [];

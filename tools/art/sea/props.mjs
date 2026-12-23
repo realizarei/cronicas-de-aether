@@ -13,7 +13,7 @@ const glow = (_x, _y, u, v) => GOLD[Math.hypot(u, v) < 0.45 ? 0 : Math.hypot(u, 
 
 /** Leque de coral. */
 const fan = (ramp) => () => {
-  const layer = new Layer(62, 54);
+  const layer = new Layer(62, 54, { top: 10, side: 8 });
   for (let i = 0; i < 9; i++) {
     const a = Math.PI * (1.08 + (i / 8) * 0.84);
     const r = 30 + (i % 3) * 7;
@@ -167,7 +167,7 @@ function wreck() {
 }
 
 function lantern() {
-  const layer = new Layer(28, 66);
+  const layer = new Layer(28, 66, { top: 10 });
   box(layer, 12, 16, 16, 64, wood(1));
   box(layer, 6, 14, 22, 17, WOOD[1]);
   layer.ellipse(14, 9, 7, 8, glow);
@@ -252,7 +252,7 @@ function mast() {
 
 /** Trono de âncoras. */
 function throne() {
-  const layer = new Layer(124, 124);
+  const layer = new Layer(124, 124, { top: 10 });
   const anchor = (cx, cy, s, lean) => {
     const at = (x, y) => [
       cx + (x * Math.cos(lean) - y * Math.sin(lean)) * s,

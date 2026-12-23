@@ -5,7 +5,7 @@ import { INK } from '../world/palette.mjs';
 import { CYAN, PINK, PLANK, ROOT, SAP, SILK, VELVET } from './palette.mjs';
 
 export const finish = (layer) => {
-  const canvas = new Canvas(layer.width, layer.height);
+  const canvas = new Canvas(layer.fullWidth, layer.fullHeight);
   layer.outline(INK).drawTo(canvas);
   return canvas;
 };
@@ -134,7 +134,7 @@ const bulb = (spent) => () => {
 
 /** Emaranhado de raízes com espinhos que fecha um túnel. */
 function gate() {
-  const layer = new Layer(108, 78);
+  const layer = new Layer(108, 78, { top: 10, side: 8 });
   const strands = [
     [[4, 76], [10, 20], [44, 74], [104, 30], 6],
     [[104, 76], [96, 24], [60, 70], [4, 28], 6],
@@ -164,7 +164,7 @@ function gate() {
 }
 
 const cocoon = (open) => () => {
-  const layer = new Layer(44, 62);
+  const layer = new Layer(44, 62, { top: 10 });
   for (const side of [-1, 1])
     layer.stroke(
       bezier([22, 4], [22 + side * 3, 2], [22 + side * 10, 2], [22 + side * 17, 0]),
@@ -198,7 +198,7 @@ const cocoon = (open) => () => {
 
 /** Cipó que sobe até um buraco com luz do dia. */
 function vineUp() {
-  const layer = new Layer(48, 122);
+  const layer = new Layer(48, 122, { top: 10 });
   rootStroke(
     layer,
     [

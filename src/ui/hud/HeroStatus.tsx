@@ -1,5 +1,6 @@
 import { type CSSProperties, useMemo } from 'react';
 import { useStore } from 'zustand';
+import { dropOf } from '@/art/characters/dress.mjs';
 import { classes } from '@/content/classes';
 import { defaultLook } from '@/content/looks';
 import { dressed } from '@/shared/dressed';
@@ -41,7 +42,7 @@ export function HeroStatus() {
       style={sprites}
       aria-label={`Vida ${hero.health} de ${hero.maxHealth}, nível ${hero.level}`}
     >
-      <div className="hero-face">
+      <div className="hero-face" style={{ '--drop': dropOf(who) } as CSSProperties}>
         <Figure who={who} className="hero-face-figure" />
       </div>
       <span className="hero-level">{hero.level}</span>

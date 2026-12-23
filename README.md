@@ -47,6 +47,11 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 | <img src="docs/imagens/readme/hidra.png" alt="Uma cabeça de pedra da Hidra, com chifres de alga e dentes enormes" width="260"> | <img src="docs/imagens/readme/rei-escoria.png" alt="Um gigante de metal derretido, vestido com armaduras quebradas" width="260"> |
 |                                                    Três cabeças, um mar só.                                                    |                                              Tudo o que cai no chão é dele. Ou seu.                                              |
 
+|                                                                Tempestade                                                                 |                                                              A Meia-Noite                                                              |
+| :---------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/imagens/readme/tempestade.png" alt="Um dragão sem asas, de escamas escuras e chifres de raio, em queda livre" width="260"> | <img src="docs/imagens/readme/meia-noite.png" alt="Uma gigante com cara de relógio rachado saindo de dentro do mostrador" width="260"> |
+|                                                        A luta inteira é uma queda.                                                        |                                                 Toda vez que perde, ela volta o tempo.                                                 |
+
 ## 🗺️ Um mundo para explorar
 
 |                                                       Âmbarra, a cidade-bazar                                                        |                                            Mar de Areia                                            |
@@ -100,6 +105,9 @@ Uma vila segura, uma floresta que sussurra, uma capital sobre troncos gigantes, 
 |                        Botão direito                         | Golpe pesado: segure e solte |
 |                         <kbd>C</kbd>                         | Pular                        |
 |     <kbd>Q</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>G</kbd>      | Habilidades                  |
+|                    <kbd>C</kbd> segurado                     | Planar                       |
+|                         <kbd>Z</kbd>                         | Voltar dois segundos         |
+|                         <kbd>X</kbd>                         | Chamar o seu reflexo         |
 |                         <kbd>E</kbd>                         | Conversar e interagir        |
 |                <kbd>Esc</kbd> ou <kbd>P</kbd>                | Pausar                       |
 
@@ -131,9 +139,9 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 </details>
 
-## ⛰️ Atualização em breve
+## 🌙 Atualização em breve
 
-Os capítulos de 1 a 6 já estão na versão nova. O próximo sobe até **Altoraio**, onde quem chega precisa ser julgado.
+Os capítulos de 1 a 9 já estão na versão nova. O próximo desce até **Soníria**, o reino dos sonhos.
 
 ---
 

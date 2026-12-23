@@ -1,6 +1,6 @@
 // Desenha os moradores, os bonecos dos altares e as armas. Uso: node tools/art/characters.mjs [prévia]
 // O herói é desenhado dentro do jogo, por src/art/characters/dress.mjs.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { CLASS_ART, TRAVELER } from '../../src/art/characters/classes.mjs';
 import { drawCharacter, drawWeapon, FRAMES } from '../../src/art/characters/draw.mjs';
 import { SIZE } from '../../src/art/characters/figure.mjs';
@@ -107,3 +107,12 @@ for (const { id } of [
 }
 
 if (previewPath) statues.scaled(3, '#3a3270').save(previewPath);
+
+// O retrato da caixa de fala precisa saber quem é mais baixo, para centralizar o rosto.
+const drops = Object.entries(NPC_ART).flatMap(([id, { body }]) =>
+  body.drop ? [[id, body.drop]] : [],
+);
+writeFileSync(
+  'src/content/portraitDrops.json',
+  `${JSON.stringify(Object.fromEntries(drops), null, 2)}\n`,
+);

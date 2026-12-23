@@ -96,9 +96,9 @@ export const DIAL = {
   name: 'Mostrador',
   width: 760,
   height: 600,
-  spawn: { x: 380, y: 468 } as Point,
+  spawn: { x: 380, y: 446 } as Point,
   floor: { x: 380, y: 340, rx: 300, ry: 190 } as Ellipse,
-  giant: { x: 380, y: 306 } as Point,
+  giant: { x: 380, y: 328 } as Point,
 };
 export const COGS: readonly Point[] = [
   { x: 132, y: 300 },

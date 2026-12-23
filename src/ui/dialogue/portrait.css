@@ -21,7 +21,8 @@
 .portrait-figure,
 .portrait-sheet {
   position: absolute;
-  top: calc(var(--px) * -22);
+  /* Os olhos ficam no meio da moldura. Quem é mais baixo sobe na mesma medida. */
+  top: calc(var(--px) * (-15 - 2.2 * var(--drop, 0)));
   left: calc(var(--px) * -20);
   width: calc(var(--px) * 112);
   height: calc(var(--px) * 112);

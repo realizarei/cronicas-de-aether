@@ -283,7 +283,7 @@ function sheet() {
 
 /** Cabeça da marionete gigante: rosto talhado num toco, com a mandíbula solta. */
 const giantHead = (open) => () => {
-  const layer = new Layer(84, 84);
+  const layer = new Layer(84, 84, { top: 10 });
   for (const side of [-1, 1]) {
     layer.stroke(
       bezier([42 + side * 16, 22], [42 + side * 28, 18], [42 + side * 26, 6], [42 + side * 36, 2]),

@@ -27,3 +27,4 @@ export function drawPose(
   action: 'idle' | 'move' | 'attack',
 ): Drawing;
 export function drawSheet(who: Dressed): Drawing;
+export function dropOf(who: Dressed): number;

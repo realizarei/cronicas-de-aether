@@ -4,26 +4,42 @@ const paint = (color, ...args) => (typeof color === 'function' ? color(...args) 
 
 /** Camada de desenho: formas com sombreamento próprio, contornadas e coladas uma sobre a outra. */
 export class Layer {
-  constructor(width, height) {
+  /** `top` e `side` são a folga em volta, para o que passa um pouco da borda não sair cortado. */
+  constructor(width, height, { top = 0, side = 0 } = {}) {
     this.width = width;
     this.height = height;
+    this.top = top;
+    this.side = side;
     this.cells = new Map();
   }
 
   set(x, y, color) {
-    if (color && x >= 0 && y >= 0 && x < this.width && y < this.height)
-      this.cells.set(y * this.width + x, color);
+    const isInside = x >= -this.side && x < this.width + this.side && y >= -this.top;
+    if (color && isInside && y < this.height) this.cells.set(this.keyOf(x, y), color);
     return this;
   }
 
   has(x, y) {
-    return x >= 0 && x < this.width && this.cells.has(y * this.width + x);
+    return x >= -this.side && x < this.width + this.side && this.cells.has(this.keyOf(x, y));
+  }
+
+  /** Largura e altura com a folga. */
+  get fullWidth() {
+    return this.width + this.side * 2;
+  }
+
+  get fullHeight() {
+    return this.height + this.top;
+  }
+
+  keyOf(x, y) {
+    return (y + this.top) * this.fullWidth + x + this.side;
   }
 
   polygon(points, color) {
     const ys = points.map((point) => point[1]);
     for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {
-      for (let x = 0; x < this.width; x++) {
+      for (let x = -this.side; x < this.width + this.side; x++) {
         if (insidePolygon(points, x + 0.5, y + 0.5)) this.set(x, y, paint(color, x, y));
       }
     }
@@ -75,8 +91,8 @@ export class Layer {
   outline(color) {
     const edge = [];
     for (const index of this.cells.keys()) {
-      const x = index % this.width;
-      const y = Math.floor(index / this.width);
+      const x = (index % this.fullWidth) - this.side;
+      const y = Math.floor(index / this.fullWidth) - this.top;
       for (const [dx, dy] of [
         [1, 0],
         [-1, 0],
@@ -91,7 +107,11 @@ export class Layer {
 
   drawTo(canvas, offsetX = 0, offsetY = 0) {
     for (const [index, color] of this.cells) {
-      canvas.set((index % this.width) + offsetX, Math.floor(index / this.width) + offsetY, color);
+      canvas.set(
+        (index % this.fullWidth) + offsetX,
+        Math.floor(index / this.fullWidth) + offsetY,
+        color,
+      );
     }
   }
 }

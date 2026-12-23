@@ -77,7 +77,11 @@ export class CombatInput {
 
   private nearest(): Point | null {
     const { origin, targets } = this.options;
-    return nearestTarget(origin(), targets(), AUTO_AIM_RANGE);
+    return nearestTarget(
+      origin(),
+      targets().filter(({ isDoubtful }) => !isDoubtful),
+      AUTO_AIM_RANGE,
+    );
   }
 
   /** Para onde rolar parado: no toque não é a mira, que levaria direto ao inimigo. */

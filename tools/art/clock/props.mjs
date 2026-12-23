@@ -164,7 +164,7 @@ function bench() {
 }
 
 function gearLamp() {
-  const layer = new Layer(28, 66);
+  const layer = new Layer(28, 66, { top: 10 });
   layer.stroke(
     (t) => [14, 64 - t * 40],
     (t) => 2.4 - t * 0.6,
@@ -193,7 +193,7 @@ function sundial() {
 }
 
 function cart() {
-  const layer = new Layer(84, 60);
+  const layer = new Layer(84, 60, { top: 10 });
   rect(layer, 10, 22, 72, 42, wood(1.4));
   for (const [x, y, r] of [
     [24, 17, 8],

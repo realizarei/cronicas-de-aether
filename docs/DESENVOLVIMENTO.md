@@ -225,3 +225,10 @@ Capital do primeiro reino.
 - **Brasaforte:** o mapa fica em `src/content/maps/brasaforte.ts`, e o desenho sai de `node tools/art/brasa.mjs`. `Hound` é o Carvão, que anda junto em todas as cenas menos as de `NO_HOUND`, em `AdventureScene`.
 - **Rei Escória:** `SlagKing` é o corpo, `Armor`, as peças que ele e o jogador disputam, `Slabs`, o chão que afunda, e `Cinder`, o que sobra dele. Os números ficam em `src/content/slag.ts`.
 - **Quarta habilidade:** fica em `src/content/forgeSkills.ts`, na tecla G.
+
+## Altoraio, Horavã e Cristalys
+
+- **Altoraio:** `AltoraioScene` é a cidade, `SkyfallScene`, a luta em queda livre, e `BeiraScene`, a chuva de pipas. Em `src/game/sky` ficam o dragão (`Dragon`), os destroços (`Wreckage`) e os raios (`Lightning`). Desenhos: `node tools/art/sky.mjs`.
+- **Horavã:** `HoravaScene` conta os quatro dias pelo campo `horava` do progresso. `MimicScene` usa `Mimic` e `Crowd`, e `MidnightScene` usa `Midnight` e `Echoes`, que grava e repete os últimos dez segundos do jogador. Desenhos: `node tools/art/clock.mjs`.
+- **Cristalys:** `PrisonScene` é a luta do `Guardian`, e `MirrorScene`, a do `Reflection`, que aprende para que lado o jogador rola. Desenhos: `node tools/art/ice.mjs`.
+- **Prêmios:** planar é segurar o pulo (`GLIDE`, em `moves.ts`), voltar dois segundos é a tecla Z, e chamar o reflexo é a X (`MirrorAlly`).

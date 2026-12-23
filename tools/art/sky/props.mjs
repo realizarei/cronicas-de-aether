@@ -187,7 +187,7 @@ function nest() {
 }
 
 function letterBox() {
-  const layer = new Layer(54, 52);
+  const layer = new Layer(54, 52, { top: 10 });
   rect(layer, 6, 18, 48, 48, plank(1.7));
   layer.polygon(
     [

@@ -330,7 +330,7 @@ function helm() {
   return finish(layer);
 }
 function plateBody() {
-  const layer = new Layer(104, 84);
+  const layer = new Layer(104, 84, { side: 8 });
   layer.polygon(
     [
       [8, 10],

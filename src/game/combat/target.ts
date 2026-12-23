@@ -7,5 +7,7 @@ export interface Target {
   readonly center: Point;
   readonly radius: number;
   readonly alive: boolean;
+  /** A mira automática não escolhe por conta própria: acertar aqui é decisão do jogador. */
+  readonly isDoubtful?: boolean;
   hurt(hit: Hit): void;
 }

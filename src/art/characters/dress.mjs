@@ -64,3 +64,6 @@ export function drawSheet(who) {
     }
   return { data, width, height: SIZE * DIRECTIONS };
 }
+
+/** Quanto esta raça é mais baixa que as outras, em pixels do desenho. */
+export const dropOf = ({ race }) => RACE_ART[race]?.drop ?? 0;

@@ -34,7 +34,7 @@ export const BIG_UPDATE = {
   id: '2026-12-capitulos-1-2-3',
   title: 'Mudou tudo!',
   lines: [
-    'Os capítulos de 1 a 4 foram refeitos, e o 5 e o 6 são novos.',
+    'Os capítulos de 1 a 4 foram refeitos, e do 5 ao 9 é tudo novo.',
     'O seu progresso ainda funciona, mas é recomendado começar do zero para ver tudo o que é novo.',
   ],
 };

@@ -246,7 +246,7 @@ function blueFire() {
 }
 
 function crystal() {
-  const layer = new Layer(64, 74);
+  const layer = new Layer(64, 74, { top: 10, side: 8 });
   for (const [x, tall, wide, lean, tone] of [
     [16, 40, 9, -8, 2.4],
     [48, 34, 8, 8, 2.6],
@@ -268,7 +268,7 @@ function crystal() {
 }
 
 function snowPine() {
-  const layer = new Layer(62, 96);
+  const layer = new Layer(62, 96, { top: 10 });
   rect(layer, 27, 78, 35, 94, timber(2));
   for (const [y, w] of [
     [82, 28],

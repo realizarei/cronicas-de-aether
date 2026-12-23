@@ -291,7 +291,7 @@ function cushions() {
 }
 
 function telescope() {
-  const layer = new Layer(58, 70);
+  const layer = new Layer(58, 70, { top: 10 });
   for (const x of [10, 28, 46])
     layer.stroke(
       (t) => [29 + (x - 29) * t, 34 + t * 34],
@@ -308,7 +308,7 @@ function telescope() {
 }
 
 function banner() {
-  const layer = new Layer(34, 78);
+  const layer = new Layer(34, 78, { top: 10 });
   box(layer, 5, 3, 9, 76, post(5, 9));
   layer.ellipse(7, 4, 4, 4, gold[1]);
   for (let y = 9; y < 50; y++)
@@ -326,7 +326,7 @@ function banner() {
 }
 
 function pots() {
-  const layer = new Layer(66, 44);
+  const layer = new Layer(66, 44, { top: 10 });
   for (const [x, r, ramp] of [
     [14, 10, red],
     [36, 13, teal],

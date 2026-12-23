@@ -91,7 +91,7 @@ function greatForge() {
 
 /** Fechada há cem anos, com a porta arranhada. */
 function oldForge() {
-  const layer = new Layer(196, 158);
+  const layer = new Layer(196, 158, { top: 10 });
   layer.polygon(
     [
       [14, 154],
@@ -345,7 +345,7 @@ function room() {
 
 function helmet(ramp) {
   return () => {
-    const layer = new Layer(28, 28);
+    const layer = new Layer(28, 28, { top: 10 });
     layer.ellipse(14, 14, 11, 12, round(ramp, 3, 0.8));
     rect(layer, 5, 13, 23, 16, INK);
     rect(layer, 13, 13, 15, 24, INK);

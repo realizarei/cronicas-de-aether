@@ -6,7 +6,7 @@ import { paintPad } from './ground.mjs';
 import { BELL_RAMPS, CORAL, CREAM, PAD, PETAL, SKY } from './palette.mjs';
 
 const finish = (layer) => {
-  const canvas = new Canvas(layer.width, layer.height);
+  const canvas = new Canvas(layer.fullWidth, layer.fullHeight);
   layer.outline(INK).drawTo(canvas);
   return canvas;
 };
@@ -316,7 +316,7 @@ function fish() {
 
 /** Poste com a ponta do cipó que liga Cantiga a Raizalta. */
 function vinePost() {
-  const layer = new Layer(56, 92);
+  const layer = new Layer(56, 92, { top: 10, side: 8 });
   stem(
     layer,
     [

@@ -56,7 +56,7 @@ function settle(layer, x, y, rx) {
 
 /** Casa de coral. `side` diz para que lado ela resolveu crescer. */
 const house = (ramp, side, seed) => () => {
-  const layer = new Layer(148, 142);
+  const layer = new Layer(148, 142, { top: 10 });
   const x = 74;
   for (const [dx, top, w] of [
     [-20, 14, 5],
@@ -91,7 +91,7 @@ const house = (ramp, side, seed) => () => {
 
 /** A casa que se fechou: placas duras por cima de placas duras, e um fio de luz. */
 function shut() {
-  const layer = new Layer(188, 164);
+  const layer = new Layer(188, 164, { top: 10 });
   const x = 94;
   layer.ellipse(x, 96, 74, 62, (_x, _y, u, v) => pick(HARD, 2.4 + u + v * 1.2));
   for (let row = 0; row < 6; row++) {
@@ -137,7 +137,7 @@ function shut() {
 
 /** A mesma casa depois da verdade: aberta, com varanda, luz e galhos novos. */
 function bloom() {
-  const layer = new Layer(188, 164);
+  const layer = new Layer(188, 164, { top: 10 });
   const x = 94;
   for (const [dx, top, ramp] of [
     [-54, 40, GOLD],
@@ -180,7 +180,7 @@ function bloom() {
 
 /** Nó de coral duro. Racha a cada ouriço e no fim vira cascalho. */
 const knot = (cracks) => () => {
-  const layer = new Layer(76, 66);
+  const layer = new Layer(76, 66, { top: 10, side: 8 });
   const loops = [
     [
       [8, 58],

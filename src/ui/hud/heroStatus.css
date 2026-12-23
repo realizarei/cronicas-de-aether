@@ -26,7 +26,7 @@
   display: block;
   width: calc(var(--px) * 56);
   height: calc(var(--px) * 56);
-  margin: calc(var(--px) * -4) 0 0 calc(var(--px) * -6);
+  margin: calc(var(--px) * (-4 - var(--drop, 0))) 0 0 calc(var(--px) * -6);
 }
 
 .hero-level {

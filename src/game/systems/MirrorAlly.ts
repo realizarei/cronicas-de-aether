@@ -44,7 +44,7 @@ export class MirrorAlly {
     }
     const far = ({ center }: Target) => Math.hypot(center.x - body.x, center.y + 13 - body.y);
     const foe = this.targets()
-      .filter(({ alive }) => alive)
+      .filter(({ alive, isDoubtful }) => alive && !isDoubtful)
       .sort((a, b) => far(a) - far(b))[0];
     const to = foe
       ? { x: foe.center.x, y: foe.center.y + 13 }
