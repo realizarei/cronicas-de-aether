@@ -1,0 +1,58 @@
+// Desenha as coisas da mochila em public/assets/ui. Uso: node tools/art/items.mjs
+import { Layer } from './layer.mjs';
+import { fractalNoise } from './noise.mjs';
+import { Canvas } from './png.mjs';
+
+const INK = '#100c20';
+const save = (layer, name) => {
+  const canvas = new Canvas(layer.width, layer.height);
+  layer.outline(INK).drawTo(canvas);
+  canvas.save(`public/assets/ui/item-${name}.png`);
+};
+
+/** A fatia de bolo da Maelis, queimada embaixo. */
+const cake = new Layer(32, 28);
+cake.polygon(
+  [
+    [3, 11],
+    [28, 7],
+    [28, 21],
+    [3, 25],
+  ],
+  (x, y) => {
+    const layer = y - (11 - (x - 3) * 0.16);
+    if (layer < 3.4) return x % 7 < 2 ? '#fff6e2' : '#ffd9e4';
+    if (layer > 11.4) return '#4c2f2c';
+    if (layer > 6.4 && layer < 8.2) return '#ffd9e4';
+    return fractalNoise(x / 2, y / 2) > 0.55 ? '#e8b878' : '#cf955c';
+  },
+);
+cake.polygon(
+  [
+    [3, 11],
+    [17, 3],
+    [28, 7],
+  ],
+  (x, y) => ((x + y) % 5 === 0 ? '#ffffff' : '#ffe9ee'),
+);
+cake.ellipse(18, 5, 3, 2.8, (_x, _y, u, v) => (u + v < -0.2 ? '#ff8a8a' : '#c2333a'));
+save(cake, 'bolo');
+
+/** O Cláudio. Uma pedra, com um risco que parece um sorriso para quem quer ver. */
+const stone = new Layer(32, 28);
+stone.ellipse(16, 16, 12, 9, (x, y, u, v) => {
+  const tone = 1.4 + u * 0.9 + v * 1.4 + (fractalNoise(x / 3, y / 3) - 0.5) * 1.6;
+  return ['#d5d6e4', '#aeb0c6', '#8488a4', '#5e617e', '#43455f'][
+    Math.max(0, Math.min(4, Math.round(tone)))
+  ];
+});
+for (const [x, y] of [
+  [12, 17],
+  [13, 18],
+  [14, 19],
+  [15, 19],
+  [16, 19],
+  [17, 18],
+])
+  stone.set(x, y, '#43455f');
+save(stone, 'claudio');

@@ -5,13 +5,22 @@
 export const LOSSES = [
   { id: 'flores', uses: 1 },
   { id: 'gosto', uses: 2 },
+  { id: 'musica', uses: 3 },
   { id: 'sombra', uses: 4 },
+  { id: 'frase', uses: 5 },
   { id: 'nome', uses: 6 },
 ] as const;
 export type LossId = (typeof LOSSES)[number]['id'];
 
 export const hasLost = (id: LossId, cravings: number): boolean =>
   cravings >= (LOSSES.find((loss) => loss.id === id)?.uses ?? Number.POSITIVE_INFINITY);
+
+/** O morador cujo nome vai embora. O jogador provavelmente prometeu alguma coisa a ele. */
+const FORGOTTEN = 'Tico';
+
+/** Nome de alguém como o jogador ainda o conhece. */
+export const nameAs = (name: string, cravings: number): string =>
+  name === FORGOTTEN && hasLost('nome', cravings) ? '???' : name;
 
 export const CRAVING = {
   /** Só aparece com a vida no fim. */

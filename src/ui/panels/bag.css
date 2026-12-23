@@ -1,0 +1,50 @@
+.bag {
+  display: grid;
+  gap: calc(var(--px) * 5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bag li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 9);
+  padding: calc(var(--px) * 5) calc(var(--px) * 9);
+  background: rgb(7 6 14 / 55%);
+  text-align: left;
+}
+
+.bag img {
+  width: calc(var(--px) * 32);
+  image-rendering: pixelated;
+}
+
+.bag div {
+  flex: 1;
+}
+
+.bag strong {
+  color: #f0a068;
+  font-weight: normal;
+}
+
+.game-panel .bag p {
+  margin: 0;
+  color: #d8cfc0;
+}
+
+/* Continuar, Mochila e o resto em duas colunas, para caber na tela. */
+.game-panel[data-panel="pause"] .pause-main {
+  grid-template-columns: 1fr 1fr;
+}
+
+.game-panel[data-panel="pause"] .pause-main .pixel-button {
+  width: calc(var(--px) * 166);
+}
+
+.ui-root .bag .pixel-button {
+  flex: none;
+  width: calc(var(--px) * 52);
+  min-width: 0;
+}

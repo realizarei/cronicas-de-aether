@@ -9,7 +9,14 @@ interface ButtonMenuProps {
   children: ReactNode;
 }
 
-const STEPS: Record<string, number> = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 };
+const STEPS: Record<string, number> = {
+  ArrowDown: 1,
+  KeyS: 1,
+  ArrowUp: -1,
+  KeyW: -1,
+  ArrowRight: 1,
+  ArrowLeft: -1,
+};
 
 /**
  * Lista de botões navegável por mouse, setas ou W e S, com sempre um item selecionado.

@@ -143,6 +143,11 @@ export const campfire = {
     say('', 'Não está frio.'),
   ],
   rest: [say('', 'O fogo estala. As feridas fecham devagar.')],
+  /** Depois que a música foi embora. */
+  restInSilence: [
+    say('', 'O fogo estala. As feridas fecham devagar.'),
+    say('', 'Tinha uma música que tocava aqui. Você tenta lembrar. Não vem nada.'),
+  ],
 };
 
 export const kingFight = {

@@ -11,6 +11,7 @@ import { LookEditor } from '../look/LookEditor';
 import { SettingsMenu } from '../settings/SettingsMenu';
 import { downloadSave } from '../title/saveFile';
 import { useTouch } from '../touch/useTouch';
+import { Bag } from './Bag';
 
 const CONTROLS: readonly (readonly [string, string])[] = [
   ['WASD ou setas', 'andar'],
@@ -38,7 +39,7 @@ const resume = () => commands.emit('panel:close', undefined);
 
 /** O jogo parado: aparência, opções, controles, save e a saída para o menu. */
 export function PauseMenu() {
-  const [page, setPage] = useState<'main' | 'settings' | 'controls' | 'look'>('main');
+  const [page, setPage] = useState<'main' | 'bag' | 'settings' | 'controls' | 'look'>('main');
   const back = () => setPage('main');
   if (page === 'settings') return <SettingsMenu onClose={back} />;
   if (page === 'look')
@@ -52,11 +53,12 @@ export function PauseMenu() {
         }}
       />
     );
+  if (page === 'bag') return <Bag onClose={back} />;
   if (page === 'controls') return <Controls onClose={back} />;
   return <Main onOpen={setPage} />;
 }
 
-function Main({ onOpen }: { onOpen: (page: 'settings' | 'controls' | 'look') => void }) {
+function Main({ onOpen }: { onOpen: (page: 'bag' | 'settings' | 'controls' | 'look') => void }) {
   const save = useStore(saveStore, (state) => state.save);
   const [message, setMessage] = useState('O jogo salva sozinho o tempo todo.');
   useCloseKey(resume);
@@ -64,8 +66,9 @@ function Main({ onOpen }: { onOpen: (page: 'settings' | 'controls' | 'look') => 
     <>
       <h2>Pausa</h2>
       <p role="status">{message}</p>
-      <ButtonMenu label="Pausa" className="game-panel-menu">
+      <ButtonMenu label="Pausa" className="game-panel-menu pause-main">
         <PixelButton onClick={resume}>Continuar</PixelButton>
+        <PixelButton onClick={() => onOpen('bag')}>Mochila</PixelButton>
         <PixelButton onClick={() => onOpen('look')}>Aparência</PixelButton>
         <PixelButton onClick={() => onOpen('settings')}>Configurações</PixelButton>
         <PixelButton onClick={() => onOpen('controls')}>Controles</PixelButton>

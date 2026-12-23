@@ -1,9 +1,11 @@
 import { useStore } from 'zustand';
+import { nameAs } from '@/content/losses';
 import type { DialogueLine } from '@/core/dialogue/types';
 import { commands } from '@/shared/commands';
 import { answerStore } from '@/shared/stores/answerStore';
 import { dialogueStore } from '@/shared/stores/dialogueStore';
 import { playerStore } from '@/shared/stores/playerStore';
+import { progressStore } from '@/shared/stores/progressStore';
 import { ActionPanel } from '../components/ActionPanel';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
@@ -22,6 +24,7 @@ function DialogueLineView({ line }: { line: DialogueLine }) {
   const text = useDeviceText(line.text);
   const options = useStore(answerStore, (state) => state.options);
   const hero = useStore(playerStore, (state) => state.name);
+  const cravings = useStore(progressStore, (state) => state.cravings);
   const [visible, showAll] = useTypewriter(text, line.speaker);
   const done = visible >= text.length;
 
@@ -33,7 +36,7 @@ function DialogueLineView({ line }: { line: DialogueLine }) {
   return (
     <>
       <ActionPanel
-        title={line.speaker}
+        title={nameAs(line.speaker, cravings)}
         ready={done && !options}
         face={hasPortrait(line.speaker, hero) && <Portrait speaker={line.speaker} />}
         onAction={advance}

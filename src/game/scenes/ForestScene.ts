@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import { campfire, forestWalk, GUIDE, lastMinute } from '@/content/dialogues/chapterOne';
 import { kingLines } from '@/content/king';
+import { hasLost } from '@/content/losses';
 import {
   WHISPER_ENEMIES,
   WHISPER_PROPS,
@@ -52,6 +53,8 @@ export class ForestScene extends AdventureScene {
   private hasStone = false;
   private hasLoop = false;
   private isWatched = false;
+  /** Descansando perto do fogo, com a música de lá. */
+  private isResting = false;
 
   constructor() {
     super('Forest');
@@ -95,6 +98,7 @@ export class ForestScene extends AdventureScene {
     this.hasStone = false;
     this.hasLoop = false;
     this.isWatched = false;
+    this.isResting = false;
     for (const { kind, x, y } of SCENERY) {
       if (kind === 'goo-wall' && isPassageOpen()) continue;
       const image = this.add.image(x, y, key(kind)).setOrigin(0.5, 1).setDepth(y);
@@ -134,7 +138,11 @@ export class ForestScene extends AdventureScene {
         run: async () => {
           heroVitals.restore();
           playSound('heal');
-          await this.tell(campfire.rest);
+          // A música do acampamento é uma das coisas que a voz leva.
+          const isGone = hasLost('musica', progressStore.getState().cravings);
+          setSceneSong(isGone ? undefined : 'campfire');
+          this.isResting = true;
+          await this.tell(isGone ? campfire.restInSilence : campfire.rest);
           sessionStore.setState({ phase: 'playing' });
         },
       },
@@ -157,6 +165,10 @@ export class ForestScene extends AdventureScene {
   protected tick(deltaMs: number): void {
     for (const slime of this.slimes) slime.update(deltaMs, this.slimes);
     this.refill(deltaMs);
+    if (this.isResting && !near(this.hero, camp, 120)) {
+      this.isResting = false;
+      setSceneSong(this.song);
+    }
     this.follow();
     if (this.hero.y < WHISPERS.exitY) {
       if (step() === 'shadow') progressStore.setState({ prologue: 'home' });

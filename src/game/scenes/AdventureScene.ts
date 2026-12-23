@@ -9,7 +9,7 @@ import {
   type MemoryId,
   TRAVELER,
 } from '@/content/dialogues/memories';
-import { CRAVING, hasLost } from '@/content/losses';
+import { CRAVING, hasLost, nameAs } from '@/content/losses';
 import type { Npc } from '@/content/npcs/types';
 import { type SongId, sceneSongs } from '@/content/songs';
 import type { DialogueLine } from '@/core/dialogue/types';
@@ -628,7 +628,7 @@ export abstract class AdventureScene extends Phaser.Scene {
       x: npc.x,
       y: npc.y,
       who: npc.id,
-      label: `Falar com ${npc.name.replace(/^O /, 'o ')}`,
+      label: `Falar com ${nameAs(npc.name, progressStore.getState().cravings).replace(/^O /, 'o ')}`,
       run: async () => {
         villager.lookAt(this.hero);
         this.hero.face(
