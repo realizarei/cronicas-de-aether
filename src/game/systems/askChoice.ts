@@ -6,7 +6,11 @@ import { dialogueStore } from '@/shared/stores/dialogueStore';
 let cancelCurrent: (() => void) | undefined;
 
 /** Mostra uma fala com respostas embaixo e devolve a posição da escolhida. */
-export function askChoice(line: DialogueLine, options: readonly string[]): Promise<number> {
+export function askChoice(
+  line: DialogueLine,
+  options: readonly string[],
+  isFading = false,
+): Promise<number> {
   cancelChoice();
   return new Promise((resolve) => {
     const off = commands.on('answer:pick', (index) => {
@@ -15,7 +19,7 @@ export function askChoice(line: DialogueLine, options: readonly string[]): Promi
     });
     cancelCurrent = off;
     dialogueStore.setState({ line });
-    answerStore.setState({ options });
+    answerStore.setState({ options, isFading });
   });
 }
 

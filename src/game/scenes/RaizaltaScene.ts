@@ -253,7 +253,7 @@ export class RaizaltaScene extends AdventureScene {
       front: this.front,
       rope: VINE_POST,
       tell: (lines) => this.tell(lines),
-      choose: (line, options) => this.choose(line, options),
+      choose: (line, options, isFading) => this.choose(line, options, isFading),
       wait: (ms) => this.wait(ms),
       companion: () => this.companion,
       villager: (id) => this.villagerOf(id),

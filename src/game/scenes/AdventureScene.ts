@@ -11,7 +11,7 @@ import {
   type MemoryId,
   TRAVELER,
 } from '@/content/dialogues/memories';
-import { CRAVING, hasLost, nameAs } from '@/content/losses';
+import { hasLost, nameAs } from '@/content/losses';
 import type { Npc } from '@/content/npcs/types';
 import { type SongId, sceneSongs } from '@/content/songs';
 import type { DialogueLine } from '@/core/dialogue/types';
@@ -45,6 +45,7 @@ import { askChoice, cancelChoice } from '../systems/askChoice';
 import { Barks } from '../systems/Barks';
 import { Companion } from '../systems/Companion';
 import { fillNames } from '../systems/fillNames';
+import { awaitsVoice, isQuietPlace, isVoiceDue } from '../systems/firstVoice';
 import { GoalMarker } from '../systems/GoalMarker';
 import { HeroController, type HeroMove } from '../systems/HeroController';
 import { cancelDialogue, playDialogue } from '../systems/playDialogue';
@@ -92,6 +93,8 @@ export interface Interaction extends Point {
 }
 
 /** Cenas em que o Carvão não entra, ou em que alguém manda nele. */
+/** Inimigo a menos disso não deixa a voz falar. */
+const FOE_NEAR = 190;
 const NO_HOUND = new Set(['Voyage', 'Shore', 'Lodge', 'Hydra']);
 
 /** Base das cenas em que se anda, conversa e luta. Cada área monta o próprio mundo. */
@@ -122,6 +125,8 @@ export abstract class AdventureScene extends Phaser.Scene {
   /** Pulo que acontece com a luta correndo. */
   private vaulting: { from: Point; to: Point; time: number; onLand: () => void } | undefined;
   private settling = 0;
+  /** Há quanto tempo não acontece nada, para a voz poder falar. */
+  private calm = 0;
   /** Posição do jogador em pixels inteiros: seguir o valor fracionário faria a câmera tremer. */
   private readonly cameraTarget = new Phaser.Math.Vector2();
 
@@ -157,6 +162,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   create({ arrival = 'walked' }: { arrival?: Arrival }): void {
     this.frozen = 0;
     this.airborne = false;
+    this.calm = 0;
     this.vaulting = undefined;
     this.near = undefined;
     this.focus = undefined;
@@ -545,18 +551,29 @@ export abstract class AdventureScene extends Phaser.Scene {
     }
     this.shots.update(step);
     this.tick(step);
-    this.hearVoice();
+    this.hearVoice(step);
   }
 
-  /** Na primeira vez em que a tecla aparece, o jogo para e explica o que ela faz. */
-  private hearVoice(): void {
-    const { king, hasHeardVoice } = progressStore.getState();
+  /**
+   * O jogo para e explica a tecla "Só mais um pouco": na primeira vez com a vida no fim ou, para
+   * quem nunca chegou perto de cair, num momento calmo da viagem.
+   */
+  private hearVoice(deltaMs: number): void {
+    const progress = progressStore.getState();
     const { health, stats, isDown } = heroVitals;
-    if (king !== 'defeated' || hasHeardVoice || isDown) return;
-    if (health / stats.maxHealth > CRAVING.below || !this.canHearVoice) return;
+    if (!awaitsVoice(progress) || isDown || !this.canHearVoice) return;
     if (sessionStore.getState().phase !== 'playing') return;
-    progressStore.setState({ hasHeardVoice: true });
-    void this.explainVoice();
+    const isCalm =
+      isQuietPlace(progress, this.scene.key) && !this.airborne && !this.vaulting && !this.isNearFoe;
+    this.calm = isCalm ? this.calm + deltaMs : 0;
+    if (isVoiceDue(health / stats.maxHealth, this.calm)) void this.explainVoice();
+  }
+
+  private get isNearFoe(): boolean {
+    const { x, y } = this.hero;
+    return this.targets().some(
+      ({ alive, center }) => alive && Math.hypot(center.x - x, center.y - y) < FOE_NEAR,
+    );
   }
 
   /** Falso onde nem a voz ajudaria. */
@@ -568,6 +585,8 @@ export abstract class AdventureScene extends Phaser.Scene {
     playSound('heart');
     const { voice, guide, rules } = firstCraving;
     await this.tell([...voice, ...(this.companion ? guide : []), ...rules]);
+    // Só conta como vista depois de lida até o fim.
+    progressStore.setState({ hasHeardVoice: true });
     sessionStore.setState({ phase: 'playing' });
   }
 
@@ -744,10 +763,14 @@ export abstract class AdventureScene extends Phaser.Scene {
   }
 
   /** Uma pergunta com respostas. Devolve a posição da escolhida. */
-  protected async choose(line: DialogueLine, options: readonly string[]): Promise<number> {
+  protected async choose(
+    line: DialogueLine,
+    options: readonly string[],
+    isFading = false,
+  ): Promise<number> {
     sessionStore.setState({ phase: 'cutscene' });
     this.barks.hush();
-    return askChoice(this.cast(line), options);
+    return askChoice(this.cast(line), options, isFading);
   }
 
   /** Falas em balão, com o jogo correndo. */

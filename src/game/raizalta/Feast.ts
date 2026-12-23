@@ -46,7 +46,7 @@ export interface FeastHost {
   front: number;
   rope: string;
   tell: (lines: readonly DialogueLine[]) => Promise<void>;
-  choose: (line: DialogueLine, options: readonly string[]) => Promise<number>;
+  choose: (line: DialogueLine, options: readonly string[], isFading?: boolean) => Promise<number>;
   wait: (ms: number) => Promise<void>;
   companion: () => Companion | undefined;
   villager: (id: string) => Villager | undefined;
@@ -275,10 +275,10 @@ export class Feast {
     await wait(700);
   }
 
-  /** As respostas aparecem vazias. */
+  /** As respostas se apagam antes de ele conseguir dizer, e ficam vazias. */
   private async whereIsHe(): Promise<void> {
     const { scene, hero, choose, tell, wait, dawn } = this.host;
-    await choose(stillDancing.tico, stillDancing.answers);
+    await choose(stillDancing.tico, stillDancing.answers, true);
     sessionStore.setState({ phase: 'cutscene' });
     await wait(1400);
     const camera = scene.cameras.main;

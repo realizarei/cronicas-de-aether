@@ -57,15 +57,16 @@ function DialogueLineView({ line }: { line: DialogueLine }) {
 
 /** As respostas, empilhadas acima da fala. */
 function Answers({ options }: { options: readonly string[] }) {
+  const isFading = useStore(answerStore, (state) => state.isFading);
   return (
-    <ButtonMenu label="Respostas" className="dialogue-answers">
+    <ButtonMenu label="Respostas" className={`dialogue-answers ${isFading ? 'is-fading' : ''}`}>
       {options.map((option, index) => (
         <PixelButton
           key={option || index}
           onClick={() => commands.emit('answer:pick', index)}
           aria-label={option || 'Sem resposta'}
         >
-          {option}
+          {isFading ? <span>{option}</span> : option}
         </PixelButton>
       ))}
     </ButtonMenu>

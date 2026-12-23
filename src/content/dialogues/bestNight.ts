@@ -58,8 +58,8 @@ export const taken = {
 /** A festa continua, porque ninguém viu. */
 export const stillDancing = {
   tico: say(TICO, 'Cadê o seu amigo?'),
-  /** Três respostas, e nenhuma tem palavras. */
-  answers: ['', '', ''],
+  /** Três respostas que se apagam e ficam vazias. */
+  answers: ['Ele já volta.', 'Levaram ele.', 'Eu deixei ele ir.'],
   others: [say('', 'A música está alta. Ninguém viu nada.')],
   olma: [say(OLMA, 'Voltou! E o seu amigo? Fala para ele que eu dou revanche!')],
   dawn: 'De madrugada, a setinha acende por um segundo.',
