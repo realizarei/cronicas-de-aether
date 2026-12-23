@@ -3,7 +3,7 @@ import { nearestTarget } from '@/core/combat/autoAim';
 import type { Point } from '@/core/movement/ellipse';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
-import { touchInput } from '@/shared/touchInput';
+import { type TouchPress, touchInput } from '@/shared/touchInput';
 import { aimTexture } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 
@@ -24,6 +24,7 @@ export class CombatInput {
   private readonly roll: Phaser.Input.Keyboard.Key;
   private readonly skill: Phaser.Input.Keyboard.Key;
   private readonly star: Phaser.Input.Keyboard.Key;
+  private readonly crave: Phaser.Input.Keyboard.Key;
   private readonly cursor: Phaser.GameObjects.Image;
 
   constructor(
@@ -32,10 +33,11 @@ export class CombatInput {
   ) {
     const keyboard = scene.input.keyboard;
     if (!keyboard) throw new Error('Teclado indisponível');
-    const { SPACE, Q, R } = Phaser.Input.Keyboard.KeyCodes;
+    const { SPACE, Q, R, F } = Phaser.Input.Keyboard.KeyCodes;
     this.roll = keyboard.addKey(SPACE, false);
     this.skill = keyboard.addKey(Q, false);
     this.star = keyboard.addKey(R, false);
+    this.crave = keyboard.addKey(F, false);
     this.cursor = scene.add
       .image(0, 0, aimTexture)
       .setScrollFactor(0)
@@ -82,10 +84,10 @@ export class CombatInput {
   }
 
   /** Consome os toques desde a última leitura. Leia também quando for ignorá-los. */
-  presses(): { roll: boolean; skill: boolean; star: boolean } {
+  presses(): { roll: boolean; skill: boolean; star: boolean; crave: boolean } {
     const { JustDown } = Phaser.Input.Keyboard;
     // As duas leituras sempre acontecem, para nenhuma ficar guardada para depois.
-    const read = (key: Phaser.Input.Keyboard.Key, press: 'roll' | 'skill' | 'star') => {
+    const read = (key: Phaser.Input.Keyboard.Key, press: TouchPress) => {
       const tapped = touchInput.take(press);
       return JustDown(key) || tapped;
     };
@@ -93,6 +95,7 @@ export class CombatInput {
       roll: read(this.roll, 'roll'),
       skill: read(this.skill, 'skill'),
       star: read(this.star, 'star'),
+      crave: read(this.crave, 'crave'),
     };
   }
 

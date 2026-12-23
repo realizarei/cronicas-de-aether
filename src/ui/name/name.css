@@ -13,7 +13,7 @@
 }
 
 .name-prompt label {
-  color: #ffc861;
+  color: #f0a068;
 }
 
 .name-prompt input {
@@ -21,16 +21,16 @@
   margin: calc(var(--px) * 4) 0 0;
   padding: calc(var(--px) * 1) 0 calc(var(--px) * 3);
   border: 0;
-  border-bottom: calc(var(--px) * 1) solid #6ef3e0;
+  border-bottom: calc(var(--px) * 1) solid #e8c49c;
   outline: none;
-  background: #0d0a22;
-  color: #f7eeda;
+  background: #07060e;
+  color: #efe6da;
   font: inherit;
   text-align: center;
-  caret-color: #6ef3e0;
+  caret-color: #e8c49c;
 }
 
 .name-count {
   justify-self: end;
-  color: #8a7fd0;
+  color: #8d8398;
 }

@@ -1,0 +1,33 @@
+.craving-key {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  padding: 0 calc(var(--px) * 18) calc(var(--px) * 2);
+  border: 0;
+  outline: none;
+  background: linear-gradient(90deg, transparent, rgb(7 6 14 / 82%) 22% 78%, transparent);
+  color: #fff0dc;
+  font: inherit;
+  letter-spacing: calc(var(--px) * 1);
+  cursor: pointer;
+  translate: -50%;
+  animation: craving 1700ms ease-in-out infinite alternate;
+}
+
+.craving-key kbd {
+  margin-right: calc(var(--px) * 5);
+  padding: 0 calc(var(--px) * 4);
+  background: #c2333a;
+  color: #fff0dc;
+  font: inherit;
+}
+
+.ui-root[data-touch="true"] .craving-key {
+  min-height: 48px;
+}
+
+@keyframes craving {
+  from {
+    opacity: 0.55;
+  }
+}

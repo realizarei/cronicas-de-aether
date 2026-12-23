@@ -1,24 +1,24 @@
-import type { CSSProperties } from 'react';
 import { useStore } from 'zustand';
 import { guideStore } from '@/shared/stores/guideStore';
+import { Portrait } from '../dialogue/Portrait';
 import { useTypewriter } from '../dialogue/useTypewriter';
 import { useDeviceText } from '../touch/useTouch';
-import './guideBubble.css';
+import './barkBubble.css';
 
-/** Balão do guia, no canto. Some sozinho e não atrapalha o jogo. */
+/** Balão de quem fala no meio do jogo, no canto. Some sozinho e não atrapalha. */
 export function GuideBubble() {
-  const { id, name, row, text } = useStore(guideStore);
-  return text && <Bubble key={id} name={name} row={row} raw={text} />;
+  const { id, name, text } = useStore(guideStore);
+  return text && <Bubble key={id} name={name} raw={text} />;
 }
 
-function Bubble({ name, row, raw }: { name: string; row: number; raw: string }) {
+function Bubble({ name, raw }: { name: string; raw: string }) {
   const text = useDeviceText(raw);
   const [visible] = useTypewriter(text, name);
   return (
-    <aside className="guide-bubble" style={{ '--row': row } as CSSProperties}>
-      <span className="guide-face" />
+    <aside className="guide-bubble">
+      <Portrait speaker={name} />
       <p role="status">
-        <strong>{name}: </strong>
+        <strong>{name}</strong>
         {text.slice(0, visible)}
         <span className="guide-hidden">{text.slice(visible)}</span>
       </p>

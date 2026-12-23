@@ -1,10 +1,10 @@
 import type * as Phaser from 'phaser';
 import { KING, KING_FRAME, KING_PACE, KING_POSES, poseTop } from '@/content/king';
-import { THRONE } from '@/content/maps/throne';
+import { MENHIRS, THRONE } from '@/content/maps/throne';
 import type { Hit, Shot } from '@/core/combat/types';
 import { type Ellipse, keepInside, type Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
-import { flash, playSparks, SQUASH } from '../combat/combatEffects';
+import { flash, floatText, playSparks, SQUASH } from '../combat/combatEffects';
 import { heroClass } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { pixelTexture } from '../effects/textures';
@@ -29,7 +29,23 @@ const CRUSH = 50;
 const HOP_CRUSH = CRUSH - 6;
 const INHALE_MS = 2900;
 
-type State = 'rest' | 'windup' | 'rise' | 'hover' | 'fall' | 'hop' | 'spit' | 'inhale' | 'over';
+const ROLL = { aimMs: 820, speed: 250, maxMs: 1700, crackMs: 3000, reach: 56 };
+/** Rachado, ele sente mais cada golpe. */
+const CRACKED_DAMAGE = 1.6;
+
+type State =
+  | 'aimRoll'
+  | 'roll'
+  | 'cracked'
+  | 'rest'
+  | 'windup'
+  | 'rise'
+  | 'hover'
+  | 'fall'
+  | 'hop'
+  | 'spit'
+  | 'inhale'
+  | 'over';
 
 /** Primeiro ato: o Rei inteiro. Pula para fora da tela, cai com tudo e cospe leques de gosma. */
 export class Giant implements Act, Target {
@@ -45,6 +61,8 @@ export class Giant implements Act, Target {
   private state: State = 'rest';
   private timer = 900;
   private lift = 0;
+  /** Para onde a rolada vai. */
+  private heading = 0;
   private hopFrom: Point = { x: 0, y: 0 };
   private hopTo: Point = { x: 0, y: 0 };
   private left = 0;
@@ -138,8 +156,10 @@ export class Giant implements Act, Target {
     this.place(true, deltaMs);
   }
 
-  hurt(hit: Hit): void {
+  hurt(raw: Hit): void {
     if (!this.alive) return;
+    const isCracked = this.state === 'cracked';
+    const hit = isCracked ? { ...raw, damage: Math.round(raw.damage * CRACKED_DAMAGE) } : raw;
     const { x, y } = this.center;
     showDamage(this.fight, hit, x, y - 34, this.ground.y + 2);
     flash(this.sprite, 0xffffff, 60);
@@ -175,6 +195,15 @@ export class Giant implements Act, Target {
       case 'inhale':
         this.inhale(deltaMs);
         break;
+      case 'aimRoll':
+        this.aimRoll();
+        break;
+      case 'roll':
+        this.roll(deltaMs);
+        break;
+      case 'cracked':
+        if (this.timer <= 0) this.enter('rest', 500);
+        break;
       case 'over':
         break;
     }
@@ -200,9 +229,13 @@ export class Giant implements Act, Target {
       this.startInhale();
       return;
     }
-    const step = this.turn++ % 3;
-    if (step === 0) this.enter('windup', this.pace.windupMs);
-    else if (step === 1) {
+    const step = this.turn++ % 4;
+    if (step === 1) {
+      this.enter('aimRoll', ROLL.aimMs);
+      this.animate('windup');
+      playSound('warn');
+    } else if (step === 0) this.enter('windup', this.pace.windupMs);
+    else if (step === 2) {
       this.left = 4;
       this.enter('spit', 520);
     } else {
@@ -218,6 +251,54 @@ export class Giant implements Act, Target {
       x: this.ground.x + (hero.x - this.ground.x) * share,
       y: this.ground.y + (hero.y - this.ground.y) * share,
     });
+  }
+
+  /** Mira o jogador até o último instante, com o caminho riscado no chão. */
+  private aimRoll(): void {
+    const { hero } = this.fight;
+    if (this.timer > 260) this.heading = Math.atan2(hero.y - this.ground.y, hero.x - this.ground.x);
+    if (this.timer > 0) return;
+    this.enter('roll', ROLL.maxMs);
+    this.animate('air');
+  }
+
+  /** Rola reto. Numa pedra, racha; na borda, só para. */
+  private roll(deltaMs: number): void {
+    const { scene, hero, target } = this.fight;
+    const step = (ROLL.speed * deltaMs) / 1000;
+    const next = {
+      x: this.ground.x + Math.cos(this.heading) * step,
+      y: this.ground.y + Math.sin(this.heading) * step * SQUASH,
+    };
+    this.moveTo(next);
+    this.sprite.setAngle(this.sprite.angle + (Math.cos(this.heading) < 0 ? -1 : 1) * deltaMs * 0.8);
+    if (Math.random() < 0.4) playSparks(scene, this.ground, GOO_COLORS, 3, this.ground.y + 2);
+    const { x, y } = this.ground;
+    if (Math.hypot(hero.x - x, (hero.y - y) / SQUASH) < ROLL.reach - 8)
+      target.hurt({
+        damage: Math.round(KING.damage.crush * this.pace.crush),
+        critical: false,
+        from: { x, y },
+        knockback: 260,
+      });
+    const rock = MENHIRS.find((spot) => {
+      const ahead = (spot.x - x) * Math.cos(this.heading) + (spot.y - y) * Math.sin(this.heading);
+      return ahead > 0 && Math.hypot(spot.x - x, (spot.y - y) / SQUASH) < ROLL.reach;
+    });
+    const isStuck = Math.hypot(next.x - x, next.y - y) > 0.6;
+    if (!rock && !isStuck && this.timer > 0) return;
+    this.sprite.setAngle(0);
+    this.splash(rock ? 30 : 12);
+    if (!rock) {
+      this.enter('rest', 800);
+      return;
+    }
+    this.state = 'cracked';
+    this.timer = ROLL.crackMs;
+    this.animate('land');
+    playSound('critical');
+    floatText(scene, { x, y: y - 84 }, 'Rachou!', '#ffe0a0', true);
+    playSparks(scene, { x: rock.x, y: rock.y - 24 }, [0xffffff, 0xffd166, 0x8f94ac], 40, y + 60);
   }
 
   private crash(): void {
@@ -332,6 +413,22 @@ export class Giant implements Act, Target {
   /** Um círculo que se fecha até ele aterrissar. Fora dele, ninguém é esmagado. */
   private showLanding(): void {
     this.mark.clear();
+    if (this.state === 'aimRoll') {
+      const { x, y } = this.ground;
+      const share = 1 - Math.max(0, this.timer) / ROLL.aimMs;
+      for (let i = 1; i <= 7; i++) {
+        const far = 40 + i * 32;
+        if (i / 7 > share + 0.3) continue;
+        this.mark
+          .fillStyle(0xff6a5a, 0.42)
+          .fillEllipse(
+            x + Math.cos(this.heading) * far,
+            y + Math.sin(this.heading) * far * SQUASH,
+            54,
+            32,
+          );
+      }
+    }
     const { hoverMs, lockMs, fallMs, hopAimMs, hopAirMs } = this.pace;
     const landing = {
       hover: { at: this.ground, left: (this.timer + fallMs) / (hoverMs + fallMs), reach: CRUSH },

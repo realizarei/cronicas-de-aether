@@ -1,10 +1,13 @@
 import * as Phaser from 'phaser';
 import { ROLL_COOLDOWN } from '@/content/combat';
+import { CRAVING } from '@/content/losses';
+import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
 import type { Hit, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
+import { progressStore } from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
@@ -12,7 +15,7 @@ import { flash, floatText, playSlash, playSparks } from '../combat/combatEffects
 import { heroClass, heroMoveSpeed, heroVitals } from '../combat/heroVitals';
 import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
-import { AETHER } from '../effects/light';
+import { AETHER, addPulse, GOLD } from '../effects/light';
 import type { Hero } from '../entities/Hero';
 import { CombatInput } from './CombatInput';
 import { MoveInput } from './MoveInput';
@@ -57,6 +60,14 @@ export class HeroController implements Target {
   private attackCooldown = 0;
   private readonly cooldowns = { skillCooldown: 0, starCooldown: 0 };
   private safe = 0;
+  /** Golpe atual da sequência e há quanto tempo a recarga dele acabou. */
+  private blow = 0;
+  private pause = 0;
+  /** Tempo que resta para devolver em dobro depois de uma rolada na hora. */
+  private riposte = 0;
+  private hasDodged = false;
+  /** Tempo que resta da força de "Só mais um pouco". */
+  private frenzy = 0;
   private ghostIn = 0;
   /** No ar, nada acerta o jogador. */
   airborne = false;
@@ -114,6 +125,7 @@ export class HeroController implements Target {
       this.continueRoll(deltaMs);
       return;
     }
+    if (pressed.crave) this.crave();
     if (pressed.skill && heroVitals.knowsSkill) this.cast('skillCooldown');
     if (pressed.star && heroVitals.knowsStarSkill) this.cast('starCooldown');
     if (this.input.isAttacking() && this.attackCooldown <= 0) this.attack();
@@ -144,6 +156,7 @@ export class HeroController implements Target {
   }
 
   hurt({ damage, from, knockback }: Hit): void {
+    if (this.rolling > 0) this.dodge();
     if (this.airborne || this.safe > 0 || this.rolling > 0 || !this.alive) return;
     const { hero } = this.options;
     const taken = heroVitals.hurt(damage);
@@ -161,12 +174,49 @@ export class HeroController implements Target {
     }
   }
 
+  /** O golpe passou raspando. Quem rolou no último instante ganha a brecha. */
+  private dodge(): void {
+    if (this.hasDodged || ROLL_MS - this.rolling > RIPOSTE.windowMs) return;
+    this.hasDodged = true;
+    this.riposte = RIPOSTE.readyMs;
+    this.rollCooldown = 0;
+    const { hero } = this.options;
+    playSound('shimmer');
+    floatText(this.scene, { x: hero.x, y: hero.y - 46 }, 'Na hora!', '#ffe0a0', true);
+    addPulse(this.scene, hero.x, hero.y - 14, { radius: 46, depth: hero.y + 40, color: GOLD });
+    this.options.freeze(95);
+  }
+
+  /** Vida de volta e força em dobro. Funciona sempre. O jogo não diz o que custou. */
+  private crave(): void {
+    const { stats, health } = heroVitals;
+    if (progressStore.getState().king !== 'defeated' || !this.alive) return;
+    if (health / stats.maxHealth > CRAVING.below) return;
+    progressStore.setState(({ cravings }) => ({ cravings: cravings + 1 }));
+    heroVitals.heal(stats.maxHealth * CRAVING.heal);
+    this.frenzy = CRAVING.seconds * 1000;
+    this.safe = SAFE_AFTER_HIT;
+    const { hero } = this.options;
+    playSound('heart');
+    this.scene.cameras.main.shake(420, 0.004);
+    for (const radius of [60, 130])
+      addPulse(this.scene, hero.x, hero.y - 14, { radius, depth: hero.y + 60, color: 0xc2333a });
+    this.options.freeze(140);
+  }
+
+  private get power(): number {
+    return (this.frenzy > 0 ? CRAVING.power : 1) * (this.riposte > 0 ? RIPOSTE.damage : 1);
+  }
+
   private cool(deltaMs: number): void {
     const tick = (value: number) => Math.max(0, value - deltaMs);
     this.rollCooldown = tick(this.rollCooldown);
     this.attackCooldown = tick(this.attackCooldown);
     this.attacking = tick(this.attacking);
     this.safe = tick(this.safe);
+    this.riposte = tick(this.riposte);
+    this.frenzy = tick(this.frenzy);
+    if (this.attackCooldown <= 0) this.pause += deltaMs;
     for (const slot of ['skillCooldown', 'starCooldown'] as const) {
       this.cooldowns[slot] = tick(this.cooldowns[slot]);
       heroVitals.setCooldown(
@@ -184,6 +234,7 @@ export class HeroController implements Target {
       move.x || move.y ? Math.atan2(move.y, move.x) : this.angleTo(this.input.rollAim());
     this.rollDirection = { x: Math.cos(angle), y: Math.sin(angle) };
     this.rolling = ROLL_MS;
+    this.hasDodged = false;
     this.rollCooldown = ROLL_COOLDOWN * heroVitals.agility;
     this.attacking = 0;
     this.ghostIn = 0;
@@ -257,13 +308,21 @@ export class HeroController implements Target {
   private attack(): void {
     const { attack } = this.job;
     const cooldown = attack.cooldown / heroVitals.stats.haste;
-    this.attackCooldown = cooldown;
+    this.blow = nextBlow(this.blow, this.pause);
+    this.pause = 0;
+    const isLast = this.blow === COMBO.length;
+    this.attackCooldown = cooldown * (isLast ? 1.25 : 1);
     const angle = this.gesture(Math.min(320, cooldown * 0.85));
     this.scene.time.delayedCall(WINDUP, () => {
       if (!this.alive || this.rolling > 0) return;
-      const { damage, knockback } = attack;
-      const strike = (target: Target, from: Point) =>
+      const damage = attack.damage * (isLast ? COMBO.damage : 1);
+      const knockback = attack.knockback * (isLast ? COMBO.knockback : 1);
+      const strike = (target: Target, from: Point) => {
         this.strike(target, from, { damage, knockback });
+        if (!isLast) return;
+        this.scene.cameras.main.shake(110, 0.005);
+        this.options.freeze(80);
+      };
       playSound(attack.kind === 'shot' ? 'shoot' : 'slash');
       if (attack.kind === 'shot') {
         this.options.shots.fire(attack.shot, this.hand(angle), angle, this.options.targets, strike);
@@ -271,7 +330,14 @@ export class HeroController implements Target {
       }
       const origin = this.center;
       const behind = Math.sin(angle) < -0.3;
-      playSlash(this.scene, this.job.id, origin, angle, this.options.hero.y + (behind ? -1 : 1));
+      playSlash(
+        this.scene,
+        this.job.id,
+        origin,
+        angle,
+        this.options.hero.y + (behind ? -1 : 1),
+        isLast,
+      );
       const { arc, reach } = attack;
       for (const target of this.options.targets())
         if (target.alive && isInArc(target.center, target.radius, { origin, angle, arc, reach }))
@@ -315,7 +381,11 @@ export class HeroController implements Target {
 
   private strike(target: Target, from: Point, { damage, knockback, stun }: StrikeOptions): void {
     const { stats } = heroVitals;
-    const roll = rollDamage(stats, damage);
+    const roll = rollDamage(stats, damage * this.power);
+    if (this.riposte > 0) {
+      this.riposte = 0;
+      roll.critical = true;
+    }
     playSound(roll.critical ? 'critical' : 'hit');
     target.hurt({ ...roll, from, knockback, ...(stun ? { stun } : {}) });
     if (stats.lifesteal) heroVitals.heal(roll.damage * stats.lifesteal);

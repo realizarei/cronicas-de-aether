@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ambarraNpcs } from './npcs/ambarra';
-import { auroraNpcs } from './npcs/aurora';
+import { auroraNpcs, duda } from './npcs/aurora';
 import { cantigaNpcs } from './npcs/cantiga';
 import { caravanNpcs } from './npcs/caravan';
 import { coralNpcs, nacar } from './npcs/coralVillage';
@@ -16,6 +16,7 @@ describe('visual dos personagens', () => {
     const names = [
       ...[
         ...auroraNpcs,
+        duda,
         ...raizaltaNpcs,
         ...guards,
         ...cantigaNpcs,

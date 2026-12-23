@@ -2,20 +2,20 @@
   position: absolute;
   top: calc(var(--px) * 3);
   left: 50%;
-  width: calc(var(--px) * 200);
-  color: #fff3cf;
+  width: calc(var(--px) * 230);
+  color: #fff0dc;
   text-align: center;
-  text-shadow: 0 var(--px) 0 #0d0a22;
+  text-shadow: 0 var(--px) 0 #07060e;
   pointer-events: none;
-  translate: calc(-50% + var(--px) * 30);
+  translate: calc(-50% + var(--px) * 70);
 }
 
 .boss-health {
   position: relative;
-  height: calc(var(--px) * 8);
-  border: calc(var(--px) * 1) solid #ffc861;
+  height: calc(var(--px) * 11);
+  border: calc(var(--px) * 1) solid #f0a068;
   outline: calc(var(--px) * 1) solid #1a1033;
-  background: #2a2140;
+  background: #17121f;
 }
 
 /* A faixa clara demora para acompanhar e mostra o tamanho do golpe. */
@@ -29,12 +29,12 @@
 }
 
 .boss-health::before {
-  background: #f0ffc4;
+  background: #ffe0c0;
   transition: transform 500ms 200ms ease-out;
 }
 
 .boss-health::after {
-  background: linear-gradient(#b4ee7a 34%, #5cbc63 34% 67%, #2c7455 67%);
+  background: linear-gradient(#f08a72 26%, #c2333a 26% 66%, #7c1f34 66%);
 }
 
 .boss-intro {
@@ -43,18 +43,18 @@
   inset: auto 0 calc(var(--px) * 26);
   flex-direction: column;
   padding: calc(var(--px) * 4) 0 calc(var(--px) * 8);
-  background: linear-gradient(90deg, transparent, rgb(13 10 34 / 90%) 25% 75%, transparent);
-  color: #fff3cf;
+  background: linear-gradient(90deg, transparent, rgb(7 6 14 / 90%) 25% 75%, transparent);
+  color: #fff0dc;
   text-align: center;
   animation: boss-intro 2600ms both;
 }
 
 .boss-intro strong {
-  color: #b4ee7a;
+  color: #fff0dc;
   font-weight: normal;
   font-size: calc(var(--px) * 56);
   line-height: calc(var(--px) * 46);
-  text-shadow: 0 calc(var(--px) * 3) 0 #0d0a22;
+  text-shadow: 0 calc(var(--px) * 3) 0 #07060e;
 }
 
 @keyframes boss-intro {

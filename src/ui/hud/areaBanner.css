@@ -1,14 +1,14 @@
 .area-banner {
   position: absolute;
-  top: calc(var(--px) * 26);
-  left: 50%;
+  top: calc(var(--px) * 38);
+  left: 62%;
   margin: 0;
   padding: calc(var(--px) * 1) calc(var(--px) * 26) calc(var(--px) * 4);
-  border: solid #ffd98a;
+  border: solid #c9bda8;
   border-width: calc(var(--px) * 1) 0;
-  background: linear-gradient(90deg, transparent, rgb(18 14 43 / 88%) 20% 80%, transparent);
-  color: #fff3cf;
-  text-shadow: 0 var(--px) 0 #0d0a22;
+  background: linear-gradient(90deg, transparent, rgb(7 6 14 / 88%) 20% 80%, transparent);
+  color: #fff0dc;
+  text-shadow: 0 var(--px) 0 #07060e;
   white-space: nowrap;
   pointer-events: none;
   translate: -50%;

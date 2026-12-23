@@ -1,14 +1,23 @@
 import { createStore } from 'zustand/vanilla';
-import { SKILL_LESSON } from '@/content/dialogues/ivoTraining';
 import { TREASURES } from '@/content/maps/oasis';
 
 export interface ProgressState {
-  /** Treino do Mestre Ivo: ainda não pedido, em andamento, cumprido ou entregue. */
-  training: 'new' | 'active' | 'done' | 'finished';
-  /** Lição do treino em andamento, na ordem de dialogues/ivoTraining.ts. */
-  lesson: number;
-  /** Quantas vezes já se cumpriu a lição atual. */
-  trainingHits: number;
+  /** Capítulo 1: a luta na festa, a festa, a saída, a fogueira, a volta com a sombra, a chegada ou tudo feito. */
+  prologue: 'fight' | 'party' | 'leaving' | 'camped' | 'shadow' | 'home' | 'done';
+  /** Coisas da mochila, pelo id de content/items. */
+  items: readonly string[];
+  /** A quem o jogador disse "eu volto", e quem ele já foi ver. */
+  promised: readonly string[];
+  kept: readonly string[];
+  /** O placar do guia. */
+  guidePoints: number;
+  heroPoints: number;
+  /** O jogador magoou o guia: ele anda calado e o placar some. */
+  isSulking: boolean;
+  /** Quantas vezes o jogador apertou "Só mais um pouco". O jogo nunca mostra. */
+  cravings: number;
+  /** O que Mestre Ivo já ensinou na festa: nada, o golpe da classe ou tudo. */
+  training: 'new' | 'active' | 'finished';
   enteredForest: boolean;
   /** Rei Gosma: disfarçado de parede, acordado, já enfrentado ou vencido. */
   king: 'sealed' | 'awake' | 'met' | 'defeated';
@@ -47,15 +56,21 @@ export interface ProgressState {
   knots: readonly string[];
   /** Lembranças do Viajante que já voltaram, pelo id. */
   memories: readonly string[];
-  /** Quem a deusa mandou junto, pelo id. Vai embora depois do Rei Gosma. */
+  /** Quem a deusa mandou junto, pelo id. */
   guide: string | null;
 }
 
 /** O que o jogador já fez na história. Escrita pelo jogo e lida pela interface. */
 export const progressStore = createStore<ProgressState>()(() => ({
+  prologue: 'fight',
+  items: [],
+  promised: [],
+  kept: [],
+  guidePoints: 0,
+  heroPoints: 0,
+  isSulking: false,
+  cravings: 0,
   training: 'new',
-  lesson: 0,
-  trainingHits: 0,
   enteredForest: false,
   king: 'sealed',
   raizalta: 'unseen',
@@ -79,9 +94,24 @@ export const progressStore = createStore<ProgressState>()(() => ({
   guide: null,
 }));
 
-/** A habilidade da classe vem na última lição do Mestre Ivo. */
-export const knowsClassSkill = ({ training, lesson }: ProgressState) =>
-  training === 'finished' || (training !== 'new' && lesson >= SKILL_LESSON);
+/** O golpe da classe acorda na segunda leva de gosmas da festa. */
+export const knowsClassSkill = ({ training }: ProgressState) => training !== 'new';
+
+export function gainItem(id: string): void {
+  const { items } = progressStore.getState();
+  if (!items.includes(id)) progressStore.setState({ items: [...items, id] });
+}
+
+export function promise(id: string): void {
+  const { promised } = progressStore.getState();
+  if (!promised.includes(id)) progressStore.setState({ promised: [...promised, id] });
+}
+
+export function score(who: 'guide' | 'hero', points: number): void {
+  progressStore.setState(({ guidePoints, heroPoints }) =>
+    who === 'guide' ? { guidePoints: guidePoints + points } : { heroPoints: heroPoints + points },
+  );
+}
 
 export function learnVerse(id: string): void {
   const { verses } = progressStore.getState();

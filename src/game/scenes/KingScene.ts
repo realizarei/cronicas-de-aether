@@ -1,12 +1,18 @@
 import type * as Phaser from 'phaser';
-import { guideFarewell } from '@/content/dialogues/guide';
+import { GUIDE, heStays, kingFight } from '@/content/dialogues/chapterOne';
 import { KING, KING_FRAME, kingLines } from '@/content/king';
-import { BELLY, THRONE, THRONE_PROPS, THRONE_TREES } from '@/content/maps/throne';
-import { type Ellipse, keepInside, keepInsideAny, type Point } from '@/core/movement/ellipse';
+import { BELLY, MENHIRS, THRONE, THRONE_PROPS, THRONE_TREES } from '@/content/maps/throne';
+import {
+  type Ellipse,
+  keepInside,
+  keepInsideAny,
+  keepOutside,
+  type Point,
+} from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { progressStore } from '@/shared/stores/progressStore';
+import { progressStore, score } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import { heroClass, heroVitals } from '../combat/heroVitals';
@@ -15,10 +21,9 @@ import { AETHER, addGlow, addPulse } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { BouncePad } from '../entities/BouncePad';
 import { Belly } from '../king/Belly';
-import { Court } from '../king/Court';
 import { type Act, type Fight, GOO_COLORS, KING_ART } from '../king/fight';
 import { Giant } from '../king/Giant';
-import { LittleKing } from '../king/LittleKing';
+import { Twins } from '../king/Twins';
 import { AdventureScene, type Arrival } from './AdventureScene';
 
 const forest = (kind: string) => `forest-${kind}`;
@@ -31,7 +36,7 @@ const CENTER: Point = { x: THRONE.arena.x, y: THRONE.arena.y - 10 };
 const LIFT = 'raizalta-pad-giant';
 const DARK_GOO = [28, 42, 69] as const;
 
-/** A luta contra o Rei Gosma: ele cai do céu, engole o jogador, explode e encolhe. */
+/** A luta contra o Rei Gosma: ele rola contra as pedras, engole o jogador e se parte em dois. */
 export class KingScene extends AdventureScene {
   protected readonly area = THRONE;
   protected override readonly respawn = 'King';
@@ -51,12 +56,12 @@ export class KingScene extends AdventureScene {
       this.load.image(forest(kind), `assets/forest/${kind}.png`);
     this.load.image(LIFT, 'assets/raizalta/pad-giant.png');
     this.load.image('king-ground', 'assets/king/ground.png');
-    for (const name of ['crown', 'crown-small', 'belly', 'star-piece'])
+    for (const name of ['crown', 'belly', 'star-piece'])
       this.load.image(`king-${name}`, `assets/king/${name}.png`);
     const sheet = (key: string, file: string, frameWidth: number, frameHeight: number) =>
       this.load.spritesheet(key, `assets/king/${file}.png`, { frameWidth, frameHeight });
     sheet(KING_ART.king, 'king', KING_FRAME.width, KING_FRAME.height);
-    sheet(KING_ART.little, 'little-king', 28, 28);
+    sheet(KING_ART.twin, 'twin', KING_FRAME.width, KING_FRAME.height);
     sheet(KING_ART.heart, 'heart', 72, 80);
   }
 
@@ -66,8 +71,12 @@ export class KingScene extends AdventureScene {
 
   protected resolveCollision(point: Point): Point {
     if (this.place === 'belly') return keepInside(point, BELLY_FLOOR);
-    if (this.place === 'ring') return keepInside(point, RING);
-    return keepInsideAny(point, [THRONE.arena, THRONE.entrance]);
+    let spot =
+      this.place === 'ring'
+        ? keepInside(point, RING)
+        : keepInsideAny(point, [THRONE.arena, THRONE.entrance]);
+    for (const { x, y } of MENHIRS) spot = keepOutside(spot, { x, y: y - 7, rx: 27, ry: 13 });
+    return spot;
   }
 
   protected blocksShot(point: Point): boolean {
@@ -118,7 +127,8 @@ export class KingScene extends AdventureScene {
       .setVisible(false);
     this.createParticles();
     this.lift = undefined;
-    if (progressStore.getState().king === 'defeated') this.growLift();
+    const { king, prologue } = progressStore.getState();
+    if (king === 'defeated' && prologue === 'done') this.growLift();
   }
 
   protected tick(deltaMs: number): void {
@@ -196,9 +206,16 @@ export class KingScene extends AdventureScene {
     this.showArea({ x: BELLY.x, y: 0, width: BELLY.width, height: BELLY.height });
     this.act = new Belly(this.fight, () => void this.burst());
     this.cameras.main.fadeIn(600, ...DARK_GOO);
-    showNotice('Você foi engolido!', 'Quebre o coração do Rei para sair daqui.');
     await this.wait(900);
     sessionStore.setState({ phase: 'playing' });
+    this.callFromOutside();
+  }
+
+  /** De fora, no escuro que ele odeia, o guia não para de gritar. */
+  private callFromOutside(): void {
+    if (this.place !== 'belly') return;
+    if (!this.barks.isBusy) this.bark([{ speaker: GUIDE, text: kingFight.inside }]);
+    this.time.delayedCall(9000, () => this.callFromOutside());
   }
 
   /** O coração racha, a luz da Estrela escapa e o Rei explode por fora. */
@@ -223,12 +240,7 @@ export class KingScene extends AdventureScene {
     this.focus = undefined;
     this.hero.setPosition(CENTER.x, CENTER.y + 12).face('down');
     this.showArea({ x: 0, y: 0, width: THRONE.width, height: THRONE.height });
-    this.act = new Court(
-      this.fight,
-      { x: CENTER.x, y: CENTER.y - 30 },
-      (point) => keepInside(point, RING),
-      (at) => void this.shrink(at),
-    );
+    this.act = new Twins(this.fight, CENTER, (at) => void this.win(at));
     camera.fadeIn(500, 255, 255, 255);
     camera.shake(600, 0.01);
     for (let i = 0; i < 6; i++) {
@@ -236,47 +248,47 @@ export class KingScene extends AdventureScene {
       const from = { x: CENTER.x + Math.cos(angle) * 40, y: CENTER.y + Math.sin(angle) * 26 };
       playSparks(this, from, GOO_COLORS, 22, this.front);
     }
-    showNotice('O Rei explodiu!', 'Só quem está com a coroa sente os golpes.');
     await this.wait(800);
     sessionStore.setState({ phase: 'playing' });
-  }
-
-  /** Do meio das poças, do lado oposto ao jogador, sai o que restou dele. */
-  private async shrink(last: Point): Promise<void> {
-    const side = this.hero.x < CENTER.x ? 1 : -1;
-    const at = { x: CENTER.x + side * 60, y: last.y };
-    if (!this.controller.alive) return;
-    sessionStore.setState({ phase: 'cutscene' });
-    this.shots.clear();
-    this.focus = at;
-    this.cameras.main.shake(300, 0.004);
-    await this.wait(1000);
-    this.changeAct();
-    this.act = new LittleKing(this.fight, at, (where) => void this.win(where));
-    playSparks(this, at, GOO_COLORS, 14, at.y + 2);
-    await this.wait(1700);
-    this.focus = undefined;
-    sessionStore.setState({ phase: 'playing' });
+    this.bark([
+      { speaker: GUIDE, text: kingFight.outside },
+      { speaker: GUIDE, text: kingFight.twins },
+    ]);
   }
 
   private async win(at: Point): Promise<void> {
+    if (!this.controller.alive) return;
     sessionStore.setState({ phase: 'cutscene' });
-    const { king } = progressStore.getState();
-    const little = this.act as LittleKing;
+    this.shots.clear();
+    this.barks.hush();
+    const isFirst = progressStore.getState().king !== 'defeated';
     this.focus = at;
     this.cameras.main.flash(500, 255, 255, 255);
-    this.cameras.main.shake(400, 0.008);
+    this.cameras.main.shake(700, 0.01);
     bossStore.setState({ health: 0 });
-    little.crown.fly(
-      () => ({ x: at.x + 26, y: at.y + 4 }),
-      1100,
-      () => little.crown.image.setAngle(14).setDepth(at.y + 4),
-    );
-    await this.wait(1500);
+    playSparks(this, at, GOO_COLORS, 60, this.front);
+    await this.wait(900);
     bossStore.setState({ name: null });
     this.changeAct();
-    if (king !== 'defeated') this.revealStar({ x: at.x, y: at.y });
+    const crown = this.add
+      .image(at.x + 30, at.y - 120, KING_ART.crown)
+      .setOrigin(0.5, 1)
+      .setDepth(at.y + 4);
+    this.tweens.add({
+      targets: crown,
+      y: at.y + 6,
+      angle: 14,
+      duration: 700,
+      ease: 'Bounce.easeOut',
+    });
+    if (isFirst) this.revealStar({ x: at.x, y: at.y });
     await this.wait(1500);
+    this.companion?.comeBack(this.hero);
+    if (isFirst) {
+      await this.tell(kingFight.points);
+      score('guide', 51);
+      score('hero', 49);
+    }
     this.focus = undefined;
     sessionStore.setState({ phase: 'playing' });
   }
@@ -331,37 +343,44 @@ export class KingScene extends AdventureScene {
       addPulse(this, this.hero.x, this.hero.y - 14, { radius, depth: this.front });
     this.cameras.main.flash(400, 166, 244, 238);
     star.destroy();
-    progressStore.setState({ king: 'defeated' });
-    await this.sayGoodbye();
-    // O guia acabou de ir embora: desta vez, ninguém acode.
-    await this.remember('calling', []);
-    this.moveGate(0);
-    this.place = 'open';
-    sessionStore.setState({ phase: 'playing' });
+    progressStore.setState({ king: 'defeated', prologue: 'shadow' });
     heroVitals.gainXp(KING.xp);
     const { starSkill } = heroClass();
     showNotice(starSkill.name, `${starSkill.description} {Aperte R|Toque na estrela}.`);
-    await this.wait(4200);
-    this.cameras.main.shake(500, 0.003);
-    this.growLift().sprout();
+    await this.wait(3400);
+    await this.stay();
+    this.moveGate(0);
+    this.place = 'open';
+    sessionStore.setState({ phase: 'playing' });
   }
 
-  /** O guia volta para se despedir: daqui em diante o jogador já sabe andar sem ele. */
-  private async sayGoodbye(): Promise<void> {
-    const { companion } = this;
+  /** A Deusa chama o guia de volta. Ele vai até a luz, para, e volta. */
+  private async stay(): Promise<void> {
+    const { companion, hero } = this;
     if (!companion) return;
-    await this.wait(900);
-    companion.guide.comeTo(this.hero);
+    const spot = { x: hero.x + (hero.x < CENTER.x ? 84 : -84), y: hero.y + 4 };
+    const beam = this.add
+      .rectangle(spot.x, spot.y, 46, 340, 0xfff3cf, 0.32)
+      .setOrigin(0.5, 1)
+      .setDepth(this.front)
+      .setBlendMode('ADD')
+      .setScale(0, 1);
+    const pool = addGlow(this, spot.x, spot.y, { radius: 70, alpha: 0, depth: 2, color: 0xfff3cf });
     playSound('shimmer');
-    this.hero.face('left');
-    await this.wait(700);
-    await this.talk(companion.name, [...guideFarewell, companion.kind.goodbye]);
-    sessionStore.setState({ phase: 'cutscene' });
-    playSound('shimmer');
-    await companion.guide.flyAway();
-    this.companion = undefined;
-    progressStore.setState({ guide: null });
-    await this.wait(600);
+    this.tweens.add({ targets: beam, scaleX: 1, duration: 900, ease: 'Sine.easeOut' });
+    this.tweens.add({ targets: pool, alpha: 0.7, duration: 900 });
+    await this.wait(1100);
+    await this.tell(heStays.light);
+    await companion.guide.walkTo({ x: spot.x, y: spot.y });
+    await this.wait(1900);
+    await companion.guide.walkTo({ x: hero.x - 26, y: hero.y + 3 });
+    await this.wait(300);
+    await this.tell(heStays.back);
+    this.tweens.add({ targets: beam, alpha: 0, scaleX: 0.1, duration: 2200 });
+    this.tweens.add({ targets: pool, alpha: 0, duration: 2200 });
+    await this.wait(2300);
+    beam.destroy();
+    pool.destroy();
   }
 
   private growLift(): BouncePad {

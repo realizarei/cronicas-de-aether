@@ -1,0 +1,49 @@
+.guide-bubble {
+  position: absolute;
+  bottom: calc(var(--px) * 8);
+  left: calc(var(--px) * 96);
+  display: flex;
+  align-items: center;
+  width: calc(var(--px) * 300);
+  min-height: calc(var(--px) * 40);
+  padding: calc(var(--px) * 1) calc(var(--px) * 12) calc(var(--px) * 4) calc(var(--px) * 42);
+  background: linear-gradient(90deg, rgb(7 6 14 / 90%) 74%, transparent);
+  color: #efe6da;
+  line-height: calc(var(--px) * 15);
+  animation: guide-bubble-in 200ms steps(4);
+}
+
+/* O mesmo rosto da caixa de fala, na metade do tamanho: um pixel vale um pixel. */
+.guide-bubble .portrait {
+  bottom: auto;
+  top: 50%;
+  left: calc(var(--px) * -17);
+  scale: 0.5;
+  translate: 0 -50%;
+}
+
+.guide-bubble p {
+  margin: 0;
+}
+
+.guide-bubble strong {
+  display: block;
+  color: #f0a068;
+  font-weight: normal;
+}
+
+.guide-hidden {
+  visibility: hidden;
+}
+
+/* Com um aviso de ação na tela, o balão sobe. */
+.ui-root:has(.action-hint) .guide-bubble {
+  bottom: calc(var(--px) * 36);
+}
+
+@keyframes guide-bubble-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--px) * -8);
+  }
+}

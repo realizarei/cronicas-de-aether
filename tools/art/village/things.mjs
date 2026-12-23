@@ -397,6 +397,72 @@ export const THING_ART = {
   }),
   gate: gate(false),
   'gate-open': gate(true),
+  'feast-table': make(96, 56, (layer) => {
+    for (const x of [8, 82]) post(layer, x, 30, 6, 24);
+    rect(layer, 4, 24, 88, 22, (x, y) => {
+      const hem = 15 + Math.round(Math.sin(x / 5) * 2);
+      return y > hem ? null : pick(CREAM, 0.6 + y / 9 + Math.sin(x / 4) * 0.5);
+    });
+    rect(layer, 2, 20, 92, 7, (x, y) => (y < 4 ? CREAM[0] : (x >> 3) % 2 ? RED[2] : CREAM[2]));
+    // Assado, pão, frutas, jarra e o bolo da Maelis, queimado embaixo.
+    layer.ellipse(18, 16, 11, 6, (_x, _y, u, v) =>
+      pick(['#f0b070', '#c4703c', '#8a4430'], 1 + u + v),
+    );
+    layer.ellipse(8, 14, 3, 2, CREAM[0]);
+    for (const x of [34, 41])
+      layer.ellipse(x, 17, 5, 4, (_x, _y, u, v) => pick(STRAW, 1.4 + u + v));
+    rect(layer, 50, 6, 8, 14, (x) => pick(IRON, 0.5 + x / 3));
+    for (const [x, y, p] of [
+      [66, 17, 4],
+      [71, 18, 1],
+      [68, 13, 0],
+    ])
+      layer.ellipse(
+        x,
+        y,
+        3.4,
+        3.4,
+        (_x, _y, u, v) => PETALS[p][u + v < -0.3 ? 0 : u + v < 0.5 ? 1 : 2],
+      );
+    layer.ellipse(84, 16, 8, 5, (_x, _y, _u, v) => (v > 0.35 ? '#5a3430' : pick(STRAW, 1.2 + v)));
+    layer.ellipse(84, 12, 7, 3, CREAM[0]);
+  }),
+  stage: make(104, 74, (layer) => {
+    const wing = (x) =>
+      rect(layer, x, 8, 5, 62, (dx, dy) => pick(WOOD, 0.6 + dx / 2 + (dy % 9 === 0 ? 1 : 0)));
+    wing(6);
+    wing(93);
+    // O lençol verde que faz o papel do Rei Gosma.
+    for (let x = 11; x < 93; x++) {
+      const tall = 38 + Math.round(Math.sin(x / 5) * 3);
+      for (let y = 8; y < tall; y++) layer.set(x, y, pick(LEAF, 1.6 + Math.sin(x / 3.4) + y / 34));
+    }
+    for (const x of [36, 64])
+      layer.ellipse(x, 22, 6, 6, '#fffdf4').ellipse(x + 1, 23, 2.4, 2.6, INK);
+    for (let i = 0; i < 9; i++)
+      layer.polygon(
+        [
+          [32 + i * 4, 31],
+          [36 + i * 4, 31],
+          [34 + i * 4, 36],
+        ],
+        '#fffdf4',
+      );
+    for (const [x, w] of [
+      [8, 30],
+      [37, 30],
+      [66, 30],
+    ])
+      rect(layer, x, 46, w, 26, (dx, dy) =>
+        dy < 3
+          ? WOOD[0]
+          : dx < 3 || dx > w - 4 || dy > 22
+            ? WOOD[1]
+            : Math.abs(dx - dy * 1.2) < 2
+              ? WOOD[0]
+              : WOOD[3],
+      );
+  }),
   bench: make(58, 36, (layer) => {
     for (const x of [6, 47]) post(layer, x, 8, 5, 27);
     for (const y of [5, 12])

@@ -86,8 +86,8 @@ function seaGoal({ maraveu, coral }: ProgressState): Goal | null {
 
 /** O próximo passo da história, quando ele é alguém ou alguma coisa em que dá para mexer. */
 export function goalOf(progress: ProgressState): Goal | null {
-  const { training, king, mother } = progress;
-  if (training === 'new' || training === 'done') return { scene: 'Village', who: 'ivo' };
-  if (training !== 'finished' || king !== 'defeated') return null;
+  const { prologue, king, mother } = progress;
+  if (prologue === 'party') return { scene: 'Village', who: 'maelis' };
+  if (prologue !== 'done' || king !== 'defeated') return null;
   return mother === 'farewell' ? desertGoal(progress) : forestGoal(progress);
 }

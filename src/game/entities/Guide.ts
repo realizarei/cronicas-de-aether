@@ -75,26 +75,29 @@ export class Guide {
     playSparks(this.scene, this.sprite, LIGHTS, 16, y + 20);
   }
 
-  /** Sobe para o céu e vira luz. */
-  async flyAway(): Promise<void> {
+  /** Anda sozinho até um ponto, no meio de uma cena. */
+  async walkTo(to: Point): Promise<void> {
     this.leaving = true;
     this.arrow.clear();
-    const { scene, sprite, glow } = this;
-    sprite.setDepth(Number.MAX_SAFE_INTEGER - 1);
+    const from = { ...this.ground };
+    this.sprite.setFlipX(to.x < from.x);
     await new Promise<void>((resolve) => {
-      scene.tweens.add({ targets: this.shadow, alpha: 0, duration: 500 });
-      scene.tweens.add({ targets: glow, alpha: 0.8, y: glow.y - 170, duration: 1900 });
-      scene.tweens.add({
-        targets: sprite,
-        y: sprite.y - 170,
-        alpha: { from: 1, to: 0 },
-        duration: 1900,
-        ease: 'Sine.easeIn',
+      this.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: Math.hypot(to.x - from.x, to.y - from.y) * 14,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 1;
+          this.time += 16;
+          this.ground.x = from.x + (to.x - from.x) * t;
+          this.ground.y = from.y + (to.y - from.y) * t;
+          this.place(true);
+        },
         onComplete: () => resolve(),
       });
     });
-    playSparks(scene, glow, LIGHTS, 30, sprite.depth);
-    this.destroy();
+    this.place(false);
+    this.leaving = false;
   }
 
   private place(moving: boolean): void {

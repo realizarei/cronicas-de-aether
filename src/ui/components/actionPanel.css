@@ -1,19 +1,19 @@
 .action-panel {
   position: absolute;
-  bottom: calc(var(--px) * 6);
-  left: calc(var(--px) * 60);
-  width: calc(var(--px) * 360);
-  /* Duas linhas cabem sempre. Com mais texto, a caixa cresce para cima. */
+  bottom: calc(var(--px) * 7);
+  left: calc(var(--px) * 34);
+  width: calc(var(--px) * 412);
+  /* Três linhas cabem sempre. Com mais texto, a caixa cresce para cima. */
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  min-height: calc(var(--px) * 58);
-  padding: calc(var(--px) * 5) calc(var(--px) * 22) calc(var(--px) * 7) calc(var(--px) * 8);
+  min-height: calc(var(--px) * 72);
+  padding: calc(var(--px) * 6) calc(var(--px) * 24) calc(var(--px) * 6) calc(var(--px) * 12);
   border: calc(var(--px) * 6) solid transparent;
   outline: none;
   border-image: url("/assets/ui/panel.png") 6 fill / calc(var(--px) * 6) stretch;
   background: none;
-  color: #f7eeda;
+  color: #efe6da;
   font: inherit;
   line-height: calc(var(--px) * 18);
   text-align: left;
@@ -22,27 +22,33 @@
   cursor: pointer;
 }
 
-.action-panel-title {
-  position: absolute;
-  top: calc(var(--px) * -17);
-  left: calc(var(--px) * 6);
-  padding: 0 calc(var(--px) * 4) calc(var(--px) * 1);
-  border: calc(var(--px) * 6) solid transparent;
-  border-width: calc(var(--px) * 1) calc(var(--px) * 6);
-  border-image: url("/assets/ui/button-active.png") 6 fill / calc(var(--px) * 6) stretch;
-  color: #fff3cf;
-  text-shadow: 0 var(--px) 0 #0d0a22;
+.action-panel[data-face="true"] {
+  padding-left: calc(var(--px) * 78);
 }
 
-.action-panel-text {
-  margin-top: var(--px);
+.action-panel-title {
+  position: absolute;
+  top: calc(var(--px) * -16);
+  left: calc(var(--px) * 6);
+  padding: 0 calc(var(--px) * 10) calc(var(--px) * 1);
+  background: linear-gradient(90deg, #a4483a, #5c2a34 70%, transparent);
+  color: #fff0dc;
+  text-shadow: 0 var(--px) 0 #07060e;
+}
+
+.action-panel-title:empty {
+  display: none;
+}
+
+.action-panel[data-face="true"] .action-panel-title {
+  left: calc(var(--px) * 72);
 }
 
 .action-panel-key {
   position: absolute;
-  right: calc(var(--px) * 5);
-  bottom: 0;
-  color: #6ef3e0;
+  right: calc(var(--px) * 6);
+  bottom: calc(var(--px) * 1);
+  color: #f0a068;
   text-align: center;
   opacity: 0;
 }
@@ -59,5 +65,5 @@
 }
 
 .action-panel-label {
-  color: #c5cbfa;
+  color: #b8aebc;
 }

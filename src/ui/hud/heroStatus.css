@@ -1,17 +1,24 @@
 .hero-status {
   position: absolute;
-  top: calc(var(--px) * 6);
-  left: calc(var(--px) * 6);
+  top: calc(var(--px) * 5);
+  left: calc(var(--px) * 5);
   image-rendering: pixelated;
 }
 
 .hero-face {
-  width: calc(var(--px) * 26);
-  height: calc(var(--px) * 26);
-  border: calc(var(--px) * 1) solid #ffd98a;
-  outline: calc(var(--px) * 1) solid #1a1033;
+  position: relative;
+  width: calc(var(--px) * 44);
+  height: calc(var(--px) * 44);
   overflow: hidden;
-  background: #3a3270;
+  background: radial-gradient(circle at 50% 42%, #54405e, #17121f 74%);
+  clip-path: polygon(13% 0, 87% 0, 100% 13%, 100% 87%, 87% 100%, 13% 100%, 0 87%, 0 13%);
+}
+
+.hero-face::after {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/ui/face-frame.png") 0 0 / 100% 100%;
+  content: "";
 }
 
 /* O retrato mostra só o rosto da figura inteira. */
@@ -19,111 +26,136 @@
   display: block;
   width: calc(var(--px) * 56);
   height: calc(var(--px) * 56);
-  margin: calc(var(--px) * -11) 0 0 calc(var(--px) * -16);
+  margin: calc(var(--px) * -4) 0 0 calc(var(--px) * -6);
 }
 
 .hero-level {
   position: absolute;
-  top: calc(var(--px) * 19);
-  left: calc(var(--px) * -2);
-  min-width: calc(var(--px) * 11);
-  height: calc(var(--px) * 13);
-  outline: calc(var(--px) * 1) solid #1a1033;
-  background: #ffc861;
-  color: #1a1033;
-  line-height: calc(var(--px) * 11);
+  top: calc(var(--px) * 33);
+  left: calc(var(--px) * 14);
+  min-width: calc(var(--px) * 16);
+  height: calc(var(--px) * 14);
+  outline: calc(var(--px) * 1) solid #07060e;
+  background: #c9bda8;
+  color: #17121f;
+  line-height: calc(var(--px) * 12);
   text-align: center;
 }
 
 .hero-bars {
   position: absolute;
-  top: 0;
-  left: calc(var(--px) * 31);
+  top: calc(var(--px) * 4);
+  left: calc(var(--px) * 47);
 }
 
+/* Barras afiadas na ponta, como lâmina. */
 .hero-bar {
+  --cut: calc(var(--px) * 6);
+
   position: relative;
-  width: calc(var(--px) * 92);
-  height: calc(var(--px) * 6);
-  margin-bottom: calc(var(--px) * 3);
-  outline: calc(var(--px) * 1) solid #1a1033;
-  background: #2a2140;
+  width: calc(var(--px) * 118);
+  height: calc(var(--px) * 14);
+  margin-bottom: calc(var(--px) * 2);
+  background: #07060e;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+.hero-bar::before,
+.hero-bar::after {
+  position: absolute;
+  inset: calc(var(--px) * 1);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  content: "";
 }
 
 .hero-bar::before {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--light) 34%, var(--main) 34% 67%, var(--dark) 67%);
+  background: #2a1c28;
+}
+
+.hero-bar::after {
+  background: linear-gradient(var(--light) 22%, var(--main) 22% 64%, var(--dark) 64%);
   transform: scaleX(var(--fill));
   transform-origin: left;
-  content: "";
-  transition: transform 140ms steps(4);
+  transition: transform 140ms steps(5);
 }
 
 .hero-bar[data-kind="health"] {
-  height: calc(var(--px) * 12);
+  --light: #f08a72;
+  --main: #c2333a;
+  --dark: #7c1f34;
+}
 
-  --light: #ff9a86;
-  --main: #e2483f;
-  --dark: #982f3d;
+.hero-bar[data-kind="health"][data-low="true"]::after {
+  animation: hero-low 620ms steps(2) infinite;
+}
+
+@keyframes hero-low {
+  to {
+    filter: brightness(1.7);
+  }
 }
 
 .hero-bar[data-kind="mana"] {
-  width: calc(var(--px) * 74);
+  --cut: calc(var(--px) * 3);
+  --light: #9cc0f0;
+  --main: #4a78c8;
+  --dark: #2e4a92;
 
-  --light: #b9d2ff;
-  --main: #5f8cf5;
-  --dark: #3f5fd0;
+  width: calc(var(--px) * 90);
+  height: calc(var(--px) * 7);
 }
 
 .hero-bar[data-kind="xp"] {
-  width: calc(var(--px) * 74);
-  height: calc(var(--px) * 3);
+  --cut: calc(var(--px) * 2);
+  --light: #e8dcc4;
+  --main: #b8a88c;
+  --dark: #b8a88c;
 
-  --light: #fff0a8;
-  --main: #f2bd4c;
-  --dark: #f2bd4c;
+  width: calc(var(--px) * 70);
+  height: calc(var(--px) * 4);
 }
 
 .hero-bar-numbers {
   position: absolute;
+  z-index: 1;
   inset: 0;
-  color: #ffffff;
-  line-height: calc(var(--px) * 10);
+  color: #fff4ec;
+  line-height: calc(var(--px) * 12);
   text-align: center;
-  text-shadow: 0 var(--px) 0 #631f34;
+  text-shadow: 0 var(--px) 0 #3a0f1e;
+}
+
+/* As habilidades ficam embaixo, perto do olhar durante a luta. */
+.hero-skills {
+  position: absolute;
+  top: calc(var(--px) * 219);
+  left: 0;
+  display: flex;
+  gap: calc(var(--px) * 5);
 }
 
 .hero-skill {
-  position: absolute;
-  top: calc(var(--px) * 34);
-  left: 0;
-  width: calc(var(--px) * 26);
-  height: calc(var(--px) * 26);
-  border: calc(var(--px) * 1) solid #8d7bd0;
-  outline: calc(var(--px) * 1) solid #1a1033;
-  background: #2a2140;
+  position: relative;
+  width: calc(var(--px) * 34);
+  height: calc(var(--px) * 34);
+  border: calc(var(--px) * 6) solid transparent;
+  border-image: url("/assets/ui/slot.png") 6 fill / calc(var(--px) * 6) stretch;
 }
 
 .hero-skill[data-state="ready"] {
-  border-color: #6ef3e0;
-  background: #2b4a7a;
+  border-image-source: url("/assets/ui/slot-ready.png");
 }
 
 .hero-skill-icon {
   position: absolute;
-  inset: 0;
+  inset: calc(var(--px) * -2);
   background: url("/assets/characters/weapons.png");
   background-position: calc(var(--px) * -56 * var(--job) - var(--px) * 15) calc(var(--px) * -26);
   background-size: calc(var(--px) * 784) auto;
 }
 
-.hero-skill[data-icon="star"] {
-  top: calc(var(--px) * 65);
-}
-
 .hero-skill[data-icon="star"] .hero-skill-icon {
-  background: url("/assets/king/star-piece.png") center / calc(var(--px) * 26) auto no-repeat;
+  background: url("/assets/king/star-piece.png") center / calc(var(--px) * 18) auto no-repeat;
 }
 
 .hero-skill[data-state="locked"] .hero-skill-icon {
@@ -132,8 +164,8 @@
 
 .hero-skill::after {
   position: absolute;
-  inset: 0;
-  background: rgb(13 10 34 / 72%);
+  inset: calc(var(--px) * -3);
+  background: rgb(7 6 14 / 76%);
   transform: scaleY(var(--cooldown));
   transform-origin: bottom;
   content: "";
@@ -141,17 +173,24 @@
 
 .hero-skill-key {
   position: absolute;
-  bottom: calc(var(--px) * -5);
-  left: calc(var(--px) * 29);
-  color: #6ef3e0;
-  text-shadow:
-    var(--px) 0 0 #1a1033,
-    0 var(--px) 0 #1a1033,
-    calc(var(--px) * -1) 0 0 #1a1033,
-    0 calc(var(--px) * -1) 0 #1a1033;
-  white-space: nowrap;
+  z-index: 1;
+  right: calc(var(--px) * -8);
+  bottom: calc(var(--px) * -8);
+  min-width: calc(var(--px) * 13);
+  height: calc(var(--px) * 13);
+  outline: calc(var(--px) * 1) solid #07060e;
+  background: #c9bda8;
+  color: #17121f;
+  line-height: calc(var(--px) * 11);
+  text-align: center;
 }
 
 .hero-skill[data-state="locked"] .hero-skill-key {
-  color: #c5cbfa;
+  background: #4a4358;
+  color: #a89cb0;
+}
+
+/* Na conversa, o retrato toma o lugar delas. */
+.ui-root:has(.action-panel) .hero-skills {
+  visibility: hidden;
 }

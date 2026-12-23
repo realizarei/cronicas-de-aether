@@ -174,3 +174,10 @@ Capital do primeiro reino.
 
 - `src/content/moods.ts` diz a cor da noite, a névoa e o clarão do herói de cada cena. `Darkness` pinta a escuridão e abre um clarão em cada brilho criado com `addGlow`, em cada inimigo vivo e em cada tiro.
 - A floresta sai de `node tools/art/forest.mjs`, com o desenho em `forest/deep.mjs` e o chão em `forest/floor.mjs`. `plantDeepWoods` planta árvore grande só onde a copa não tapa o caminho.
+
+## Capítulo 1
+
+- As falas ficam em `src/content/dialogues/chapterOne.ts`. `GUIDE` e `HERO` viram o nome do guia e o do jogador. `progress.prologue` diz em que ponto da história ele está.
+- `tell` mostra uma conversa, `choose` faz uma pergunta com respostas, e `bark` solta falas em balão sem parar o jogo.
+- `VillageScene` tem a festa, `ForestScene` tem a volta, a fogueira e a sombra (`Stalker`), e `KingScene` tem o Rei. Os atos dele são `Giant`, `Belly` e `Twins`.
+- `combo.ts` guarda o golpe de três e a rolada na hora certa. `losses.ts` diz o que a tecla "Só mais um pouco" leva embora.

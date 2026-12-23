@@ -3,12 +3,14 @@ import { goalOf } from './goals';
 import { type ProgressState, progressStore } from './stores/progressStore';
 
 const at = (change: Partial<ProgressState>) =>
-  goalOf({ ...progressStore.getInitialState(), training: 'finished', king: 'defeated', ...change });
+  goalOf({ ...progressStore.getInitialState(), prologue: 'done', king: 'defeated', ...change });
 const DESERT = { raizalta: 'saved', song: 'told', mother: 'farewell' } as const;
 
 describe('marcador de objetivo', () => {
-  it('começa no Mestre Ivo', () => {
-    expect(goalOf(progressStore.getInitialState())).toEqual({ scene: 'Village', who: 'ivo' });
+  it('na festa, leva ao bolo', () => {
+    const start = progressStore.getInitialState();
+    expect(goalOf(start)).toBeNull();
+    expect(goalOf({ ...start, prologue: 'party' })).toEqual({ scene: 'Village', who: 'maelis' });
   });
 
   it('acompanha Raizalta', () => {

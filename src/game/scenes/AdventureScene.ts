@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { GUIDE, HERO } from '@/content/dialogues/chapterOne';
 import {
   awakenings,
   faintLines,
@@ -7,8 +8,10 @@ import {
   type MemoryId,
   TRAVELER,
 } from '@/content/dialogues/memories';
+import { hasLost } from '@/content/losses';
 import type { Npc } from '@/content/npcs/types';
 import { sceneSongs } from '@/content/songs';
+import type { DialogueLine } from '@/core/dialogue/types';
 import { nearestWithin } from '@/core/movement/arc';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
@@ -33,6 +36,8 @@ import { Guide } from '../entities/Guide';
 import { Hero, SOUL_BODY } from '../entities/Hero';
 import { playerBody } from '../entities/heroBody';
 import { Villager } from '../entities/Villager';
+import { askChoice, cancelChoice } from '../systems/askChoice';
+import { Barks } from '../systems/Barks';
 import { Companion } from '../systems/Companion';
 import { fillNames } from '../systems/fillNames';
 import { GoalMarker } from '../systems/GoalMarker';
@@ -87,8 +92,10 @@ export abstract class AdventureScene extends Phaser.Scene {
   protected shots!: Shots;
   protected controller!: HeroController;
   protected interactions: Interaction[] = [];
-  /** O guia da deusa, até a despedida. */
+  /** O guia da deusa. */
   protected companion: Companion | undefined;
+  /** Falas soltas, que não param o jogo. */
+  protected readonly barks = new Barks();
   private heroShadow!: Phaser.GameObjects.Ellipse;
   private near: Interaction | undefined;
   private marker!: GoalMarker;
@@ -157,7 +164,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     });
     this.buildWorld();
     this.darkness = Darkness.create(this, this.front);
-    this.companion = Companion.create(this, this.hero);
+    this.companion = Companion.create(this, this.hero, this.barks);
     setSceneSong(sceneSongs[this.scene.key]);
     saveOnArrival(this.scene.key as SaveArea);
 
@@ -173,7 +180,8 @@ export abstract class AdventureScene extends Phaser.Scene {
       offLook();
       this.marker.destroy();
       cancelDialogue();
-      this.companion?.hush();
+      this.barks.hush();
+      cancelChoice();
       interactionStore.setState({ label: null });
       sessionStore.setState({ area: null });
     };
@@ -195,7 +203,13 @@ export abstract class AdventureScene extends Phaser.Scene {
     const x = Math.round(this.hero.x);
     const y = Math.round(this.hero.y);
     this.hero.setDepth(this.airborne ? this.front : y);
-    this.heroShadow.setPosition(x, y).setVisible(!this.airborne);
+    // Quem apertou demais a tecla tem a sombra um passo atrás.
+    if (hasLost('sombra', progressStore.getState().cravings)) {
+      const { x: sx, y: sy } = this.heroShadow;
+      this.heroShadow.setPosition(sx + (x - sx) * 0.07, sy + (y - sy) * 0.07);
+    } else this.heroShadow.setPosition(x, y);
+    this.heroShadow.setVisible(!this.airborne);
+    if (playing) this.barks.update(delta);
     this.companion?.update(delta, { x, y }, playing, this.guideTarget());
     this.moveCamera(this.focus ?? { x, y: y + CAMERA_OFFSET_Y });
     this.darkness?.update(delta, { x, y }, this.targets(), this.shots.points);
@@ -582,6 +596,35 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.villagers.get(id)?.leave();
     this.villagers.delete(id);
     this.interactions = this.interactions.filter(({ who }) => who !== id);
+  }
+
+  /** Troca os apelidos do roteiro pelo nome de quem está jogando. */
+  private cast({ speaker, text }: DialogueLine): DialogueLine {
+    const { name } = playerStore.getState();
+    const known: Record<string, string> = {
+      [HERO]: name ?? 'Você',
+      [GUIDE]: this.companion?.name ?? '',
+    };
+    return { speaker: known[speaker] ?? speaker, text: fillNames(text) };
+  }
+
+  /** Conversa de várias pessoas, no meio de uma cena: não devolve o controle. */
+  protected async tell(lines: readonly DialogueLine[]): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    this.barks.hush();
+    await playDialogue(lines.map((line) => this.cast(line)));
+  }
+
+  /** Uma pergunta com respostas. Devolve a posição da escolhida. */
+  protected async choose(line: DialogueLine, options: readonly string[]): Promise<number> {
+    sessionStore.setState({ phase: 'cutscene' });
+    this.barks.hush();
+    return askChoice(this.cast(line), options);
+  }
+
+  /** Falas em balão, com o jogo correndo. */
+  protected bark(lines: readonly DialogueLine[]): void {
+    this.barks.play(lines.map((line) => this.cast(line)));
   }
 
   protected async talk(speaker: string, texts: readonly string[]): Promise<void> {

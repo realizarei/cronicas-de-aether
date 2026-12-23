@@ -19,7 +19,7 @@
 
 .rotate-notice h1 {
   margin: 0;
-  color: #ffc861;
+  color: #f0a068;
   font-weight: normal;
   font-size: 37.3333px;
   line-height: 36px;
@@ -39,9 +39,9 @@
 .rotate-notice button {
   min-height: 48px;
   padding: 0 24px 3px;
-  border: 2px solid #ffd98a;
+  border: 2px solid #c9bda8;
   background: #4a3596;
-  color: #fff3cf;
+  color: #fff0dc;
   font: inherit;
 }
 

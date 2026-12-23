@@ -11,8 +11,8 @@
   align-content: end;
   justify-items: center;
   height: calc(var(--px) * 196);
-  outline: calc(var(--px) * 1) solid #6b5cc0;
-  background: radial-gradient(circle at 50% 45%, #4d439c, #241b5a 70%);
+  outline: calc(var(--px) * 1) solid #5a5168;
+  background: radial-gradient(circle at 50% 45%, #54405e, #17121f 70%);
 }
 
 /* A água da estrela, debaixo dos pés. */
@@ -23,7 +23,7 @@
   height: calc(var(--px) * 20);
   border-radius: 50%;
   background: #3a8aa8;
-  outline: calc(var(--px) * 1) solid #6ef3e0;
+  outline: calc(var(--px) * 1) solid #e8c49c;
   content: "";
 }
 
@@ -47,8 +47,8 @@
   width: calc(var(--px) * 26);
   height: calc(var(--px) * 22);
   border: 0;
-  outline: calc(var(--px) * 1) solid #6b5cc0;
-  background: #2a2140;
+  outline: calc(var(--px) * 1) solid #5a5168;
+  background: #17121f;
   cursor: pointer;
 }
 
@@ -57,7 +57,7 @@
   width: calc(var(--px) * 9);
   height: calc(var(--px) * 11);
   margin: auto;
-  background: #ffc861;
+  background: #f0a068;
   clip-path: polygon(
     100% 0,
     70% 0,

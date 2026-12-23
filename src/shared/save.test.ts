@@ -11,9 +11,15 @@ const save: SaveData = {
   xp: 12,
   area: 'Forest',
   progress: {
+    prologue: 'camped',
+    items: ['bolo'],
+    promised: ['duda'],
+    kept: [],
+    guidePoints: 7,
+    heroPoints: 2,
+    isSulking: false,
+    cravings: 0,
     training: 'finished',
-    lesson: 3,
-    trainingHits: 8,
     enteredForest: true,
     king: 'met',
     raizalta: 'descending',
@@ -43,31 +49,27 @@ describe('parseSave', () => {
     expect(parseSave(JSON.stringify(save))).toEqual(save);
   });
 
-  it('aceita salvamentos de antes de Raizalta', () => {
-    const { training, trainingHits, enteredForest, king } = save.progress;
-    const progress = { training, trainingHits, enteredForest, king };
-    expect(parseSave(JSON.stringify({ ...save, progress }))?.progress).toEqual({
-      ...progress,
+  const old = (change: object) =>
+    parseSave(JSON.stringify({ ...save, progress: { enteredForest: true, ...change } }))?.progress;
+
+  it('quem já venceu o Rei continua de onde estava', () => {
+    const progress = old({ training: 'finished', king: 'defeated' });
+    expect(progress).toMatchObject({
+      prologue: 'done',
       raizalta: 'unseen',
-      roots: [],
-      puppeteer: 'unseen',
-      song: 'unseen',
-      verses: [],
-      mother: 'asleep',
-      lesson: 0,
-      ambarra: 'unseen',
-      mine: 'sealed',
-      oasis: 'unseen',
-      treasures: [],
-      gula: 'unseen',
-      caravan: 'unseen',
-      azhar: 'asleep',
-      splinters: [],
-      maraveu: 'unseen',
+      items: [],
       coral: 'unseen',
-      knots: [],
-      memories: [],
-      guide: null,
+    });
+  });
+
+  it('quem parou antes do Rei entra no começo novo', () => {
+    expect(old({ training: 'active', king: 'sealed' })).toMatchObject({
+      prologue: 'fight',
+      training: 'new',
+    });
+    expect(old({ training: 'finished', king: 'met' })).toMatchObject({
+      prologue: 'leaving',
+      items: ['bolo'],
     });
   });
 

@@ -1,5 +1,5 @@
-import { AURORA, BUILDINGS, FOREST, PROPS } from '@/content/maps/aurora';
-import { auroraNpcs } from '@/content/npcs/aurora';
+import { AURORA, BUILDINGS, FOREST, PARTY, PROPS } from '@/content/maps/aurora';
+import { auroraNpcs, duda } from '@/content/npcs/aurora';
 import { type Ellipse, keepOutside, type Point } from '@/core/movement/ellipse';
 import { keepInsideRect, keepOutsideRect, type Rect } from '@/core/movement/rect';
 
@@ -14,6 +14,8 @@ const BOXES: Record<string, { half: number; back: number; front: number }> = {
   fence: { half: 25, back: 8, front: 5 },
   crate: { half: 16, back: 12, front: 3 },
   bench: { half: 27, back: 11, front: 2 },
+  'feast-table': { half: 44, back: 18, front: 2 },
+  stage: { half: 44, back: 20, front: 2 },
   woodpile: { half: 31, back: 18, front: 2 },
   veggies: { half: 58, back: 62, front: 0 },
   'hay-cart': { half: 46, back: 22, front: 0 },
@@ -72,7 +74,7 @@ const WATER: Ellipse[] = creek.points.slice(1).flatMap(([x, y], i) => {
   }));
 });
 
-const solids = [...BUILDINGS, ...PROPS, ...FOREST.filter((tree) => inside(tree))];
+const solids = [...BUILDINGS, ...PROPS, ...PARTY, ...FOREST.filter((tree) => inside(tree))];
 
 const rects: Rect[] = [
   ...CLIFF,
@@ -87,7 +89,7 @@ const rects: Rect[] = [
 const rounds: Ellipse[] = [
   { ...pond, rx: pond.rx + 8, ry: pond.ry + 8 },
   ...WATER,
-  ...auroraNpcs.map(({ x, y }) => ({ x, y: y - 2, rx: 14, ry: 8 })),
+  ...[...auroraNpcs, duda].map(({ x, y }) => ({ x, y: y - 2, rx: 14, ry: 8 })),
   ...solids.flatMap(({ kind, x, y }) => {
     const base = ROUNDS[kind];
     return base ? [{ x, y: y - base.up, rx: base.rx, ry: base.ry }] : [];

@@ -1,5 +1,5 @@
 /* Ajustes da interface para caber entre os dois polegares. */
-.ui-root[data-touch="true"] .hero-skill {
+.ui-root[data-touch="true"] .hero-skills {
   display: none;
 }
 
@@ -17,7 +17,7 @@
 /* Abre espaço para a pausa quando a tela não tem sobra dos lados. */
 .ui-root[data-touch="true"] .objective {
   right: max(var(--px) * 5, 60px - (100vw - var(--px) * 480) / 2);
-  max-width: calc(var(--px) * 300);
+  max-width: calc(var(--px) * 232);
 }
 
 .ui-root[data-touch="true"] .guide-bubble {
@@ -58,4 +58,9 @@
 /* Abaixo do objetivo, que no celular pode ocupar duas linhas. */
 .ui-root[data-touch="true"] .area-banner {
   top: calc(var(--px) * 48);
+}
+
+/* O dedo precisa de respostas altas. */
+.ui-root[data-touch="true"] .dialogue-answers .pixel-button {
+  height: calc(var(--px) * 30);
 }

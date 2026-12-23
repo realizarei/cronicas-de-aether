@@ -1,7 +1,7 @@
 /** O que importa saber para escolher uma dica. */
 export interface TipMoment {
   area: string;
-  progress: { training: string; lesson: number; enteredForest: boolean; king: string };
+  progress: { prologue: string; king: string };
   /** Parte da vida que resta, de 0 a 1. */
   health: number;
   melee: boolean;
@@ -13,76 +13,41 @@ export interface GuideTip {
   text: string;
 }
 
-const inLesson = (lesson: number) => (moment: TipMoment) =>
-  moment.area === 'Village' &&
-  moment.progress.training === 'active' &&
-  moment.progress.lesson === lesson;
+const inForest = (step: string) => (moment: TipMoment) =>
+  moment.area === 'Forest' && moment.progress.prologue === step;
 
-/** Dicas do guia, da mais urgente para a menos. Cada uma é dita uma vez só. */
+/** Comentários do guia, do mais urgente para o menos. Cada um é dito uma vez só. */
 export const guideTips: readonly GuideTip[] = [
   {
     id: 'ferido',
-    when: ({ area, health }) => area === 'Forest' && health < 0.4,
-    text: 'Você está com pouca vida! Volte para Aurora, ao norte. Lá as feridas fecham.',
+    when: ({ area, health }) => area === 'Forest' && health < 0.35,
+    text: 'Ei, você está com uma cara péssima. Aurora fica ao norte. Eu acho. É norte.',
   },
   {
-    id: 'chegada',
-    when: ({ area, progress }) => area === 'Village' && progress.training === 'new',
-    text: 'Oi, {nome}! Vou com você neste comecinho. Siga a minha setinha: ela leva ao Mestre Ivo.',
-  },
-  {
-    id: 'golpe',
-    when: inLesson(0),
-    text: '{Aponte o mouse no boneco e segure o botão esquerdo|Chegue perto do boneco e segure o botão grandão}!',
-  },
-  {
-    id: 'rolar',
-    when: inLesson(1),
-    text: 'Ande para um lado e {aperte Espaço|toque na seta que gira}. Rolar é o melhor!',
-  },
-  {
-    id: 'esquiva',
-    when: inLesson(2),
-    text: 'Olha o chão! Quando o círculo aparecer, saia de dentro dele.',
-  },
-  {
-    id: 'habilidade',
-    when: inLesson(3),
-    text: '{Aperte Q|Toque na faísca}! Se faltar mana, é só esperar um pouco.',
-  },
-  {
-    id: 'portao',
-    when: ({ area, progress }) =>
-      area === 'Village' && progress.training === 'finished' && !progress.enteredForest,
-    text: 'O portão do sul abriu! Mas dá uma volta antes, o povo daqui gosta de conversar.',
+    id: 'festa',
+    when: ({ area, progress }) => area === 'Village' && progress.prologue === 'party',
+    text: 'Tem comida, tem dança e tem uma velhinha dando bolo. Melhor missão da minha vida.',
   },
   {
     id: 'gosmas',
-    when: ({ area }) => area === 'Forest',
-    text: 'Gosmas! Elas se encolhem antes de pular. Saia da frente e bata quando caírem.',
+    when: ({ area, progress }) => area === 'Forest' && progress.king !== 'defeated',
+    text: 'Elas se encolhem antes de pular. Rola na hora certa e devolve em dobro!',
   },
   {
-    id: 'sul',
-    when: ({ area, progress }) => area === 'Forest' && progress.king === 'sealed',
-    text: 'Vença algumas gosmas para ficar mais forte. Depois, siga para o sul. Tem algo grande lá.',
+    id: 'fogueira',
+    when: inForest('camped'),
+    text: 'A fogueira ficou lá, se precisar. Eu não olhei para trás por medo. Foi por estilo.',
   },
   {
     id: 'rei-de-perto',
-    when: ({ area, melee }) => area === 'King' && melee,
-    text: 'É o Rei! Saia do círculo antes de ele cair. Bata quando ele descansar e se afaste.',
+    when: ({ area, melee, progress }) => area === 'King' && melee && progress.king !== 'defeated',
+    text: 'Quando ele rolar, faz ele bater na pedra! Aí você desce a mão!',
   },
   {
     id: 'rei',
-    when: ({ area }) => area === 'King',
-    text: 'É o Rei! Quando o círculo aparecer no chão, saia de dentro antes de ele cair.',
+    when: ({ area, progress }) => area === 'King' && progress.king !== 'defeated',
+    text: 'Quando ele rolar, fica na frente de uma pedra e sai! Ele racha!',
   },
 ];
 
-export const guideCheer = 'Vai, {nome}! Eu torço daqui de cima!';
-
-/** Despedida depois do Rei Gosma. A última fala é de cada guia, em guides.ts. */
-export const guideFarewell = [
-  'Você conseguiu, {nome}! Eu vi tudo! Eu gritei tanto!',
-  'A deusa pediu para eu ficar até você saber andar sem ajuda.',
-  'E você já sabe.',
-] as const;
+export const guideCheer = 'Vai, {nome}! Eu cubro a retaguarda! Bem de longe!';

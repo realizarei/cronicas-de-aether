@@ -20,6 +20,17 @@ export const WHISPERS = {
   passageY: 1116,
 };
 
+/** Onde o capítulo 1 acontece dentro da mata. */
+export const WHISPER_STORY = {
+  /** A pedra que vira Cláudio. */
+  stone: { x: 472, y: 268 } as Point,
+  /** Os dois caminhos se encontram aqui, e quem chega dá a volta. */
+  fork: { x: 474, y: 700 } as Point,
+  camp: { x: 474, y: 726 } as Point,
+  /** Subir além daqui, na volta, acorda a sombra. */
+  stalk: { x: 480, y: 706 } as Point,
+};
+
 /** Clareiras e passagens por onde dá para andar. Entre elas é mata fechada. */
 export const CLEARINGS: readonly Ellipse[] = [
   { x: 480, y: 70, rx: 46, ry: 90 },

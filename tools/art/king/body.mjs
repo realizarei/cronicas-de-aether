@@ -1,4 +1,4 @@
-import { KING_FRAME, KING_POSES, SLIME_POSES } from '../../../src/content/king.ts';
+import { KING_FRAME, KING_POSES } from '../../../src/content/king.ts';
 import { bezier, Layer } from '../layer.mjs';
 import { fractalNoise } from '../noise.mjs';
 import { Canvas } from '../png.mjs';
@@ -38,8 +38,9 @@ function swallowed(layer, cx, cy, half, tall, frame) {
       layer.set(Math.round(x + tilt + dx * k), Math.round(y + 7 * k), GOO[6]);
   };
   const drift = Math.sin(frame * 1.6) * 1.4;
-  skull(cx - half * 0.62, cy + tall * 0.46 + drift, 1, -1);
-  skull(cx + half * 0.66, cy + tall * 0.34 - drift, 0.86, 1);
+  const small = Math.min(1, half / 50);
+  skull(cx - half * 0.62, cy + tall * 0.46 + drift, small, -1);
+  if (small > 0.7) skull(cx + half * 0.66, cy + tall * 0.34 - drift, 0.86, 1);
   // Mão espalmada contra a pele, do lado de dentro.
   const [hx, hy] = [cx + half * 0.34, cy - tall * 0.52];
   layer.ellipse(hx, hy, 3.6, 3.2, BONE[2]);
@@ -119,9 +120,10 @@ function maw(layer, cx, y, rx, ry, glow) {
   }
 }
 
-export function drawKing() {
+export function drawKing(size = 1) {
   const canvas = new Canvas(W * KING_POSES.length, H);
-  KING_POSES.forEach(([half, tall], frame) => {
+  KING_POSES.forEach(([fullHalf, fullTall], frame) => {
+    const [half, tall] = [fullHalf * size, fullTall * size];
     const layer = new Layer(W, H);
     const cx = W / 2;
     const bottom = H - floor;
@@ -217,8 +219,9 @@ export function drawKing() {
       1,
     );
     eyeAt(layer, cx - half * 0.74, cy + tall * 0.06, 3 * up, lid, isAngry, -1);
-    if (huge) maw(layer, cx, cy + tall * 0.3, 34 + (frame % 2) * 2, 25, true);
-    else if (open) maw(layer, cx, cy + tall * 0.24, 25 + (frame % 2) * 2, 13, false);
+    if (huge) maw(layer, cx, cy + tall * 0.3, (34 + (frame % 2) * 2) * size, 25 * size, true);
+    else if (open)
+      maw(layer, cx, cy + tall * 0.24, (25 + (frame % 2) * 2) * size, 13 * size, false);
     else
       maw(layer, cx, cy + tall * 0.2, half * 0.52, Math.max(3, tall * 0.13 + (frame % 2)), false);
     // Baba.
@@ -276,28 +279,5 @@ export function drawCrown(width, height) {
   layer.set(Math.round(at(0.5)) - 1, Math.round(b - height * 0.13) - 1, '#ffd0b0');
   const canvas = new Canvas(width, height);
   layer.outline('#170d1c').drawTo(canvas);
-  return canvas;
-}
-
-/** O que sobra do Rei: um resto tremendo, com um olho só e a caveira aparecendo. */
-export function drawLittleKing() {
-  const size = 28;
-  const canvas = new Canvas(size * 4, size);
-  for (let frame = 0; frame < 4; frame++) {
-    const layer = new Layer(size, size);
-    const cx = size / 2 + (frame % 2 ? 0.6 : -0.6);
-    const tall = 7 * (SLIME_POSES[frame][1] / 9);
-    const bottom = size - 3;
-    layer.ellipse(cx, bottom - tall * 0.8, 9, tall, (x, y, u, v) =>
-      y >= bottom ? null : pick(GOO, 3 + u + v * 1.6 + (fractalNoise(x / 3, y / 5) - 0.5) * 2),
-    );
-    const eye = bottom - tall * 0.85;
-    layer.ellipse(cx + 4, eye + 1, 2.8, 3, BONE[1]);
-    layer.set(Math.round(cx + 4), Math.round(eye + 1), INK);
-    layer.ellipse(cx - 2.4, eye, 4, 4, (_x, _y, u, v) => pick(EYE, Math.hypot(u, v) * 3));
-    layer.ellipse(cx - 2.4 + (frame % 2), eye + 0.4, 1, 2.6, INK);
-    for (const x of [-6, -1, 5]) layer.set(Math.round(cx + x), bottom, GOO[2]);
-    layer.outline(INK).drawTo(canvas, frame * size);
-  }
   return canvas;
 }

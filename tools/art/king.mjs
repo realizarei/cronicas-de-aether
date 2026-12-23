@@ -1,10 +1,11 @@
 // Desenha o Rei Gosma, a clareira e a barriga dele em public/assets/king. Uso: node tools/art/king.mjs [prévia]
 import { mkdirSync } from 'node:fs';
+import { TWIN_SIZE } from '../../src/content/king.ts';
 import { THRONE, THRONE_PATHS, THRONE_PROPS, THRONE_TREES } from '../../src/content/maps/throne.ts';
 import { DEEP_PROPS, DEEP_SHADOWS, DEEP_TREES } from './forest/deep.mjs';
 import { paintFloor } from './forest/floor.mjs';
 import { drawBelly, drawHeart, drawStarPiece } from './king/belly.mjs';
-import { drawCrown, drawKing, drawLittleKing } from './king/body.mjs';
+import { drawCrown, drawKing } from './king/body.mjs';
 import { fractalNoise } from './noise.mjs';
 import { composeMap } from './world/compose.mjs';
 
@@ -14,8 +15,7 @@ mkdirSync(OUT, { recursive: true });
 
 drawKing().save(`${OUT}/king.png`);
 drawCrown(48, 32).save(`${OUT}/crown.png`);
-drawCrown(20, 14).save(`${OUT}/crown-small.png`);
-drawLittleKing().save(`${OUT}/little-king.png`);
+drawKing(TWIN_SIZE).save(`${OUT}/twin.png`);
 drawBelly().save(`${OUT}/belly.png`);
 drawHeart().save(`${OUT}/heart.png`);
 drawStarPiece().save(`${OUT}/star-piece.png`);

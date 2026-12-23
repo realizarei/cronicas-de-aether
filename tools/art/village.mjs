@@ -1,5 +1,5 @@
 // Desenha a Vila de Aurora em public/assets/village. Uso: node tools/art/village.mjs [prévia]
-import { AURORA, BUILDINGS, FOREST, PATHS, PROPS } from '../../src/content/maps/aurora.ts';
+import { AURORA, BUILDINGS, FOREST, PARTY, PATHS, PROPS } from '../../src/content/maps/aurora.ts';
 import { paintAurora } from './village/aurora.mjs';
 import { BIG_NATURE } from './village/bigTrees.mjs';
 import { COTTAGE_ART } from './village/cottages.mjs';
@@ -8,7 +8,7 @@ import { composeMap, saveArt } from './world/compose.mjs';
 
 const OUT = 'public/assets/village';
 const [preview] = process.argv.slice(2);
-const things = [...BUILDINGS, ...PROPS, ...FOREST];
+const things = [...BUILDINGS, ...PROPS, ...PARTY, ...FOREST];
 const images = saveArt(OUT, { ...COTTAGE_ART, ...BIG_NATURE, ...THING_ART }, things);
 saveArt(OUT, CRITTER_ART, []);
 
@@ -42,6 +42,8 @@ const SHADOWS = {
   rock: { rx: 22, ry: 8, dx: 0.2 },
   laundry: { rx: 62, ry: 7, dx: 0.06 },
   fence: { rx: 26, ry: 6, dx: 0.1 },
+  'feast-table': { rx: 48, ry: 9, dx: 0.1 },
+  stage: { rx: 50, ry: 10, dx: 0.1 },
 };
 const ground = paintAurora({ plan: AURORA, paths: PATHS, things, shadows: SHADOWS });
 ground.save(`${OUT}/ground.png`);

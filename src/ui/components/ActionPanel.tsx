@@ -10,6 +10,8 @@ interface ActionPanelProps {
   /** Texto ao lado da tecla E; sem ele, só a tecla aparece. */
   actionLabel?: string;
   ready?: boolean;
+  /** Rosto de quem fala, à esquerda do texto. */
+  face?: ReactNode;
   onAction: () => void;
   children: ReactNode;
 }
@@ -20,13 +22,21 @@ export function ActionPanel({
   kind = 'talk',
   actionLabel,
   ready = true,
+  face,
   onAction,
   children,
 }: ActionPanelProps) {
   const touch = useTouch();
   useActionKey(onAction);
   return (
-    <button type="button" className="action-panel" data-kind={kind} onClick={onAction}>
+    <button
+      type="button"
+      className="action-panel"
+      data-kind={kind}
+      data-face={Boolean(face)}
+      onClick={onAction}
+    >
+      {face}
       <span className="action-panel-title">{title}</span>
       <span className="action-panel-text">{children}</span>
       <span className="action-panel-key" data-ready={ready}>

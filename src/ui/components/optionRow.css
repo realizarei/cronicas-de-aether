@@ -8,8 +8,8 @@
   border: 0;
   border-left: calc(var(--px) * 2) solid transparent;
   outline: none;
-  background: rgb(13 10 34 / 45%);
-  color: #c5cbfa;
+  background: rgb(7 6 14 / 45%);
+  color: #b8aebc;
   font: inherit;
   line-height: calc(var(--px) * 14);
   text-align: left;
@@ -19,9 +19,9 @@
 }
 
 .option-row[data-selected] {
-  border-left-color: #ffc861;
-  background: #3a2f78;
-  color: #fff3cf;
+  border-left-color: #f0a068;
+  background: #3a1a2a;
+  color: #fff0dc;
 }
 
 .option-value {
@@ -41,7 +41,7 @@
 .option-arrow::before {
   width: calc(var(--px) * 7);
   height: calc(var(--px) * 9);
-  background: #8a7fd0;
+  background: #8d8398;
   clip-path: polygon(
     0 0,
     30% 0,
@@ -64,26 +64,26 @@
 }
 
 .option-row[data-selected] .option-arrow::before {
-  background: #ffc861;
+  background: #f0a068;
 }
 
 .option-color {
   width: calc(var(--px) * 9);
   height: calc(var(--px) * 9);
-  outline: calc(var(--px) * 1) solid #0d0a22;
+  outline: calc(var(--px) * 1) solid #07060e;
 }
 
 .option-bar {
   width: calc(var(--px) * 66);
   height: calc(var(--px) * 6);
-  outline: calc(var(--px) * 1) solid #0d0a22;
-  background: #1b1545;
+  outline: calc(var(--px) * 1) solid #07060e;
+  background: #17121f;
 }
 
 .option-bar > span {
   display: block;
   height: 100%;
-  background: linear-gradient(#a6f4ee 34%, #38b6cf 34%);
+  background: linear-gradient(#f0a068 34%, #a4483a 34%);
 }
 
 .option-bar + .option-text {

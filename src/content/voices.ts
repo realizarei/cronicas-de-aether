@@ -58,6 +58,7 @@ export const voices: Record<string, Voice> = {
   Maresia: { pitch: 288, mouth: 1.12 },
   'Dona Sardinha': { pitch: 242, mouth: 1.1, rough: 0.2 },
   Bolha: { pitch: 368, mouth: 1.32 },
+  Duda: { pitch: 356, mouth: 1.26 },
   'Dona Madrepérola': { pitch: 202, mouth: 1.02, rough: 0.3 },
   Nácar: { pitch: 316, mouth: 1.2 },
   'Casa fechada': { pitch: 316, mouth: 0.8, rough: 0.3 },

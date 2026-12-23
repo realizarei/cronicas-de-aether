@@ -4,8 +4,8 @@
   left: 50%;
   margin: 0;
   padding: calc(var(--px) * 1) calc(var(--px) * 8) calc(var(--px) * 3);
-  background: rgb(13 10 34 / 80%);
-  color: #f7eeda;
+  background: rgb(7 6 14 / 80%);
+  color: #efe6da;
   white-space: nowrap;
   translate: -50%;
 }

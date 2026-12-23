@@ -21,6 +21,8 @@ export const KING_POSES: readonly (readonly [number, number])[] = [
   [58, 44],
   [59, 43],
 ];
+/** Cada metade do Rei, no último ato, tem esta parte do tamanho dele. */
+export const TWIN_SIZE = 0.62;
 export const KING_FRAME = { width: 144, height: 112, floor: 4 };
 
 /** O mesmo, para as gosmas comuns. */

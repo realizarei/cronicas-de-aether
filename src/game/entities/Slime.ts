@@ -96,6 +96,12 @@ export class Slime implements Target {
     this.place();
   }
 
+  /** Some sem morrer, quando a história precisa do lugar. */
+  vanish(): void {
+    this.health = 0;
+    for (const part of [this.sprite, this.shadow, this.bar]) part.destroy();
+  }
+
   hurt({ damage, critical, from, knockback, stun = 0 }: Hit): void {
     if (!this.alive) return;
     this.health -= damage;

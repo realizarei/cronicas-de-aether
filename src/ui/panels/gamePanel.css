@@ -19,11 +19,11 @@
 
 .game-panel h2 {
   margin: 0 0 calc(var(--px) * 6);
-  color: #ffd34d;
+  color: #f0a068;
   font-weight: normal;
   font-size: calc(var(--px) * 37.3333);
   line-height: calc(var(--px) * 32);
-  text-shadow: 0 calc(var(--px) * 2) 0 #0d0a22;
+  text-shadow: 0 calc(var(--px) * 2) 0 #07060e;
 }
 
 .game-panel p {
@@ -64,7 +64,7 @@
 }
 
 .pause-controls dt {
-  color: #6ef3e0;
+  color: #e8c49c;
   text-align: right;
 }
 

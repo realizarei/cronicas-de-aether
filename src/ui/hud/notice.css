@@ -1,9 +1,9 @@
 .notice {
   position: absolute;
-  bottom: calc(var(--px) * 34);
+  top: calc(var(--px) * 76);
   left: 50%;
   padding: calc(var(--px) * 2) calc(var(--px) * 40) calc(var(--px) * 5);
-  background: linear-gradient(90deg, transparent, rgb(18 14 43 / 88%) 20% 80%, transparent);
+  background: linear-gradient(90deg, transparent, rgb(7 6 14 / 88%) 20% 80%, transparent);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
@@ -13,17 +13,11 @@
 
 .notice-title {
   display: block;
-  color: #ffc861;
+  color: #f0a068;
   font-weight: normal;
   font-size: calc(var(--px) * 37.3333);
   line-height: calc(var(--px) * 34);
-  text-shadow: 0 calc(var(--px) * 2) 0 #0d0a22;
-}
-
-/* Com alguém falando, o aviso sobe para não ficar atrás da caixa. */
-.ui-root:has(.action-panel) .notice {
-  top: calc(var(--px) * 72);
-  bottom: auto;
+  text-shadow: 0 calc(var(--px) * 2) 0 #07060e;
 }
 
 @keyframes notice {

@@ -1,8 +1,11 @@
 import { luriAt } from './luri.ts';
 import type { Npc } from './types';
 
-/** As falas dele acompanham o treino, em dialogues/ivoTraining.ts. */
+/** As falas dele estão em dialogues/chapterOne.ts. */
 export const IVO: Npc = { id: 'ivo', name: 'Mestre Ivo', x: 968, y: 548, talks: [] };
+
+/** Ensaia uma peça na praça. Também fala por dialogues/chapterOne.ts. */
+export const duda: Npc = { id: 'duda', name: 'Duda', x: 652, y: 432, talks: [] };
 
 export const auroraNpcs: readonly Npc[] = [
   {
@@ -13,8 +16,7 @@ export const auroraNpcs: readonly Npc[] = [
     talks: [
       [
         'Então é você, {nome}. Sonhei com uma luz caindo na praça.',
-        'Eu vi a Estrela Mãe se partir. Os pedaços caíram pelo mundo e acordaram coisas que dormiam.',
-        'Descanse um pouco. Aurora ainda é um lugar seguro.',
+        'Descanse um pouco. A porta nunca fica trancada. Vai que alguém chega tarde.',
       ],
       ['Esta casa guarda muitas lembranças. Algumas eu preferia não ter.'],
     ],

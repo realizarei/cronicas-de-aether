@@ -1,0 +1,31 @@
+import { ambarraNpcs } from './npcs/ambarra';
+import { auroraNpcs, duda } from './npcs/aurora';
+import { cantigaNpcs } from './npcs/cantiga';
+import { caravanNpcs } from './npcs/caravan';
+import { coralNpcs, nacar } from './npcs/coralVillage';
+import { guards } from './npcs/guards';
+import { maraveuNpcs } from './npcs/maraveu';
+import { mineDorna, vesper } from './npcs/mine';
+import { barnabe, oasisNpcs, smallGula } from './npcs/oasis';
+import { raizaltaNpcs } from './npcs/raizalta';
+
+/** Nome de quem fala → folha do morador, para o retrato da caixa de fala. */
+export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntries(
+  [
+    ...auroraNpcs,
+    duda,
+    ...raizaltaNpcs,
+    ...guards,
+    ...cantigaNpcs,
+    ...ambarraNpcs,
+    mineDorna,
+    vesper,
+    barnabe,
+    smallGula,
+    ...oasisNpcs,
+    ...caravanNpcs,
+    ...maraveuNpcs,
+    ...coralNpcs,
+    nacar,
+  ].map(({ id, name }) => [name, `npc-${id}`]),
+);

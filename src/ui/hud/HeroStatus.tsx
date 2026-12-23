@@ -43,8 +43,10 @@ export function HeroStatus() {
         <Bar kind="mana" value={hero.mana} max={hero.maxMana} />
         <Bar kind="xp" value={hero.xp} max={hero.xpToNext} />
       </div>
-      <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
-      {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} text="R" />}
+      <div className="hero-skills">
+        <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
+        {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} text="R" />}
+      </div>
     </section>
   );
 }
@@ -79,7 +81,12 @@ interface BarProps {
 
 function Bar({ kind, value, max, showNumbers }: BarProps) {
   return (
-    <div className="hero-bar" data-kind={kind} style={{ '--fill': value / max } as CSSProperties}>
+    <div
+      className="hero-bar"
+      data-kind={kind}
+      data-low={value / max < 0.3}
+      style={{ '--fill': value / max } as CSSProperties}
+    >
       {showNumbers && (
         <span className="hero-bar-numbers">
           {value}/{max}

@@ -9,8 +9,7 @@ export const GOO_COLORS = [0xf0ffc4, 0xb4ee7a, 0x79d36a, 0x46a45c];
 export const KING_ART = {
   king: 'king-body',
   crown: 'king-crown',
-  smallCrown: 'king-crown-small',
-  little: 'king-little',
+  twin: 'king-twin',
   belly: 'king-belly',
   heart: 'king-heart',
   star: 'king-star-piece',

@@ -186,6 +186,13 @@ export const PROPS: readonly Prop[] = [
   { kind: 'tree-pine', x: 220, y: 282 },
 ];
 
+/** Mesas da festa e o palco da Duda. */
+export const PARTY: readonly Prop[] = [
+  { kind: 'feast-table', x: 494, y: 556 },
+  { kind: 'feast-table', x: 706, y: 556 },
+  { kind: 'stage', x: 716, y: 432 },
+];
+
 /** Varais de lanternas da festa, de poste a poste. */
 export const GARLANDS: readonly (readonly [Point, Point])[] = [
   [

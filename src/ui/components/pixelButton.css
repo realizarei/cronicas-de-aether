@@ -6,12 +6,12 @@
   border: calc(var(--px) * 6) solid transparent;
   border-image: url("/assets/ui/button.png") 6 fill / calc(var(--px) * 6) stretch;
   background: none;
-  color: #c5cbfa;
+  color: #b8aebc;
   font: inherit;
   /* A moldura ocupa 6 pixels de cada lado; o texto passa por cima dela. */
   line-height: 0;
   white-space: nowrap;
-  text-shadow: 0 var(--px) 0 #0d0a22;
+  text-shadow: 0 var(--px) 0 #07060e;
   image-rendering: pixelated;
   cursor: pointer;
 }
@@ -19,7 +19,7 @@
 .pixel-button[data-selected] {
   border-image-source: url("/assets/ui/button-active.png");
   outline: none;
-  color: #fff3cf;
+  color: #fff0dc;
 }
 
 .pixel-button:active {
@@ -28,7 +28,7 @@
 
 .pixel-button:disabled {
   border-image-source: url("/assets/ui/button-disabled.png");
-  color: #54489c;
+  color: #4a4358;
   cursor: default;
   translate: none;
 }

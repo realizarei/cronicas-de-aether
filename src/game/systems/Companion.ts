@@ -1,45 +1,50 @@
 import type * as Phaser from 'phaser';
+import { banter } from '@/content/dialogues/chapterOne';
 import { guideCheer, guideTips } from '@/content/dialogues/guide';
 import { guideName, guides } from '@/content/guides';
 import type { Point } from '@/core/movement/ellipse';
-import { guideStore } from '@/shared/stores/guideStore';
 import { heroStore } from '@/shared/stores/heroStore';
-import { progressStore } from '@/shared/stores/progressStore';
+import { progressStore, score } from '@/shared/stores/progressStore';
 import { heroClass } from '../combat/heroVitals';
 import { Guide } from '../entities/Guide';
-import { fillNames } from './fillNames';
+import type { Barks } from './Barks';
 
-const FIRST_TIP_MS = 1100;
-const PAUSE_MS = 2600;
-const readingTime = (text: string) => 2600 + text.length * 62;
+const FIRST_TIP_MS = 1600;
+const PAUSE_MS = 3200;
+/** De quantas em quantas quedas ele abre a boca. */
+const BRAG_EVERY = 4;
 
-/** Dicas já ditas a este personagem desde que o jogo abriu. */
+/** Comentários já feitos a este personagem desde que o jogo abriu. */
 let said = new Set<string>();
+let kills = 0;
 
 /** Um personagem novo ouve tudo de novo. */
 export function forgetTips(): void {
   said = new Set();
+  kills = 0;
 }
 
-/** O guia dentro de uma cena: anda junto, aponta o caminho e dá as dicas da hora. */
+const isSulking = () => progressStore.getState().isSulking;
+
+/** O guia dentro de uma cena: anda junto, aponta o caminho, comenta e rouba no placar. */
 export class Companion {
   readonly guide: Guide;
   readonly name: string;
   private wait = FIRST_TIP_MS;
-  private talking = 0;
   private away = false;
 
-  /** Devolve nada se o jogador não tem guia ou já se despediu dele. */
-  static create(scene: Phaser.Scene, hero: Point): Companion | undefined {
-    const { guide, king } = progressStore.getState();
+  /** Devolve nada se o jogador não tem guia. */
+  static create(scene: Phaser.Scene, hero: Point, barks: Barks): Companion | undefined {
+    const { guide } = progressStore.getState();
     const kind = guides.find(({ id }) => id === guide);
-    return kind && king !== 'defeated' ? new Companion(scene, hero, kind) : undefined;
+    return kind && new Companion(scene, hero, kind, barks);
   }
 
   private constructor(
     private readonly scene: Phaser.Scene,
     hero: Point,
-    readonly kind: (typeof guides)[number],
+    kind: (typeof guides)[number],
+    private readonly barks: Barks,
   ) {
     this.name = guideName(kind);
     this.guide = new Guide(scene, kind, hero);
@@ -47,17 +52,8 @@ export class Companion {
 
   /** `playing` é falso nas conversas e cenas, em que ele acompanha calado. */
   update(deltaMs: number, hero: Point, playing: boolean, target?: Point): void {
-    if (this.away) {
-      this.fadeTalk(deltaMs);
-      return;
-    }
-    this.guide.update(deltaMs, hero, playing ? target : undefined);
-    if (!playing) {
-      this.hush();
-      return;
-    }
-    this.fadeTalk(deltaMs);
-    if (this.talking > 0) return;
+    if (!this.away) this.guide.update(deltaMs, hero, playing ? target : undefined);
+    if (!playing || this.away || this.barks.isBusy || isSulking()) return;
     this.wait -= deltaMs;
     if (this.wait <= 0) this.tip();
   }
@@ -69,12 +65,31 @@ export class Companion {
     this.say(guideCheer);
   }
 
-  hush(): void {
-    this.talking = 0;
-    if (guideStore.getState().text) guideStore.setState({ text: null });
+  comeBack(to: Point): void {
+    this.away = false;
+    this.guide.comeTo(to);
+  }
+
+  say(text: string): void {
+    if (isSulking()) return;
+    this.barks.play([{ speaker: this.name, text }]);
+    this.wait = PAUSE_MS;
+  }
+
+  /** Um inimigo caiu. O ponto é do jogador, e o guia arruma um jeito de ganhar também. */
+  countKill(): void {
+    score('hero', 1);
+    if (isSulking()) return;
+    kills += 1;
+    const { guidePoints, heroPoints } = progressStore.getState();
+    score('guide', guidePoints <= heroPoints ? 2 : Math.random() < 0.7 ? 1 : 0);
+    if (kills % BRAG_EVERY || this.barks.isBusy) return;
+    const lines = Math.random() < 0.75 ? banter.steals : banter.heroAhead;
+    this.say(lines[Math.floor(Math.random() * lines.length)] ?? '');
   }
 
   private tip(): void {
+    this.wait = PAUSE_MS;
     const { health, maxHealth } = heroStore.getState();
     const moment = {
       area: this.scene.scene.key,
@@ -88,23 +103,5 @@ export class Companion {
     // As duas versões da dica do Rei são a mesma dica.
     if (tip.id === 'rei-de-perto') said.add('rei');
     this.say(tip.text);
-  }
-
-  private say(text: string): void {
-    const line = fillNames(text);
-    this.talking = readingTime(line);
-    this.wait = PAUSE_MS;
-    guideStore.setState(({ id }) => ({
-      id: id + 1,
-      name: this.name,
-      row: guides.indexOf(this.kind),
-      text: line,
-    }));
-  }
-
-  private fadeTalk(deltaMs: number): void {
-    if (this.talking <= 0) return;
-    this.talking -= deltaMs;
-    if (this.talking <= 0) this.hush();
   }
 }

@@ -31,7 +31,16 @@ export const THRONE_PATHS: readonly Path[] = [
   },
 ];
 
+/** Pedras em pé dentro da clareira. O Rei racha quando rola contra uma. */
+export const MENHIRS: readonly Point[] = [
+  { x: 206, y: 268 },
+  { x: 434, y: 268 },
+  { x: 226, y: 384 },
+  { x: 414, y: 384 },
+];
+
 export const THRONE_PROPS: readonly Prop[] = [
+  ...MENHIRS.map((spot) => ({ kind: 'menhir', ...spot })),
   { kind: 'mushroom', x: 126, y: 246 },
   { kind: 'mushroom-small', x: 148, y: 258 },
   { kind: 'mushroom', x: 516, y: 250 },
@@ -40,7 +49,6 @@ export const THRONE_PROPS: readonly Prop[] = [
   { kind: 'mushroom', x: 484, y: 408 },
   { kind: 'rock', x: 236, y: 172 },
   { kind: 'fern', x: 408, y: 172 },
-  { kind: 'bones', x: 214, y: 402 },
   { kind: 'bones', x: 432, y: 196 },
   { kind: 'roots', x: 506, y: 330 },
 ];

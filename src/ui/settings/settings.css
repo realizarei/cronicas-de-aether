@@ -9,17 +9,17 @@
   min-width: calc(var(--px) * 84);
   padding: 0 calc(var(--px) * 8) calc(var(--px) * 2);
   border: 0;
-  border-bottom: calc(var(--px) * 2) solid #54489c;
+  border-bottom: calc(var(--px) * 2) solid #4a4358;
   outline: none;
   background: none;
-  color: #8a7fd0;
+  color: #8d8398;
   font: inherit;
   cursor: pointer;
 }
 
 .settings-tabs button[aria-selected="true"] {
-  border-bottom-color: #ffc861;
-  color: #fff3cf;
+  border-bottom-color: #f0a068;
+  color: #fff0dc;
 }
 
 .settings-list > .option-list {

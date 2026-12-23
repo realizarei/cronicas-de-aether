@@ -4,7 +4,7 @@
 .ui-root {
   position: absolute;
   inset: 0;
-  color: #f7eeda;
+  color: #efe6da;
   /* Neste tamanho cada pixel da Jersey 10 ocupa exatamente um pixel do jogo. */
   font-family: "Jersey 10", monospace;
   font-size: calc(var(--px) * 18.6667);

@@ -7,7 +7,7 @@ import { SIZE } from '../../src/art/characters/figure.mjs';
 import { RACE_ART } from '../../src/art/characters/races.mjs';
 import { classes } from '../../src/content/classes.ts';
 import { ambarraNpcs } from '../../src/content/npcs/ambarra.ts';
-import { auroraNpcs } from '../../src/content/npcs/aurora.ts';
+import { auroraNpcs, duda } from '../../src/content/npcs/aurora.ts';
 import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { coralNpcs, nacar } from '../../src/content/npcs/coralVillage.ts';
@@ -76,6 +76,7 @@ weapons.save(`${OUT}/weapons.png`);
 
 for (const { id } of [
   ...auroraNpcs,
+  duda,
   ...raizaltaNpcs,
   ...guards,
   ...cantigaNpcs,

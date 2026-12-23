@@ -450,6 +450,40 @@ export const DEEP_PROPS = {
         BARK[5],
       );
   }),
+  /** Pedra em pé, com uma marca antiga. O Rei racha nela. */
+  menhir: make(54, 88, (layer) => {
+    layer.polygon(
+      [
+        [8, 84],
+        [6, 40],
+        [14, 12],
+        [27, 3],
+        [40, 14],
+        [48, 44],
+        [46, 84],
+      ],
+      (x, y) => {
+        const crack = Math.abs(fractalNoise(x / 11, y / 14) - 0.5) < 0.022;
+        const light = 1.3 + (x - 8) / 15 + (fractalNoise(x / 6, y / 7) - 0.5) * 1.8;
+        return crack
+          ? STONE[5]
+          : y > 70 && fractalNoise(x / 5, y / 4) > 0.42
+            ? pick(MOSS, light)
+            : pick(STONE, light);
+      },
+    );
+    layer.stroke(
+      (t) => [27 + Math.sin(t * 7) * 8, 24 + t * 34],
+      () => 1.7,
+      '#8fd0c8',
+    );
+    layer.ellipse(27, 42, 9, 9, (_x, _y, u, v) =>
+      Math.abs(Math.hypot(u, v) - 0.86) < 0.16 ? '#8fd0c8' : null,
+    );
+  }),
+  pebble: make(20, 15, (layer) =>
+    layer.ellipse(10, 8, 7.4, 5, (_x, _y, u, v) => pick(STONE, 1.2 + u + v * 1.3)),
+  ),
   bones: make(58, 34, (layer) => {
     for (let i = 0; i < 5; i++)
       layer.stroke(
@@ -481,6 +515,7 @@ export const DEEP_SHADOWS = {
   'dead-tree': { rx: 30, ry: 9 },
   'dead-tree-b': { rx: 30, ry: 9 },
   thicket: { rx: 38, ry: 11 },
+  menhir: { rx: 26, ry: 10 },
   mushroom: { rx: 15, ry: 6 },
   rock: { rx: 24, ry: 9 },
   stump: { rx: 22, ry: 8 },

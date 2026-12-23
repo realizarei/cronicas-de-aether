@@ -48,7 +48,7 @@
 
 .cutscene-subtitle {
   bottom: calc(var(--px) * 34);
-  color: #fff3cf;
+  color: #fff0dc;
 }
 
 .cutscene-caption {

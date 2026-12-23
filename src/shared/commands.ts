@@ -13,6 +13,8 @@ export interface GameCommands {
   'look:done': Look;
   /** O jogador trocou de aparência no meio do jogo. */
   'look:changed': undefined;
+  /** Qual resposta o jogador deu à pergunta na tela. */
+  'answer:pick': number;
   /** Larga a cutscene no meio. */
   'cutscene:skip': undefined;
   /** Para o jogo e abre o menu de pausa. */

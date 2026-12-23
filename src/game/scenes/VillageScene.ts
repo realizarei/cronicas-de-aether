@@ -1,28 +1,41 @@
 import type * as Phaser from 'phaser';
-import { ivoTraining, LESSONS, type LessonId } from '@/content/dialogues/ivoTraining';
+import {
+  cake,
+  dudaPlay,
+  ivoTalks,
+  lastMinute,
+  PROMISE,
+  party,
+  partyFight,
+} from '@/content/dialogues/chapterOne';
+import { hasLost } from '@/content/losses';
 import {
   AURORA,
   BUILDINGS,
   CRITTERS,
   FOREST,
   GARLANDS,
+  PARTY,
   PROPS,
   WINDOWS,
 } from '@/content/maps/aurora';
-import { auroraNpcs, IVO } from '@/content/npcs/aurora';
+import { auroraNpcs, duda } from '@/content/npcs/aurora';
+import type { Npc } from '@/content/npcs/types';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { progressStore } from '@/shared/stores/progressStore';
+import { gainItem, progressStore, promise, score } from '@/shared/stores/progressStore';
+import { sessionStore } from '@/shared/stores/sessionStore';
+import { playSparks } from '../combat/combatEffects';
 import { heroClass, heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { Ambience, MOONLIGHT } from '../effects/Ambience';
-import { addGlow, addPulse } from '../effects/light';
+import { addGlow, addPulse, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
-import { CrateDrill } from '../entities/CrateDrill';
 import { TrainingDummy } from '../entities/TrainingDummy';
 import { Villager } from '../entities/Villager';
 import { openPanel } from '../systems/openPanel';
+import { Brawl } from '../village/Brawl';
 import { Butterfly } from '../village/Butterfly';
 import { Chicken } from '../village/Chicken';
 import { addFalls } from '../village/Falls';
@@ -33,20 +46,25 @@ import { isVillageBlocked, resolveVillageCollision } from './villageLayout';
 const key = (kind: string) => `village-${kind}`;
 const SCENERY = [...BUILDINGS, ...PROPS, ...FOREST];
 const WARM = 0xffc070;
+const GRAY = 0x9a96a4;
+const CAKE_XP = 30;
+const isFlower = (kind: string) => /flower|bush|blossom/.test(kind);
 
-const isGateOpen = () => progressStore.getState().training === 'finished';
+const step = () => progressStore.getState().prologue;
+const isGateOpen = () => !['fight', 'party'].includes(step());
+const isParty = () => ['fight', 'party', 'leaving'].includes(step());
 
-/** Vila de Aurora: o primeiro lugar seguro, com moradores e o treino do Mestre Ivo. */
+/** Vila de Aurora: a festa das lanternas, o bolo e, depois, a casa para onde se volta. */
 export class VillageScene extends AdventureScene {
   protected readonly area = AURORA;
   private dummies: TrainingDummy[] = [];
   private gate: Phaser.GameObjects.Image | undefined;
-  private crates: CrateDrill | undefined;
+  private brawl: Brawl | undefined;
   private ambience!: Ambience;
   private chickens: Chicken[] = [];
   private butterflies: Butterfly[] = [];
-  /** O Mestre Ivo está falando entre uma lição e outra. */
-  private teaching = false;
+  private pulls = 0;
+  private bets = 0;
 
   constructor() {
     super('Village');
@@ -54,7 +72,7 @@ export class VillageScene extends AdventureScene {
 
   override preload(): void {
     super.preload();
-    const kinds = new Set(SCENERY.map((prop) => prop.kind));
+    const kinds = new Set([...SCENERY, ...PARTY].map((prop) => prop.kind));
     for (const kind of ['ground', 'shard', 'gate-open', ...kinds])
       this.load.image(key(kind), `assets/village/${kind}.png`);
     this.load.spritesheet(key('chicken'), 'assets/village/chicken.png', Chicken.FRAME);
@@ -62,7 +80,7 @@ export class VillageScene extends AdventureScene {
       frameWidth: 34,
       frameHeight: 24,
     });
-    for (const npc of auroraNpcs) Villager.preload(this, npc);
+    for (const npc of [...auroraNpcs, duda]) Villager.preload(this, npc);
   }
 
   protected spawnPoint(arrival: Arrival): Point {
@@ -78,7 +96,7 @@ export class VillageScene extends AdventureScene {
   }
 
   protected targets(): readonly Target[] {
-    return this.dummies;
+    return this.brawl ? this.brawl.targets : this.dummies;
   }
 
   protected buildWorld(): void {
@@ -86,17 +104,18 @@ export class VillageScene extends AdventureScene {
     heroVitals.restore();
     this.add.image(0, 0, key('ground')).setOrigin(0);
     this.dummies = [];
-    this.crates = undefined;
-    this.teaching = false;
-    for (const { kind, x, y } of SCENERY) {
+    this.brawl = undefined;
+    this.pulls = 0;
+    this.bets = 0;
+    const isPale = hasLost('flores', progressStore.getState().cravings);
+    for (const { kind, x, y } of [...SCENERY, ...PARTY]) {
       if (kind === 'dummy') {
-        this.dummies.push(
-          new TrainingDummy(this, { x, y }, key(kind), () => this.practice('attack')),
-        );
+        this.dummies.push(new TrainingDummy(this, { x, y }, key(kind), () => {}));
         continue;
       }
       const image = this.add.image(x, y, key(kind)).setOrigin(0.5, 1).setDepth(y);
       if (kind === 'gate') this.gate = image;
+      if (isPale && isFlower(kind)) image.setTint(GRAY);
     }
     this.showGate();
     this.createLights();
@@ -106,9 +125,17 @@ export class VillageScene extends AdventureScene {
     addFalls(this, AURORA.waterfall, AURORA.creek.width);
     this.ambience = new Ambience(this, this.front - 1, MOONLIGHT);
     this.interactions = [
-      ...auroraNpcs.map((npc) => this.addVillager(npc, this.speechOf(npc.id))),
+      ...[...auroraNpcs, duda].map((npc) =>
+        this.addVillager(this.placed(npc), this.speechOf(npc.id)),
+      ),
+      ...this.partyGames(),
       this.gateInteraction(),
-    ];
+    ].map((item) => ({
+      ...item,
+      isActive: () => step() !== 'fight' && (item.isActive?.() ?? true),
+    }));
+    if (step() === 'fight') this.time.delayedCall(1500, () => void this.crash());
+    if (step() === 'home') this.time.delayedCall(700, () => void this.comeHome());
   }
 
   override update(time: number, delta: number): void {
@@ -119,30 +146,39 @@ export class VillageScene extends AdventureScene {
   }
 
   protected tick(deltaMs: number): void {
-    this.drill(deltaMs);
+    this.brawl?.update(deltaMs);
     if (isGateOpen() && this.hero.y > AURORA.gateY) this.leaveTo('Forest');
   }
 
-  private showGate(): void {
-    this.gate?.setTexture(key(isGateOpen() ? 'gate-open' : 'gate'));
-  }
-
   protected override guideTarget(): Point | undefined {
-    const { training, lesson, enteredForest } = progressStore.getState();
-    if (training === 'finished')
-      return enteredForest ? undefined : { x: AURORA.gate.x, y: AURORA.gateY };
-    if (training !== 'active') return IVO;
-    return LESSONS[lesson]?.id === 'attack' ? this.dummies[0]?.center : undefined;
+    if (step() === 'party') return PARTY_SPOT;
+    return step() === 'leaving' ? { x: AURORA.gate.x, y: AURORA.gateY } : undefined;
   }
 
-  protected override onHeroMove(move: 'roll' | 'skill'): void {
-    this.practice(move);
-    // Treinando a habilidade, a mana não pode faltar.
-    if (move === 'skill' && this.isPractising('skill')) heroVitals.restore();
+  /** Na festa, Maelis desce para a praça com o bolo, e Ivo sai do dojo. */
+  private placed(npc: Npc): Npc {
+    if (!isParty()) return npc;
+    if (npc.id === 'maelis') return { ...npc, ...PARTY_SPOT };
+    if (npc.id === 'ivo') return { ...npc, x: 716, y: 640 };
+    return npc;
   }
 
   private speechOf(id: string): ((usual: () => Promise<void>) => Promise<void>) | undefined {
-    if (id === 'ivo') return () => this.talkToIvo();
+    const free = (act: () => Promise<void>) => async (usual: () => Promise<void>) => {
+      if (step() === 'party' || step() === 'leaving') {
+        await act();
+        sessionStore.setState({ phase: 'playing' });
+      } else await usual();
+    };
+    if (id === 'maelis') return (usual) => (step() === 'party' ? this.takeCake() : usual());
+    if (id === 'duda') return () => this.meetDuda();
+    if (id === 'bram') return free(() => this.pullHammer());
+    if (id === 'mercador') return free(() => this.playCups());
+    if (id === 'ivo')
+      return async () => {
+        await this.tell(ivoTalks[Math.random() < 0.6 ? 0 : 1] ?? []);
+        sessionStore.setState({ phase: 'playing' });
+      };
     if (id === 'luri')
       return async (usual) => {
         await usual();
@@ -151,70 +187,161 @@ export class VillageScene extends AdventureScene {
     return undefined;
   }
 
-  private isPractising(id: LessonId): boolean {
-    const { training, lesson } = progressStore.getState();
-    return !this.teaching && training === 'active' && LESSONS[lesson]?.id === id;
-  }
-
-  /** Os caixotes só caem durante a lição de esquiva. */
-  private drill(deltaMs: number): void {
-    if (this.isPractising('dodge')) {
-      this.crates ??= new CrateDrill(this, key('crate'), () => this.practice('dodge'));
-      this.crates.update(deltaMs, this.hero);
-    } else if (this.crates) {
-      this.crates.destroy();
-      this.crates = undefined;
+  /** Três gosmas caem em cima da mesa de comida. */
+  private async crash(): Promise<void> {
+    if (sessionStore.getState().phase !== 'playing') {
+      this.time.delayedCall(300, () => void this.crash());
+      return;
     }
-  }
-
-  /** Conta mais uma vez da lição em andamento. */
-  private practice(id: LessonId): void {
-    if (!this.isPractising(id)) return;
-    const { lesson, trainingHits } = progressStore.getState();
-    progressStore.setState({ trainingHits: trainingHits + 1 });
-    if (trainingHits + 1 >= (LESSONS[lesson]?.goal ?? 0)) void this.passLesson(lesson + 1);
-  }
-
-  /** O Mestre Ivo emenda a próxima lição de longe, sem o jogador precisar voltar até ele. */
-  private async passLesson(next: number): Promise<void> {
-    this.teaching = true;
-    await this.wait(900);
-    const lesson = LESSONS[next];
-    if (lesson) {
-      progressStore.setState({ lesson: next, trainingHits: 0 });
-      if (lesson.id === 'skill') this.awakenSkill();
-      await this.talk(IVO.name, lesson.intro);
-    } else {
-      progressStore.setState({ training: 'done' });
-      await this.graduate();
-    }
-    this.teaching = false;
-  }
-
-  private awakenSkill(): void {
-    heroVitals.restore();
-    const { skill } = heroClass();
-    addPulse(this, this.hero.x, this.hero.y - 14, { radius: 100, depth: this.front });
-    showNotice(skill.name, `${skill.description} {Aperte Q|Toque na faísca}.`);
-  }
-
-  /** Conversa com o Mestre Ivo, que passa o treino e depois libera o portão. */
-  private async talkToIvo(): Promise<void> {
-    const { training, lesson } = progressStore.getState();
-    if (training === 'new') {
-      progressStore.setState({ training: 'active', lesson: 0, trainingHits: 0 });
-      await this.talk(IVO.name, [...ivoTraining.new, ...(LESSONS[0]?.intro ?? [])]);
-    } else if (training === 'active') await this.talk(IVO.name, LESSONS[lesson]?.intro ?? []);
-    else if (training === 'done') await this.graduate();
-    else await this.talk(IVO.name, ivoTraining.finished);
-  }
-
-  private async graduate(): Promise<void> {
-    await this.talk(IVO.name, ivoTraining.done);
-    progressStore.setState({ training: 'finished' });
-    this.showGate();
+    let kills = 0;
+    this.brawl = new Brawl({
+      scene: this,
+      hero: this.controller,
+      shots: this.shots,
+      resolve: (point) => this.resolveCollision(point),
+      onKill: (left) => {
+        kills += 1;
+        this.reward(8);
+        score('hero', 1);
+        if (kills === 1) {
+          score('guide', 3);
+          this.bark(partyFight.firstKill);
+        } else score('guide', 2);
+        if (!left) this.time.delayedCall(700, () => void this.nextWave());
+      },
+    });
+    this.brawl.next();
+    await this.wait(720);
     playSound('stomp');
-    showNotice('Portão aberto', 'A Floresta Sussurrante espera ao sul.');
+    playSparks(this, { x: 688, y: 530 }, [0xf0c078, 0xb8543a, 0x9ccc58], 40, this.front);
+    await this.tell(partyFight.crash);
+    sessionStore.setState({ phase: 'playing' });
+    this.bark([...partyFight.start, ...partyFight.roll]);
+  }
+
+  private async nextWave(): Promise<void> {
+    if (this.brawl?.next()) {
+      progressStore.setState({ training: 'active' });
+      heroVitals.restore();
+      const { skill } = heroClass();
+      addPulse(this, this.hero.x, this.hero.y - 14, { radius: 100, depth: this.front });
+      showNotice(skill.name, `${skill.description} {Aperte Q|Toque na faísca}.`);
+      this.bark([...partyFight.second, ...partyFight.combo]);
+      return;
+    }
+    this.brawl = undefined;
+    heroVitals.restore();
+    await this.tell(partyFight.end);
+    progressStore.setState({ prologue: 'party' });
+    sessionStore.setState({ phase: 'playing' });
+    showNotice('Festa das Lanternas', 'Dança, martelo, copos e bolo. Ninguém tem pressa.');
+  }
+
+  /** O bolo fica na mochila até a última cena do jogo. */
+  private async takeCake(): Promise<void> {
+    await this.tell([...cake.ah, ...cake.slice]);
+    playSound('shimmer');
+    addPulse(this, this.hero.x, this.hero.y - 14, { radius: 60, depth: this.front, color: GOLD });
+    gainItem('bolo');
+    this.reward(CAKE_XP);
+    showNotice('Fatia de Bolo', 'Guarde para alguém.');
+    await this.wait(2200);
+    await this.tell(cake.after);
+    progressStore.setState({ prologue: 'leaving', training: 'finished' });
+    this.showGate();
+    playSound('gate');
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  /** A primeira promessa do jogo. Ninguém percebe que é importante. */
+  private async meetDuda(): Promise<void> {
+    const { promised, kept } = progressStore.getState();
+    const done = () => sessionStore.setState({ phase: 'playing' });
+    if (step() === 'party' || step() === 'leaving') {
+      if (this.hasAskedDuda) await this.tell(party.dudaLater);
+      else {
+        await this.tell(party.duda);
+        const answer = await this.choose(party.dudaAsks, PROMISE);
+        if (answer === 0) promise('duda');
+        await this.tell(answer === 0 ? party.dudaYes : party.dudaNo);
+        this.hasAskedDuda = true;
+      }
+      return done();
+    }
+    if (kept.includes('duda')) {
+      await this.tell(dudaPlay.after);
+      return done();
+    }
+    await this.tell(dudaPlay.invite);
+    await this.choose(dudaPlay.asks, dudaPlay.answers);
+    playSparks(this, { x: 712, y: 410 }, [0x9ccc58, 0x5fa040, 0xffffff], 50, this.front);
+    playSound('pop');
+    await this.tell(dudaPlay.end);
+    progressStore.setState({
+      kept: [...kept, 'duda'],
+      promised: promised.includes('duda') ? promised : [...promised, 'duda'],
+    });
+    this.reward(60);
+    return done();
+  }
+  private hasAskedDuda = false;
+
+  private partyGames(): Interaction[] {
+    return [
+      {
+        x: AURORA.plaza.x - 128,
+        y: AURORA.plaza.y + 44,
+        label: 'Dançar',
+        isActive: isParty,
+        run: () => this.dance(),
+      },
+    ];
+  }
+
+  private async dance(): Promise<void> {
+    const answer = await this.choose(party.danceAsks, ['Bora!', 'Depois.']);
+    if (answer === 0) {
+      const { x, y } = this.hero;
+      for (let i = 0; i < 12; i++) {
+        this.hero.face((['down', 'right', 'up', 'left'] as const)[i % 4] ?? 'down');
+        this.tweens.add({ targets: this.hero, y: y - 7, duration: 110, yoyo: true });
+        playSound(i % 3 ? 'select' : 'pop');
+        playSparks(this, { x, y: y - 30 }, [0xffb45c, 0xff8a5c, 0xffe27a], 5, this.front);
+        await this.wait(230);
+      }
+      await this.tell(party.dance);
+    }
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  private async pullHammer(): Promise<void> {
+    const answer = await this.choose(party.hammerAsks, ['Puxar o martelo', 'Melhor não.']);
+    if (answer !== 0) return;
+    for (const line of party.hammer[Math.min(this.pulls, party.hammer.length - 1)] ?? []) {
+      this.cameras.main.shake(260, 0.003);
+      playSound('stomp');
+      await this.tell([{ speaker: '', text: line }]);
+    }
+    this.pulls += 1;
+    if (this.pulls >= party.hammer.length) await this.tell(party.hammerEnd);
+  }
+
+  /** O Mercador nunca perde: a bolinha não está em copo nenhum. */
+  private async playCups(): Promise<void> {
+    await this.choose(party.cupsAsks, party.cups);
+    await this.tell(this.bets ? party.cupsAgain : party.cupsLost);
+    this.bets += 1;
+  }
+
+  private async comeHome(): Promise<void> {
+    await this.tell(lastMinute.home);
+    progressStore.setState({ prologue: 'done' });
+    sessionStore.setState({ phase: 'playing' });
+    showNotice('Fim do capítulo 1', 'O que era aquilo, e por que a setinha apontou para lá?');
+  }
+
+  private showGate(): void {
+    this.gate?.setTexture(key(isGateOpen() ? 'gate-open' : 'gate'));
   }
 
   private gateInteraction(): Interaction {
@@ -223,11 +350,7 @@ export class VillageScene extends AdventureScene {
       y: AURORA.gate.y - 60,
       label: 'Ver o portão',
       isActive: () => !isGateOpen(),
-      run: () =>
-        this.talk('Portão', [
-          'Trancado. Do outro lado começa a Floresta Sussurrante.',
-          'O Mestre Ivo decide quem pode passar.',
-        ]),
+      run: () => this.talk('', ['Fechado por causa da festa. Do outro lado, a floresta cochicha.']),
     };
   }
 
@@ -346,3 +469,6 @@ export class VillageScene extends AdventureScene {
     }
   }
 }
+
+/** Onde Maelis distribui o bolo. */
+const PARTY_SPOT: Point = { x: 470, y: 610 };

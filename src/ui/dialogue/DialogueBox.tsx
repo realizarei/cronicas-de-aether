@@ -1,9 +1,14 @@
 import { useStore } from 'zustand';
 import type { DialogueLine } from '@/core/dialogue/types';
 import { commands } from '@/shared/commands';
+import { answerStore } from '@/shared/stores/answerStore';
 import { dialogueStore } from '@/shared/stores/dialogueStore';
+import { playerStore } from '@/shared/stores/playerStore';
 import { ActionPanel } from '../components/ActionPanel';
+import { ButtonMenu } from '../components/ButtonMenu';
+import { PixelButton } from '../components/PixelButton';
 import { useDeviceText } from '../touch/useTouch';
+import { hasPortrait, Portrait } from './Portrait';
 import { useTypewriter } from './useTypewriter';
 import './dialogue.css';
 
@@ -15,19 +20,46 @@ export function DialogueBox() {
 
 function DialogueLineView({ line }: { line: DialogueLine }) {
   const text = useDeviceText(line.text);
+  const options = useStore(answerStore, (state) => state.options);
+  const hero = useStore(playerStore, (state) => state.name);
   const [visible, showAll] = useTypewriter(text, line.speaker);
   const done = visible >= text.length;
 
   const advance = () => {
-    if (done) commands.emit('dialogue:advance', undefined);
-    else showAll();
+    if (!done) showAll();
+    else if (!options) commands.emit('dialogue:advance', undefined);
   };
 
   return (
-    <ActionPanel title={line.speaker} ready={done} onAction={advance}>
-      {/* O texto inteiro já ocupa seu espaço, para as palavras não pularem de linha. */}
-      {text.slice(0, visible)}
-      <span className="dialogue-hidden">{text.slice(visible)}</span>
-    </ActionPanel>
+    <>
+      <ActionPanel
+        title={line.speaker}
+        ready={done && !options}
+        face={hasPortrait(line.speaker, hero) && <Portrait speaker={line.speaker} />}
+        onAction={advance}
+      >
+        {/* O texto inteiro já ocupa seu espaço, para as palavras não pularem de linha. */}
+        {text.slice(0, visible)}
+        <span className="dialogue-hidden">{text.slice(visible)}</span>
+      </ActionPanel>
+      {done && options && <Answers options={options} />}
+    </>
+  );
+}
+
+/** As respostas, empilhadas acima da fala. */
+function Answers({ options }: { options: readonly string[] }) {
+  return (
+    <ButtonMenu label="Respostas" className="dialogue-answers">
+      {options.map((option, index) => (
+        <PixelButton
+          key={option || index}
+          onClick={() => commands.emit('answer:pick', index)}
+          aria-label={option || 'Sem resposta'}
+        >
+          {option}
+        </PixelButton>
+      ))}
+    </ButtonMenu>
   );
 }

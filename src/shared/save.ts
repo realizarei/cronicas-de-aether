@@ -43,14 +43,22 @@ const RAIZALTA_STEPS = ['unseen', 'arrived', 'heard', 'prayed', 'finished', 'des
 const AMBARRA_STEPS = ['unseen', 'crossing', 'arrived', 'heard', 'prayed', 'finished'];
 const MINE_STEPS = ['sealed', 'open', 'switched', 'met', 'defeated', 'told'];
 const MARAVEU_STEPS = ['unseen', 'adrift', 'arrived', 'heard', 'prayed', 'finished'];
+const PROLOGUE_STEPS = ['fight', 'party', 'leaving', 'camped', 'shadow', 'home', 'done'];
 const ADDED_LATER = {
+  prologue: 'done',
+  items: [],
+  promised: [],
+  kept: [],
+  guidePoints: 0,
+  heroPoints: 0,
+  isSulking: false,
+  cravings: 0,
   raizalta: 'unseen',
   roots: [],
   puppeteer: 'unseen',
   song: 'unseen',
   verses: [],
   mother: 'asleep',
-  lesson: 0,
   ambarra: 'unseen',
   mine: 'sealed',
   oasis: 'unseen',
@@ -72,6 +80,13 @@ const isTextList = (value: unknown) =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 const isOneOf = (value: unknown, options: readonly string[]) => options.includes(value as string);
 
+/** Quem parou no começo antigo, antes de vencer o Rei, continua no ponto equivalente do novo. */
+function moveToNewStart(filled: ProgressState, saved: Partial<ProgressState>): ProgressState {
+  if (saved.prologue || filled.king === 'defeated') return filled;
+  if (filled.training !== 'finished') return { ...filled, prologue: 'fight', training: 'new' };
+  return { ...filled, prologue: 'leaving', items: ['bolo'] };
+}
+
 /** Lê um salvamento guardado. Devolve nulo se faltar algo ou o conteúdo estiver estragado. */
 export function parseSave(text: string | null): SaveData | null {
   if (!text) return null;
@@ -82,7 +97,8 @@ export function parseSave(text: string | null): SaveData | null {
     return null;
   }
   // Salvamentos antigos não têm as partes da história que vieram depois.
-  if (data?.progress) data.progress = { ...ADDED_LATER, ...data.progress };
+  if (data?.progress)
+    data.progress = moveToNewStart({ ...ADDED_LATER, ...data.progress }, data.progress);
   const progress = data?.progress;
   const valid =
     data?.version === 1 &&
@@ -91,7 +107,7 @@ export function parseSave(text: string | null): SaveData | null {
     data.level > 0 &&
     isCount(data.xp) &&
     isOneOf(data.area, SAVE_AREAS) &&
-    isOneOf(progress?.training, ['new', 'active', 'done', 'finished']) &&
+    isOneOf(progress?.training, ['new', 'active', 'finished']) &&
     isOneOf(progress?.king, ['sealed', 'awake', 'met', 'defeated']) &&
     isOneOf(progress?.raizalta, RAIZALTA_STEPS) &&
     isTextList(progress?.roots) &&
@@ -110,9 +126,15 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.maraveu, MARAVEU_STEPS) &&
     isOneOf(progress?.coral, ['unseen', 'arrived', 'asked', 'open', 'told']) &&
     isTextList(progress?.knots) &&
+    isOneOf(progress?.prologue, PROLOGUE_STEPS) &&
+    isTextList(progress?.items) &&
+    isTextList(progress?.promised) &&
+    isTextList(progress?.kept) &&
+    isCount(progress?.guidePoints) &&
+    isCount(progress?.heroPoints) &&
+    isCount(progress?.cravings) &&
+    typeof progress?.isSulking === 'boolean' &&
     isOneOf(progress?.puppeteer, ['unseen', 'met', 'defeated']) &&
-    isCount(progress?.trainingHits) &&
-    isCount(progress?.lesson) &&
     (progress?.guide === null || typeof progress?.guide === 'string') &&
     typeof progress?.enteredForest === 'boolean';
   return valid ? (data as SaveData) : null;

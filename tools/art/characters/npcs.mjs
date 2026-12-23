@@ -816,4 +816,21 @@ export const NPC_ART = {
       hatRamp: ['#fffaf0', '#f1e4d8', '#d3bfc4', '#a08fae'],
     },
   },
+  duda: {
+    body: {
+      skin: ['#e6c491', '#c39a65', '#97704a', '#6c4e3c'],
+      hair: ['#8a5a44', '#5e3a34', '#402830', '#2a1c26'],
+      style: 'braids',
+      eye: '#3fa65c',
+      freckles: true,
+      drop: 5,
+    },
+    outfit: {
+      cloth: ['#f6e27a', '#dcae44', '#a87a38', '#74502f'],
+      trim: ['#ff9a86', '#d94c48', '#982f3d', '#631f34'],
+      legs: ['#7e9cf5', '#4866c9', '#34479b', '#26306e'],
+      scarf: true,
+      cape: ['#8ed488', '#4c9a5e', '#33704f', '#244e44'],
+    },
+  },
 };

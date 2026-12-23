@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { type Blessing, blessings } from '@/content/blessings';
 import { classes } from '@/content/classes';
+import { GUIDE, guideArrives } from '@/content/dialogues/chapterOne';
 import {
   goddessAsksClass,
   goddessAsksLook,
@@ -10,7 +11,7 @@ import {
   goddessOffersGuide,
   goddessSaysFarewell,
 } from '@/content/dialogues/goddessAwakening';
-import { guides } from '@/content/guides';
+import { guideName, guides } from '@/content/guides';
 import { races } from '@/content/races';
 import { sceneSongs } from '@/content/songs';
 import { type Choice, toChoice } from '@/core/character/types';
@@ -199,6 +200,12 @@ export class SanctuaryScene extends Phaser.Scene {
     this.guide.comeTo(this.hero);
     playSound('shimmer');
     await this.wait(900);
+    await playDialogue(
+      guideArrives.map(({ speaker, text }) => ({
+        speaker: speaker === GUIDE ? guideName(kind) : speaker,
+        text,
+      })),
+    );
     return kind.id;
   }
 

@@ -1,13 +1,13 @@
 import { useStore } from 'zustand';
 import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
-import { LESSONS } from '@/content/dialogues/ivoTraining';
 import { CANTIGA } from '@/content/maps/cantiga';
 import { KNOTS } from '@/content/maps/coralVillage';
 import { MINE } from '@/content/maps/mine';
 import { TREASURES } from '@/content/maps/oasis';
 import { RAIZALTA } from '@/content/maps/raizalta';
 import { ROOT_GATES } from '@/content/maps/roots';
+import { WHISPERS } from '@/content/maps/whispers';
 import { guards } from '@/content/npcs/guards';
 import { bossStore } from '@/shared/stores/bossStore';
 import { type ProgressState, progressStore } from '@/shared/stores/progressStore';
@@ -134,24 +134,29 @@ function songStep(progress: ProgressState, area: string | null): string | null {
   return 'Comece a canção, na flor grande';
 }
 
+/** O capítulo 1, da festa até a volta para casa. */
+const PROLOGUE_STEPS: Record<ProgressState['prologue'], string | null> = {
+  fight: null,
+  party: 'Aproveite a festa. Maelis está dando bolo',
+  leaving: 'Vá para a floresta, pelo portão do sul',
+  camped: null,
+  shadow: 'Volte para Aurora',
+  home: 'Volte para Aurora',
+  done: null,
+};
+
 function objectiveOf(progress: ProgressState, area: string | null): string | null {
-  const { training, lesson, trainingHits, enteredForest, king, raizalta, puppeteer } = progress;
-  switch (training) {
-    case 'new':
-      return 'Fale com o Mestre Ivo, a leste da praça';
-    case 'active':
-      return `${LESSONS[lesson]?.objective}: ${trainingHits}/${LESSONS[lesson]?.goal}`;
-    case 'done':
-      return 'Volte ao Mestre Ivo';
-    case 'finished':
-      if (!enteredForest) return 'Saia pelo portão do sul';
-      if (king === 'sealed') return 'Descubra o que agita as gosmas, ao sul';
-      if (king !== 'defeated') return 'Enfrente o Rei Gosma';
-      if (raizalta === 'descending' && (area !== RAIZALTA.name || puppeteer === 'defeated'))
-        return rootsStep(progress);
-      if (raizalta === 'saved') return songStep(progress, area);
-      return RAIZALTA_STEPS[raizalta];
-  }
+  const { prologue, king, raizalta, puppeteer } = progress;
+  if (prologue === 'fight') return null;
+  if (prologue === 'leaving' && area === WHISPERS.name) return 'Siga o guia para o sul';
+  const step = PROLOGUE_STEPS[prologue];
+  if (step) return step;
+  if (king === 'sealed') return 'Ache o Rei das gosmas, ao sul';
+  if (king !== 'defeated') return 'Enfrente o Rei Gosma';
+  if (raizalta === 'descending' && (area !== RAIZALTA.name || puppeteer === 'defeated'))
+    return rootsStep(progress);
+  if (raizalta === 'saved') return songStep(progress, area);
+  return RAIZALTA_STEPS[raizalta];
 }
 
 /** O próximo passo da história, no canto da tela. */

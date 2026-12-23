@@ -1,14 +1,27 @@
 import type * as Phaser from 'phaser';
+import { campfire, forestWalk, GUIDE, lastMinute } from '@/content/dialogues/chapterOne';
 import { kingLines } from '@/content/king';
-import { WHISPER_ENEMIES, WHISPER_PROPS, WHISPER_TREES, WHISPERS } from '@/content/maps/whispers';
+import {
+  WHISPER_ENEMIES,
+  WHISPER_PROPS,
+  WHISPER_STORY,
+  WHISPER_TREES,
+  WHISPERS,
+} from '@/content/maps/whispers';
+import { sceneSongs } from '@/content/songs';
 import type { Point } from '@/core/movement/ellipse';
+import { setSceneSong } from '@/shared/audio/music';
+import { playSound } from '@/shared/audio/playSound';
 import { progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
+import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { AETHER, addGlow, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import { Slime } from '../entities/Slime';
+import { lightCampfire } from '../forest/Campfire';
+import { STALKER, Stalker } from '../forest/Stalker';
 import { GOO_COLORS } from '../king/fight';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { isForestBlocked, resolveForestCollision } from './forestLayout';
@@ -18,17 +31,27 @@ const SCENERY = [...WHISPER_PROPS, ...WHISPER_TREES];
 const RESPAWN_MS = 25_000;
 /** Longe o bastante para o jogador não ver a gosma aparecer. */
 const RESPAWN_DISTANCE = 290;
+const { stone, fork, camp, stalk } = WHISPER_STORY;
 
+const step = () => progressStore.getState().prologue;
 const isPassageOpen = () => progressStore.getState().king !== 'sealed';
+const near = (a: Point, b: Point, reach: number) => Math.hypot(a.x - b.x, a.y - b.y) < reach;
 
-/** Primeiro pedaço da Floresta Sussurrante, com gosmas soltas. */
+/** Floresta Sussurrante: o caminho que dá a volta, a fogueira e, depois do Rei, a coisa entre as árvores. */
 export class ForestScene extends AdventureScene {
   protected readonly area = WHISPERS;
   private wall: Phaser.GameObjects.Image | undefined;
   private wallGlow: Phaser.GameObjects.Image | undefined;
+  private fireflies!: Phaser.GameObjects.Particles.ParticleEmitter;
   private slimes: Slime[] = [];
+  private stalker: Stalker | undefined;
   /** Lugares vazios e quanto falta para outra gosma nascer. */
   private vacancies: { spot: (typeof WHISPER_ENEMIES)[number]; wait: number }[] = [];
+  private pebble: Phaser.GameObjects.Image | undefined;
+  /** O que já aconteceu nesta visita: o guia pegou a pedra, e os dois se perderam. */
+  private hasStone = false;
+  private hasLoop = false;
+  private isWatched = false;
 
   constructor() {
     super('Forest');
@@ -40,9 +63,11 @@ export class ForestScene extends AdventureScene {
       'ground',
       'goo-wall-half',
       'goo-wall-awake',
+      'pebble',
       ...new Set(SCENERY.map((prop) => prop.kind)),
     ])
       this.load.image(key(kind), `assets/forest/${kind}.png`);
+    this.load.spritesheet(STALKER.key, 'assets/devourer.png', STALKER);
   }
 
   protected spawnPoint(arrival: Arrival): Point {
@@ -65,6 +90,11 @@ export class ForestScene extends AdventureScene {
     progressStore.setState({ enteredForest: true });
     this.add.image(0, 0, key('ground')).setOrigin(0);
     this.wall = undefined;
+    this.stalker = undefined;
+    this.pebble = undefined;
+    this.hasStone = false;
+    this.hasLoop = false;
+    this.isWatched = false;
     for (const { kind, x, y } of SCENERY) {
       if (kind === 'goo-wall' && isPassageOpen()) continue;
       const image = this.add.image(x, y, key(kind)).setOrigin(0.5, 1).setDepth(y);
@@ -74,7 +104,13 @@ export class ForestScene extends AdventureScene {
     this.createParticles();
     this.vacancies = [];
     this.slimes = [];
-    for (const spot of WHISPER_ENEMIES) this.addSlime(spot);
+    // Na volta com a sombra, a floresta está vazia. Os bichos sabem.
+    if (step() !== 'shadow') for (const spot of WHISPER_ENEMIES) this.addSlime(spot);
+    if (step() === 'leaving') {
+      this.pebble = this.add.image(stone.x, stone.y, key('pebble')).setOrigin(0.5, 1).setDepth(2);
+      this.time.delayedCall(1700, () => this.bark(forestWalk.start));
+    } else this.keepFire();
+    if (step() === 'shadow') this.time.delayedCall(1300, () => this.bark(lastMinute.walking));
 
     const { x, y } = WHISPERS.barrier;
     this.interactions = [
@@ -85,19 +121,129 @@ export class ForestScene extends AdventureScene {
         isActive: () => !isPassageOpen(),
         run: () => this.wakeKing(),
       },
+      {
+        x: camp.x,
+        y: camp.y + 8,
+        label: 'Descansar na fogueira',
+        isActive: () => !['leaving', 'shadow'].includes(step()),
+        run: async () => {
+          heroVitals.restore();
+          playSound('heal');
+          await this.tell(campfire.rest);
+          sessionStore.setState({ phase: 'playing' });
+        },
+      },
     ];
   }
 
   protected override guideTarget(): Point | undefined {
-    const { king } = progressStore.getState();
-    return king === 'defeated' ? undefined : WHISPERS.barrier;
+    if (this.stalker) return { ...this.stalker.position, y: this.stalker.position.y - 90 };
+    if (step() === 'shadow') return WHISPERS.spawn;
+    if (step() === 'leaving') return this.hasStone ? fork : stone;
+    return progressStore.getState().king === 'defeated' ? undefined : WHISPERS.barrier;
   }
 
   protected tick(deltaMs: number): void {
     for (const slime of this.slimes) slime.update(deltaMs, this.slimes);
+    // Ele é alto demais para caber na tela: a câmera ergue os olhos sozinha.
+    if (this.stalker) this.focus = { x: this.hero.x, y: this.hero.y - 98 };
     this.refill(deltaMs);
-    if (this.hero.y < WHISPERS.exitY) this.leaveTo('Village');
+    this.follow();
+    if (this.hero.y < WHISPERS.exitY) {
+      if (step() === 'shadow') progressStore.setState({ prologue: 'home' });
+      this.leaveTo('Village');
+    }
     if (this.hero.y > WHISPERS.passageY) this.leaveTo('King');
+  }
+
+  /** O roteiro anda com os pés do jogador. */
+  private follow(): void {
+    const { hero } = this;
+    if (step() === 'shadow' && !this.isWatched && hero.y < stalk.y + 150) void this.beWatched();
+    if (step() !== 'leaving') return;
+    if (!this.hasStone && near(hero, stone, 62)) {
+      this.hasStone = true;
+      this.pebble?.destroy();
+      playSound('pop');
+      playSparks(this, stone, [0x8f94ac, 0xffffff], 8, stone.y + 4);
+      this.bark(forestWalk.stone);
+      return;
+    }
+    if (!near(hero, fork, 78)) return;
+    if (this.hasLoop) void this.makeCamp();
+    else void this.getLost();
+  }
+
+  /** Os dois andam, andam, e saem no mesmo lugar. */
+  private async getLost(): Promise<void> {
+    this.hasLoop = true;
+    this.hasStone = true;
+    this.pebble?.destroy();
+    sessionStore.setState({ phase: 'cutscene' });
+    this.cameras.main.fadeOut(700, 6, 4, 15);
+    await this.wait(900);
+    this.hero.setPosition(stone.x + 30, stone.y - 26).face('down');
+    this.companion?.comeBack(this.hero);
+    this.cameras.main.fadeIn(900, 6, 4, 15);
+    await this.wait(1100);
+    await this.tell(forestWalk.lost);
+    const answer = await this.choose(forestWalk.lostAsks, forestWalk.lostAnswers);
+    await this.tell([forestWalk.laugh, forestWalk.complain, forestWalk.hurt][answer] ?? []);
+    if (answer === 2) {
+      // Ele fica quieto. A setinha continua, mas o placar some e a floresta também se cala.
+      progressStore.setState({ isSulking: true });
+      this.fireflies.stop();
+      setSceneSong(undefined);
+    }
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  private async makeCamp(): Promise<void> {
+    sessionStore.setState({ phase: 'cutscene' });
+    const camera = this.cameras.main;
+    camera.fadeOut(900, 6, 4, 15);
+    await this.wait(1100);
+    for (const slime of this.slimes.filter(({ center }) => near(center, camp, 210))) slime.vanish();
+    this.slimes = this.slimes.filter(({ center }) => !near(center, camp, 210));
+    this.hero.setPosition(camp.x + 34, camp.y + 6).face('left');
+    this.companion?.comeBack({ x: camp.x - 4, y: camp.y + 10 });
+    lightCampfire(this, camp);
+    heroVitals.restore();
+    this.focus = { x: camp.x, y: camp.y - 24 };
+    camera.fadeIn(1400, 6, 4, 15);
+    await this.wait(1700);
+    await this.tell(campfire.night);
+    progressStore.setState({ prologue: 'camped', isSulking: false });
+    this.fireflies.start();
+    setSceneSong(sceneSongs[this.scene.key]);
+    this.focus = undefined;
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  private keepFire(): void {
+    lightCampfire(this, camp);
+  }
+
+  /** Os grilos param. Depois a música. Ninguém ataca, e o jogador continua no controle. */
+  private async beWatched(): Promise<void> {
+    this.isWatched = true;
+    this.barks.hush();
+    this.fireflies.stop();
+    await this.wait(500);
+    setSceneSong(undefined);
+    playSound('flicker');
+    await this.wait(1900);
+    this.stalker = new Stalker(this, { x: this.hero.x + 10, y: this.hero.y - 34 });
+    await this.stalker.pass(() => {
+      this.cameras.main.shake(900, 0.0015);
+    });
+    this.stalker = undefined;
+    this.focus = undefined;
+    await this.wait(900);
+    this.fireflies.start();
+    this.bark(lastMinute.after);
+    await this.wait(2600);
+    setSceneSong(sceneSongs[this.scene.key]);
   }
 
   /** A parede abre os olhos: era o Rei o tempo todo. Ele pula por cima da mata e o caminho fica livre. */
@@ -105,8 +251,10 @@ export class ForestScene extends AdventureScene {
     const { wall } = this;
     if (!wall) return;
     this.hero.face('down');
-    await this.talk('Gosma gigante', kingLines.touch);
-    sessionStore.setState({ phase: 'cutscene' });
+    await this.tell([
+      ...kingLines.touch.map((text) => ({ speaker: '', text })),
+      { speaker: GUIDE, text: 'Por que você encostou? Por que as pessoas SEMPRE encostam?' },
+    ]);
     const { x, y } = WHISPERS.barrier;
     const camera = this.cameras.main;
     this.focus = { x, y: y - 50 };
@@ -117,8 +265,7 @@ export class ForestScene extends AdventureScene {
     wall.setTexture(key('goo-wall-awake'));
     camera.shake(250, 0.006);
     await this.wait(900);
-    await this.talk('???', kingLines.wake);
-    sessionStore.setState({ phase: 'cutscene' });
+    await this.tell(kingLines.wake.map((text) => ({ speaker: '???', text })));
     this.wallGlow?.destroy();
     this.tweens.add({
       targets: wall,
@@ -149,6 +296,7 @@ export class ForestScene extends AdventureScene {
         this.slimes = this.slimes.filter((other) => other !== slime);
         this.vacancies.push({ spot, wait: RESPAWN_MS });
         this.reward(slime.enemy.xp);
+        this.companion?.countKill();
       },
     });
     this.slimes.push(slime);
@@ -173,12 +321,7 @@ export class ForestScene extends AdventureScene {
     }
     const { x, y } = WHISPERS.barrier;
     if (isPassageOpen()) return;
-    const heart = addGlow(this, x, y - 40, {
-      radius: 60,
-      alpha: 0.35,
-      depth: y + 1,
-      color: GOLD,
-    });
+    const heart = addGlow(this, x, y - 40, { radius: 60, alpha: 0.35, depth: y + 1, color: GOLD });
     this.wallGlow = heart;
     this.tweens.add({
       targets: heart,
@@ -195,8 +338,7 @@ export class ForestScene extends AdventureScene {
       x: { min: 0, max: WHISPERS.width },
       y: { min: 0, max: WHISPERS.height },
     };
-    // Vaga-lumes.
-    this.add
+    this.fireflies = this.add
       .particles(0, 0, pixelTexture(this), {
         ...area,
         speedX: { min: -9, max: 9 },
