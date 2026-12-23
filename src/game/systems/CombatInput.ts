@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { nearestTarget } from '@/core/combat/autoAim';
+import { nearestTarget, sureTargets } from '@/core/combat/autoAim';
 import type { Point } from '@/core/movement/ellipse';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
@@ -77,11 +77,7 @@ export class CombatInput {
 
   private nearest(): Point | null {
     const { origin, targets } = this.options;
-    return nearestTarget(
-      origin(),
-      targets().filter(({ isDoubtful }) => !isDoubtful),
-      AUTO_AIM_RANGE,
-    );
+    return nearestTarget(origin(), sureTargets(targets()), AUTO_AIM_RANGE);
   }
 
   /** Para onde rolar parado: no toque não é a mira, que levaria direto ao inimigo. */

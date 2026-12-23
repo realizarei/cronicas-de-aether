@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { sureTargets } from '@/core/combat/autoAim';
 import type { LastingEffect } from '@/core/combat/types';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
@@ -94,6 +95,16 @@ export class Lasting {
     addPulse(scene, at.x, at.y - BODY, { radius: 80, depth: at.y + 50, color: color ?? 0xa6f4ee });
   }
 
+  /** Desfaz as zonas no chão, que continuariam batendo sozinhas. */
+  dropZones(): void {
+    this.running = this.running.filter((item) => {
+      if (item.effect.kind !== 'zone') return true;
+      this.finish(item);
+      return false;
+    });
+    this.ring.clear();
+  }
+
   get isActive(): boolean {
     return this.running.length > 0;
   }
@@ -135,7 +146,7 @@ export class Lasting {
     scene.cameras.main.shake(110, 0.005);
     if (!revenge) return true;
     playBurst(scene, revenge.look, { x: hero.x, y: hero.y });
-    for (const target of targets())
+    for (const target of sureTargets(targets()))
       if (target.alive && this.isNear(target, hero, 74))
         strike(target, { x: hero.x, y: hero.y }, { damage: revenge.damage, knockback: 150 });
     // Quem bateu de longe também leva.
@@ -194,7 +205,7 @@ export class Lasting {
         ?.setPosition(x, y - BODY)
         .setDepth(y - 1)
         .setAlpha(isFading ? 0.15 : 0.55);
-      for (const target of targets()) {
+      for (const target of sureTargets(targets())) {
         if (!target.alive || (item.rested.get(target) ?? 0) > 0) continue;
         if (!this.isNear(target, { x, y }, 13)) continue;
         item.rested.set(target, every * 1000);
@@ -271,7 +282,9 @@ export class Lasting {
     let last: Target | undefined;
     for (let i = 0; i < hits; i++)
       scene.time.delayedCall(i * CHAIN_GAP_MS, () => {
-        const near = targets().filter((target) => target.alive && this.isNear(target, home, range));
+        const near = sureTargets(targets()).filter(
+          (target) => target.alive && this.isNear(target, home, range),
+        );
         // Troca de alvo sempre que houver outro.
         const prey = near.find((target) => target !== last) ?? near[0];
         if (!prey) return;
@@ -293,8 +306,7 @@ export class Lasting {
 
   private nearest(from: Point, range: number): Target | undefined {
     const far = ({ center }: Target) => Math.hypot(center.x - from.x, center.y - from.y);
-    return this.world
-      .targets()
+    return sureTargets(this.world.targets())
       .filter((target) => target.alive && far(target) < range)
       .toSorted((a, b) => far(a) - far(b))[0];
   }

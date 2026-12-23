@@ -217,6 +217,7 @@ export class MimicScene extends AdventureScene {
   private async becomeGuide(): Promise<void> {
     this.isTurning = true;
     this.shots.clear();
+    this.controller.dropZones();
     this.marks.clear();
     this.crowd.clear();
     sessionStore.setState({ phase: 'cutscene' });
@@ -239,6 +240,8 @@ export class MimicScene extends AdventureScene {
         center: { x: at.x, y: at.y - 8 },
         radius: 11,
         alive: true,
+        // Nada caça, gira ou mira sozinho nele: o golpe final é do jogador.
+        isDoubtful: true,
         hurt: ({ damage }) => {
           if (damage && this.stage === 'guide') void this.finish();
         },

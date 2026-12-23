@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { sureTargets } from '@/core/combat/autoAim';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
@@ -43,8 +44,8 @@ export class MirrorAlly {
       return false;
     }
     const far = ({ center }: Target) => Math.hypot(center.x - body.x, center.y + 13 - body.y);
-    const foe = this.targets()
-      .filter(({ alive, isDoubtful }) => alive && !isDoubtful)
+    const foe = sureTargets(this.targets())
+      .filter(({ alive }) => alive)
       .sort((a, b) => far(a) - far(b))[0];
     const to = foe
       ? { x: foe.center.x, y: foe.center.y + 13 }

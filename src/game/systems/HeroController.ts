@@ -329,6 +329,11 @@ export class HeroController implements Target {
     this.lasting.start(effect);
   }
 
+  /** Para o que ficou no chão batendo sozinho, antes de um momento que é escolha do jogador. */
+  dropZones(): void {
+    this.lasting.dropZones();
+  }
+
   /** Golpe de quem não dá para vencer: tira parte da vida cheia e nunca mata. */
   crush(share: number, from: Point, isCertain = false): boolean {
     if (!isCertain && (this.isInAir || this.safe > 0 || this.rolling > 0)) return false;

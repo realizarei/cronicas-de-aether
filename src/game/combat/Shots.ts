@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { sureTargets } from '@/core/combat/autoAim';
 import { angleBetween } from '@/core/combat/damage';
 import type { Shot } from '@/core/combat/types';
 import type { Point } from '@/core/movement/ellipse';
@@ -92,7 +93,7 @@ export class Shots {
     const { sprite } = flying;
     let nearest: Point | undefined;
     let shortest = HOMING_SIGHT;
-    for (const target of flying.targets()) {
+    for (const target of sureTargets(flying.targets())) {
       if (!target.alive || flying.struck.has(target)) continue;
       const distance = Math.hypot(target.center.x - sprite.x, target.center.y - sprite.y);
       if (distance >= shortest) continue;

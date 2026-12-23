@@ -5,6 +5,10 @@ interface Aimable {
   readonly alive: boolean;
 }
 
+/** O que pode ser acertado sem o jogador escolher: quem é duvidoso fica de fora. */
+export const sureTargets = <T extends { readonly isDoubtful?: boolean }>(targets: readonly T[]) =>
+  targets.filter(({ isDoubtful }) => !isDoubtful);
+
 /** Centro do alvo vivo mais próximo dentro do alcance, para mirar sem mouse. */
 export function nearestTarget(
   from: Point,
