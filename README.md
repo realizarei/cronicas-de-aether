@@ -52,6 +52,12 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 | <img src="docs/imagens/readme/tempestade.png" alt="Um dragão sem asas, de escamas escuras e chifres de raio, em queda livre" width="260"> | <img src="docs/imagens/readme/meia-noite.png" alt="Uma gigante com cara de relógio rachado saindo de dentro do mostrador" width="260"> |
 |                                                        A luta inteira é uma queda.                                                        |                                                 Toda vez que perde, ela volta o tempo.                                                 |
 
+<div align="center">
+<img src="docs/imagens/readme/guardiao.png" alt="O Último Guardião, um cavaleiro de gelo de olhos acesos, com espada e escudo" width="260">
+
+**O Último Guardião**
+</div>
+
 ## 🗺️ Um mundo para explorar
 
 |                                                       Âmbarra, a cidade-bazar                                                        |                                            Mar de Areia                                            |
@@ -90,6 +96,22 @@ A deusa oferece um guia: **Faísca**, **Nino**, **Lua** ou **Canela**. Ele apont
 <img src="docs/imagens/coral.png" alt="Vila de Coral: casas redondas de coral colorido em volta de uma praça, e uma casa cinza toda fechada" width="80%">
 
 **Vila de Coral**
+
+<img src="docs/imagens/brasaforte.png" alt="Brasaforte: a cidade pendurada por correntes sobre a lava, com uma forja gigante" width="80%">
+
+**Brasaforte**
+
+<img src="docs/imagens/altoraio.png" alt="Altoraio: ilhas no céu presas por correntes, com pipas e um barco voador" width="80%">
+
+**Altoraio**
+
+<img src="docs/imagens/horava.png" alt="Horavã: a cidade-relógio em cima de engrenagens, com uma torre e uma praça em forma de mostrador" width="80%">
+
+**Horavã**
+
+<img src="docs/imagens/cristalys.png" alt="Cristalys: ilhas de gelo com um portão fechado, um salão e fogos azuis" width="80%">
+
+**Cristalys**
 
 </div>
 
