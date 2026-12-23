@@ -1,6 +1,6 @@
 .craving-key {
   position: absolute;
-  top: 58%;
+  top: 55%;
   left: 50%;
   padding: 0 calc(var(--px) * 18) calc(var(--px) * 2);
   border: 0;
@@ -9,9 +9,18 @@
   color: #fff0dc;
   font: inherit;
   letter-spacing: calc(var(--px) * 1);
+  white-space: nowrap;
   cursor: pointer;
   translate: -50%;
   animation: craving 1700ms ease-in-out infinite alternate;
+}
+
+.craving-key small {
+  display: block;
+  color: #c9bda8;
+  font-size: calc(var(--px) * 13.3333);
+  line-height: calc(var(--px) * 12);
+  letter-spacing: 0;
 }
 
 .craving-key kbd {

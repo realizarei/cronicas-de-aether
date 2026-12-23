@@ -67,6 +67,7 @@ const ADDED_LATER = {
   heroPoints: 0,
   isSulking: false,
   cravings: 0,
+  hasHeardVoice: false,
   raizalta: 'unseen',
   roots: [],
   puppeteer: 'unseen',
@@ -155,6 +156,7 @@ export function parseSave(text: string | null): SaveData | null {
     isCount(progress?.heroPoints) &&
     isCount(progress?.cravings) &&
     typeof progress?.isSulking === 'boolean' &&
+    typeof progress?.hasHeardVoice === 'boolean' &&
     isOneOf(progress?.puppeteer, ['unseen', 'met', 'defeated']) &&
     (progress?.guide === null || typeof progress?.guide === 'string') &&
     typeof progress?.enteredForest === 'boolean';

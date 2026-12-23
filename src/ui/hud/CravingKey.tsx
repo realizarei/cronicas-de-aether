@@ -22,6 +22,7 @@ export function CravingKey() {
       onPointerDown={() => touchInput.presses.add('crave')}
     >
       {!touch && <kbd>F</kbd>} Só mais um pouco
+      <small>Cura e dobra a força por {CRAVING.seconds} s</small>
     </button>
   );
 }

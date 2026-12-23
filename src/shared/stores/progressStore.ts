@@ -29,6 +29,8 @@ export interface ProgressState {
   isSulking: boolean;
   /** Quantas vezes o jogador apertou "Só mais um pouco". O jogo nunca mostra. */
   cravings: number;
+  /** Já ouviu a explicação da tecla "Só mais um pouco". */
+  hasHeardVoice: boolean;
   /** O que Mestre Ivo já ensinou: nada, o golpe da classe ou tudo. */
   training: 'new' | 'active' | 'finished';
   enteredForest: boolean;
@@ -90,6 +92,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   heroPoints: 0,
   isSulking: false,
   cravings: 0,
+  hasHeardVoice: false,
   training: 'new',
   enteredForest: false,
   king: 'sealed',

@@ -21,6 +21,7 @@ const save: SaveData = {
     heroPoints: 2,
     isSulking: false,
     cravings: 0,
+    hasHeardVoice: false,
     training: 'finished',
     enteredForest: true,
     king: 'met',

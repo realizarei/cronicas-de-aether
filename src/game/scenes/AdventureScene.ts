@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { GUIDE, HERO } from '@/content/dialogues/chapterOne';
+import { firstCraving } from '@/content/dialogues/craving';
 import {
   awakenings,
   faintLines,
@@ -8,7 +9,7 @@ import {
   type MemoryId,
   TRAVELER,
 } from '@/content/dialogues/memories';
-import { hasLost } from '@/content/losses';
+import { CRAVING, hasLost } from '@/content/losses';
 import type { Npc } from '@/content/npcs/types';
 import { type SongId, sceneSongs } from '@/content/songs';
 import type { DialogueLine } from '@/core/dialogue/types';
@@ -527,6 +528,30 @@ export abstract class AdventureScene extends Phaser.Scene {
     }
     this.shots.update(step);
     this.tick(step);
+    this.hearVoice();
+  }
+
+  /** Na primeira vez em que a tecla aparece, o jogo para e explica o que ela faz. */
+  private hearVoice(): void {
+    const { king, hasHeardVoice } = progressStore.getState();
+    const { health, stats, isDown } = heroVitals;
+    if (king !== 'defeated' || hasHeardVoice || isDown) return;
+    if (health / stats.maxHealth > CRAVING.below || !this.canHearVoice) return;
+    if (sessionStore.getState().phase !== 'playing') return;
+    progressStore.setState({ hasHeardVoice: true });
+    void this.explainVoice();
+  }
+
+  /** Falso onde nem a voz ajudaria. */
+  protected get canHearVoice(): boolean {
+    return true;
+  }
+
+  private async explainVoice(): Promise<void> {
+    playSound('heart');
+    const { voice, guide, rules } = firstCraving;
+    await this.tell([...voice, ...(this.companion ? guide : []), ...rules]);
+    sessionStore.setState({ phase: 'playing' });
   }
 
   private updateInteraction(playing: boolean): void {

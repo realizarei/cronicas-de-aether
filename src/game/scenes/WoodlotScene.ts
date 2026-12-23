@@ -283,6 +283,11 @@ export class WoodlotScene extends AdventureScene {
     });
   }
 
+  /** Aqui a vida cai rápido demais para parar e ensinar. */
+  protected override get canHearVoice(): boolean {
+    return false;
+  }
+
   protected override guideTarget(): Point | undefined {
     return undefined;
   }
