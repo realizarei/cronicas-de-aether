@@ -7,7 +7,7 @@ import { progressStore } from '@/shared/stores/progressStore';
 import { azharArt } from './art';
 
 /** Quanto ele aguenta parado depois de cada farpa, e entre uma casa e outra, em milissegundos. */
-const PATIENCE = { first: 65000, next: 24000 };
+const PATIENCE = { first: 72000, next: 24000 };
 /** Quando falta isto, a cidade já está balançando. */
 const TREMOR = 8000;
 const PANEL = { x: 408, y: 80, width: 132, height: 58 };

@@ -3,8 +3,8 @@ import { HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from './moves';
 
 describe('golpe pesado e pulo', () => {
   it('a carga vai do mínimo ao máximo e não passa', () => {
-    expect(heavyAt(HEAVY.damage, 0)).toBe(1.5);
-    expect(heavyAt(HEAVY.damage, 5)).toBe(3.4);
+    expect(heavyAt(HEAVY.damage, 0)).toBe(HEAVY.damage[0]);
+    expect(heavyAt(HEAVY.damage, 5)).toBe(HEAVY.damage[1]);
   });
 
   it('o segundo nível só começa depois da carga cheia', () => {

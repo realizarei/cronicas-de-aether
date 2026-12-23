@@ -5,15 +5,15 @@ export const MOTHER = {
   sleep: 'Sono da árvore-mãe',
   /** Quanto cada coração dá de sono, e quanto tempo é preciso cantar parado ao lado dele. */
   heartSleep: 15,
-  heartMs: 4200,
+  heartMs: 5000,
   /** Quanto ela desperta a cada golpe que leva. */
-  hitWakes: 4,
+  hitWakes: 6,
   /** O sono no fim de cada parte. */
   steps: { hearts: 45, turn: 70, choir: 92 },
   /** Parte da vida do jogador que volta entre as partes. */
-  respite: 0.6,
+  respite: 0.4,
   xp: 340,
-  damage: { hand: 26, leaf: 13, sweep: 22 },
+  damage: { hand: 36, leaf: 18, sweep: 30 },
   /** Tempo dentro da luz para completar cada verso. */
   verseMs: 7000,
 };

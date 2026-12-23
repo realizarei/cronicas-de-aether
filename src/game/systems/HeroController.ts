@@ -576,13 +576,20 @@ export class HeroController implements Target {
         radius: attack.shot.radius + 5,
         homing: false,
       };
+      // O leque cobre mais espaço, mas cada alvo só leva um dos tiros.
+      const struck = new Set<Target>();
+      const strikeOnce = (target: Target, from: Point) => {
+        if (struck.has(target)) return;
+        struck.add(target);
+        strike(target, from);
+      };
       for (const turn of share >= 1 ? [-0.2, 0, 0.2] : [0])
         shots.fire(
           heavyShot,
           this.hand(angle + turn),
           angle + turn,
           targets,
-          strike,
+          strikeOnce,
           1.5 + share * 0.5,
         );
       this.push.set(-Math.cos(angle), -Math.sin(angle)).setLength(60 + share * 90);

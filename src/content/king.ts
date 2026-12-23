@@ -50,15 +50,15 @@ export const poseTop = (tall: number) => tall * 1.8;
 export const KING = {
   name: 'Rei Gosma',
   title: 'O que engoliu a Estrela',
-  health: 2300,
+  health: 4200,
   /** Abaixo disso ele engole o jogador. */
-  swallowAt: 1250,
+  swallowAt: 2300,
   /** Abaixo disso o coração racha e ele explode. */
-  burstAt: 600,
+  burstAt: 840,
   /** Parte da vida que a luz da Estrela devolve a cada mudança de ato. */
-  respite: 0.5,
+  respite: 0.35,
   xp: 150,
-  damage: { crush: 30, glob: 12, acid: 14 },
+  damage: { crush: 42, glob: 17, acid: 18 },
 };
 
 /** Ritmo do Rei gigante. Quem luta de perto fica onde ele cai, então ganha mais aviso e mais brecha. */
@@ -89,8 +89,8 @@ export const KING_PACE: Record<'near' | 'far', KingPace> = {
     hopAimMs: 640,
     hopAirMs: 620,
     hops: 2,
-    crashRestMs: 2500,
-    hopRestMs: 2100,
+    crashRestMs: 1900,
+    hopRestMs: 1600,
     crush: 0.75,
   },
   far: {
@@ -101,8 +101,8 @@ export const KING_PACE: Record<'near' | 'far', KingPace> = {
     hopAimMs: 420,
     hopAirMs: 520,
     hops: 3,
-    crashRestMs: 1500,
-    hopRestMs: 1200,
+    crashRestMs: 1200,
+    hopRestMs: 950,
     crush: 1,
   },
 };

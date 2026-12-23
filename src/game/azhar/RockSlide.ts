@@ -11,7 +11,7 @@ const LANES = [-31, 0, 31];
 const TRAVEL_MS = 3000;
 const EVERY_MS = 1150;
 const REACH = 21;
-const DAMAGE = 24;
+const DAMAGE = 33;
 const LIFT = 14;
 
 interface Rock {

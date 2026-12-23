@@ -10,7 +10,7 @@ const AIM_MS = 1150;
 const FALL_MS = 190;
 const REST_MS = 760;
 const RADIUS = 50;
-const DAMAGE = 34;
+const DAMAGE = 46;
 const HEIGHT = 330;
 
 interface Slap {

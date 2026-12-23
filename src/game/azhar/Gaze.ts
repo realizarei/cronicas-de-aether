@@ -8,7 +8,7 @@ const WARN_MS = 950;
 const SWEEP_MS = 2300;
 const LENGTH = 560;
 const HALF = 11;
-const DAMAGE = 26;
+const DAMAGE = 36;
 const AGAIN_MS = 800;
 /** De onde até onde o feixe varre, em radianos abaixo da horizontal. */
 const SWEEP = { from: 0.06, to: 0.5 };

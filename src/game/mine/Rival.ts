@@ -15,15 +15,15 @@ import { Villager } from '../entities/Villager';
 import type { HeroController } from '../systems/HeroController';
 
 export const DUEL = {
-  health: 1500,
+  health: 2400,
   /** Quanto passa pela guarda dela, e quanto entra com a guarda quebrada. */
   guarded: 0.1,
   open: 1.6,
-  openMs: 2500,
+  openMs: 2200,
   /** Golpes na guarda até ela punir quem não para de apertar. */
   patience: 3,
   halfAt: 0.5,
-  damage: { blow: 15, last: 24, lunge: 30, leap: 26, shot: 14 },
+  damage: { blow: 20, last: 32, lunge: 40, leap: 35, shot: 19 },
   xp: 260,
 };
 const LIGHT = 0x9fb4ff;

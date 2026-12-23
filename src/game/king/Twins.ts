@@ -11,11 +11,11 @@ import { type Act, type Fight, GOO_COLORS, KING_ART, showDamage } from './fight'
 
 const HEALTH = KING.burstAt / 2;
 /** Tempo para derrubar o segundo antes de o primeiro se levantar. */
-const REVIVE_MS = 7500;
+const REVIVE_MS = 8500;
 const REVIVED = 0.45;
 const AIM_MS = 720;
 const AIR_MS = 480;
-const REST_MS = 1150;
+const REST_MS = 900;
 const LEAP = 96;
 const CRUSH = 36;
 const GLOB: Shot = { look: 'gosma', speed: 104, range: 260, radius: 6 };

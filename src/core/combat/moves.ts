@@ -1,11 +1,11 @@
 /** Golpe pesado: segurar carrega, soltar bate. */
 export const HEAVY = {
   /** Tempo segurando até a carga cheia. */
-  chargeMs: 750,
-  cooldownMs: 850,
+  chargeMs: 900,
+  cooldownMs: 1400,
   /** Quanto do dano comum sai num toque e com a carga cheia. */
-  damage: [1.5, 3.4],
-  knockback: [1.6, 3],
+  damage: [1.1, 2.9],
+  knockback: [1.4, 2.6],
   /** De perto, o corpo avança junto. */
   lunge: [26, 74],
   /** Enquanto carrega, anda devagar. */

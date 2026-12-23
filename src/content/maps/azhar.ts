@@ -72,7 +72,7 @@ export const SPLINTERS: readonly Splinter[] = [
     id: 'mao',
     x: 352,
     y: 1900,
-    health: 1500,
+    health: 2500,
     start: { x: 330, y: 1990 },
     gate: { x: 300, y: 1800 },
   },
@@ -80,11 +80,11 @@ export const SPLINTERS: readonly Splinter[] = [
     id: 'ombro',
     x: 470,
     y: 1030,
-    health: 1700,
+    health: 2900,
     start: { x: 214, y: 1476 },
     gate: { x: 390, y: 938 },
   },
-  { id: 'testa', x: 508, y: 752, health: 2300, start: { x: 420, y: 1096 } },
+  { id: 'testa', x: 508, y: 752, health: 3800, start: { x: 420, y: 1096 } },
 ];
 
 /** Trechos em que rolam pedras, de cima para baixo. */
