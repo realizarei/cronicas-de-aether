@@ -204,3 +204,4 @@ Capital do primeiro reino.
 - A árvore-mãe sai de `tools/art/heartwood/ancient.mjs`, na cidade e na luta.
 - `progress.night` conta a melhor noite. `Feast` monta a festa em Raizalta, `WoodlotScene` tem o lugar da lenha, e `Devourer` é a luta que não se ganha: `HeroController.crush` sempre deixa um fio de vida.
 - Depois dela, `Companion.create` não devolve mais guia nenhum, e o placar fica parado e cinza.
+- A terceira habilidade (T) está em `content/bondSkills.ts`. Os efeitos que duram (`orbit`, `hunt`, `zone`, `ward`, `power`, `chain`) rodam em `game/combat/Lasting.ts`.

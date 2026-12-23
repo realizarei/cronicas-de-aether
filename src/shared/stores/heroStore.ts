@@ -14,6 +14,8 @@ export interface HeroState {
   skillCooldown: number;
   /** O mesmo, para a habilidade da Estrela. */
   starCooldown: number;
+  /** E para a que o guia deixou. */
+  bondCooldown: number;
 }
 
 /** Vida, mana e nível. Escrita pelo jogo e lida pela interface. */
@@ -28,4 +30,5 @@ export const heroStore = createStore<HeroState>()(() => ({
   xpToNext: 1,
   skillCooldown: 0,
   starCooldown: 0,
+  bondCooldown: 0,
 }));

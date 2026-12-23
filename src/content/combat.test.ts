@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { bondSkills } from './bondSkills';
 import { classCombat } from './combat';
 import { enemies } from './enemies';
 import { starSkills } from './starSkills';
@@ -12,9 +13,14 @@ describe('desenhos do combate', () => {
       for (const effect of [
         ...skill.effects,
         ...starSkills[id as keyof typeof starSkills].effects,
+        ...bondSkills[id as keyof typeof bondSkills].effects,
       ]) {
-        if (effect.kind === 'burst') names.push(`burst-${effect.look}`);
-        if (effect.kind === 'volley') names.push(`shot-${effect.shot.look}`);
+        if (effect.kind === 'burst' || effect.kind === 'zone') names.push(`burst-${effect.look}`);
+        if (effect.kind === 'ward' && effect.revenge) names.push(`burst-${effect.revenge.look}`);
+        if (effect.kind === 'orbit') names.push(`shot-${effect.look}`);
+        if (effect.kind === 'chain') names.push(`slash-${effect.look}`);
+        if (effect.kind === 'volley' || effect.kind === 'hunt')
+          names.push(`shot-${effect.shot.look}`);
       }
     }
     const missing = names.filter((name) => !existsSync(`public/assets/combat/${name}.png`));

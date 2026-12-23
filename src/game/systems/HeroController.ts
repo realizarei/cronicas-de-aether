@@ -14,6 +14,7 @@ import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
 import { flash, floatText, playSlash, playSparks } from '../combat/combatEffects';
 import { heroClass, heroMoveSpeed, heroVitals } from '../combat/heroVitals';
+import { Lasting } from '../combat/Lasting';
 import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
 import { AETHER, addGlow, addPulse, GOLD } from '../effects/light';
@@ -35,7 +36,7 @@ export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
 /** O que um fio pode tirar do jogador: esquerda e direita, cima e baixo ou a mão da arma. */
 export type Cord = 'sides' | 'depth' | 'hand';
 
-type Slot = 'skillCooldown' | 'starCooldown';
+type Slot = 'skillCooldown' | 'starCooldown' | 'bondCooldown';
 
 interface ControllerOptions {
   hero: Hero;
@@ -63,7 +64,9 @@ export class HeroController implements Target {
   private rollCooldown = 0;
   private attacking = 0;
   private attackCooldown = 0;
-  private readonly cooldowns = { skillCooldown: 0, starCooldown: 0 };
+  private readonly cooldowns = { skillCooldown: 0, starCooldown: 0, bondCooldown: 0 };
+  /** O que a terceira habilidade deixa ligado. */
+  private readonly lasting: Lasting;
   private safe = 0;
   /** Golpe atual da sequência e há quanto tempo a recarga dele acabou. */
   private blow = 0;
@@ -102,6 +105,18 @@ export class HeroController implements Target {
       targets: options.targets,
     });
     options.hero.speedFactor = heroMoveSpeed();
+    this.lasting = new Lasting({
+      scene: this.scene,
+      hero: options.hero,
+      shots: options.shots,
+      targets: options.targets,
+      aim: () => this.input.aim(),
+      strike: (target, from, strike) => this.strike(target, from, strike),
+      heal: (share) => this.heal(heroVitals.stats.maxHealth * share),
+      protect: (ms) => {
+        this.safe = Math.max(this.safe, ms);
+      },
+    });
   }
 
   get center(): Point {
@@ -131,6 +146,7 @@ export class HeroController implements Target {
   update(deltaMs: number): void {
     this.input.update();
     this.cool(deltaMs);
+    this.lasting.update(deltaMs);
     heroVitals.regenerate(deltaMs);
     const pressed = this.input.presses();
     const move = this.readMove();
@@ -149,6 +165,7 @@ export class HeroController implements Target {
     if (pressed.crave) this.crave();
     if (pressed.skill && heroVitals.knowsSkill) this.cast('skillCooldown');
     if (pressed.star && heroVitals.knowsStarSkill) this.cast('starCooldown');
+    if (pressed.bond && heroVitals.knowsBondSkill) this.cast('bondCooldown');
     this.twitch(deltaMs);
     this.holdHeavy(deltaMs);
     const isBusy = this.charge !== undefined;
@@ -226,6 +243,7 @@ export class HeroController implements Target {
   hurt({ damage, from, knockback }: Hit): void {
     if (this.rolling > 0) this.dodge();
     if (this.airborne || this.isInAir || this.safe > 0 || this.rolling > 0 || !this.alive) return;
+    if (this.lasting.block(from)) return;
     this.dropCharge();
     const { hero } = this.options;
     const taken = heroVitals.hurt(damage);
@@ -290,7 +308,8 @@ export class HeroController implements Target {
   }
 
   private get power(): number {
-    return (this.frenzy > 0 ? CRAVING.power : 1) * (this.riposte > 0 ? RIPOSTE.damage : 1);
+    const frenzy = this.frenzy > 0 ? CRAVING.power : 1;
+    return frenzy * (this.riposte > 0 ? RIPOSTE.damage : 1) * this.lasting.factor;
   }
 
   private cool(deltaMs: number): void {
@@ -305,7 +324,7 @@ export class HeroController implements Target {
     this.heavyCooldown = tick(this.heavyCooldown);
     this.jumpCooldown = tick(this.jumpCooldown);
     if (this.attackCooldown <= 0) this.pause += deltaMs;
-    for (const slot of ['skillCooldown', 'starCooldown'] as const) {
+    for (const slot of ['skillCooldown', 'starCooldown', 'bondCooldown'] as const) {
       this.cooldowns[slot] = tick(this.cooldowns[slot]);
       heroVitals.setCooldown(
         slot,
@@ -549,7 +568,7 @@ export class HeroController implements Target {
 
   private attack(forced?: number): void {
     const { attack } = this.job;
-    const cooldown = attack.cooldown / heroVitals.stats.haste;
+    const cooldown = attack.cooldown / (heroVitals.stats.haste * this.lasting.haste);
     this.blow = nextBlow(this.blow, this.pause);
     this.pause = 0;
     const isLast = this.blow === COMBO.length;
@@ -588,7 +607,8 @@ export class HeroController implements Target {
   }
 
   private skillOf(slot: Slot): Skill {
-    return slot === 'skillCooldown' ? this.job.skill : this.job.starSkill;
+    const { skill, starSkill, bondSkill } = this.job;
+    return { skillCooldown: skill, starCooldown: starSkill, bondCooldown: bondSkill }[slot];
   }
 
   private cast(slot: Slot): void {
@@ -613,6 +633,7 @@ export class HeroController implements Target {
         targets: this.options.targets,
         strike: (target, from, options) => this.strike(target, from, options),
         heal: (share) => this.heal(heroVitals.stats.maxHealth * share),
+        last: (lasting) => this.lasting.start(lasting),
       });
   }
 
@@ -630,7 +651,8 @@ export class HeroController implements Target {
     }
     playSound(roll.critical ? 'critical' : 'hit');
     target.hurt({ ...roll, from, knockback, ...(stun ? { stun } : {}) });
-    if (stats.lifesteal) heroVitals.heal(roll.damage * stats.lifesteal);
+    const drain = stats.lifesteal + this.lasting.lifesteal;
+    if (drain) heroVitals.heal(roll.damage * drain);
     this.options.freeze(roll.critical || damage > 1.3 ? 55 : 28);
   }
 

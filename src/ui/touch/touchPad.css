@@ -105,6 +105,15 @@
   --bottom: calc(var(--big) + 12px);
 }
 
+.touch-button[data-press="bond"] {
+  --right: calc(var(--small) + 12px);
+  --bottom: calc(var(--big) * 0.84 + var(--small) + 8px);
+}
+
+[data-press="bond"] .touch-icon {
+  background: url("/assets/forest/pebble.png") center / contain no-repeat;
+}
+
 /* O mesmo recorte da arma usado no canto da tela, na escala do botão. */
 .touch-weapon {
   --px: calc(var(--big) / 34);

@@ -18,7 +18,7 @@ const CONTROLS: readonly (readonly [string, string])[] = [
   ['Botão direito', 'golpe pesado: segure e solte'],
   ['Espaço', 'rolar, sem levar dano'],
   ['C', 'pular. Atacar no ar bate no chão'],
-  ['Q e R', 'habilidades'],
+  ['Q, R e T', 'habilidades'],
   ['E', 'conversar e interagir'],
   ['Esc ou P', 'pausar'],
 ];
@@ -30,7 +30,7 @@ const TOUCH_CONTROLS: typeof CONTROLS = [
   ['Punho', 'golpe pesado: segure e solte'],
   ['Seta que gira', 'rolar, sem levar dano'],
   ['Seta para cima', 'pular. Atacar no ar bate no chão'],
-  ['Faísca e estrela', 'habilidades'],
+  ['Faísca, estrela e pedra', 'habilidades'],
   ['Balão embaixo', 'conversar e interagir'],
 ];
 

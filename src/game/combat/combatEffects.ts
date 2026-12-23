@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { bondSkills } from '@/content/bondSkills';
 import { classCombat } from '@/content/combat';
 import { enemies } from '@/content/enemies';
 import { starSkills } from '@/content/starSkills';
@@ -34,10 +35,14 @@ export function preloadCombat(scene: Phaser.Scene): void {
   const skills = [
     ...Object.values(classCombat).map(({ skill }) => skill),
     ...Object.values(starSkills),
+    ...Object.values(bondSkills),
   ];
   for (const effect of skills.flatMap(({ effects }) => effects)) {
-    if (effect.kind === 'burst') sheet(`burst-${effect.look}`, 176, 168);
-    if (effect.kind === 'volley') shots.add(effect.shot.look);
+    if (effect.kind === 'burst' || effect.kind === 'zone') sheet(`burst-${effect.look}`, 176, 168);
+    if (effect.kind === 'ward' && effect.revenge) sheet(`burst-${effect.revenge.look}`, 176, 168);
+    if (effect.kind === 'volley' || effect.kind === 'hunt') shots.add(effect.shot.look);
+    if (effect.kind === 'orbit') shots.add(effect.look);
+    if (effect.kind === 'chain') sheet(`slash-${effect.look}`, 104);
   }
   for (const look of shots) sheet(`shot-${look}`, 28);
   for (const id of Object.keys(enemies)) sheet(id, 36);

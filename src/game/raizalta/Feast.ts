@@ -9,6 +9,8 @@ import { showNotice } from '@/shared/stores/noticeStore';
 import { progressStore, promise } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
+import { heroClass } from '../combat/heroVitals';
+import { addGlow, addPulse, GOLD } from '../effects/light';
 import { pixelTexture } from '../effects/textures';
 import type { Hero } from '../entities/Hero';
 import { LoneArrow } from '../entities/LoneArrow';
@@ -246,6 +248,33 @@ export class Feast {
     play();
   }
 
+  /** O Cláudio esquenta na mão do herói, com a cor da setinha. */
+  private async wakeStone(): Promise<void> {
+    const { scene, hero, front, wait } = this.host;
+    playSound('heart');
+    const light = addGlow(scene, hero.x, hero.y - 12, {
+      radius: 60,
+      alpha: 0,
+      depth: front,
+      color: GOLD,
+    });
+    scene.tweens.add({ targets: light, alpha: 0.9, duration: 1300, ease: 'Sine.easeIn' });
+    await wait(1400);
+    scene.cameras.main.shake(500, 0.004);
+    playSound('shimmer');
+    for (const radius of [60, 120, 200]) {
+      addPulse(scene, hero.x, hero.y - 14, { radius, depth: front, color: GOLD });
+      await wait(220);
+    }
+    scene.tweens.add({
+      targets: light,
+      alpha: 0,
+      duration: 900,
+      onComplete: () => light.destroy(),
+    });
+    await wait(700);
+  }
+
   /** As respostas aparecem vazias. */
   private async whereIsHe(): Promise<void> {
     const { scene, hero, choose, tell, wait, dawn } = this.host;
@@ -272,9 +301,14 @@ export class Feast {
     await tell(stillDancing.voice);
     await glimmer;
     arrow.destroy();
+    await wait(900);
+    await tell(stillDancing.answer);
+    await this.wakeStone();
     camera.fadeOut(1400, 6, 4, 15);
     await wait(1600);
     progressStore.setState({ night: 'after' });
     dawn();
+    const { bondSkill } = heroClass();
+    showNotice(bondSkill.name, `${bondSkill.description} {Aperte T|Toque na pedra}.`);
   }
 }

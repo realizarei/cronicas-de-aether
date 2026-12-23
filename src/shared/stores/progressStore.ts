@@ -118,6 +118,10 @@ export const progressStore = createStore<ProgressState>()(() => ({
 /** O golpe da classe acorda na última lição do Mestre Ivo. */
 export const knowsClassSkill = ({ training }: ProgressState) => training !== 'new';
 
+/** A terceira habilidade acorda na madrugada depois da melhor noite. */
+export const knowsBondSkill = ({ night, mother }: ProgressState) =>
+  night === 'after' || mother === 'farewell';
+
 export function gainItem(id: string): void {
   const { items } = progressStore.getState();
   if (!items.includes(id)) progressStore.setState({ items: [...items, id] });

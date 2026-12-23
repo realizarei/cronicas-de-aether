@@ -158,6 +158,14 @@
   background: url("/assets/king/star-piece.png") center / calc(var(--px) * 18) auto no-repeat;
 }
 
+/* O Cláudio, com um resto de luz do guia. */
+.hero-skill[data-icon="bond"] .hero-skill-icon {
+  background:
+    url("/assets/forest/pebble.png") center / calc(var(--px) * 20) auto no-repeat,
+    radial-gradient(circle, rgb(255 200 97 / 70%), transparent 66%);
+  image-rendering: pixelated;
+}
+
 .hero-skill[data-state="locked"] .hero-skill-icon {
   filter: brightness(0.25);
 }

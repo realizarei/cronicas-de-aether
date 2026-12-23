@@ -64,6 +64,8 @@ export const stillDancing = {
   olma: [say(OLMA, 'Voltou! E o seu amigo? Fala para ele que eu dou revanche!')],
   dawn: 'De madrugada, a setinha acende por um segundo.',
   voice: [say('???', '{nome}? Está escuro aqui.')],
+  /** O que o herói responde, e a pedra esquenta na mão dele. */
+  answer: [say(HERO, 'Eu já vou.')],
   /** Ysolde, na manhã seguinte. */
   morning: [
     say(YSOLDE, 'Procuramos o seu amigo até o sol nascer. A guarda inteira. Eu também.'),

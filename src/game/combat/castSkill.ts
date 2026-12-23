@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import type { SkillEffect } from '@/core/combat/types';
+import type { LastingEffect, SkillEffect } from '@/core/combat/types';
 import type { Point } from '@/core/movement/ellipse';
 import { BURST_MS, BURST_RADIUS, playBurst, SQUASH } from './combatEffects';
 import type { Shots } from './Shots';
@@ -26,6 +26,8 @@ export interface CastContext {
   targets: () => readonly Target[];
   strike: (target: Target, from: Point, options: StrikeOptions) => void;
   heal: (share: number) => void;
+  /** Começa um efeito que dura. */
+  last?: (effect: LastingEffect) => void;
 }
 
 /** Executa um efeito da habilidade. */
@@ -40,6 +42,8 @@ export function castEffect(effect: SkillEffect, context: CastContext): void {
     case 'burst':
       castBurst(effect, context);
       break;
+    default:
+      context.last?.(effect);
   }
 }
 

@@ -1,4 +1,5 @@
 import { blessings } from '@/content/blessings';
+import { bondSkills } from '@/content/bondSkills';
 import { classCombat } from '@/content/combat';
 import { starSkills } from '@/content/starSkills';
 import { gainXp, xpToNext } from '@/core/combat/level';
@@ -10,6 +11,7 @@ import {
   isBlessedByAmeth,
   isBlessedByMirwen,
   isMotherLulled,
+  knowsBondSkill,
   knowsClassSkill,
   progressStore,
 } from '@/shared/stores/progressStore';
@@ -24,7 +26,7 @@ const MIRWEN_REGEN = 0.02;
 /** Como a classe escolhida luta. */
 export function heroClass() {
   const id = (playerStore.getState().job?.id ?? 'guerreiro') as keyof typeof classCombat;
-  return { id, ...classCombat[id], starSkill: starSkills[id] };
+  return { id, ...classCombat[id], starSkill: starSkills[id], bondSkill: bondSkills[id] };
 }
 
 const heroBlessing = () => {
@@ -56,6 +58,7 @@ class HeroVitals {
       xpToNext: xpToNext(level),
       skillCooldown: 0,
       starCooldown: 0,
+      bondCooldown: 0,
     });
     this.refreshStats();
     this.restore();
@@ -127,6 +130,11 @@ class HeroVitals {
     return progressStore.getState().king === 'defeated';
   }
 
+  /** A terceira nasce na noite em que o guia é levado. */
+  get knowsBondSkill(): boolean {
+    return knowsBondSkill(progressStore.getState());
+  }
+
   /** Quanto do descanso normal leva até rolar de novo. A bênção de Ameth encurta. */
   get agility(): number {
     return isBlessedByAmeth() ? AMETH_AGILITY : 1;
@@ -137,7 +145,7 @@ class HeroVitals {
     return isMotherLulled() ? STAR_RECHARGE : 1;
   }
 
-  setCooldown(slot: 'skillCooldown' | 'starCooldown', share: number): void {
+  setCooldown(slot: 'skillCooldown' | 'starCooldown' | 'bondCooldown', share: number): void {
     const value = Math.ceil(share * SKILL_STEPS) / SKILL_STEPS;
     if (heroStore.getState()[slot] !== value) heroStore.setState({ [slot]: value });
   }

@@ -3,7 +3,7 @@ import { useStore } from 'zustand';
 import { classes } from '@/content/classes';
 import { heroStore } from '@/shared/stores/heroStore';
 import { playerStore } from '@/shared/stores/playerStore';
-import { knowsClassSkill, progressStore } from '@/shared/stores/progressStore';
+import { knowsBondSkill, knowsClassSkill, progressStore } from '@/shared/stores/progressStore';
 import { type TouchPress, touchInput } from '@/shared/touchInput';
 
 /** Arrastar além disto, em pixels da tela, troca a mira automática pela do dedo. */
@@ -11,9 +11,10 @@ const AIM_DRAG = 26;
 
 /** Atacar, rolar e as habilidades, em volta do polegar direito. */
 export function TouchButtons() {
-  const { skillCooldown, starCooldown } = useStore(heroStore);
+  const { skillCooldown, starCooldown, bondCooldown } = useStore(heroStore);
   const learned = useStore(progressStore, knowsClassSkill);
   const hasStar = useStore(progressStore, ({ king }) => king === 'defeated');
+  const hasBond = useStore(progressStore, knowsBondSkill);
   return (
     <div className="touch-buttons">
       <AttackButton />
@@ -21,6 +22,7 @@ export function TouchButtons() {
       <PressButton press="roll" label="Rolar" />
       <PressButton press="jump" label="Pular" />
       {learned && <PressButton press="skill" label="Habilidade" cooldown={skillCooldown} />}
+      {hasBond && <PressButton press="bond" label="O que ele deixou" cooldown={bondCooldown} />}
       {hasStar && (
         <PressButton press="star" label="Habilidade da estrela" cooldown={starCooldown} />
       )}
