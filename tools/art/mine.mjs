@@ -15,9 +15,11 @@ import {
   TRACKS,
 } from '../../src/content/maps/mine.ts';
 import { smoothTrack } from '../../src/core/movement/track.ts';
+import { drawButton, drawGrinder } from './mine/grinder.mjs';
 import { drawMine, drawVeins, paintTrack } from './mine/ground.mjs';
 import { MACHINES } from './mine/machines.mjs';
 import { MINE_ART } from './mine/props.mjs';
+import { saveTunnel } from './mine/tunnel.mjs';
 import { composeMap, saveArt } from './world/compose.mjs';
 
 const OUT = 'public/assets/mine';
@@ -51,6 +53,11 @@ const deep = {
 const chamber = drawMine(deep);
 chamber.save(`${OUT}/chamber.png`);
 drawVeins(deep).save(`${OUT}/chamber-veins.png`);
+
+drawGrinder().save(`${OUT}/grinder.png`);
+drawButton(false).save(`${OUT}/button.png`);
+drawButton(true).save(`${OUT}/button-on.png`);
+saveTunnel(OUT);
 
 if (preview) {
   const vents = (list) => list.map(({ x, y }) => ({ kind: 'vent', x, y: y + 9 }));
