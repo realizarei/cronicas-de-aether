@@ -37,7 +37,8 @@ export function ButtonMenu({ label, className, initial = 0, children }: ButtonMe
       const step = STEPS[event.code];
       if (step) {
         event.preventDefault();
-        selectButton(nav, buttons[(current + step + buttons.length) % buttons.length]);
+        // Só o teclado puxa a rolagem até o botão: quem abre ou toca começa de onde está.
+        selectButton(nav, buttons[(current + step + buttons.length) % buttons.length], true);
       } else if (event.code === 'Enter' && !nav.contains(document.activeElement)) {
         // Com o foco dentro do menu, o próprio navegador já aciona o botão.
         buttons[current]?.click();
@@ -65,12 +66,16 @@ export function ButtonMenu({ label, className, initial = 0, children }: ButtonMe
   );
 }
 
-function selectButton(nav: HTMLElement, button: HTMLButtonElement | undefined): void {
+function selectButton(
+  nav: HTMLElement,
+  button: HTMLButtonElement | undefined,
+  scroll = false,
+): void {
   if (!button) return;
   for (const other of nav.querySelectorAll<HTMLElement>('[data-selected]')) {
     if (other !== button) delete other.dataset.selected;
   }
   if (!('selected' in button.dataset)) playSound('select');
   button.dataset.selected = '';
-  if (document.activeElement !== button) button.focus();
+  if (document.activeElement !== button) button.focus({ preventScroll: !scroll });
 }

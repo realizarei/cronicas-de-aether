@@ -23,7 +23,7 @@
 }
 
 .settings-list > .option-list {
-  height: calc(var(--px) * 208);
+  height: calc(var(--px) * 204);
 }
 
 .settings-footer {
