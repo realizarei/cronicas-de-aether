@@ -27,6 +27,9 @@ import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
 import { WoodlotScene } from './scenes/WoodlotScene';
 import { applySettings } from './systems/applySettings';
+import { versionAssets } from './systems/versionAssets';
+
+versionAssets();
 
 export interface GameHandle {
   setPixelScale(scale: number): void;

@@ -1,5 +1,6 @@
 import { useStore } from 'zustand';
 import { items, itemText } from '@/content/items';
+import { assetUrl } from '@/shared/assetUrl';
 import { progressStore } from '@/shared/stores/progressStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
@@ -19,7 +20,7 @@ export function Bag({ onClose }: { onClose: () => void }) {
       <ul className="bag">
         {carried.map((item) => (
           <li key={item.id}>
-            <img src={`assets/ui/item-${item.id}.png`} alt="" />
+            <img src={assetUrl(`assets/ui/item-${item.id}.png`)} alt="" />
             <div>
               <strong>{item.name}</strong>
               <p>{itemText(item, cravings)}</p>

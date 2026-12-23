@@ -6,6 +6,7 @@ import { GULA } from '@/content/gula';
 import { defaultLook } from '@/content/looks';
 import { scarredVesper } from '@/content/npcs/mine';
 import { portraitSheets } from '@/content/portraits';
+import { assetUrl } from '@/shared/assetUrl';
 import { dressed } from '@/shared/dressed';
 import { playerStore } from '@/shared/stores/playerStore';
 import { progressStore } from '@/shared/stores/progressStore';
@@ -27,7 +28,6 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
     speaker === scarredVesper.name && isMarked
       ? `npc-${scarredVesper.id}`
       : portraitSheets[speaker];
-  const base = import.meta.env.BASE_URL;
   if (isHero && who)
     return (
       <span className="portrait">
@@ -42,7 +42,7 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
           style={
             {
               '--row': guide,
-              backgroundImage: `url(${base}assets/characters/guides.png)`,
+              backgroundImage: `url(${assetUrl(`assets/characters/guides.png`)})`,
             } as CSSProperties
           }
         />
@@ -53,7 +53,7 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
       <span className="portrait">
         <span
           className="portrait-face"
-          style={{ backgroundImage: `url(${base}assets/banquet/gula-face.png)` }}
+          style={{ backgroundImage: `url(${assetUrl(`assets/banquet/gula-face.png`)})` }}
         />
       </span>
     );
@@ -63,7 +63,7 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
       <span
         className="portrait-sheet"
         data-stranger={isStranger || undefined}
-        style={{ backgroundImage: `url(${base}assets/characters/${sheet}.png)` }}
+        style={{ backgroundImage: `url(${assetUrl(`assets/characters/${sheet}.png`)})` }}
       />
     </span>
   );

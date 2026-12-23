@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from 'zustand';
 import { GAME, KYLURI } from '@/content/credits';
+import { assetUrl } from '@/shared/assetUrl';
 import { commands } from '@/shared/commands';
 import type { SaveData } from '@/shared/save';
 import { eraseSave, saveStore, writeSave } from '@/shared/stores/saveStore';
@@ -14,6 +15,7 @@ import { ConfirmMenu } from './ConfirmMenu';
 import { KyluriScreen } from './KyluriScreen';
 import { SaveFileButtons } from './SaveFileButtons';
 import './title.css';
+import { hasSeenUpdate, UpdateScreen } from './UpdateScreen';
 
 /** No celular, começar também deita e enche a tela. */
 const enter = (command: 'game:start' | 'game:continue') => {
@@ -28,6 +30,8 @@ let welcomed = false;
 
 export function TitleScreen() {
   const [showKyluri, setShowKyluri] = useState(!welcomed);
+  const [showUpdate, setShowUpdate] = useState(() => !hasSeenUpdate());
+  const save = useStore(saveStore, (state) => state.save);
   const phase = useStore(sessionStore, (state) => state.phase);
   if (phase !== 'title' && phase !== 'starting') return null;
 
@@ -36,7 +40,22 @@ export function TitleScreen() {
       <KyluriScreen
         onClose={() => {
           welcomed = true;
+          // Quem chegou sem save e jogou agora não precisa do aviso.
+          if (!save) setShowUpdate(false);
           setShowKyluri(false);
+        }}
+      />
+    );
+
+  // Quem está chegando agora não tem o que recomeçar.
+  if (showUpdate && save)
+    return (
+      <UpdateScreen
+        save={save}
+        onKeep={() => setShowUpdate(false)}
+        onReset={() => {
+          eraseSave();
+          setShowUpdate(false);
         }}
       />
     );
@@ -45,11 +64,7 @@ export function TitleScreen() {
     <>
       <div className="title" data-leaving={phase === 'starting'}>
         <h1>
-          <img
-            src={`${import.meta.env.BASE_URL}assets/title/logo.png`}
-            alt="Crônicas de Aether"
-            draggable={false}
-          />
+          <img src={assetUrl('assets/title/logo.png')} alt="Crônicas de Aether" draggable={false} />
         </h1>
         <TitleMenu />
       </div>

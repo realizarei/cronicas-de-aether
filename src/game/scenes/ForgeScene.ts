@@ -6,6 +6,7 @@ import { mineDorna, scarredVesper, vesper } from '@/content/npcs/mine';
 import type { SongId } from '@/content/songs';
 import type { Point } from '@/core/movement/ellipse';
 import { inset } from '@/core/movement/walkways';
+import { assetUrl } from '@/shared/assetUrl';
 import { prepareSong, setHeat, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { bossStore } from '@/shared/stores/bossStore';
@@ -70,7 +71,7 @@ export class ForgeScene extends AdventureScene {
     this.load.spritesheet(mineArt('grinder'), 'assets/mine/grinder.png', GRINDER_FRAME);
     for (const npc of [mineDorna, vesper, scarredVesper]) Villager.preload(this, npc);
     // O retrato com o corte só aparece no fim do duelo: já deixa pronto.
-    new Image().src = `${import.meta.env.BASE_URL}assets/characters/npc-${scarredVesper.id}.png`;
+    new Image().src = assetUrl(`assets/characters/npc-${scarredVesper.id}.png`);
   }
 
   protected spawnPoint(_arrival: Arrival): Point {

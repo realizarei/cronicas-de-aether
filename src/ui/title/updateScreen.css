@@ -1,0 +1,27 @@
+.update {
+  background: radial-gradient(circle at 50% 30%, #5a2348, #24123a 48%, #0b0820 80%);
+}
+
+.update-title {
+  margin: 0 0 calc(var(--px) * 10);
+  color: #ffe07a;
+  font-weight: normal;
+  /* O dobro do tamanho base, para cada pixel da letra continuar inteiro. */
+  font-size: calc(var(--px) * 37.3333);
+  line-height: calc(var(--px) * 34);
+  text-shadow: 0 calc(var(--px) * 2) 0 #8f2848;
+}
+
+.update-text {
+  width: calc(var(--px) * 390);
+  margin: 0 0 calc(var(--px) * 9);
+  color: #f0e6ff;
+}
+
+.update .kyluri-menu {
+  margin-top: calc(var(--px) * 5);
+}
+
+.update .kyluri-menu .pixel-button {
+  width: calc(var(--px) * 176);
+}

@@ -29,6 +29,16 @@ export const KYLURI = {
 };
 
 /** Fim do que já existe. Atualize ao lançar um reino novo. */
+/** Aviso para quem já tinha progresso. Trocar o `id` faz ele aparecer de novo para todo mundo. */
+export const BIG_UPDATE = {
+  id: '2026-12-capitulos-1-2-3',
+  title: 'Mudou tudo!',
+  lines: [
+    'Os capítulos 1, 2 e 3 foram refeitos: história, chefes, visual e músicas.',
+    'O seu progresso ainda funciona, mas é recomendado começar do zero para ver tudo o que é novo.',
+  ],
+};
+
 /** Depois da chuva em Âmbarra, onde a história refeita acaba por enquanto. */
 export const CHAPTER_THREE_END = {
   title: 'Fim do capítulo 3',
