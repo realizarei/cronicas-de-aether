@@ -36,6 +36,7 @@ const save: SaveData = {
     mine: 'switched',
     tea: 'before',
     naya: 'friend',
+    hydra: 'unseen',
     forgotten: [],
     hurtByForgetting: [],
     oasis: 'asked',

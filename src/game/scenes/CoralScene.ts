@@ -42,7 +42,6 @@ import { CoralKnot } from '../sea/CoralKnot';
 import { Swimmer } from '../sea/Swimmer';
 import { Tide } from '../sea/Tide';
 import { Urchin } from '../sea/Urchin';
-import { openPanel } from '../systems/openPanel';
 import { Partner } from '../systems/Partner';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { BUMPERS, isOnTerrace, resolveCoralCollision, URCHIN_TABLE } from './coralLayout';
@@ -335,8 +334,6 @@ export class CoralScene extends AdventureScene {
     await this.tell(nacarAsks.thanks);
     progressStore.setState({ coral: 'told' });
     this.reward(TRUTH_XP);
-    await openPanel('ending');
-    sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(500, 13, 10, 34);
     await this.wait(550);
     this.scene.restart({ arrival: 'returned' });

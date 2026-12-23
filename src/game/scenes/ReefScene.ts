@@ -5,7 +5,7 @@ import { BARRIERS, REEF, REEF_ENEMIES, REEF_FLOOR, REEF_PROPS, SLABS } from '@/c
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { showNotice } from '@/shared/stores/noticeStore';
-import { isBlessedByMaresia, progressStore } from '@/shared/stores/progressStore';
+import { hasSeaBreath, isBlessedByMaresia, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import type { Target } from '../combat/target';
 import { addGlow } from '../effects/light';
@@ -64,6 +64,9 @@ export class ReefScene extends AdventureScene {
   }
 
   protected resolveCollision(point: Point): Point {
+    // Pelo fundo não há barreira que segure.
+    if (hasSeaBreath(progressStore.getState()) && this.tide?.isHigh)
+      return resolveReefCollision(point, undefined);
     return resolveReefCollision(point, this.tide?.isHigh ?? true);
   }
 

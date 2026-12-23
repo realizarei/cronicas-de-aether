@@ -1,10 +1,12 @@
 import type * as Phaser from 'phaser';
-import { isSwimming, type TidePhase, type TideState, tideAt } from '@/core/sea/tide';
+import { isSwimming, TIDE, type TidePhase, type TideState, tideAt } from '@/core/sea/tide';
 import { playSound } from '@/shared/audio/playSound';
 import { pixelTexture } from '../effects/textures';
 import { FOAM_COLORS, seaArt } from './art';
 
 const DEEPEST = 0.6;
+/** Nível por segundo, quando alguém manda na maré. */
+const HELD_SPEED = 0.62;
 const GAUGE = { x: 462, y: 96, width: 12, height: 64 };
 
 /** A água que cobre e descobre tudo, com a tábua de maré no canto da tela. */
@@ -12,6 +14,7 @@ export class Tide {
   /** Acima do chão e abaixo de quem anda. */
   static readonly DEPTH = 0.6;
   private state: TideState;
+  private held: 0 | 1 | undefined;
   private readonly water: Phaser.GameObjects.TileSprite;
   private readonly glints: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly gauge: Phaser.GameObjects.Graphics;
@@ -62,10 +65,27 @@ export class Tide {
     return isSwimming(this.state.level);
   }
 
+  /** Prende a maré num nível, ou solta para ela voltar a virar sozinha. */
+  hold(level: 0 | 1 | undefined): void {
+    this.held = level;
+    // Solta, ela continua do ponto em que ficou.
+    if (level === undefined) this.time = this.isHigh ? 0 : TIDE.fullMs + TIDE.turnMs;
+  }
+
+  /** A maré presa vai devagar até o nível pedido. */
+  private heldState(deltaMs: number): TideState {
+    const goal = this.held ?? 0;
+    const step = (HELD_SPEED * deltaMs) / 1000;
+    const gap = goal - this.state.level;
+    const level = this.state.level + Math.sign(gap) * Math.min(Math.abs(gap), step);
+    const phase = level === goal ? (goal ? 'full' : 'dry') : gap > 0 ? 'rising' : 'falling';
+    return { phase, level, left: 1 };
+  }
+
   update(deltaMs: number): void {
     const before = this.state.phase;
     this.time += deltaMs;
-    this.state = tideAt(this.time);
+    this.state = this.held === undefined ? tideAt(this.time) : this.heldState(deltaMs);
     this.water.tilePositionX += deltaMs * 0.008;
     this.water.tilePositionY += deltaMs * 0.004 + Math.sin(this.time / 900) * 0.05;
     if (this.state.phase !== before) {

@@ -40,6 +40,7 @@ const save: SaveData = {
     mine: 'sealed',
     tea: 'before',
     naya: 'friend',
+    hydra: 'unseen',
     forgotten: [],
     hurtByForgetting: [],
     oasis: 'unseen',

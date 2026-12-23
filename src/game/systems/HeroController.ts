@@ -8,7 +8,7 @@ import type { Hit, Skill } from '@/core/combat/types';
 import { directionFromVector } from '@/core/movement/direction';
 import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
-import { knowsSunBlow, progressStore } from '@/shared/stores/progressStore';
+import { hasSeaBreath, knowsSunBlow, progressStore } from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
@@ -64,6 +64,7 @@ export class HeroController implements Target {
   private heading: Point = { x: 0, y: 1 };
   private rolling = 0;
   private rollCooldown = 0;
+  private hasRolledAgain = false;
   private attacking = 0;
   private attackCooldown = 0;
   private readonly cooldowns = { skillCooldown: 0, starCooldown: 0, bondCooldown: 0 };
@@ -354,8 +355,16 @@ export class HeroController implements Target {
     this.options.hero.setAlpha(this.safe > 0 && Math.floor(this.safe / 80) % 2 ? 0.45 : 1);
   }
 
+  /** O fôlego da Hidra deixa emendar uma segunda rolada. */
+  private get canRollAgain(): boolean {
+    const isFresh = this.rollCooldown > 0 && !this.hasRolledAgain;
+    return isFresh && this.rolling < ROLL_MS * 0.4 && hasSeaBreath(progressStore.getState());
+  }
+
   private startRoll(move: Point): void {
-    if (this.rollCooldown > 0 || this.rolling > 0) return;
+    const isAgain = this.canRollAgain;
+    if (!isAgain && (this.rollCooldown > 0 || this.rolling > 0)) return;
+    this.hasRolledAgain = isAgain;
     this.dropCharge();
     const angle =
       move.x || move.y ? Math.atan2(move.y, move.x) : this.angleTo(this.input.rollAim());

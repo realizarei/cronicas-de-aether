@@ -200,7 +200,78 @@ const coral: Score = {
   },
 };
 
+const [EB, DD, BB, AB] = ['D#2 G2 A#2', 'D2 F#2 A2', 'A#1 D2 F2', 'G#1 C2 D#2'];
+/** Três cabeças, três camadas: pedra no grave, água no agudo, e o coro quando sai a última. */
+const tideDrums: readonly Part[] = [
+  { voice: 'taiko', gain: 0.46, hits: 'X..x..X.x...' },
+  { voice: 'cello', gain: 0.3, pattern: 'rrrfrrrrrfrr' },
+  { voice: 'drum', gain: 0.2, hits: 'x.xx.xx.xx.x' },
+  { voice: 'harp', gain: 0.18, pattern: '012121012121', octave: 2, heat: 1, pan: 0.35 },
+  { voice: 'stabs', gain: 0.3, pattern: 'r.....r..r..', octave: 1, heat: 2, pan: -0.25 },
+  { voice: 'choir', gain: 0.3, hold: true, octave: 1, heat: 2 },
+];
+
+const hydra: Score = {
+  bpm: 200,
+  bar: 12,
+  form: 'IABA',
+  sections: {
+    I: { chords: c('G2 A#2 D3', 'G2 A#2 D3'), parts: tideDrums },
+    A: {
+      chords: c('G2 A#2 D3', EB, 'C2 D#2 G2', DD),
+      parts: [
+        {
+          voice: 'brass',
+          gain: 0.28,
+          tune:
+            'G3 - - - - A#3 D4 - - - - - D#4 - - D4 - - A#3 - - G3 - - ' +
+            'C4 - - - - D4 D#4 - - G4 - - F#4 - - - - - D4 - - - - .',
+        },
+        ...tideDrums,
+      ],
+    },
+    B: {
+      chords: c(AB, BB, 'G2 A#2 D3', DD),
+      parts: [
+        {
+          voice: 'strings',
+          gain: 0.32,
+          tune:
+            'C5 - - D#5 - - G#5 - - G5 - - F5 - - D5 - - A#4 - - D5 - - ' +
+            'G5 - - A5 - - A#5 - - G5 - - F#5 - - - - - D5 - - - - .',
+        },
+        ...tideDrums,
+      ],
+    },
+  },
+};
+
+/** Noite na praia: a viagem, devagar, com uma nota fora do lugar. */
+const shore: Score = {
+  bpm: 66,
+  bar: 6,
+  form: 'A',
+  sections: {
+    A: {
+      chords: c(C, EM, F, C, A, F, DM, 'G2 A#2 D3'),
+      parts: [
+        {
+          voice: 'musicbox',
+          gain: 0.16,
+          tune:
+            'G4 - C5 E5 - D5 B4 - - G4 - - A4 - C5 F5 - E5 E5 - - - - . ' +
+            'E5 - D5 C5 - A4 C5 - - A4 - - F4 - A4 D5 - C5 A#4 - - - - .',
+        },
+        { voice: 'strings', gain: 0.13, hold: true },
+        { voice: 'harp', gain: 0.16, pattern: '0..1..', octave: 1, pan: -0.25 },
+      ],
+    },
+  },
+};
+
 export const chapterFour = {
+  hydra,
+  shore,
   voyage,
   abyss,
   reef,

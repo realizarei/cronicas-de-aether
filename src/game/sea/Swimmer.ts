@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { hasSeaBreath, progressStore } from '@/shared/stores/progressStore';
 import { Tide } from './Tide';
 
 const FRAME = 56;
@@ -11,6 +12,7 @@ const RING_MS = 620;
 export class Swimmer {
   private rest = 0;
   private wasIn = false;
+  private wasWalking = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -18,7 +20,15 @@ export class Swimmer {
   ) {}
 
   /** `depth` vai de 0, no seco, a 1, na água cheia. */
-  update(deltaMs: number, depth: number): void {
+  update(deltaMs: number, level: number): void {
+    // Com o fôlego da Hidra se anda pelo fundo, com a água por cima.
+    const isWalking = level > 0.4 && hasSeaBreath(progressStore.getState());
+    if (isWalking !== this.wasWalking) {
+      this.wasWalking = isWalking;
+      if (isWalking) this.hero.setTint(0x9fdcf0);
+      else this.hero.clearTint();
+    }
+    const depth = isWalking ? 0 : level;
     const sunk = Math.round(SUNK * depth);
     if (!sunk) {
       if (this.wasIn) this.hero.setCrop().setOrigin(0.5, 1);

@@ -13,6 +13,7 @@ import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
+import { HydraScene } from './scenes/HydraScene';
 import { KingScene } from './scenes/KingScene';
 import { MaraveuScene } from './scenes/MaraveuScene';
 import { MemoryScene } from './scenes/MemoryScene';
@@ -22,6 +23,7 @@ import { RaizaltaScene } from './scenes/RaizaltaScene';
 import { ReefScene } from './scenes/ReefScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
+import { ShoreScene } from './scenes/ShoreScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
@@ -61,6 +63,8 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       WoodlotScene,
       EscapeScene,
       VoyageScene,
+      HydraScene,
+      ShoreScene,
       KingScene,
       RaizaltaScene,
       RootsScene,

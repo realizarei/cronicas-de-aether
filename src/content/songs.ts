@@ -194,6 +194,8 @@ export const sceneSongs: Record<string, SongId> = {
   Caravan: 'caravan',
   Azhar: 'giant',
   Voyage: 'voyage',
+  Shore: 'shore',
+  Hydra: 'abyss',
   Reef: 'reef',
   Maraveu: 'maraveu',
   Coral: 'coral',
@@ -208,6 +210,7 @@ export const bossSongs: Record<string, SongId> = {
   Devorador: 'dread',
   Vésper: 'vesper',
   'Dor de Azhar': 'giant',
+  'Hidra das Marés': 'hydra',
   Gula: 'banquet',
   'Sono da árvore-mãe': 'mother',
 };

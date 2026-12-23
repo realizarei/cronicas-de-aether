@@ -40,12 +40,13 @@ const barrierRect = (y: number): Rect => ({
 export const isBarred = (kind: 'coral' | 'current', isHigh: boolean) =>
   (kind === 'coral') !== isHigh;
 
-/** Mantém quem anda ou nada dentro do recife e do lado certo de cada barreira. */
-export function resolveReefCollision(point: Point, isHigh: boolean): Point {
+/** Mantém quem anda ou nada dentro do recife e do lado certo de cada barreira. Sem maré, passa. */
+export function resolveReefCollision(point: Point, isHigh: boolean | undefined): Point {
   let position = keepInsideRect(point, REEF.bounds);
   for (const thing of reefThings) position = keepOutside(position, thing);
   for (const { kind, y } of BARRIERS)
-    if (isBarred(kind, isHigh)) position = keepOutsideRect(position, barrierRect(y));
+    if (isHigh !== undefined && isBarred(kind, isHigh))
+      position = keepOutsideRect(position, barrierRect(y));
   return position;
 }
 

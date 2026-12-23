@@ -95,6 +95,37 @@ export const supper = {
   ],
 };
 
+/** Marina entrega o barco, e a luta. */
+export const hydraReady = [
+  say(
+    MARINA,
+    'O caminho velho da menina do Farol! Então é ali que a água some. Um buraco no fundo.',
+  ),
+  say(MARINA, 'Meu barco leva vocês até a beira. Daí para baixo, nem eu enjoo: eu fujo.'),
+];
+
+export const hydraLines = {
+  arrive: [
+    say(NAYA, 'O mar inteiro entra por ali. Está ouvindo? Tem alguém bebendo.'),
+    say(HERO, 'Fica atrás de mim.'),
+    say(NAYA, 'Eu fico do lado.'),
+  ],
+  clams: [say(NAYA, 'As conchas! Faz ela cair DENTRO da concha!')],
+  third: [say(NAYA, 'Tem outra! {nome}, tem MAIS UMA!')],
+  saved: [
+    say(NAYA, 'Peguei você. Respira. Respira!'),
+    say(HERO, '...Você voltou.'),
+    say(NAYA, 'Eu sempre volto.'),
+  ],
+};
+
+/** Noite na praia. */
+export const shoreLines = {
+  map: [say(HERO, 'Ela dormiu. O mapa novo ficou aberto.')],
+  mark: [say(HERO, 'Para que esse X?'), say(NAYA, 'Para não esquecer onde fica a sua casa.')],
+  red: [say(HERO, 'Aquele lado... é Aurora.')],
+};
+
 /** Nácar devolve a pergunta. */
 export const nacarAsks = {
   question: [say(NACAR, 'E você? Você está bem?')],

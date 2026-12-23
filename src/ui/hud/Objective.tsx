@@ -108,7 +108,9 @@ const CORAL_STEPS: Record<ProgressState['coral'], string> = {
   told: NEXT_UPDATE.objective,
 };
 
-function seaStep({ maraveu, coral, knots }: ProgressState): string {
+function seaStep({ maraveu, coral, knots, hydra }: ProgressState): string {
+  if (coral === 'told' && hydra !== 'told')
+    return hydra === 'met' ? 'Vença a Hidra das Marés' : 'Fale com a Capitã Marina, em Maravéu';
   if (coral === 'asked') return `${CORAL_STEPS.asked}: ${knots.length}/${KNOTS.length}`;
   return SEA_STEPS[maraveu] ?? CORAL_STEPS[coral];
 }

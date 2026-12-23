@@ -80,6 +80,7 @@ export interface ProgressState {
   naya: 'friend' | 'found';
   maraveu: 'unseen' | 'adrift' | 'arrived' | 'heard' | 'prayed' | 'finished';
   /** Vila de Coral: não visitada, à espera de Madrepérola, atrás dos nós, com a casa solta ou com Nácar bem. */
+  hydra: 'unseen' | 'met' | 'defeated' | 'told';
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
   knots: readonly string[];
@@ -126,6 +127,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   fallenHouses: 0,
   naya: 'friend',
   maraveu: 'unseen',
+  hydra: 'unseen',
   coral: 'unseen',
   knots: [],
   memories: [],
@@ -141,6 +143,9 @@ export const knowsBondSkill = ({ night, mother }: ProgressState) =>
 
 /** O golpe pesado ganha o segundo nível quando Azhar se deita: é o prêmio do capítulo 3. */
 export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || azhar === 'told';
+
+/** Prêmio da Hidra: rolar duas vezes seguidas e andar debaixo d'água. */
+export const hasSeaBreath = ({ hydra }: ProgressState) => hydra === 'defeated' || hydra === 'told';
 
 export function gainItem(id: string): void {
   const { items } = progressStore.getState();

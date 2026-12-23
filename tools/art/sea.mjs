@@ -1,5 +1,6 @@
 // Desenha o recife e Maravéu em public/assets/sea. Uso: node tools/art/sea.mjs [pasta das prévias]
 import { mkdirSync } from 'node:fs';
+import { HYDRA_MAP } from '../../src/content/maps/hydra.ts';
 import { DECKS, MARAVEU, MARAVEU_FLOOR, MARAVEU_PROPS } from '../../src/content/maps/maraveu.ts';
 import { BARRIERS, REEF, REEF_FLOOR, REEF_PROPS, SLABS } from '../../src/content/maps/reef.ts';
 import { VOYAGE } from '../../src/content/maps/voyage.ts';
@@ -12,6 +13,7 @@ import {
   paintSlab,
   paintWaterTile,
 } from './sea/ground.mjs';
+import { HYDRA_ART, paintGrotto } from './sea/hydra.mjs';
 import { GOLD, PINK, RED, TEAL } from './sea/palette.mjs';
 import { SEA_ART } from './sea/props.mjs';
 import { paintDeep, VOYAGE_ART } from './sea/voyage.mjs';
@@ -27,7 +29,8 @@ const images = saveArt(OUT, SEA_ART, [
   ...MARAVEU_FLOOR,
   ...MARAVEU_PROPS,
 ]);
-const voyage = saveArt(OUT, VOYAGE_ART, []);
+const voyage = saveArt(OUT, { ...VOYAGE_ART, ...HYDRA_ART }, []);
+paintGrotto(HYDRA_MAP).save(`${OUT}/grotto.png`);
 paintDeep(VOYAGE.height - VOYAGE.surface).save(`${OUT}/deep.png`);
 const creatures = saveArt(OUT, SEA_CREATURES, []);
 const reef = paintReef(REEF, BARRIERS);

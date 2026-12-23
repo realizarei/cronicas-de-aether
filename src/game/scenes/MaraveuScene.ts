@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { nayaReturns, supper } from '@/content/dialogues/chapterFour';
+import { hydraReady, nayaReturns, supper } from '@/content/dialogues/chapterFour';
 import { coralLabels } from '@/content/dialogues/coral';
 import { MARESIA_GIFT, maresiaLines, marinaTalks, seaLabels } from '@/content/dialogues/maraveu';
 import { DECKS, MARAVEU, MARAVEU_FLOOR, MARAVEU_PROPS } from '@/content/maps/maraveu';
@@ -196,6 +196,14 @@ export class MaraveuScene extends AdventureScene {
     const now = state();
     if (now === 'unseen' || now === 'adrift') return;
     if (now === 'prayed') return this.celebrate();
+    const { coral, hydra } = progressStore.getState();
+    if (coral === 'told' && (hydra === 'unseen' || hydra === 'met')) {
+      await this.tell(hydraReady);
+      sessionStore.setState({ phase: 'playing' });
+      playSound('wave');
+      this.leaveTo('Hydra');
+      return;
+    }
     await this.talk('Capitã Marina', marinaTalks[now]);
     if (now === 'arrived') progressStore.setState({ maraveu: 'heard' });
   }

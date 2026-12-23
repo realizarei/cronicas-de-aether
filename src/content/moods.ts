@@ -30,6 +30,8 @@ export const moods: Record<string, PlaceMood> = {
   Banquet: { dark: 0x6e5474, hero: TORCH },
   Caravan: { dark: 0x8c7890, mist: { color: 0xe8c090, alpha: 0.08 }, hero: TORCH },
   Azhar: { dark: 0x94788c, mist: { color: 0xe0b890, alpha: 0.16 }, hero: TORCH },
+  Hydra: { dark: 0x7088b8, mist: { color: 0x7fb8d8, alpha: 0.12 }, hero: MOON },
+  Shore: { dark: 0xb0a8d8 },
   Voyage: { dark: 0xc4b4d8, hero: MOON },
   Reef: { dark: 0x567aa4, mist: { color: 0x9fd8e0, alpha: 0.12 }, hero: MOON },
   Maraveu: { dark: 0x506c9c, mist: { color: 0xa0c8e8, alpha: 0.14 }, hero: MOON },

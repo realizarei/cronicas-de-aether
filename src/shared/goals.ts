@@ -80,7 +80,8 @@ const CORAL: Record<ProgressState['coral'], Goal | null> = {
   told: null,
 };
 
-function seaGoal({ maraveu, coral }: ProgressState): Goal | null {
+function seaGoal({ maraveu, coral, hydra }: ProgressState): Goal | null {
+  if (coral === 'told' && hydra !== 'told') return { scene: 'Maraveu', who: 'marina' };
   if (maraveu === 'finished') return CORAL[coral];
   if (maraveu === 'unseen') return inAmbarra({ who: 'naya' });
   if (maraveu === 'arrived' || maraveu === 'prayed') return { scene: 'Maraveu', who: 'marina' };
