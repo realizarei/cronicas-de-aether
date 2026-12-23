@@ -1,6 +1,7 @@
 .action-hint {
   position: absolute;
-  bottom: calc(var(--px) * 10);
+  /* Acima das habilidades, que ficam no canto de baixo. */
+  bottom: calc(var(--px) * 52);
   left: 50%;
   padding: 0 calc(var(--px) * 8) calc(var(--px) * 2);
   border: calc(var(--px) * 1) solid #5a5168;

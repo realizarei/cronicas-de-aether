@@ -38,6 +38,10 @@
 
 /* Com um aviso de ação na tela, o balão sobe. */
 .ui-root:has(.action-hint) .guide-bubble {
+  bottom: calc(var(--px) * 76);
+}
+
+.ui-root[data-touch="true"]:has(.action-hint) .guide-bubble {
   bottom: calc(var(--px) * 36);
 }
 

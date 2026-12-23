@@ -27,6 +27,8 @@
 }
 
 .ui-root[data-touch="true"] .action-hint {
+  /* Sem as habilidades embaixo, ele fica no pé da tela. */
+  bottom: calc(var(--px) * 10);
   min-height: 44px;
   padding-inline: calc(var(--px) * 14);
 }
