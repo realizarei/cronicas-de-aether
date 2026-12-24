@@ -25,6 +25,10 @@ export interface GameCommands {
   'game:quit': undefined;
   /** Fecha o painel que cobre o jogo. */
   'panel:close': undefined;
+  /** Uma das teclas que a cena mostra, pelo código. */
+  'prompt:press': string;
+  /** O jogador usou o bolo. */
+  'cake:use': undefined;
   /** Faz o que o aviso de ação mostra. */
   interact: undefined;
 }

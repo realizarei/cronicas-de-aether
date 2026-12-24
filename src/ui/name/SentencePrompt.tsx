@@ -16,6 +16,7 @@ export function SentencePrompt() {
 
 function SentenceForm() {
   const [sentence, setSentence] = useState('');
+  const label = useStore(sentencePromptStore, (state) => state.label);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -24,7 +25,7 @@ function SentenceForm() {
 
   return (
     <form className="name-prompt sentence-prompt" onSubmit={submit}>
-      <label htmlFor="hero-sentence">Escreva uma frase sobre você.</label>
+      <label htmlFor="hero-sentence">{label}</label>
       <input
         id="hero-sentence"
         value={sentence}

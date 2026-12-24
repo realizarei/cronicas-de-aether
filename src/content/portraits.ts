@@ -9,9 +9,11 @@ import { cristalysNpcs, teo } from './npcs/cristalys';
 import { maelisGirl } from './npcs/dream';
 import { guards } from './npcs/guards';
 import { horavaNpcs, mimica } from './npcs/horava';
+import { lumenNpcs } from './npcs/lumen';
 import { maraveuNpcs } from './npcs/maraveu';
 import { mineDorna, vesper } from './npcs/mine';
 import { barnabe, oasisNpcs, smallGula } from './npcs/oasis';
+import { ocaNpcs } from './npcs/oca';
 import { ossaliaNpcs } from './npcs/ossalia';
 import { paginaraNpcs } from './npcs/paginara';
 import { raizaltaNpcs } from './npcs/raizalta';
@@ -50,5 +52,7 @@ export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntri
     ...ossaliaNpcs,
     ...trincaliaNpcs,
     ...umbravelNpcs,
+    ...ocaNpcs,
+    ...lumenNpcs,
   ].map(({ id, name }) => [name, `npc-${id}`]),
 );

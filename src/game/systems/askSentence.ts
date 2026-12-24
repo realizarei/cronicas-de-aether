@@ -4,7 +4,7 @@ import { finishSentence, sentencePromptStore } from '@/shared/stores/sentencePro
 let cancelCurrent: (() => void) | undefined;
 
 /** Abre o campo da pena e devolve a frase escrita. */
-export function askSentence(): Promise<string> {
+export function askSentence(label = 'Escreva uma frase sobre você.'): Promise<string> {
   cancelSentence();
   return new Promise((resolve) => {
     cancelCurrent = commands.on('sentence:confirm', (raw) => {
@@ -13,7 +13,7 @@ export function askSentence(): Promise<string> {
       cancelSentence();
       resolve(sentence);
     });
-    sentencePromptStore.setState({ open: true });
+    sentencePromptStore.setState({ open: true, label });
   });
 }
 

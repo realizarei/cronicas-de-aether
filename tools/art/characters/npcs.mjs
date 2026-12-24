@@ -1491,3 +1491,43 @@ NPC_ART.morvan = {
     cape: ['#9b2d4f', '#64203c', '#421630', '#280e20'],
   },
 };
+
+/** Oca: gente sem cor nenhuma. */
+const ASH = ['#cfcfcf', '#a4a4a4', '#7c7c7c', '#565656'];
+const DUST = ['#b4b4b4', '#8a8a8a', '#666666', '#4a4a4a'];
+const SOOT = ['#8a8a8a', '#6a6a6a', '#4e4e4e', '#363636'];
+const faded = (id, style, extra = {}, body = {}) => {
+  NPC_ART[id] = {
+    body: { skin: ASH, hair: SOOT, style, eye: '#4a4a4a', ...body },
+    outfit: { cloth: DUST, trim: SOOT, legs: SOOT, ...extra },
+  };
+};
+faded('varre', 'bob', { scarf: true }, { drop: 5 });
+faded('cinza-a', 'long', { robe: true }, { hollow: true });
+faded('cinza-b', 'short', {}, { hollow: true });
+faded('cinza-c', 'curly', { robe: true }, { hollow: true });
+/** Lúmen: branco no branco, e o mesmo sorriso. */
+const PURE = ['#ffffff', '#f1f3fa', '#dce3f0', '#b9c4e0'];
+const PALE = ['#fff6f2', '#f0dfe0', '#d4c0cc', '#a898b4'];
+const HALO = ['#ffffff', '#e8edf8', '#c4cee6', '#94a2c8'];
+for (const [id, style] of [
+  ['lumen-a', 'long'],
+  ['lumen-b', 'slick'],
+  ['lumen-c', 'bob'],
+])
+  NPC_ART[id] = {
+    body: { skin: PALE, hair: HALO, style, eye: '#8fa4d8' },
+    outfit: { cloth: PURE, trim: HALO, legs: HALO, robe: true, hat: 'circlet', hatRamp: HALO },
+  };
+NPC_ART['278'] = {
+  body: { skin: PURE, hair: PURE, style: 'bald', eye: '#5a6aa8', drop: 5 },
+  outfit: { cloth: PURE, trim: HALO, legs: HALO, robe: true },
+};
+NPC_ART.serafim = {
+  body: { skin: PURE, hair: HALO, style: 'curly', eye: '#7f92d0', hollow: true },
+  outfit: { cloth: PURE, trim: HALO, legs: HALO, robe: true, hat: 'winged', hatRamp: HALO },
+};
+NPC_ART.lia = {
+  ...NPC_ART.nacar,
+  body: { ...NPC_ART.nacar.body, style: 'ponytail', drop: 2 },
+};

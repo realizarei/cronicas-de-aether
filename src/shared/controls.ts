@@ -4,11 +4,13 @@ import {
   canStandAgain,
   canWrite,
   hasReflection,
+  hasSupreme,
   knowsBondSkill,
   knowsClassSkill,
   knowsForgeSkill,
   knowsStarSkill,
   type ProgressState,
+  walksInSilence,
 } from './stores/progressStore';
 
 export type Control = readonly [key: string, use: string];
@@ -50,7 +52,8 @@ export function controlList(progress: ProgressState, isTouch: boolean): Control[
         'devolve o primeiro golpe da luta',
       ]),
       ...when(canStandAgain(progress), ['Segunda chance', 'levanta uma vez por luta']),
-      ...when(progress.supreme !== '', ['Punho no alto', 'golpe supremo']),
+      ...when(hasSupreme(progress), ['Punho no alto', 'golpe supremo']),
+      ...when(walksInSilence(progress), ['Passo sem som', 'inimigos demoram a perceber você']),
       ['Balão embaixo', 'conversar e interagir'],
     ];
   return [
@@ -65,8 +68,9 @@ export function controlList(progress: ProgressState, isTouch: boolean): Control[
     ...when(hasReflection(progress), ['X', 'chamar o reflexo']),
     ...when(canWrite(progress), ['V', 'uma palavra por luta']),
     ...when(progress.vitralia === 'told', ['Escudo de vidro', 'devolve o primeiro golpe da luta']),
-    ...when(progress.supreme !== '', ['B', 'golpe supremo']),
+    ...when(hasSupreme(progress), ['B', 'golpe supremo']),
     ...when(canStandAgain(progress), ['Segunda chance', 'levanta uma vez por luta']),
+    ...when(walksInSilence(progress), ['Passo sem som', 'inimigos demoram a perceber você']),
     ['E', 'conversar e interagir'],
     ['Esc ou P', 'pausar'],
   ];

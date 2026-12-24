@@ -1,4 +1,5 @@
 import type { chapterEight } from './scores/chapterEight';
+import type { chapterEighteen } from './scores/chapterEighteen';
 import type { chapterEleven } from './scores/chapterEleven';
 import type { chapterFifteen } from './scores/chapterFifteen';
 import type { chapterFive } from './scores/chapterFive';
@@ -7,6 +8,7 @@ import type { chapterFourteen } from './scores/chapterFourteen';
 import type { chapterNine } from './scores/chapterNine';
 import type { chapterOne } from './scores/chapterOne';
 import type { chapterSeven } from './scores/chapterSeven';
+import type { chapterSeventeen } from './scores/chapterSeventeen';
 import type { chapterSix } from './scores/chapterSix';
 import type { chapterTen } from './scores/chapterTen';
 import type { chapterThirteen } from './scores/chapterThirteen';
@@ -191,7 +193,9 @@ export type SongId =
   | keyof typeof chapterTwelve
   | keyof typeof chapterThirteen
   | keyof typeof chapterFourteen
-  | keyof typeof chapterFifteen;
+  | keyof typeof chapterFifteen
+  | keyof typeof chapterSeventeen
+  | keyof typeof chapterEighteen;
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {
@@ -246,6 +250,15 @@ export const sceneSongs: Record<string, SongId> = {
   Umbravel: 'shadowRoad',
   Ballroom: 'ball',
   Collapse: 'ruin',
+  // Oca não tem música nenhuma, nem o último duelo.
+  Lumen: 'white',
+  Beds: 'cradle',
+  Seraph: 'white',
+  Eve: 'eve',
+  StarDoor: 'starDoor',
+  Shadow: 'starDoor',
+  HomeWalk: 'dawn',
+  House: 'crust',
   Hydra: 'abyss',
   Reef: 'reef',
   Maraveu: 'maraveu',
@@ -273,6 +286,8 @@ export const bossSongs: Record<string, SongId> = {
   'A Morte Atrasada': 'reaper',
   'Os Dois Generais': 'generals',
   Morvan: 'waltz',
+  'Serafim Primeiro': 'seraph',
+  'O Devorador': 'devourer',
   'A Meia-Noite': 'midnight',
   'Segure Beira': 'tempest',
   Gula: 'banquet',

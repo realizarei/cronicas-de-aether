@@ -155,3 +155,9 @@ export const ashLabels = {
   note: 'Ler o bilhete',
   leave: 'Partir para Brasaforte',
 };
+
+/** Duda, ao lado do palco queimado. */
+export const dudaInAshes: readonly (readonly string[])[] = [
+  ['A parte dois tem um dragão. Eu ia fazer um de verdade, mas agora ninguém gosta de fogo.'],
+  ['Então o dragão cospe água. Pronto.'],
+];

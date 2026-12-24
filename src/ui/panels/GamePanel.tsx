@@ -6,6 +6,7 @@ import { type PanelId, panelStore } from '@/shared/stores/panelStore';
 import { ButtonMenu } from '../components/ButtonMenu';
 import { PixelButton } from '../components/PixelButton';
 import './gamePanel.css';
+import { Bag } from './Bag';
 import { PauseMenu } from './PauseMenu';
 
 const close = () => commands.emit('panel:close', undefined);
@@ -16,6 +17,7 @@ const PANELS: Record<PanelId, ReactNode> = {
   support: <Support />,
   pause: <PauseMenu />,
   nothing: <Nothing />,
+  cake: <Bag onClose={() => {}} isLast />,
 };
 
 /** Painéis que cobrem o jogo: o fim do que já existe, o apoio ao autor e a pausa. */

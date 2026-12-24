@@ -1,5 +1,6 @@
 import { type Song, type SongId, songs } from '../songs';
 import { chapterEight } from './chapterEight';
+import { chapterEighteen } from './chapterEighteen';
 import { chapterEleven } from './chapterEleven';
 import { chapterFifteen } from './chapterFifteen';
 import { chapterFive } from './chapterFive';
@@ -8,6 +9,7 @@ import { chapterFourteen } from './chapterFourteen';
 import { chapterNine } from './chapterNine';
 import { chapterOne } from './chapterOne';
 import { chapterSeven } from './chapterSeven';
+import { chapterSeventeen } from './chapterSeventeen';
 import { chapterSix } from './chapterSix';
 import { chapterTen } from './chapterTen';
 import { chapterThirteen } from './chapterThirteen';
@@ -68,4 +70,6 @@ export const scores = {
   ...chapterThirteen,
   ...chapterFourteen,
   ...chapterFifteen,
+  ...chapterSeventeen,
+  ...chapterEighteen,
 } satisfies Record<SongId, Score>;

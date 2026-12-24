@@ -68,6 +68,7 @@ export class Reflection implements Target {
   readonly radius = 12;
   readonly at: { x: number; y: number };
   readonly body: Hero;
+  private worn: number | undefined;
   /** Parou de copiar. */
   isOwn = false;
   private readonly job = heroClass();
@@ -146,6 +147,17 @@ export class Reflection implements Target {
     wound(dealt);
   }
 
+  /** Veste outra cor: o Viajante tem o mesmo corpo, mais cansado e sem brilho nenhum. */
+  dressAs(tint: number): void {
+    this.worn = tint;
+    this.body.setTint(tint);
+    this.halo.setAlpha(0);
+  }
+
+  dim(): void {
+    this.halo.setVisible(false);
+  }
+
   halt(): void {
     this.enter('still', 0);
     this.spots = [];
@@ -163,6 +175,7 @@ export class Reflection implements Target {
   }
 
   private get tint(): number {
+    if (this.worn !== undefined) return this.worn;
     return this.isOwn ? 0xffe2a8 : 0x8fd8ff;
   }
 

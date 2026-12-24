@@ -34,7 +34,7 @@ export const BIG_UPDATE = {
   id: '2026-12-capitulos-1-2-3',
   title: 'Mudou tudo!',
   lines: [
-    'Os capítulos de 1 a 4 foram refeitos, e do 5 ao 15 é tudo novo.',
+    'Os capítulos de 1 a 4 foram refeitos, e do 5 ao 18, até o final da história, é tudo novo.',
     'O seu progresso ainda funciona, mas é recomendado começar do zero para ver tudo o que é novo.',
   ],
 };
@@ -42,8 +42,8 @@ export const BIG_UPDATE = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Há dois pratos no acampamento.',
-    'O capítulo 16 chega a Oca: um lugar vazio, onde nada se mexe.',
+    'A história terminou. As janelas continuam acesas.',
+    'Ainda há reinos fora do mapa, e gente que ninguém lembra. Eles vêm depois.',
   ],
-  objective: 'Atualização em breve: Oca',
+  objective: 'Atualização em breve: os reinos esquecidos',
 };

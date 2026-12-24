@@ -153,6 +153,33 @@ export interface ProgressState {
   supreme: '' | 'lira' | 'dorso';
   /** Capítulo 15, Umbravel: não visitada, na estrada, depois da sopa, no baile, com o castelo caindo, no acampamento de dois pratos ou depois dele. */
   umbravel: 'unseen' | 'road' | 'soup' | 'ball' | 'falling' | 'camp' | 'told';
+  /** Capítulo 16, Oca: não visitada, na rua, com a resposta escrita, diante do Resto, com o som de volta ou com as letras comparadas. */
+  oca: 'unseen' | 'arrived' | 'answered' | 'rest' | 'quiet' | 'told';
+  /** O que o jogador escreveu no pó para a menina. */
+  dust: string;
+  /** Capítulo 17, Lúmen: não visitada, na cidade, no andar de baixo, com a Deusa ouvida, diante do Serafim, com ele caído ou com a porta apontada. */
+  lumen: 'unseen' | 'arrived' | 'below' | 'goddess' | 'seraph' | 'calm' | 'told';
+  /** O que ficou na caixinha vazia da Vésper. */
+  keepsake: '' | 'pedra' | 'flor';
+  /** Capítulo 18: ainda não, na véspera, dentro da porta, na luta, naquele dia, diante do rosto, com a escolha na mão, voltando para casa, à mesa ou com a manhã. */
+  finale:
+    | 'unseen'
+    | 'eve'
+    | 'door'
+    | 'shadow'
+    | 'day'
+    | 'face'
+    | 'choice'
+    | 'home'
+    | 'house'
+    | 'peace';
+  /** O que o herói respondeu a Maelis na véspera. */
+  farewell: '' | 'always' | 'maybe' | 'silence';
+  /**
+   * Quantos poderes já foram embora: o reflexo, o tempo, a palavra e o golpe do sol, planar e o
+   * supremo, as duas últimas habilidades, as duas primeiras e, por fim, o ataque.
+   */
+  stripped: number;
 }
 
 /** O que o jogador já fez na história. Escrita pelo jogo e lida pela interface. */
@@ -219,17 +246,49 @@ export const progressStore = createStore<ProgressState>()(() => ({
   verdict: '',
   supreme: '',
   umbravel: 'unseen',
+  oca: 'unseen',
+  dust: '',
+  lumen: 'unseen',
+  keepsake: '',
+  finale: 'unseen',
+  farewell: '',
+  stripped: 0,
 }));
+
+/** Em que ordem os poderes vão embora, com o Serafim e na volta para casa. */
+export const STRIP = {
+  mirror: 1,
+  rewind: 2,
+  word: 3,
+  glide: 4,
+  late: 5,
+  early: 6,
+  attack: 7,
+} as const;
+
+/** Se este poder já foi embora. */
+export const isStripped = ({ stripped }: ProgressState, what: keyof typeof STRIP): boolean =>
+  stripped >= STRIP[what];
 
 /** Vésper levou os pedaços: tudo o que vinha das luzes para de responder. */
 export const lostLights = ({ soniria, paginara }: ProgressState) =>
   (soniria === 'woke' || soniria === 'told') && paginara !== 'returned' && paginara !== 'told';
 
 /** O prêmio de Páginara: uma palavra por luta. */
-export const canWrite = ({ paginara }: ProgressState) => paginara === 'told';
+export const canWrite = (progress: ProgressState) =>
+  progress.paginara === 'told' && !isStripped(progress, 'word');
+
+/** O prêmio de Trincália, enquanto ele não vai embora. */
+export const hasSupreme = (progress: ProgressState) =>
+  progress.supreme !== '' && !isStripped(progress, 'glide');
+
+/** O prêmio de Oca: andar sem fazer som. Os inimigos demoram a perceber. */
+export const walksInSilence = ({ oca }: ProgressState) => oca === 'told';
 
 /** O prêmio de Ossália: levantar uma vez por luta depois de cair. */
-export const canStandAgain = ({ ossalia }: ProgressState) => ossalia === 'told';
+export const canStandAgain = ({ ossalia, finale }: ProgressState) =>
+  // Naquela última luta, os dois têm uma vida só.
+  ossalia === 'told' && finale !== 'face';
 
 /** Depois da ponte de Umbravel, ela não está mais em lugar nenhum. */
 export const isVesperGone = ({ umbravel }: ProgressState) =>
@@ -237,35 +296,39 @@ export const isVesperGone = ({ umbravel }: ProgressState) =>
 
 /** O golpe da classe acorda na última lição do Mestre Ivo. */
 export const knowsClassSkill = (progress: ProgressState) =>
-  progress.training !== 'new' && !lostLights(progress);
+  progress.training !== 'new' && !lostLights(progress) && !isStripped(progress, 'early');
 
 /** A segunda vem do pedaço da Estrela que estava no Rei Gosma. */
 export const knowsStarSkill = (progress: ProgressState) =>
-  progress.king === 'defeated' && !lostLights(progress);
+  progress.king === 'defeated' && !lostLights(progress) && !isStripped(progress, 'early');
 
 /** A terceira habilidade acorda na madrugada depois da melhor noite. */
 export const knowsBondSkill = (progress: ProgressState) =>
-  (progress.night === 'after' || progress.mother === 'farewell') && !lostLights(progress);
+  (progress.night === 'after' || progress.mother === 'farewell') &&
+  !lostLights(progress) &&
+  !isStripped(progress, 'late');
 
 /** O golpe pesado ganha o segundo nível quando Azhar se deita: é o prêmio do capítulo 3. */
 export const knowsSunBlow = (progress: ProgressState) =>
-  (progress.azhar === 'calm' || progress.azhar === 'told') && !lostLights(progress);
+  (progress.azhar === 'calm' || progress.azhar === 'told') &&
+  !lostLights(progress) &&
+  !isStripped(progress, 'word');
 
 /** A quarta habilidade, forjada com o fogo velho de Brasaforte. */
 export const knowsForgeSkill = (progress: ProgressState) =>
-  progress.brasa === 'told' && !lostLights(progress);
+  progress.brasa === 'told' && !lostLights(progress) && !isStripped(progress, 'late');
 
 /** Prêmio de Cristalys: o próprio reflexo luta junto. */
 export const hasReflection = (progress: ProgressState) =>
-  progress.cristalys === 'told' && !lostLights(progress);
+  progress.cristalys === 'told' && !lostLights(progress) && !isStripped(progress, 'mirror');
 
 /** Prêmio de Horavã: voltar dois segundos, uma vez por luta. */
 export const canRewind = (progress: ProgressState) =>
-  progress.horava === 'told' && !lostLights(progress);
+  progress.horava === 'told' && !lostLights(progress) && !isStripped(progress, 'rewind');
 
 /** Prêmio de Altoraio: segurar o pulo para planar. */
 export const canGlide = (progress: ProgressState) =>
-  progress.altoraio === 'told' && !lostLights(progress);
+  progress.altoraio === 'told' && !lostLights(progress) && !isStripped(progress, 'glide');
 
 /** Prêmio da Hidra: rolar duas vezes seguidas e andar debaixo d'água. */
 export const hasSeaBreath = (progress: ProgressState) =>
@@ -285,6 +348,11 @@ export function score(who: 'guide' | 'hero', points: number): void {
   progressStore.setState(({ guidePoints, heroPoints }) =>
     who === 'guide' ? { guidePoints: guidePoints + points } : { heroPoints: heroPoints + points },
   );
+}
+
+export function keep(id: string): void {
+  const { kept } = progressStore.getState();
+  if (!kept.includes(id)) progressStore.setState({ kept: [...kept, id] });
 }
 
 export function learnVerse(id: string): void {

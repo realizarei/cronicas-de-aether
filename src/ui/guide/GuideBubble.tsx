@@ -18,9 +18,9 @@ function Bubble({ name, raw }: { name: string; raw: string }) {
   const [visible] = useTypewriter(text, name);
   return (
     <aside className="guide-bubble">
-      <Portrait speaker={name} />
+      {name && <Portrait speaker={name} />}
       <p role="status">
-        <strong>{name}</strong>
+        {name && <strong>{name}</strong>}
         {text.slice(0, visible)}
         <span className="guide-hidden">{text.slice(visible)}</span>
       </p>

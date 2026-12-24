@@ -1,10 +1,13 @@
 import type * as Phaser from 'phaser';
+import { classCombat } from '@/content/combat';
 import type { Hit } from '@/core/combat/types';
 import { type Ellipse, keepInside, type Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
-import { floatText, playSparks, SQUASH } from '../combat/combatEffects';
+import { floatText, playSlash, playSparks, SQUASH } from '../combat/combatEffects';
+import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
 import { addGlow, GOLD } from '../effects/light';
+import { headingTo, isInLane, warnLane } from '../effects/warnings';
 import type { Hero } from '../entities/Hero';
 import { CHEST, STALKER } from '../forest/Stalker';
 import type { HeroController } from '../systems/HeroController';
@@ -27,7 +30,16 @@ const DARK = [0x08060d, 0x1f1a30, 0x35304c];
 const PATIENCE = 7;
 const ENGULF_MS = 1900;
 
-type State = 'walk' | 'aim' | 'slam' | 'engulf' | 'still';
+/** O golpe da classe de quem ele era: o aviso, o alcance e o tamanho. */
+const COPY = { warnMs: 760, lockMs: 220, dashMs: 170, long: 190, half: 20, share: 0.24 };
+
+type State = 'walk' | 'aim' | 'slam' | 'copy' | 'dash' | 'engulf' | 'still';
+
+/** Um personagem abandonado: o corpo e a classe de quem ficou com a Estrela. */
+export interface Guise {
+  texture: string;
+  job: keyof typeof classCombat;
+}
 
 interface World {
   scene: Phaser.Scene;
@@ -35,6 +47,9 @@ interface World {
   target: HeroController;
   floor: Ellipse;
   onBroken: () => void;
+  /** Quem ficou com a Estrela num jogo anterior: a sombra tem o corpo dele. */
+  wears?: Guise;
+  shots?: Shots;
 }
 
 /** O Devorador de verdade. Nada o machuca, e ninguém ganha dele aqui. */
@@ -44,12 +59,16 @@ export class Devourer implements Target {
   readonly position: { x: number; y: number };
   private readonly body: Phaser.GameObjects.Image;
   private readonly marks: Phaser.GameObjects.Graphics;
+  private guise: Phaser.GameObjects.Sprite | undefined;
   private lights: { image: Phaser.GameObjects.Image; at: readonly [number, number] }[];
   private state: State = 'still';
   private timer = 0;
   private time = 0;
   private blows = 0;
   private isSecond = false;
+  private hasCopied = false;
+  private heading: Point = { x: 0, y: 1 };
+  private origin: Point = { x: 0, y: 0 };
   private mark: Point = { x: 0, y: 0 };
 
   constructor(
@@ -68,6 +87,14 @@ export class Devourer implements Target {
       at: spot,
       image: addGlow(scene, at.x, at.y, { radius: 9, alpha: 0, depth: at.y + 1, color: GOLD }),
     }));
+    if (world.wears) {
+      this.guise = scene.add
+        .sprite(at.x, at.y, world.wears.texture, 0)
+        .setOrigin(0.5, 1)
+        .setScale(3)
+        .setTint(0x9a8ec8)
+        .setAlpha(0);
+    }
     this.place();
   }
 
@@ -101,6 +128,8 @@ export class Devourer implements Target {
     if (this.state === 'walk') this.walk(deltaMs);
     else if (this.state === 'aim') this.aim();
     else if (this.state === 'slam') this.slam();
+    else if (this.state === 'copy') this.copy();
+    else if (this.state === 'dash') this.dash();
     else if (this.state === 'engulf') this.engulf();
     this.place();
   }
@@ -108,7 +137,8 @@ export class Devourer implements Target {
   /** Respira parado, no meio das cenas. */
   breathe(deltaMs: number): void {
     this.time += deltaMs;
-    if (this.state === 'still' && this.body.frame.name !== String(FACE)) return;
+    // Nas poses paradas, a mão que treme não pode ser puxada de volta.
+    if (this.state === 'still' && Number(this.body.frame.name) !== FACE) return;
     this.place();
   }
 
@@ -137,7 +167,78 @@ export class Devourer implements Target {
       return;
     }
     this.isSecond = false;
+    // Quem ele era ainda sabe lutar: um golpe da classe, depois um da escuridão.
+    if (this.world.wears && !this.hasCopied) {
+      this.hasCopied = true;
+      this.body.setFrame(BREATHE[0] ?? FACE);
+      this.enter('copy', COPY.warnMs);
+      return;
+    }
+    this.hasCopied = false;
     this.startAim(AIM_MS);
+  }
+
+  private get attack() {
+    return classCombat[this.world.wears?.job ?? 'guerreiro'].attack;
+  }
+
+  private copy(): void {
+    const { hero, shots, target, wears } = this.world;
+    const { attack } = this;
+    if (this.timer > COPY.lockMs) this.heading = headingTo(this.position, hero);
+    const share = 1 - Math.max(0, this.timer) / COPY.warnMs;
+    const angle = Math.atan2(this.heading.y, this.heading.x);
+    const turns = attack.kind === 'shot' ? [-0.3, 0, 0.3] : [0];
+    for (const turn of turns)
+      warnLane(
+        this.marks,
+        this.position,
+        { x: Math.cos(angle + turn), y: Math.sin(angle + turn) },
+        { long: COPY.long, half: attack.kind === 'shot' ? 9 : COPY.half },
+        share,
+      );
+    if (this.timer > 0 || !wears) return;
+    if (attack.kind !== 'shot') {
+      this.origin = { ...this.position };
+      playSound('glide');
+      this.enter('dash', COPY.dashMs);
+      return;
+    }
+    playSound('shoot');
+    for (const turn of turns)
+      shots?.fire(
+        { ...attack.shot, speed: 220, range: 320, homing: false },
+        { x: this.position.x, y: this.position.y - 14 },
+        angle + turn,
+        () => [target],
+        (_, from) => {
+          if (this.state !== 'still' && target.crush(COPY.share, from)) this.finish();
+        },
+        1.6,
+      );
+    this.enter('walk', 1300);
+  }
+
+  /** De perto, ele atravessa a faixa inteira com a arma na frente. */
+  private dash(): void {
+    const { hero, floor, scene, target, wears } = this.world;
+    const share = 1 - Math.max(0, this.timer) / COPY.dashMs;
+    const far = COPY.long * share;
+    const to = {
+      x: this.origin.x + this.heading.x * far,
+      y: this.origin.y + this.heading.y * far,
+    };
+    Object.assign(this.position, keepInside(to, floor));
+    if (this.timer > 0) return;
+    const angle = Math.atan2(this.heading.y, this.heading.x);
+    playSlash(scene, wears?.job ?? 'guerreiro', this.center, angle, this.position.y + 2, true, 2.6);
+    scene.cameras.main.shake(180, 0.007);
+    const isHit = isInLane(hero, this.origin, this.heading, { long: COPY.long, half: COPY.half });
+    if (isHit && target.crush(COPY.share, this.position)) {
+      this.finish();
+      return;
+    }
+    this.enter('walk', 1300);
   }
 
   private startAim(ms: number): void {
@@ -244,9 +345,12 @@ export class Devourer implements Target {
   async hesitate(ms: number): Promise<void> {
     const { x } = this.position;
     await this.run(ms, (t) => {
-      this.body.setX(Math.round(x + Math.sin(t * 90) * (0.6 + t * 1.6)));
+      const shaken = Math.round(x + Math.sin(t * 90) * (0.6 + t * 1.6));
+      this.body.setX(shaken);
+      this.guise?.setX(shaken);
     });
     this.body.setX(x);
+    this.guise?.setX(x);
     await this.show([...BOW].reverse(), 210);
     this.body.setFrame(FACE);
   }
@@ -305,12 +409,18 @@ export class Devourer implements Target {
   private place(): void {
     const { x, y } = this.position;
     this.body.setPosition(Math.round(x), Math.round(y)).setDepth(y);
+    if (this.guise) {
+      // O corpo de antes some, e fica o dele, enorme e apagado.
+      this.guise.setPosition(Math.round(x), Math.round(y)).setDepth(y).setAlpha(this.body.alpha);
+      this.body.setVisible(false);
+    }
     const side = this.body.flipX ? -1 : 1;
     for (const { image, at } of this.lights)
       image.setPosition(x + at[0] * side, y + at[1]).setDepth(y + 1);
   }
 
   destroy(): void {
+    this.guise?.destroy();
     for (const part of [this.body, this.marks, ...this.lights.map(({ image }) => image)])
       part.destroy();
   }

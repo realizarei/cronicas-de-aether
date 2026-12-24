@@ -124,6 +124,9 @@ export const vesperLines = {
 export const travel = {
   asks: note('Fechar os olhos e acordar onde?'),
   places: [
+    { scene: 'Eve', name: 'Aurora' },
+    { scene: 'Lumen', name: 'Lúmen' },
+    { scene: 'Oca', name: 'Oca' },
     { scene: 'Umbravel', name: 'Umbravel' },
     { scene: 'Trincalia', name: 'Trincália' },
     { scene: 'Ossalia', name: 'Ossália' },
@@ -133,6 +136,9 @@ export const travel = {
     { scene: 'Brasaforte', name: 'Brasaforte' },
     { scene: 'Ambarra', name: 'Âmbarra' },
     { scene: 'Raizalta', name: 'Raizalta' },
+    { scene: 'Horava', name: 'Horavã' },
+    { scene: 'Coral', name: 'Vila de Coral' },
+    { scene: 'Ashes', name: 'Aurora' },
   ],
   more: 'Mais longe…',
   stay: 'Ficar acordado',

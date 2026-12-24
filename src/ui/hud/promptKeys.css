@@ -1,0 +1,64 @@
+.prompt-keys {
+  display: flex;
+  position: absolute;
+  bottom: calc(var(--px) * 62);
+  left: 50%;
+  gap: calc(var(--px) * 10);
+  translate: -50%;
+}
+
+.prompt-keys button,
+.prompt-blink {
+  margin: 0;
+  padding: calc(var(--px) * 5) calc(var(--px) * 10);
+  border: calc(var(--px) * 1) solid #ffd166;
+  outline: calc(var(--px) * 1) solid #0c0a1a;
+  background: rgb(12 10 26 / 90%);
+  color: #fffbe0;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.prompt-keys button:active {
+  translate: 0 calc(var(--px) * 1);
+}
+
+.prompt-keys button[data-tone="craving"],
+.prompt-blink {
+  border-color: #c2333a;
+  background: rgb(40 8 16 / 92%);
+  color: #ffc8c0;
+}
+
+.prompt-keys kbd,
+.prompt-blink kbd {
+  padding: 0 calc(var(--px) * 4);
+  background: #e9dcc4;
+  color: #1a1426;
+  font: inherit;
+}
+
+.prompt-blink {
+  position: absolute;
+  right: calc(var(--px) * 12);
+  bottom: calc(var(--px) * 40);
+  animation: prompt-blink 1500ms steps(6) both;
+  pointer-events: none;
+}
+
+@keyframes prompt-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  65% {
+    opacity: 1;
+  }
+}
+
+.ui-root[data-touch="true"] .prompt-keys button {
+  min-width: 96px;
+  min-height: 52px;
+}

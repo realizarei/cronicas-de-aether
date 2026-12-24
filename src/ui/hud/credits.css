@@ -1,0 +1,40 @@
+.credits {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(rgb(16 10 24 / 40%), rgb(16 10 24 / 72%));
+  color: #fffbe0;
+  text-align: center;
+  text-shadow: 0 var(--px) 0 #1a1033;
+}
+
+.credits > div {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  animation: credits-roll var(--credits) linear both;
+}
+
+.credits article {
+  margin-bottom: calc(var(--px) * 40);
+}
+
+.credits h2 {
+  margin: 0 0 calc(var(--px) * 6);
+  color: #ffd166;
+  font-weight: normal;
+  font-size: calc(var(--px) * 26.6667);
+}
+
+.credits p {
+  margin: 0;
+  line-height: calc(var(--px) * 16);
+}
+
+@keyframes credits-roll {
+  to {
+    transform: translateY(calc(-100% - var(--px) * 270));
+  }
+}

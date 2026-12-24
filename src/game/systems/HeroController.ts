@@ -17,6 +17,8 @@ import {
   canStandAgain,
   hasReflection,
   hasSeaBreath,
+  hasSupreme,
+  isStripped,
   knowsSunBlow,
   lostLights,
   progressStore,
@@ -241,9 +243,11 @@ export class HeroController implements Target {
     if (pressed.bond && heroVitals.knowsBondSkill) this.cast('bondCooldown');
     if (pressed.forge && heroVitals.knowsForgeSkill) this.cast('forgeCooldown');
     this.twitch(deltaMs);
-    this.holdHeavy(deltaMs);
+    if (!isStripped(progressStore.getState(), 'word')) this.holdHeavy(deltaMs);
+    else this.dropCharge();
     const isBusy = this.charge !== undefined;
-    if (!isBusy && this.input.isAttacking() && this.attackCooldown <= 0) this.attack();
+    const isBare = isStripped(progressStore.getState(), 'attack');
+    if (!isBusy && !isBare && this.input.isAttacking() && this.attackCooldown <= 0) this.attack();
 
     const { hero } = this.options;
     hero.speedFactor =
@@ -341,7 +345,7 @@ export class HeroController implements Target {
   /** O golpe supremo de Trincália, no ponto mirado ou em volta do herói. */
   private unleash(): void {
     const supreme = supremes[progressStore.getState().supreme];
-    if (!supreme || this.supremeIn > 0) return;
+    if (!supreme || this.supremeIn > 0 || !hasSupreme(progressStore.getState())) return;
     this.supremeIn = supreme.cooldownMs;
     this.dropCharge();
     const angle = this.gesture(420);
@@ -390,7 +394,9 @@ export class HeroController implements Target {
     if (this.rolling > 0) this.dodge();
     if (this.airborne || this.isInAir || this.safe > 0 || this.rolling > 0 || !this.alive) return;
     if (this.lasting.block(from)) return;
-    if (this.glassReady && progressStore.getState().vitralia === 'told') {
+    const { vitralia, finale } = progressStore.getState();
+    // Na última luta não há prêmio nenhum entre os dois.
+    if (this.glassReady && vitralia === 'told' && finale !== 'face') {
       this.returnBlow(from);
       return;
     }
@@ -516,11 +522,15 @@ export class HeroController implements Target {
     if (this.ally && !this.ally.update(deltaMs)) this.ally = undefined;
   }
 
+  /** O herói acabou de voltar no tempo: quem luta igual volta também. */
+  onRewind: (() => void) | undefined;
+
   /** Dois segundos atrás: o mesmo lugar e a vida que ainda tinha. */
   private rewind(): void {
     const [then] = this.past;
     if (!then || this.hasRewound || !this.alive || !heroStore.getState().canRewind) return;
     this.hasRewound = true;
+    this.onRewind?.();
     heroStore.setState({ canRewind: false });
     const { hero } = this.options;
     this.dropCharge();

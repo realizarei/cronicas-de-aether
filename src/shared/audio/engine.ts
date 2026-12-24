@@ -14,7 +14,14 @@ let context: AudioContext | undefined;
 const channels = new Map<Output, GainNode>();
 
 /** Saída de um canal, ou nada enquanto o navegador não libera o som. */
+/** Em Oca, nada faz som. Nem o jogo. */
+let isHushed = false;
+export function setHush(value: boolean): void {
+  isHushed = value;
+}
+
 export function rigOf(channel: Output): Rig | undefined {
+  if (isHushed) return undefined;
   const output = channels.get(channel);
   return context?.state === 'running' && output ? { context, output } : undefined;
 }

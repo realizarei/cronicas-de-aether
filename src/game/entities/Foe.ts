@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { Hit } from '@/core/combat/types';
 import type { Point } from '@/core/movement/ellipse';
+import { progressStore, walksInSilence } from '@/shared/stores/progressStore';
 import { flash, floatText, playSparks } from '../combat/combatEffects';
 import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
@@ -29,6 +30,10 @@ export interface FrameRange {
   frameRate: number;
   repeat: number;
 }
+
+/** O prêmio de Oca: daqui para longe, o herói não é ouvido. */
+const UNHEARD_FROM = 80;
+const UNHEARD = 1.5;
 
 const DIE: FrameRange = { start: 8, end: 11, frameRate: 10, repeat: 0 };
 /** Altura do pé até a base do quadro. */
@@ -85,7 +90,11 @@ export abstract class Foe implements Target {
     const { hero } = this.world;
     const dx = hero.center.x - this.ground.x;
     const dy = hero.center.y + 13 - this.ground.y;
-    this.think(deltaMs, dx, dy, hero.alive ? Math.hypot(dx, dy) : Number.POSITIVE_INFINITY);
+    // Quem anda sem som parece estar mais longe do que está, até chegar bem perto.
+    const far = Math.hypot(dx, dy);
+    const isUnheard = far > UNHEARD_FROM && walksInSilence(progressStore.getState());
+    const heard = isUnheard ? far * UNHEARD : far;
+    this.think(deltaMs, dx, dy, hero.alive ? heard : Number.POSITIVE_INFINITY);
     this.place();
   }
 

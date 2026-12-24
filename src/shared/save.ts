@@ -58,6 +58,19 @@ export const SAVE_AREAS = [
   'Umbravel',
   'Ballroom',
   'Collapse',
+  'Oca',
+  'Resto',
+  'Lumen',
+  'Beds',
+  'Seraph',
+  'Eve',
+  'StarDoor',
+  'Shadow',
+  'ThatDay',
+  'Traveler',
+  'HomeWalk',
+  'House',
+  'DarkWalk',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -131,6 +144,20 @@ const VITRALIA_STEPS = ['unseen', 'arrived', 'museum', 'freed', 'relicary', 'won
 const OSSALIA_STEPS = ['unseen', 'arrived', 'news', 'jarl', 'death', 'spared', 'told'];
 const TRINCALIA_STEPS = ['unseen', 'arrived', 'witness', 'generals', 'tired', 'answered', 'told'];
 const UMBRAVEL_STEPS = ['unseen', 'road', 'soup', 'ball', 'falling', 'camp', 'told'];
+const OCA_STEPS = ['unseen', 'arrived', 'answered', 'rest', 'quiet', 'told'];
+const LUMEN_STEPS = ['unseen', 'arrived', 'below', 'goddess', 'seraph', 'calm', 'told'];
+const FINALE_STEPS = [
+  'unseen',
+  'eve',
+  'door',
+  'shadow',
+  'day',
+  'face',
+  'choice',
+  'home',
+  'house',
+  'peace',
+];
 const ADDED_LATER = {
   prologue: 'done',
   lesson: 0,
@@ -191,6 +218,13 @@ const ADDED_LATER = {
   verdict: '',
   supreme: '',
   umbravel: 'unseen',
+  oca: 'unseen',
+  dust: '',
+  lumen: 'unseen',
+  keepsake: '',
+  finale: 'unseen',
+  farewell: '',
+  stripped: 0,
 } as const;
 
 const isCount = (value: unknown): value is number =>
@@ -306,6 +340,14 @@ export function parseSave(text: string | null): SaveData | null {
     isCount(progress?.errands) &&
     isOneOf(progress?.verdict, ['', 'good', 'monster', 'both']) &&
     isOneOf(progress?.supreme, ['', 'lira', 'dorso']) &&
-    isOneOf(progress?.umbravel, UMBRAVEL_STEPS);
+    isOneOf(progress?.umbravel, UMBRAVEL_STEPS) &&
+    isOneOf(progress?.oca, OCA_STEPS) &&
+    typeof progress?.dust === 'string' &&
+    progress.dust.length <= MAX_SENTENCE_LENGTH &&
+    isOneOf(progress?.lumen, LUMEN_STEPS) &&
+    isOneOf(progress?.keepsake, ['', 'pedra', 'flor']) &&
+    isOneOf(progress?.finale, FINALE_STEPS) &&
+    isOneOf(progress?.farewell, ['', 'always', 'maybe', 'silence']) &&
+    isCount(progress?.stripped);
   return valid ? (data as SaveData) : null;
 }

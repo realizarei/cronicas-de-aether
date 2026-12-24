@@ -61,7 +61,4 @@ export function isInLane(
 export const isInDisc = (point: Point, at: Point, radius: number): boolean =>
   Math.hypot(point.x - at.x, (point.y - at.y) / SQUASH) < radius;
 
-export const headingTo = (from: Point, to: Point): Point => {
-  const far = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-  return { x: (to.x - from.x) / far, y: (to.y - from.y) / far };
-};
+export { headingTo } from '@/core/movement/heading';

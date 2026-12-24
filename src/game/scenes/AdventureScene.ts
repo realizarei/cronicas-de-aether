@@ -13,6 +13,7 @@ import {
   type MemoryId,
   TRAVELER,
 } from '@/content/dialogues/memories';
+import { returnVisits } from '@/content/dialogues/returns';
 import { guideName, guides } from '@/content/guides';
 import { hasLost, nameAs } from '@/content/losses';
 import { BEDS } from '@/content/maps/dream';
@@ -32,7 +33,7 @@ import { heroStore } from '@/shared/stores/heroStore';
 import { interactionStore } from '@/shared/stores/interactionStore';
 import { panelStore } from '@/shared/stores/panelStore';
 import { playerStore } from '@/shared/stores/playerStore';
-import { canWrite, keepMemory, progressStore } from '@/shared/stores/progressStore';
+import { canWrite, keep, keepMemory, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { Hound } from '../brasa/Hound';
 import { playSparks, preloadCombat } from '../combat/combatEffects';
@@ -71,6 +72,7 @@ export type Arrival =
 
 /** Altura de um pulo de cogumelo, e de quando ele joga para outra área. */
 const TRAVEL_PAGE = 4;
+const RETURN_XP = 120;
 const LEAP_HEIGHT = 76;
 const SKY_HEIGHT = 230;
 const VAULT_MS = 560;
@@ -125,6 +127,14 @@ const NO_HOUND = new Set([
   'Generals',
   'Ballroom',
   'Collapse',
+  'Resto',
+  'Beds',
+  'Seraph',
+  'StarDoor',
+  'Shadow',
+  'Traveler',
+  'House',
+  'DarkWalk',
 ]);
 
 /** Base das cenas em que se anda, conversa e luta. Cada área monta o próprio mundo. */
@@ -397,12 +407,17 @@ export abstract class AdventureScene extends Phaser.Scene {
   /** Dormir em qualquer cama para viajar. */
   private async travelAsleep(): Promise<void> {
     // Cada reino novo só aparece depois que o anterior terminou.
-    const { paginara, vitralia, ossalia, trincalia } = progressStore.getState();
+    const { paginara, vitralia, ossalia, trincalia, umbravel, oca, lumen } =
+      progressStore.getState();
     const isOpen: Record<string, boolean> = {
       Vitralia: paginara === 'told',
       Ossalia: vitralia === 'told',
       Trincalia: ossalia === 'told',
       Umbravel: trincalia === 'told',
+      Oca: umbravel === 'told',
+      Lumen: oca === 'told',
+      Eve: lumen === 'told',
+      Ashes: lumen !== 'told',
     };
     const places = travel.places.filter(
       ({ scene }) => scene !== this.scene.key && (isOpen[scene] ?? true),
@@ -425,6 +440,9 @@ export abstract class AdventureScene extends Phaser.Scene {
     sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(900, ...BLACKOUT);
     await this.wait(1000);
+    // Ir para Aurora, com a porta no céu, já é a véspera.
+    if (place.scene === 'Eve' && progressStore.getState().finale === 'unseen')
+      progressStore.setState({ finale: 'eve' });
     this.scene.start(place.scene, { arrival: 'walked', inBed: true });
   }
 
@@ -868,6 +886,7 @@ export abstract class AdventureScene extends Phaser.Scene {
           directionFromVector(villager.x - this.hero.x, villager.y - this.hero.y) ?? 'up',
         );
         if (await this.talkAsStranger(npc.name)) return void villager.face('down');
+        if (await this.keepPromise(npc)) return void villager.face('down');
         if (speak) await speak(usual);
         else await usual();
         villager.face('down');
@@ -890,6 +909,24 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.greeted.add(name);
     await this.talk(name, person.distant);
     return false;
+  }
+
+  /** Quem ouviu "eu volto", e o herói voltou. Uma vez só, sem prêmio anunciado. */
+  private async keepPromise({ id, name }: Npc): Promise<boolean> {
+    const progress = progressStore.getState();
+    const visit = returnVisits.find((item) => item.id === id);
+    if (!visit?.isDue(progress) || (visit.name && visit.name !== name)) return false;
+    if (!progress.promised.includes(id) || progress.kept.includes(id)) return false;
+    await this.tell(visit.starts);
+    if (visit.asks) {
+      const answer = await this.choose(visit.asks, visit.answers ?? []);
+      await this.tell(visit.replies?.[answer] ?? []);
+    }
+    await this.tell(visit.ends);
+    keep(id);
+    this.reward(RETURN_XP);
+    sessionStore.setState({ phase: 'playing' });
+    return true;
   }
 
   protected villagerOf(id: string): Villager | undefined {
@@ -928,6 +965,8 @@ export abstract class AdventureScene extends Phaser.Scene {
   protected async tell(lines: readonly DialogueLine[]): Promise<void> {
     sessionStore.setState({ phase: 'cutscene' });
     this.barks.hush();
+    // Uma conversa vazia nunca terminaria.
+    if (!lines.length) return;
     await playDialogue(lines.map((line) => this.cast(line)));
   }
 

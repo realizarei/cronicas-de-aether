@@ -205,11 +205,51 @@ const UMBRAVEL_STEPS: Record<ProgressState['umbravel'], string | null> = {
   ball: 'Entre no castelo, a leste',
   falling: 'Corra',
   camp: null,
-  told: NEXT_UPDATE.objective,
+  told: null,
 };
 
+const OCA_STEPS: Record<ProgressState['oca'], string | null> = {
+  unseen: 'Durma em qualquer cama e viaje até o lugar que o mapa chama de Oca',
+  arrived: null,
+  answered: null,
+  rest: null,
+  quiet: 'Veja a parede da praça',
+  told: null,
+};
+
+const LUMEN_STEPS: Record<ProgressState['lumen'], string | null> = {
+  unseen: 'Durma em qualquer cama e viaje até Lúmen',
+  arrived: 'Pergunte pela porta que não se abre',
+  below: null,
+  goddess: null,
+  seraph: null,
+  calm: null,
+  told: 'Durma em qualquer cama e volte para Aurora',
+};
+
+const FINALE_STEPS: Record<ProgressState['finale'], string | null> = {
+  unseen: null,
+  eve: 'Veja Maelis. Depois, a porta',
+  door: 'Siga a setinha',
+  shadow: null,
+  day: null,
+  face: null,
+  choice: null,
+  home: 'Volte para casa',
+  house: null,
+  peace: NEXT_UPDATE.objective,
+};
+
+/** Os últimos três capítulos. */
+function lastStep({ oca, lumen, finale }: ProgressState): string | null {
+  if (oca !== 'told') return OCA_STEPS[oca];
+  return finale === 'unseen' ? LUMEN_STEPS[lumen] : FINALE_STEPS[finale];
+}
+
 /** Os três reinos depois do museu. */
-function lateStep({ ossalia, asked, trincalia, errands, umbravel }: ProgressState): string | null {
+function lateStep(progress: ProgressState): string | null {
+  const { ossalia, asked, trincalia, errands, umbravel } = progress;
+  if (umbravel === 'told') return lastStep(progress);
   if (ossalia === 'arrived')
     return asked.length < 3
       ? `${OSSALIA_STEPS.arrived}: ${asked.length}/3`

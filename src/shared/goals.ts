@@ -2,13 +2,16 @@ import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
 import { clockLabels } from '@/content/dialogues/chapterEight';
+import { eveLabels } from '@/content/dialogues/chapterEighteen';
 import { paginaraLabels } from '@/content/dialogues/chapterEleven';
 import { umbravelLabels } from '@/content/dialogues/chapterFifteen';
 import { ashLabels } from '@/content/dialogues/chapterFive';
 import { trincaliaLabels } from '@/content/dialogues/chapterFourteen';
 import { iceLabels } from '@/content/dialogues/chapterNine';
 import { skyLabels } from '@/content/dialogues/chapterSeven';
+import { lumenLabels } from '@/content/dialogues/chapterSeventeen';
 import { brasaLabels } from '@/content/dialogues/chapterSix';
+import { ocaLabels } from '@/content/dialogues/chapterSixteen';
 import { dreamLabels } from '@/content/dialogues/chapterTen';
 import { ossaliaLabels } from '@/content/dialogues/chapterThirteen';
 import { vitraliaLabels } from '@/content/dialogues/chapterTwelve';
@@ -179,7 +182,35 @@ const UMBRAVEL: Record<ProgressState['umbravel'], Goal | null> = {
   told: null,
 };
 
-function lateGoal({ ossalia, asked, trincalia, errands, umbravel }: ProgressState): Goal | null {
+const OCA: Record<ProgressState['oca'], Goal | null> = {
+  unseen: { scene: 'Umbravel', label: dreamLabels.travel },
+  // Aqui o jogo também não fala.
+  arrived: null,
+  answered: null,
+  rest: null,
+  quiet: { scene: 'Oca', label: ocaLabels.wall },
+  told: null,
+};
+
+const LUMEN: Record<ProgressState['lumen'], Goal | null> = {
+  unseen: { scene: 'Oca', label: dreamLabels.travel },
+  arrived: { scene: 'Lumen', label: lumenLabels.door },
+  below: null,
+  goddess: null,
+  seraph: null,
+  calm: null,
+  told: { scene: 'Lumen', label: dreamLabels.travel },
+};
+
+function lastGoal({ oca, lumen, finale }: ProgressState): Goal | null {
+  if (oca !== 'told') return OCA[oca];
+  if (finale === 'unseen') return LUMEN[lumen];
+  return finale === 'eve' ? { scene: 'Eve', label: eveLabels.maelis } : null;
+}
+
+function lateGoal(progress: ProgressState): Goal | null {
+  const { ossalia, asked, trincalia, errands, umbravel } = progress;
+  if (umbravel === 'told') return lastGoal(progress);
   if (ossalia === 'arrived' && asked.length >= 3) return { scene: 'Ossalia', who: 'caveira' };
   if (ossalia !== 'told') return OSSALIA[ossalia];
   if (trincalia === 'arrived') return { scene: 'Trincalia', who: ERRANDS[errands] ?? 'ema' };

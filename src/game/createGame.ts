@@ -8,6 +8,7 @@ import { AtticScene } from './scenes/AtticScene';
 import { AzharScene } from './scenes/AzharScene';
 import { BallroomScene } from './scenes/BallroomScene';
 import { BanquetScene } from './scenes/BanquetScene';
+import { BedsScene } from './scenes/BedsScene';
 import { BeiraScene } from './scenes/BeiraScene';
 import { BootScene } from './scenes/BootScene';
 import { BrasaforteScene } from './scenes/BrasaforteScene';
@@ -17,19 +18,24 @@ import { CollapseScene } from './scenes/CollapseScene';
 import { CoralScene } from './scenes/CoralScene';
 import { CraterScene } from './scenes/CraterScene';
 import { CristalysScene } from './scenes/CristalysScene';
+import { DarkWalkScene } from './scenes/DarkWalkScene';
 import { DreamScene } from './scenes/DreamScene';
 import { DunesScene } from './scenes/DunesScene';
 import { EraserScene } from './scenes/EraserScene';
 import { EscapeScene } from './scenes/EscapeScene';
+import { EveScene } from './scenes/EveScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
 import { GeneralsScene } from './scenes/GeneralsScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
+import { HomeWalkScene } from './scenes/HomeWalkScene';
 import { HoravaScene } from './scenes/HoravaScene';
+import { HouseScene } from './scenes/HouseScene';
 import { HydraScene } from './scenes/HydraScene';
 import { KingScene } from './scenes/KingScene';
 import { LibraryScene } from './scenes/LibraryScene';
 import { LodgeScene } from './scenes/LodgeScene';
+import { LumenScene } from './scenes/LumenScene';
 import { MaraveuScene } from './scenes/MaraveuScene';
 import { MemoryScene } from './scenes/MemoryScene';
 import { MidnightScene } from './scenes/MidnightScene';
@@ -39,6 +45,7 @@ import { MirrorScene } from './scenes/MirrorScene';
 import { MuseumScene } from './scenes/MuseumScene';
 import { NightmareScene } from './scenes/NightmareScene';
 import { OasisScene } from './scenes/OasisScene';
+import { OcaScene } from './scenes/OcaScene';
 import { OssaliaScene } from './scenes/OssaliaScene';
 import { PrisonScene } from './scenes/PrisonScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
@@ -46,12 +53,18 @@ import { RascunhoScene } from './scenes/RascunhoScene';
 import { ReaperScene } from './scenes/ReaperScene';
 import { ReefScene } from './scenes/ReefScene';
 import { ReliquaryScene } from './scenes/ReliquaryScene';
+import { RestoScene } from './scenes/RestoScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
+import { SeraphScene } from './scenes/SeraphScene';
+import { ShadowScene } from './scenes/ShadowScene';
 import { ShoreScene } from './scenes/ShoreScene';
 import { SkyfallScene } from './scenes/SkyfallScene';
+import { StarDoorScene } from './scenes/StarDoorScene';
+import { ThatDayScene } from './scenes/ThatDayScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
+import { TravelerScene } from './scenes/TravelerScene';
 import { TrincaliaScene } from './scenes/TrincaliaScene';
 import { UmbravelScene } from './scenes/UmbravelScene';
 import { VillageScene } from './scenes/VillageScene';
@@ -140,6 +153,19 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       UmbravelScene,
       BallroomScene,
       CollapseScene,
+      OcaScene,
+      RestoScene,
+      LumenScene,
+      BedsScene,
+      SeraphScene,
+      EveScene,
+      StarDoorScene,
+      ShadowScene,
+      ThatDayScene,
+      TravelerScene,
+      HomeWalkScene,
+      HouseScene,
+      DarkWalkScene,
     ],
   });
 

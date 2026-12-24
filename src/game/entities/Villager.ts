@@ -27,6 +27,11 @@ export class Villager extends Phaser.GameObjects.Sprite {
     this.face('down');
   }
 
+  /** Em Lúmen, ninguém tem sombra. */
+  castNoShadow(): void {
+    this.shadow.setVisible(false);
+  }
+
   face(direction: Direction): void {
     this.play(bodyAnimation(bodyOf(this.npc), 'idle', direction));
   }

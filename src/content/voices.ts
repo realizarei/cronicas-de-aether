@@ -125,4 +125,9 @@ export const voices: Record<string, Voice> = {
   'General Dorso': { pitch: 74, mouth: 0.94, rough: 0.45 },
   // Umbravel.
   Morvan: { pitch: 96, mouth: 0.88, rough: 0.2 },
+  // Lúmen: todo mundo fala no mesmo tom.
+  'Morador de Lúmen': { pitch: 262, mouth: 1.1 },
+  Serafim: { pitch: 262, mouth: 1.1, rough: 0.12 },
+  278: { pitch: 330, mouth: 1.2 },
+  Lia: { pitch: 318, mouth: 1.2 },
 };

@@ -1,10 +1,15 @@
+import { classes } from '@/content/classes';
 import { taken } from '@/content/dialogues/bestNight';
+import { abandonedLine } from '@/content/dialogues/chapterEighteen';
 import { WOOD_SPOTS, WOODLOT, WOODLOT_PROPS } from '@/content/maps/woodlot';
+import { races } from '@/content/races';
 import type { SongId } from '@/content/songs';
 import { keepInside, type Point } from '@/core/movement/ellipse';
 import { inset } from '@/core/movement/walkways';
+import { readAbandoned } from '@/shared/abandoned';
 import { cutMusic, prepareSong, setMuffled, setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
+import { dressed, lookFrom } from '@/shared/dressed';
 import { bossStore } from '@/shared/stores/bossStore';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { showNotice } from '@/shared/stores/noticeStore';
@@ -13,9 +18,10 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 import { addGlow } from '../effects/light';
+import { makeBody } from '../entities/heroBody';
 import { LoneArrow } from '../entities/LoneArrow';
 import { STALKER } from '../forest/Stalker';
-import { Devourer } from '../woodlot/Devourer';
+import { Devourer, type Guise } from '../woodlot/Devourer';
 import { AdventureScene } from './AdventureScene';
 
 const GROUND = 'raizalta-woodlot';
@@ -169,6 +175,7 @@ export class WoodlotScene extends AdventureScene {
     this.hero.face('up');
     const at = { ...WOODLOT.shadow };
     if (Math.hypot(this.hero.x - at.x, this.hero.y - at.y) < 60) at.y -= 34;
+    const before = this.wornBefore();
     this.devourer = new Devourer(
       {
         scene: this,
@@ -176,21 +183,41 @@ export class WoodlotScene extends AdventureScene {
         target: this.controller,
         floor: WOODLOT.floor,
         onBroken: () => void this.fallDown(),
+        ...(before ? { shots: this.shots, wears: before } : {}),
       },
       at,
     );
     this.focus = { x: at.x, y: at.y - 74 };
     this.devourer.appear(2600);
+    if (before)
+      cutsceneStore.setState({
+        active: true,
+        canSkip: false,
+        subtitle: { text: abandonedLine(before.name), isCaption: true },
+      });
     await this.wait(3800);
     setSceneSong('dread');
     playSound('heart');
     await this.wait(1500);
     cutsceneStore.setState({ active: false });
-    bossStore.setState({ name: 'Devorador', health: 1, maxHealth: 1 });
+    bossStore.setState({ name: before?.name ?? 'Devorador', health: 1, maxHealth: 1 });
     this.companion?.hide();
     this.isFighting = true;
     this.devourer.attackHero();
     sessionStore.setState({ phase: 'playing' });
+  }
+
+  /** Quem ficou com a Estrela num jogo anterior, com o corpo e o nome dele. */
+  private wornBefore(): (Guise & { name: string }) | undefined {
+    const who = readAbandoned();
+    if (
+      !who ||
+      !races.some(({ id }) => id === who.race) ||
+      !classes.some(({ id }) => id === who.job)
+    )
+      return undefined;
+    const texture = makeBody(this, dressed(who.race, who.job, lookFrom(who.look, who.race)));
+    return { name: who.name, texture, job: who.job as Guise['job'] };
   }
 
   /** O herói cai com um fio de vida, e quem entra na frente é o guia. */

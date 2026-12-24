@@ -3,6 +3,7 @@ import {
   ashLabels,
   ashTalks,
   auroraBurns,
+  dudaInAshes,
   hungerLines,
   morning,
   type Neighbor,
@@ -452,6 +453,8 @@ export class AshesScene extends AdventureScene {
     if (gone.includes('ivo')) this.addRelic('whistle', { x: 560, y: 952 }, { x: 560, y: 966 });
     if (gone.includes('mercador')) this.addRelic('note', { x: 806, y: 672 }, { x: 806, y: 704 });
     if (isFirst) return;
+    // O palco queimou, e ela continua do lado dele.
+    this.interactions.push(this.addVillager({ ...duda, talks: dudaInAshes }));
     this.partner = Partner.join(this, this.hero, this.barks);
     this.interactions.push({
       x: 600,

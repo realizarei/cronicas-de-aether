@@ -10,6 +10,7 @@ import { AreaBanner } from './hud/AreaBanner';
 import { BossBar } from './hud/BossBar';
 import { ControlsHint } from './hud/ControlsHint';
 import { CravingKey } from './hud/CravingKey';
+import { Credits } from './hud/Credits';
 import { FpsMeter } from './hud/FpsMeter';
 import { HeroStatus } from './hud/HeroStatus';
 import { HoldKey } from './hud/HoldKey';
@@ -17,6 +18,7 @@ import { MirrorKey } from './hud/MirrorKey';
 import { Notice } from './hud/Notice';
 import { Objective } from './hud/Objective';
 import { PauseButton } from './hud/PauseButton';
+import { PromptKeys } from './hud/PromptKeys';
 import { RewindKey } from './hud/RewindKey';
 import { ScoreBoard } from './hud/ScoreBoard';
 import { SupremeKey } from './hud/SupremeKey';
@@ -72,6 +74,8 @@ export function UiRoot() {
       <DialogueBox />
       <CutsceneOverlay />
       <HoldKey />
+      <PromptKeys />
+      <Credits />
       <GamePanel />
       <RotateNotice />
     </div>

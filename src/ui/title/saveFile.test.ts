@@ -77,6 +77,13 @@ const save: SaveData = {
     verdict: '',
     supreme: '',
     umbravel: 'unseen',
+    oca: 'unseen',
+    dust: '',
+    lumen: 'unseen',
+    keepsake: '',
+    finale: 'unseen',
+    farewell: '',
+    stripped: 0,
   },
 };
 

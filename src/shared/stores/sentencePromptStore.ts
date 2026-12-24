@@ -1,7 +1,10 @@
 import { createStore } from 'zustand/vanilla';
 
 /** A pena pede uma frase sobre quem está jogando. */
-export const sentencePromptStore = createStore<{ open: boolean }>(() => ({ open: false }));
+export const sentencePromptStore = createStore<{ open: boolean; label: string }>(() => ({
+  open: false,
+  label: '',
+}));
 
 export const MAX_SENTENCE_LENGTH = 80;
 
