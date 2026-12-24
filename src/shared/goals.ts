@@ -195,6 +195,7 @@ const OCA: Record<ProgressState['oca'], Goal | null> = {
 const LUMEN: Record<ProgressState['lumen'], Goal | null> = {
   unseen: { scene: 'Oca', label: dreamLabels.travel },
   arrived: { scene: 'Lumen', label: lumenLabels.door },
+  asked: { scene: 'Lumen', label: lumenLabels.sneak },
   below: null,
   goddess: null,
   seraph: null,

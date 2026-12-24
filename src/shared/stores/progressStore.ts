@@ -158,7 +158,7 @@ export interface ProgressState {
   /** O que o jogador escreveu no pó para a menina. */
   dust: string;
   /** Capítulo 17, Lúmen: não visitada, na cidade, no andar de baixo, com a Deusa ouvida, diante do Serafim, com ele caído ou com a porta apontada. */
-  lumen: 'unseen' | 'arrived' | 'below' | 'goddess' | 'seraph' | 'calm' | 'told';
+  lumen: 'unseen' | 'arrived' | 'asked' | 'below' | 'goddess' | 'seraph' | 'calm' | 'told';
   /** O que ficou na caixinha vazia da Vésper. */
   keepsake: '' | 'pedra' | 'flor';
   /** Capítulo 18: ainda não, na véspera, dentro da porta, na luta, naquele dia, diante do rosto, com a escolha na mão, voltando para casa, à mesa ou com a manhã. */

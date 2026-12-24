@@ -28,7 +28,13 @@ export const cityLines: readonly DialogueLine[] = [
 ];
 const NOTHING = 'Nada que precise da sua atenção.';
 export const smiles: readonly (readonly DialogueLine[])[] = [
-  [say('Morador de Lúmen', 'Bem-vindo! Que dia lindo! Todos os dias são!')],
+  [
+    say('Morador de Lúmen', 'Bem-vindo! Que dia lindo! Todos os dias são!'),
+    say(
+      'Morador de Lúmen',
+      'Só não vá até a casa lá do alto, à direita! Ela não abre! Não tem nada lá!',
+    ),
+  ],
   [say('Morador de Lúmen', 'Aceite uma flor! Ela não murcha! Nada aqui murcha!')],
   [say('Morador de Lúmen', 'Descanse! Aqui ninguém se lembra de nada ruim!')],
 ];
@@ -43,6 +49,7 @@ export const doorLines: readonly DialogueLine[] = [
 ];
 export const lumenNaya = [
   say('Naya', 'Eu não gosto de lugar sem poeira. Alguém varreu alguma coisa daqui.'),
+  say('Naya', 'E aquela casa no alto, à direita, é a única de porta fechada. Reparou?'),
 ] as readonly DialogueLine[];
 
 export const bedLines = {

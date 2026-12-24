@@ -219,7 +219,8 @@ const OCA_STEPS: Record<ProgressState['oca'], string | null> = {
 
 const LUMEN_STEPS: Record<ProgressState['lumen'], string | null> = {
   unseen: 'Durma em qualquer cama e viaje até Lúmen',
-  arrived: 'Pergunte pela porta que não se abre',
+  arrived: 'Vá até a casa fechada, no alto à direita',
+  asked: 'Entre pela janelinha, à direita da casa fechada',
   below: null,
   goddess: null,
   seraph: null,

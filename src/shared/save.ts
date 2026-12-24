@@ -145,7 +145,7 @@ const OSSALIA_STEPS = ['unseen', 'arrived', 'news', 'jarl', 'death', 'spared', '
 const TRINCALIA_STEPS = ['unseen', 'arrived', 'witness', 'generals', 'tired', 'answered', 'told'];
 const UMBRAVEL_STEPS = ['unseen', 'road', 'soup', 'ball', 'falling', 'camp', 'told'];
 const OCA_STEPS = ['unseen', 'arrived', 'answered', 'rest', 'quiet', 'told'];
-const LUMEN_STEPS = ['unseen', 'arrived', 'below', 'goddess', 'seraph', 'calm', 'told'];
+const LUMEN_STEPS = ['unseen', 'arrived', 'asked', 'below', 'goddess', 'seraph', 'calm', 'told'];
 const FINALE_STEPS = [
   'unseen',
   'eve',

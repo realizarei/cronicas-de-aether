@@ -44,7 +44,6 @@ export class LumenScene extends AdventureScene {
   private hasBegun = false;
   private water!: Phaser.GameObjects.Sprite;
   private crowd: Villager[] = [];
-  private hasAsked = false;
   private time_ = 0;
 
   constructor() {
@@ -83,7 +82,6 @@ export class LumenScene extends AdventureScene {
 
   protected buildWorld(): void {
     this.hasBegun = false;
-    this.hasAsked = false;
     this.time_ = 0;
     const put = (name: string, { x, y }: Point) =>
       this.add.image(x, y, lumenArt(name)).setOrigin(0.5, 1).setDepth(y);
@@ -120,19 +118,17 @@ export class LumenScene extends AdventureScene {
         x: door.x,
         y: door.y + 10,
         label: lumenLabels.door,
-        isActive: () => this.step === 'arrived' && !this.hasAsked,
+        isActive: () => this.step === 'arrived',
         run: async () => {
           await this.tell(doorLines);
-          this.hasAsked = true;
+          progressStore.setState({ lumen: 'asked' });
           sessionStore.setState({ phase: 'playing' });
         },
       },
       {
         ...hatch,
         label: lumenLabels.sneak,
-        isActive: () =>
-          (this.step === 'arrived' && this.hasAsked) ||
-          ['below', 'goddess', 'seraph'].includes(this.step),
+        isActive: () => ['asked', 'below', 'goddess', 'seraph'].includes(this.step),
         run: async () => {
           playSound('gate');
           this.leaveTo('Beds');

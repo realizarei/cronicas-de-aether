@@ -100,5 +100,19 @@
 /* A tela de recompensa abre, e não tem nada. */
 .game-panel-nothing {
   height: calc(var(--px) * 74);
+  display: grid;
+  place-items: center;
   border: calc(var(--px) * 1) dashed rgb(255 255 255 / 22%);
+}
+
+.game-panel-nothing p {
+  margin: 0;
+  color: #8f88a3;
+  animation: game-panel-nothing-in 1400ms 2000ms steps(6) both;
+}
+
+@keyframes game-panel-nothing-in {
+  from {
+    opacity: 0;
+  }
 }

@@ -31,12 +31,14 @@ export function GamePanel() {
   );
 }
 
-/** O prêmio de Umbravel. */
+/** O prêmio de Umbravel. A frase demora, para o vazio vir primeiro. */
 function Nothing() {
   return (
     <>
       <h2>Recompensa</h2>
-      <div className="game-panel-nothing" />
+      <div className="game-panel-nothing">
+        <p>Não há nada aqui.</p>
+      </div>
       <ButtonMenu label="Recompensa" className="game-panel-menu">
         <PixelButton onClick={close}>Fechar</PixelButton>
       </ButtonMenu>
