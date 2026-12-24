@@ -15,7 +15,7 @@ import { ConfirmMenu } from './ConfirmMenu';
 import { KyluriScreen } from './KyluriScreen';
 import { SaveFileButtons } from './SaveFileButtons';
 import './title.css';
-import { hasSeenUpdate, UpdateScreen } from './UpdateScreen';
+import { hasSeenUpdate, markSeen, UpdateScreen } from './UpdateScreen';
 
 /** No celular, começar também deita e enche a tela. */
 const enter = (command: 'game:start' | 'game:continue') => {
@@ -40,8 +40,11 @@ export function TitleScreen() {
       <KyluriScreen
         onClose={() => {
           welcomed = true;
-          // Quem chegou sem save e jogou agora não precisa do aviso.
-          if (!save) setShowUpdate(false);
+          // Quem chegou sem save já começa no jogo novo: o aviso nunca é para essa pessoa.
+          if (!save) {
+            markSeen();
+            setShowUpdate(false);
+          }
           setShowKyluri(false);
         }}
       />

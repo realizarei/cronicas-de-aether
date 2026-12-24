@@ -1,6 +1,8 @@
 .game-panel {
   position: absolute;
   inset: 0;
+  /* Acima das teclas das habilidades e dos botões de toque. */
+  z-index: 2;
   display: grid;
   /* A linha não cresce além da tela, para a caixa saber quando rolar. */
   grid-template: minmax(0, 100%) / 100%;
@@ -48,6 +50,11 @@
 
 .game-panel-menu .pixel-button {
   width: calc(var(--px) * 190);
+}
+
+/* Mais larga, para cada frase caber numa linha e o título não sair da tela. */
+.game-panel[data-panel="ending"] .game-panel-box {
+  width: calc(var(--px) * 456);
 }
 
 /* A pausa aparece na hora e cabe inteira na tela. */

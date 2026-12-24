@@ -12,7 +12,6 @@ import { heroClass } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { addGlow, addPulse } from '../effects/light';
 import { Villager } from '../entities/Villager';
-import { openPanel } from '../systems/openPanel';
 import { AdventureScene } from './AdventureScene';
 
 const LODGE = { name: 'Hospedaria', width: 480, height: 340 };
@@ -82,6 +81,11 @@ export class LodgeScene extends AdventureScene {
   private dog: Hound | undefined;
 
   private async night(): Promise<void> {
+    // Quem recarregou depois do pão já viveu esta noite: a história segue lá fora.
+    if (progressStore.getState().brasa === 'told') {
+      this.leave();
+      return;
+    }
     sessionStore.setState({ phase: 'cutscene' });
     const { hero } = this;
     const dark = this.add
@@ -144,10 +148,12 @@ export class LodgeScene extends AdventureScene {
     const { forgeSkill } = heroClass();
     showNotice(forgeSkill.name, `${forgeSkill.description} {Aperte G|Toque na brasa}.`);
     await this.wait(4600);
-    await openPanel('ending');
-    sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(600, 10, 6, 14);
     await this.wait(700);
+    this.leave();
+  }
+
+  private leave(): void {
     this.scene.start('Brasaforte', { arrival: 'lowered' });
   }
 }

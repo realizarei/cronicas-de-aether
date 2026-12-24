@@ -17,7 +17,7 @@ export function hasSeenUpdate(): boolean {
   }
 }
 
-function markSeen(): void {
+export function markSeen(): void {
   try {
     localStorage.setItem(KEY, BIG_UPDATE.id);
   } catch {
@@ -34,6 +34,7 @@ interface UpdateScreenProps {
 /** Depois da apresentação: conta que tudo mudou e recomenda recomeçar. Quem decide é o jogador. */
 export function UpdateScreen({ save, onKeep, onReset }: UpdateScreenProps) {
   const [isAsking, setIsAsking] = useState(false);
+  // Qualquer clique já conta, mesmo que a pessoa feche a página antes de decidir.
   const answer = (next: () => void) => () => {
     markSeen();
     next();
@@ -59,7 +60,7 @@ export function UpdateScreen({ save, onKeep, onReset }: UpdateScreenProps) {
             </p>
           ))}
           <ButtonMenu key="choose" label={BIG_UPDATE.title} className="kyluri-menu">
-            <PixelButton onClick={() => setIsAsking(true)}>Começar do zero</PixelButton>
+            <PixelButton onClick={answer(() => setIsAsking(true))}>Começar do zero</PixelButton>
             <PixelButton onClick={answer(onKeep)}>Manter meu progresso</PixelButton>
           </ButtonMenu>
         </>
