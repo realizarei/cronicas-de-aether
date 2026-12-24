@@ -1,12 +1,15 @@
 import type { chapterEight } from './scores/chapterEight';
 import type { chapterEleven } from './scores/chapterEleven';
+import type { chapterFifteen } from './scores/chapterFifteen';
 import type { chapterFive } from './scores/chapterFive';
 import type { chapterFour } from './scores/chapterFour';
+import type { chapterFourteen } from './scores/chapterFourteen';
 import type { chapterNine } from './scores/chapterNine';
 import type { chapterOne } from './scores/chapterOne';
 import type { chapterSeven } from './scores/chapterSeven';
 import type { chapterSix } from './scores/chapterSix';
 import type { chapterTen } from './scores/chapterTen';
+import type { chapterThirteen } from './scores/chapterThirteen';
 import type { chapterThree } from './scores/chapterThree';
 import type { chapterTwelve } from './scores/chapterTwelve';
 import type { chapterTwo } from './scores/chapterTwo';
@@ -185,7 +188,10 @@ export type SongId =
   | keyof typeof chapterNine
   | keyof typeof chapterTen
   | keyof typeof chapterEleven
-  | keyof typeof chapterTwelve;
+  | keyof typeof chapterTwelve
+  | keyof typeof chapterThirteen
+  | keyof typeof chapterFourteen
+  | keyof typeof chapterFifteen;
 
 /** Música de cada cena do jogo. */
 export const sceneSongs: Record<string, SongId> = {
@@ -233,6 +239,13 @@ export const sceneSongs: Record<string, SongId> = {
   Vitralia: 'vitrine',
   Museum: 'vitrine',
   Reliquary: 'vitrine',
+  Ossalia: 'carnival',
+  Reaper: 'carnival',
+  Trincalia: 'trench',
+  Generals: 'trench',
+  Umbravel: 'shadowRoad',
+  Ballroom: 'ball',
+  Collapse: 'ruin',
   Hydra: 'abyss',
   Reef: 'reef',
   Maraveu: 'maraveu',
@@ -257,6 +270,9 @@ export const bossSongs: Record<string, SongId> = {
   'O Pesadelo': 'nightmare',
   'A Borracha': 'eraser',
   Relicário: 'reliquary',
+  'A Morte Atrasada': 'reaper',
+  'Os Dois Generais': 'generals',
+  Morvan: 'waltz',
   'A Meia-Noite': 'midnight',
   'Segure Beira': 'tempest',
   Gula: 'banquet',

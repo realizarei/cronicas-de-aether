@@ -1,0 +1,29 @@
+/* O que Morvan arrancou da tela. As habilidades continuam ali: é lutar de memória. */
+.ui-root[data-no-bar="true"] .hero-bar[data-kind="health"] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.ui-root[data-no-bar="true"] .hero-bar[data-kind="health"]::before,
+.ui-root[data-no-bar="true"] .hero-bar[data-kind="health"]::after,
+.ui-root[data-no-bar="true"] .hero-bar-numbers {
+  visibility: hidden;
+}
+
+.ui-root[data-no-colors="true"]
+  :is(.hero-status, .mirror-key, .word-key, .supreme-key, .rewind-key, .touch-buttons) {
+  filter: grayscale(1);
+}
+
+.ui-root[data-no-icons="true"]
+  :is(
+    .hero-skill-icon,
+    .hero-skill-key,
+    .touch-icon,
+    .touch-weapon,
+    .mirror-glass,
+    .word-quill,
+    .supreme-face
+  ) {
+  visibility: hidden;
+}

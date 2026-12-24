@@ -27,7 +27,6 @@ import { addMotes } from '../effects/motes';
 import { Villager } from '../entities/Villager';
 import { frameBoss } from '../systems/frameBoss';
 import type { HeroMove } from '../systems/HeroController';
-import { openPanel } from '../systems/openPanel';
 import { GLASS_COLORS, loadVitraliaArt, vitraliaArt } from '../vitralia/art';
 import { GlassFloor } from '../vitralia/GlassFloor';
 import { Relicario } from '../vitralia/Relicario';
@@ -532,8 +531,6 @@ export class ReliquaryScene extends AdventureScene {
     this.reward(RELICARIO.xp);
     showNotice(vitraliaNotices.prize.title, vitraliaNotices.prize.text);
     await this.wait(2600);
-    await openPanel('ending');
-    sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(900, 13, 10, 34);
     await this.wait(1000);
     this.scene.start('Vitralia', { arrival: 'returned' satisfies Arrival });

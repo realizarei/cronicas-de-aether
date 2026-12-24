@@ -96,3 +96,9 @@
     opacity: 0;
   }
 }
+
+/* A tela de recompensa abre, e não tem nada. */
+.game-panel-nothing {
+  height: calc(var(--px) * 74);
+  border: calc(var(--px) * 1) dashed rgb(255 255 255 / 22%);
+}

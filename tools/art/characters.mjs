@@ -20,8 +20,11 @@ import { horavaNpcs, mimica } from '../../src/content/npcs/horava.ts';
 import { maraveuNpcs } from '../../src/content/npcs/maraveu.ts';
 import { scarredVesper, vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
+import { ossaliaNpcs } from '../../src/content/npcs/ossalia.ts';
 import { paginaraNpcs } from '../../src/content/npcs/paginara.ts';
 import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
+import { trincaliaNpcs } from '../../src/content/npcs/trincalia.ts';
+import { umbravelNpcs } from '../../src/content/npcs/umbravel.ts';
 import { vitraliaNpcs } from '../../src/content/npcs/vitralia.ts';
 import { races } from '../../src/content/races.ts';
 import { NPC_ART } from './characters/npcs.mjs';
@@ -107,6 +110,9 @@ for (const { id } of [
   ...oasisNpcs,
   ...paginaraNpcs,
   ...vitraliaNpcs,
+  ...ossaliaNpcs,
+  ...trincaliaNpcs,
+  ...umbravelNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);
   saveSheet(`npc-${id}`, body, outfit);

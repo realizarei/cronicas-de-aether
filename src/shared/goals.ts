@@ -3,11 +3,14 @@ import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
 import { clockLabels } from '@/content/dialogues/chapterEight';
 import { paginaraLabels } from '@/content/dialogues/chapterEleven';
+import { umbravelLabels } from '@/content/dialogues/chapterFifteen';
 import { ashLabels } from '@/content/dialogues/chapterFive';
+import { trincaliaLabels } from '@/content/dialogues/chapterFourteen';
 import { iceLabels } from '@/content/dialogues/chapterNine';
 import { skyLabels } from '@/content/dialogues/chapterSeven';
 import { brasaLabels } from '@/content/dialogues/chapterSix';
 import { dreamLabels } from '@/content/dialogues/chapterTen';
+import { ossaliaLabels } from '@/content/dialogues/chapterThirteen';
 import { vitraliaLabels } from '@/content/dialogues/chapterTwelve';
 import { coralLabels } from '@/content/dialogues/coral';
 import { seaLabels } from '@/content/dialogues/maraveu';
@@ -143,7 +146,51 @@ const VITRALIA: Record<ProgressState['vitralia'], Goal | null> = {
   told: null,
 };
 
-function seaGoal({
+const OSSALIA: Record<ProgressState['ossalia'], Goal | null> = {
+  unseen: { scene: 'Vitralia', label: dreamLabels.travel },
+  // Procurar entre os mortos é por conta do jogador, até sobrar só ela.
+  arrived: null,
+  news: { scene: 'Ossalia', who: 'jarl-antiga' },
+  jarl: { scene: 'Ossalia', label: ossaliaLabels.gate },
+  death: { scene: 'Ossalia', label: ossaliaLabels.gate },
+  spared: { scene: 'Ossalia', label: ossaliaLabels.book },
+  told: null,
+};
+
+/** Quem recebe cada recado, um de cada lado. */
+const ERRANDS = ['nico', 'zeca', 'rita', 'amaro'];
+const TRINCALIA: Record<ProgressState['trincalia'], Goal | null> = {
+  unseen: { scene: 'Ossalia', label: dreamLabels.travel },
+  arrived: null,
+  witness: { scene: 'Trincalia', label: trincaliaLabels.field },
+  generals: { scene: 'Trincalia', label: trincaliaLabels.field },
+  tired: { scene: 'Trincalia', label: trincaliaLabels.climb },
+  answered: { scene: 'Trincalia', who: 'ema' },
+  told: null,
+};
+
+const UMBRAVEL: Record<ProgressState['umbravel'], Goal | null> = {
+  unseen: { scene: 'Trincalia', label: dreamLabels.travel },
+  road: { scene: 'Umbravel', label: umbravelLabels.fire },
+  soup: { scene: 'Umbravel', label: umbravelLabels.castle },
+  ball: { scene: 'Umbravel', label: umbravelLabels.castle },
+  falling: null,
+  camp: null,
+  told: null,
+};
+
+function lateGoal({ ossalia, asked, trincalia, errands, umbravel }: ProgressState): Goal | null {
+  if (ossalia === 'arrived' && asked.length >= 3) return { scene: 'Ossalia', who: 'caveira' };
+  if (ossalia !== 'told') return OSSALIA[ossalia];
+  if (trincalia === 'arrived') return { scene: 'Trincalia', who: ERRANDS[errands] ?? 'ema' };
+  return trincalia === 'told' ? UMBRAVEL[umbravel] : TRINCALIA[trincalia];
+}
+
+function seaGoal(progress: ProgressState): Goal | null {
+  return progress.vitralia === 'told' ? lateGoal(progress) : midGoal(progress);
+}
+
+function midGoal({
   maraveu,
   coral,
   hydra,

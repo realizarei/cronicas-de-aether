@@ -4,6 +4,7 @@ import { classCombat } from '@/content/combat';
 import { enemies } from '@/content/enemies';
 import { forgeSkills } from '@/content/forgeSkills';
 import { starSkills } from '@/content/starSkills';
+import { supremes } from '@/content/supremes';
 import type { Point } from '@/core/movement/ellipse';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { pixelTexture } from '../effects/textures';
@@ -39,7 +40,8 @@ export function preloadCombat(scene: Phaser.Scene): void {
     ...Object.values(bondSkills),
     ...Object.values(forgeSkills),
   ];
-  for (const effect of skills.flatMap(({ effects }) => effects)) {
+  const known = [...skills, ...Object.values(supremes)];
+  for (const effect of known.flatMap(({ effects }) => effects)) {
     if (effect.kind === 'burst' || effect.kind === 'zone') sheet(`burst-${effect.look}`, 176, 168);
     if (effect.kind === 'ward' && effect.revenge) sheet(`burst-${effect.revenge.look}`, 176, 168);
     if (effect.kind === 'volley' || effect.kind === 'hunt') shots.add(effect.shot.look);

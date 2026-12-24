@@ -1,5 +1,15 @@
 export type TouchPress =
-  'roll' | 'skill' | 'star' | 'crave' | 'jump' | 'bond' | 'forge' | 'rewind' | 'mirror' | 'word';
+  | 'roll'
+  | 'skill'
+  | 'star'
+  | 'crave'
+  | 'jump'
+  | 'bond'
+  | 'forge'
+  | 'rewind'
+  | 'mirror'
+  | 'word'
+  | 'supreme';
 
 interface Vector {
   x: number;

@@ -6,12 +6,14 @@ import { AmbarraScene } from './scenes/AmbarraScene';
 import { AshesScene } from './scenes/AshesScene';
 import { AtticScene } from './scenes/AtticScene';
 import { AzharScene } from './scenes/AzharScene';
+import { BallroomScene } from './scenes/BallroomScene';
 import { BanquetScene } from './scenes/BanquetScene';
 import { BeiraScene } from './scenes/BeiraScene';
 import { BootScene } from './scenes/BootScene';
 import { BrasaforteScene } from './scenes/BrasaforteScene';
 import { CantigaScene } from './scenes/CantigaScene';
 import { CaravanScene } from './scenes/CaravanScene';
+import { CollapseScene } from './scenes/CollapseScene';
 import { CoralScene } from './scenes/CoralScene';
 import { CraterScene } from './scenes/CraterScene';
 import { CristalysScene } from './scenes/CristalysScene';
@@ -21,6 +23,7 @@ import { EraserScene } from './scenes/EraserScene';
 import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
+import { GeneralsScene } from './scenes/GeneralsScene';
 import { HeartwoodScene } from './scenes/HeartwoodScene';
 import { HoravaScene } from './scenes/HoravaScene';
 import { HydraScene } from './scenes/HydraScene';
@@ -36,9 +39,11 @@ import { MirrorScene } from './scenes/MirrorScene';
 import { MuseumScene } from './scenes/MuseumScene';
 import { NightmareScene } from './scenes/NightmareScene';
 import { OasisScene } from './scenes/OasisScene';
+import { OssaliaScene } from './scenes/OssaliaScene';
 import { PrisonScene } from './scenes/PrisonScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
 import { RascunhoScene } from './scenes/RascunhoScene';
+import { ReaperScene } from './scenes/ReaperScene';
 import { ReefScene } from './scenes/ReefScene';
 import { ReliquaryScene } from './scenes/ReliquaryScene';
 import { RootsScene } from './scenes/RootsScene';
@@ -47,6 +52,8 @@ import { ShoreScene } from './scenes/ShoreScene';
 import { SkyfallScene } from './scenes/SkyfallScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
+import { TrincaliaScene } from './scenes/TrincaliaScene';
+import { UmbravelScene } from './scenes/UmbravelScene';
 import { VillageScene } from './scenes/VillageScene';
 import { VitraliaScene } from './scenes/VitraliaScene';
 import { VoyageScene } from './scenes/VoyageScene';
@@ -126,6 +133,13 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       VitraliaScene,
       MuseumScene,
       ReliquaryScene,
+      OssaliaScene,
+      ReaperScene,
+      TrincaliaScene,
+      GeneralsScene,
+      UmbravelScene,
+      BallroomScene,
+      CollapseScene,
     ],
   });
 

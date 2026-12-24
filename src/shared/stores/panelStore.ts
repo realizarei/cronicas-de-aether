@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 
-export type PanelId = 'ending' | 'support' | 'pause';
+export type PanelId = 'ending' | 'support' | 'pause' | 'nothing';
 
 export interface PanelState {
   /** Painel que cobre o jogo, ou null. */

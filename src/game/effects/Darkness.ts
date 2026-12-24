@@ -24,6 +24,8 @@ export interface Daylight {
   dark: number;
   /** Quanto da noite já chegou, de 0 a 1. */
   night: number;
+  /** Luz apagada de propósito: nem o herói nem os inimigos brilham sozinhos. */
+  isBlind?: boolean;
 }
 
 interface Glowing {
@@ -179,12 +181,13 @@ export class Darkness {
       // O chão é visto de cima e de lado: a luz se espalha mais na largura.
       context.drawImage(stampOf(color), px - r, py - r * 0.8, r * 2, r * 1.6);
     };
-    if (this.mood.hero) {
+    const { isBlind } = this.daylight;
+    if (this.mood.hero && !isBlind) {
       const { radius, color } = this.mood.hero;
       shine(hero.x, hero.y - 12, radius, color, 0.75 * night);
     }
     for (const { center, radius, alive } of foes)
-      if (alive) shine(center.x, center.y, 34 + radius * 2.3, FOE, 0.85);
+      if (alive && !isBlind) shine(center.x, center.y, 34 + radius * 2.3, FOE, 0.85);
     for (const { x, y } of shots) shine(x, y, 38, SHOT, 0.8);
     if (hasLamps)
       for (const { image, radius, color } of lightsOf(this.scene)) {

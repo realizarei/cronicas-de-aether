@@ -44,6 +44,9 @@ export const DREAM = {
 /** Onde há uma cama para viajar, pelo nome da cena. */
 export const BEDS: Record<string, Point> = {
   Library: { x: 150, y: 268 },
+  Umbravel: { x: 92, y: 232 },
+  Trincalia: { x: 92, y: 196 },
+  Ossalia: { x: 92, y: 520 },
   Vitralia: { x: 130, y: 350 },
   Cristalys: { x: 524, y: 392 },
   Brasaforte: { x: 480, y: 826 },

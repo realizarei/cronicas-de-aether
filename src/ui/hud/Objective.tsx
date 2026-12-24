@@ -13,6 +13,7 @@ import { MINE } from '@/content/maps/mine';
 import { TREASURES } from '@/content/maps/oasis';
 import { RAIZALTA } from '@/content/maps/raizalta';
 import { ROOT_GATES } from '@/content/maps/roots';
+import { UMBRA_FALL } from '@/content/maps/umbravel';
 import { VOYAGE } from '@/content/maps/voyage';
 import { WHISPERS } from '@/content/maps/whispers';
 import { guards } from '@/content/npcs/guards';
@@ -22,6 +23,8 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { useDeviceText } from '../touch/useTouch';
 import './objective.css';
 
+/** Lugares em que o canto da tela se cala. */
+const SILENT: readonly string[] = [UMBRA_FALL.name];
 const BULBS = ROOT_GATES.flatMap(({ bulbs }) => bulbs).length;
 const GUARDS = guards.length;
 
@@ -172,8 +175,52 @@ const VITRALIA_STEPS: Record<ProgressState['vitralia'], string | null> = {
   freed: 'Siga até a sala mais funda',
   relicary: 'Enfrente o Relicário',
   won: 'Leia a etiqueta da vitrine vazia',
+  told: null,
+};
+
+const OSSALIA_STEPS: Record<ProgressState['ossalia'], string | null> = {
+  unseen: 'Durma em qualquer cama e viaje até Ossália',
+  arrived: 'Procure o guia entre os mortos',
+  news: 'Encontre quem espera sozinha, a leste',
+  jarl: 'Encare quem chegou no portão dos vivos, ao sul',
+  death: 'Encare quem chegou no portão dos vivos, ao sul',
+  spared: 'Peça para ver o seu nome no livro, ao norte',
+  told: null,
+};
+
+const TRINCALIA_STEPS: Record<ProgressState['trincalia'], string | null> = {
+  unseen: 'Durma em qualquer cama e viaje até Trincália',
+  arrived: 'Leve os recados de um lado para o outro',
+  witness: 'Vá até a terra de ninguém, a leste',
+  generals: 'Enfrente os Dois Generais',
+  tired: 'Suba na trincheira e conte quem você é',
+  answered: 'Despeça-se da Ema',
+  told: null,
+};
+
+const UMBRAVEL_STEPS: Record<ProgressState['umbravel'], string | null> = {
+  unseen: 'Durma em qualquer cama e viaje até Umbravel',
+  road: 'Siga a estrada com a Vésper',
+  soup: 'Entre no castelo, a leste',
+  ball: 'Entre no castelo, a leste',
+  falling: 'Corra',
+  camp: null,
   told: NEXT_UPDATE.objective,
 };
+
+/** Os três reinos depois do museu. */
+function lateStep({ ossalia, asked, trincalia, errands, umbravel }: ProgressState): string | null {
+  if (ossalia === 'arrived')
+    return asked.length < 3
+      ? `${OSSALIA_STEPS.arrived}: ${asked.length}/3`
+      : 'Fale com a Dona Caveira, no centro da festa';
+  if (ossalia !== 'told') return OSSALIA_STEPS[ossalia];
+  if (trincalia === 'arrived')
+    return errands < 4
+      ? `${TRINCALIA_STEPS.arrived}: ${errands}/4`
+      : 'Fale com a Ema, na horta da trincheira';
+  return trincalia === 'told' ? UMBRAVEL_STEPS[umbravel] : TRINCALIA_STEPS[trincalia];
+}
 
 const HORAVA_STEPS: Record<ProgressState['horava'], string | null> = {
   unseen: 'Siga na balsa até Horavã, no cais de Altoraio',
@@ -201,6 +248,7 @@ function seaStep(progress: ProgressState, area: string | null): string | null {
   // No cais, antes do julgamento, ninguém sabe o que fazer.
   if (area === ALTORAIO.name && altoraio === 'unseen') return null;
   if (area === CRISTALYS.name && cristalys === 'unseen') return 'Bata no portão de Cristalys';
+  if (progress.vitralia === 'told') return lateStep(progress);
   if (progress.soniria === 'told') {
     if (progress.paginara === 'told') {
       const { vitralia, released } = progress;
@@ -284,7 +332,8 @@ function objectiveOf(progress: ProgressState, area: string | null): string | nul
     prologue === 'fight' ||
     area === VOYAGE.name ||
     area === SKYFALL.name ||
-    area === MASK_HALL.name
+    area === MASK_HALL.name ||
+    (area !== null && SILENT.includes(area))
   )
     return null;
   if (prologue === 'training') return lessonStep(progress);

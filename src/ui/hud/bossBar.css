@@ -95,3 +95,39 @@
 .boss-bar[data-endless="true"] .boss-health::after {
   background: linear-gradient(#4a4268 26%, #1f1a30 26% 66%, #08060d 66%);
 }
+
+/* Dois chefes de pé: uma barra ao lado da outra, para comparar de relance. */
+.boss-pair {
+  display: flex;
+  position: absolute;
+  top: calc(var(--px) * 3);
+  left: calc(var(--px) * 196);
+  gap: calc(var(--px) * 8);
+  width: calc(var(--px) * 236);
+  color: #fff0dc;
+  text-align: center;
+  text-shadow: 0 var(--px) 0 #07060e;
+  pointer-events: none;
+}
+
+.boss-half {
+  flex: 1;
+}
+
+.boss-half:first-child .boss-health {
+  border-color: #a0b0b4;
+}
+
+.boss-half:first-child .boss-health::after {
+  background: linear-gradient(#d4dcdc 26%, #718288 26% 66%, #4e5d66 66%);
+}
+
+.boss-half[data-weak="true"] .boss-health {
+  animation: boss-weak 420ms steps(2) infinite;
+}
+
+@keyframes boss-weak {
+  50% {
+    border-color: #ffffff;
+  }
+}

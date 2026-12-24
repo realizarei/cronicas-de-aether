@@ -139,6 +139,20 @@ export interface ProgressState {
   vitralia: 'unseen' | 'arrived' | 'museum' | 'freed' | 'relicary' | 'won' | 'told';
   /** Quem já saiu das vitrines do museu, pelo id. */
   released: readonly string[];
+  /** Capítulo 13, Ossália: não visitada, procurando os mortos, atrás da Jarl, diante da Morte, com ela convencida ou com o livro lido. */
+  ossalia: 'unseen' | 'arrived' | 'news' | 'jarl' | 'death' | 'spared' | 'told';
+  /** Com quem o herói já falou no carnaval, pelo id. */
+  asked: readonly string[];
+  /** Capítulo 14, Trincália: não visitada, levando recados, com a testemunha ouvida, na luta, com os dois cansados, com a resposta dada ou depois da despedida. */
+  trincalia: 'unseen' | 'arrived' | 'witness' | 'generals' | 'tired' | 'answered' | 'told';
+  /** Quantos recados já atravessaram a trincheira. */
+  errands: number;
+  /** O que o herói disse que foi. Só "os dois" acaba com a guerra na mesma noite. */
+  verdict: '' | 'good' | 'monster' | 'both';
+  /** O golpe supremo escolhido no fim de Trincália. */
+  supreme: '' | 'lira' | 'dorso';
+  /** Capítulo 15, Umbravel: não visitada, na estrada, depois da sopa, no baile, com o castelo caindo, no acampamento de dois pratos ou depois dele. */
+  umbravel: 'unseen' | 'road' | 'soup' | 'ball' | 'falling' | 'camp' | 'told';
 }
 
 /** O que o jogador já fez na história. Escrita pelo jogo e lida pela interface. */
@@ -198,6 +212,13 @@ export const progressStore = createStore<ProgressState>()(() => ({
   endings: [],
   vitralia: 'unseen',
   released: [],
+  ossalia: 'unseen',
+  asked: [],
+  trincalia: 'unseen',
+  errands: 0,
+  verdict: '',
+  supreme: '',
+  umbravel: 'unseen',
 }));
 
 /** Vésper levou os pedaços: tudo o que vinha das luzes para de responder. */
@@ -206,6 +227,13 @@ export const lostLights = ({ soniria, paginara }: ProgressState) =>
 
 /** O prêmio de Páginara: uma palavra por luta. */
 export const canWrite = ({ paginara }: ProgressState) => paginara === 'told';
+
+/** O prêmio de Ossália: levantar uma vez por luta depois de cair. */
+export const canStandAgain = ({ ossalia }: ProgressState) => ossalia === 'told';
+
+/** Depois da ponte de Umbravel, ela não está mais em lugar nenhum. */
+export const isVesperGone = ({ umbravel }: ProgressState) =>
+  umbravel === 'camp' || umbravel === 'told';
 
 /** O golpe da classe acorda na última lição do Mestre Ivo. */
 export const knowsClassSkill = (progress: ProgressState) =>

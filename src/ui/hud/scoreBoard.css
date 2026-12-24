@@ -1,5 +1,5 @@
 /* Numa luta de chefe, o placar sai da frente. */
-.ui-root:has(.boss-bar) .score-board {
+.ui-root:has(.boss-bar, .boss-pair) .score-board {
   display: none;
 }
 

@@ -15,6 +15,7 @@ const PANELS: Record<PanelId, ReactNode> = {
   ending: <Ending />,
   support: <Support />,
   pause: <PauseMenu />,
+  nothing: <Nothing />,
 };
 
 /** Painéis que cobrem o jogo: o fim do que já existe, o apoio ao autor e a pausa. */
@@ -25,6 +26,19 @@ export function GamePanel() {
     <section className="game-panel" data-panel={panel} aria-label="Aviso">
       <div className="game-panel-box">{PANELS[panel]}</div>
     </section>
+  );
+}
+
+/** O prêmio de Umbravel. */
+function Nothing() {
+  return (
+    <>
+      <h2>Recompensa</h2>
+      <div className="game-panel-nothing" />
+      <ButtonMenu label="Recompensa" className="game-panel-menu">
+        <PixelButton onClick={close}>Fechar</PixelButton>
+      </ButtonMenu>
+    </>
   );
 }
 

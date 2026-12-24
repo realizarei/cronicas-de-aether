@@ -109,4 +109,20 @@ export const voices: Record<string, Voice> = {
   'O menino': { pitch: 344, mouth: 1.24 },
   'A carteira': { pitch: 236, mouth: 1.1 },
   Relicário: { pitch: 92, mouth: 0.86, rough: 0.4 },
+  // Ossália: vozes com um chocalho dentro.
+  'Dona Caveira': { pitch: 214, mouth: 1.12, rough: 0.35 },
+  'Primeira Jarl': { pitch: 176, mouth: 0.96, rough: 0.2 },
+  Cempa: { pitch: 288, mouth: 1.16, rough: 0.15 },
+  'Seu Cravo': { pitch: 118, mouth: 1, rough: 0.35 },
+  'A Morte': { pitch: 78, mouth: 0.84, rough: 0.55 },
+  // Trincália.
+  'Cabo Nico': { pitch: 146, mouth: 1.04 },
+  Zeca: { pitch: 152, mouth: 1.06, rough: 0.1 },
+  Rita: { pitch: 246, mouth: 1.08 },
+  Amaro: { pitch: 108, mouth: 0.92, rough: 0.4 },
+  Ema: { pitch: 208, mouth: 0.98, rough: 0.55 },
+  'General Lira': { pitch: 198, mouth: 0.94, rough: 0.2 },
+  'General Dorso': { pitch: 74, mouth: 0.94, rough: 0.45 },
+  // Umbravel.
+  Morvan: { pitch: 96, mouth: 0.88, rough: 0.2 },
 };

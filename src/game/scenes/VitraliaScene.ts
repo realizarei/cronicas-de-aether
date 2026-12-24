@@ -13,7 +13,7 @@ import { SOCKS } from '@/content/vitralia';
 import type { Point } from '@/core/movement/ellipse';
 import { keepInsideRect, type Rect } from '@/core/movement/rect';
 import { playSound } from '@/shared/audio/playSound';
-import { progressStore } from '@/shared/stores/progressStore';
+import { isVesperGone, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import type { Target } from '../combat/target';
 import { addGlow } from '../effects/light';
@@ -112,7 +112,7 @@ export class VitraliaScene extends AdventureScene {
       talking(alva, isAfter ? cityTalks.after?.slice(0, 1) : cityTalks.alva),
       talking(lino, isAfter ? cityTalks.after?.slice(1) : cityTalks.lino),
       talking(NAYA, cityTalks.naya),
-      talking(VESPER, cityTalks.vesper),
+      ...(isVesperGone(progressStore.getState()) ? [] : [talking(VESPER, cityTalks.vesper)]),
       {
         x: door.x,
         y: door.y + 8,

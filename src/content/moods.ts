@@ -57,5 +57,12 @@ export const moods: Record<string, PlaceMood> = {
   Vitralia: { dark: 0xc8d8e8, mist: { color: 0xbfe8e0, alpha: 0.06 } },
   Museum: { dark: 0x8098b0, mist: { color: 0xbfe8e0, alpha: 0.08 }, hero: MOON },
   Reliquary: { dark: 0x88a0b8, mist: { color: 0x9fd8d0, alpha: 0.1 }, hero: MOON },
+  Ossalia: { dark: 0x7c64a8, mist: { color: 0xe0457b, alpha: 0.07 }, hero: TORCH },
+  Reaper: { dark: 0x7a68a8, mist: { color: 0x3fb8af, alpha: 0.12 }, hero: MOON },
+  Trincalia: { dark: 0x988878, mist: { color: 0xc8b090, alpha: 0.14 }, hero: TORCH },
+  Generals: { dark: 0xa08878, mist: { color: 0xc89070, alpha: 0.16 }, hero: TORCH },
+  Umbravel: { dark: 0x4c4070, mist: { color: 0x8a5a90, alpha: 0.18 }, hero: TORCH },
+  Ballroom: { dark: 0x7c6088, hero: TORCH },
+  Collapse: { dark: 0x7a5a80, mist: { color: 0x4b2e5a, alpha: 0.2 }, hero: TORCH },
   Coral: { dark: 0x4a64a0, mist: { color: 0xb0b8f0, alpha: 0.14 }, hero: MOON },
 };

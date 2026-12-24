@@ -1362,3 +1362,132 @@ NPC_ART['vesper-marcada'] = {
   ...NPC_ART.vesper,
   body: { ...NPC_ART.vesper.body, cut: '#c22d4a' },
 };
+
+/** Ossália: osso no lugar da pele, flor no lugar do cabelo. */
+const BONE = {
+  skin: ['#f6efe2', '#d8c8c0', '#a08c9c', '#5c4668'],
+  eye: '#2d1b3d',
+  hollow: true,
+};
+const TEAL = ['#8fe6da', '#3fb8af', '#27807f', '#1b4f58'];
+const PINK = ['#ff9cb8', '#e0457b', '#9c2c62', '#5a1f48'];
+const PLUM = ['#a884cc', '#6e4c96', '#472f6c', '#2d1b3d'];
+const DUSK = ['#5a4070', '#402c54', '#2d1b3d', '#1c1028'];
+const petals = (id, style, hair, cloth, extra = {}) => {
+  NPC_ART[id] = {
+    body: { ...BONE, style, hair },
+    outfit: { cloth, trim: hair, legs: DUSK, ...extra },
+  };
+};
+petals('caveira', 'curly', PINK, TEAL, { robe: true, scarf: true, scarfRamp: PINK });
+petals('cempa', 'braids', ['#ffc090', '#f08a4b', '#b4502f', '#6c2c34'], PINK, { robe: true });
+petals('cravo', 'short', PLUM, DUSK, {
+  hat: 'ranger',
+  hatRamp: PINK,
+  scarf: true,
+  scarfRamp: TEAL,
+});
+petals('folia-rosa', 'long', TEAL, PINK, { robe: true });
+petals('folia-azul', 'slick', PINK, TEAL, { scarf: true, scarfRamp: PINK });
+petals('folia-roxo', 'ponytail', PINK, PLUM, { robe: true });
+petals('morte', 'bald', DUSK, DUSK, { robe: true, hat: 'hood', hatRamp: DUSK });
+NPC_ART['jarl-antiga'] = {
+  body: {
+    skin: ['#dbe8f4', '#adc2d8', '#7c90b4', '#525f8a'],
+    hair: ['#f4f8ff', '#c4d4ec', '#8c9cc4', '#5a6694'],
+    style: 'braids',
+    eye: '#5fc8e8',
+  },
+  outfit: {
+    cloth: ['#8cb4dc', '#5c80b4', '#3f5888', '#2a3a60'],
+    trim: ['#ffffff', '#d4dcec', '#a0acc8', '#6c789c'],
+    legs: ['#4a5478', '#343c5c', '#242a44', '#181c30'],
+    cape: ['#7a94c0', '#566c9c', '#3c4c78', '#283454'],
+    hat: 'circlet',
+    hatRamp: ['#ffffff', '#cfe8ff', '#8cb8e8', '#5c84b8'],
+  },
+};
+/** Trincália: a mesma farda ruim, com um lenço de cada cor. */
+const MUD = ['#a89a78', '#7a6f55', '#55503e', '#38352b'];
+const RUST = ['#d87c60', '#a8483c', '#74302f', '#4a2026'];
+const SLATE = ['#a8b4b8', '#728088', '#4c565f', '#32383f'];
+const TAN = ['#e0a878', '#b87c52', '#8c5840', '#633c36'];
+const FAIR = ['#f2d2b8', '#d3a48c', '#a5746a', '#704a4e'];
+const BROWN = ['#8a6a58', '#664a42', '#463230', '#2c2022'];
+const soldier = (id, skin, style, hair, side, extra = {}) => {
+  NPC_ART[id] = {
+    body: { skin, style, hair, eye: '#3a3430', ...extra },
+    outfit: {
+      cloth: MUD,
+      trim: BROWN,
+      legs: ['#5c5648', '#444036', '#2f2f2a', '#1f1f1c'],
+      hat: 'headband',
+      hatRamp: side,
+      scarf: true,
+      scarfRamp: side,
+    },
+  };
+};
+soldier('nico', FAIR, 'short', BROWN, SLATE);
+soldier('rita', TAN, 'ponytail', BROWN, SLATE);
+soldier('zeca', TAN, 'curly', ['#d89a5c', '#a86a3c', '#744430', '#4a2c28'], RUST);
+soldier('amaro', FAIR, 'short', ['#e4e0d8', '#b8b2aa', '#8a847e', '#5e5a58'], RUST, {
+  beard: true,
+});
+NPC_ART.ema = {
+  body: {
+    skin: ['#c88a6a', '#98604e', '#6c4242', '#482c34'],
+    hair: ['#ffffff', '#dcd8d4', '#aca6a6', '#787276'],
+    style: 'curly',
+    eye: '#3a3430',
+    drop: 5,
+  },
+  outfit: {
+    cloth: ['#a4c078', '#74945a', '#506c48', '#344838'],
+    trim: BROWN,
+    legs: BROWN,
+    robe: true,
+    scarf: true,
+    scarfRamp: ['#f4e4c4', '#d4bc94', '#a08868', '#6c5a4a'],
+  },
+};
+NPC_ART.lira = {
+  body: {
+    skin: FAIR,
+    style: 'slick',
+    hair: ['#e8e4e0', '#b8b4b8', '#848090', '#565264'],
+    eye: '#4c565f',
+  },
+  outfit: { cloth: SLATE, trim: MUD, legs: SLATE, cape: SLATE, scarf: true, scarfRamp: SLATE },
+};
+NPC_ART.dorso = {
+  body: { skin: TAN, style: 'bald', hair: BROWN, eye: '#3a3430', beard: true, bulk: 1.3 },
+  outfit: { cloth: RUST, trim: MUD, legs: BROWN, scarf: true, scarfRamp: RUST },
+};
+/** Umbravel: rosto de porcelana igual para todos. */
+const PORCELAIN_FACE = ['#f4eef0', '#d4c8d4', '#a090ac', '#5c4a6c'];
+const guest = (id, cloth, style, extra = {}) => {
+  NPC_ART[id] = {
+    body: { skin: PORCELAIN_FACE, hair: DUSK, style, eye: '#120f1f', hollow: true },
+    outfit: { cloth, trim: ['#d4c8d4', '#a090ac', '#6c5a80', '#42345a'], legs: DUSK, ...extra },
+  };
+};
+guest('convidado-vinho', ['#d0587c', '#9b2d4f', '#64203c', '#3c162c'], 'long', { robe: true });
+guest('convidado-cinza', ['#8c809c', '#645874', '#443a54', '#2a2338'], 'slick', { scarf: true });
+guest('convidado-noite', ['#7a5494', '#4b2e5a', '#321e40', '#1e122a'], 'bob', { robe: true });
+NPC_ART.morvan = {
+  body: {
+    skin: ['#ece0ea', '#c4b0c8', '#8c7498', '#54406a'],
+    hair: ['#d8d0e0', '#a89cb8', '#74688c', '#483e60'],
+    style: 'slick',
+    ears: 'long',
+    eye: '#d0304c',
+    fangs: true,
+  },
+  outfit: {
+    cloth: ['#5c3a6c', '#3e2650', '#281838', '#180e24'],
+    trim: ['#d0587c', '#9b2d4f', '#64203c', '#3c162c'],
+    legs: DUSK,
+    cape: ['#9b2d4f', '#64203c', '#421630', '#280e20'],
+  },
+};

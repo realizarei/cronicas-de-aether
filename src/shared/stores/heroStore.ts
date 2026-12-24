@@ -24,6 +24,8 @@ export interface HeroState {
   mirrorCooldown: number;
   /** Ainda há uma palavra para escrever nesta luta. */
   canWord: boolean;
+  /** Parte que falta para o golpe supremo, de 0 a 1. */
+  supremeCooldown: number;
 }
 
 /** Vida, mana e nível. Escrita pelo jogo e lida pela interface. */
@@ -43,4 +45,5 @@ export const heroStore = createStore<HeroState>()(() => ({
   canRewind: false,
   mirrorCooldown: 0,
   canWord: false,
+  supremeCooldown: 0,
 }));

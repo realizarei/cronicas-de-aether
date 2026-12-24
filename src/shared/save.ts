@@ -51,6 +51,13 @@ export const SAVE_AREAS = [
   'Vitralia',
   'Museum',
   'Reliquary',
+  'Ossalia',
+  'Reaper',
+  'Trincalia',
+  'Generals',
+  'Umbravel',
+  'Ballroom',
+  'Collapse',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -121,6 +128,9 @@ const PAGINARA_STEPS = [
   'told',
 ];
 const VITRALIA_STEPS = ['unseen', 'arrived', 'museum', 'freed', 'relicary', 'won', 'told'];
+const OSSALIA_STEPS = ['unseen', 'arrived', 'news', 'jarl', 'death', 'spared', 'told'];
+const TRINCALIA_STEPS = ['unseen', 'arrived', 'witness', 'generals', 'tired', 'answered', 'told'];
+const UMBRAVEL_STEPS = ['unseen', 'road', 'soup', 'ball', 'falling', 'camp', 'told'];
 const ADDED_LATER = {
   prologue: 'done',
   lesson: 0,
@@ -174,6 +184,13 @@ const ADDED_LATER = {
   endings: [],
   vitralia: 'unseen',
   released: [],
+  ossalia: 'unseen',
+  asked: [],
+  trincalia: 'unseen',
+  errands: 0,
+  verdict: '',
+  supreme: '',
+  umbravel: 'unseen',
 } as const;
 
 const isCount = (value: unknown): value is number =>
@@ -282,6 +299,13 @@ export function parseSave(text: string | null): SaveData | null {
     isTextList(progress?.written) &&
     isTextList(progress?.endings) &&
     isOneOf(progress?.vitralia, VITRALIA_STEPS) &&
-    isTextList(progress?.released);
+    isTextList(progress?.released) &&
+    isOneOf(progress?.ossalia, OSSALIA_STEPS) &&
+    isTextList(progress?.asked) &&
+    isOneOf(progress?.trincalia, TRINCALIA_STEPS) &&
+    isCount(progress?.errands) &&
+    isOneOf(progress?.verdict, ['', 'good', 'monster', 'both']) &&
+    isOneOf(progress?.supreme, ['', 'lira', 'dorso']) &&
+    isOneOf(progress?.umbravel, UMBRAVEL_STEPS);
   return valid ? (data as SaveData) : null;
 }

@@ -12,8 +12,11 @@ import { horavaNpcs, mimica } from './npcs/horava';
 import { maraveuNpcs } from './npcs/maraveu';
 import { mineDorna, vesper } from './npcs/mine';
 import { barnabe, oasisNpcs, smallGula } from './npcs/oasis';
+import { ossaliaNpcs } from './npcs/ossalia';
 import { paginaraNpcs } from './npcs/paginara';
 import { raizaltaNpcs } from './npcs/raizalta';
+import { trincaliaNpcs } from './npcs/trincalia';
+import { umbravelNpcs } from './npcs/umbravel';
 import { vitraliaNpcs } from './npcs/vitralia';
 
 /** Nome de quem fala → folha do morador, para o retrato da caixa de fala. */
@@ -44,5 +47,8 @@ export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntri
     nacar,
     ...paginaraNpcs,
     ...vitraliaNpcs,
+    ...ossaliaNpcs,
+    ...trincaliaNpcs,
+    ...umbravelNpcs,
   ].map(({ id, name }) => [name, `npc-${id}`]),
 );

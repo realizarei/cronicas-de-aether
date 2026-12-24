@@ -1,0 +1,55 @@
+.hold-key {
+  display: grid;
+  position: absolute;
+  top: calc(var(--px) * 152);
+  right: calc(var(--px) * 26);
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: calc(var(--px) * 2) calc(var(--px) * 6);
+  padding: calc(var(--px) * 6) calc(var(--px) * 9);
+  border: calc(var(--px) * 1) solid #cc4c70;
+  outline: calc(var(--px) * 1) solid #0a0812;
+  background: rgb(18 15 31 / 88%);
+  color: #fdf6f6;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.hold-key kbd {
+  min-width: calc(var(--px) * 18);
+  padding: 0 calc(var(--px) * 4);
+  background: #e9dcc4;
+  color: #1a1426;
+  font: inherit;
+  text-align: center;
+  box-shadow: 0 calc(var(--px) * 3) 0 #8a6880;
+}
+
+.hold-key[data-held="true"] kbd {
+  translate: 0 calc(var(--px) * 2);
+  box-shadow: 0 calc(var(--px) * 1) 0 #8a6880;
+}
+
+.hold-key i {
+  position: relative;
+  grid-column: 1 / -1;
+  width: calc(var(--px) * 84);
+  height: calc(var(--px) * 6);
+  background: #40142c;
+}
+
+.hold-key i::after {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+  background: linear-gradient(#f08ca4 34%, #cc4c70 34%);
+  content: "";
+}
+
+.ui-root[data-touch="true"] .hold-key {
+  min-width: 132px;
+  min-height: 72px;
+}

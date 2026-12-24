@@ -70,6 +70,7 @@ export type Arrival =
   'born' | 'walked' | 'returned' | 'fallen' | 'flown' | 'slid' | 'sailed' | 'lowered';
 
 /** Altura de um pulo de cogumelo, e de quando ele joga para outra área. */
+const TRAVEL_PAGE = 4;
 const LEAP_HEIGHT = 76;
 const SKY_HEIGHT = 230;
 const VAULT_MS = 560;
@@ -120,6 +121,10 @@ const NO_HOUND = new Set([
   'Dream',
   'Nightmare',
   'Eraser',
+  'Reaper',
+  'Generals',
+  'Ballroom',
+  'Collapse',
 ]);
 
 /** Base das cenas em que se anda, conversa e luta. Cada área monta o próprio mundo. */
@@ -391,13 +396,28 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   /** Dormir em qualquer cama para viajar. */
   private async travelAsleep(): Promise<void> {
-    // Vitrália só aparece depois que a última página de Páginara foi escrita.
-    const knowsGlass = progressStore.getState().paginara === 'told';
+    // Cada reino novo só aparece depois que o anterior terminou.
+    const { paginara, vitralia, ossalia, trincalia } = progressStore.getState();
+    const isOpen: Record<string, boolean> = {
+      Vitralia: paginara === 'told',
+      Ossalia: vitralia === 'told',
+      Trincalia: ossalia === 'told',
+      Umbravel: trincalia === 'told',
+    };
     const places = travel.places.filter(
-      ({ scene }) => scene !== this.scene.key && (scene !== 'Vitralia' || knowsGlass),
+      ({ scene }) => scene !== this.scene.key && (isOpen[scene] ?? true),
     );
-    const answer = await this.choose(travel.asks, [...places.map(({ name }) => name), travel.stay]);
-    const place = places[answer];
+    // Em páginas, para as respostas caberem na tela do celular.
+    let place: (typeof places)[number] | undefined;
+    for (let from = 0; ; ) {
+      const page = places.slice(from, from + TRAVEL_PAGE);
+      const hasMore = places.length > TRAVEL_PAGE;
+      const extra = hasMore ? [travel.more, travel.stay] : [travel.stay];
+      const answer = await this.choose(travel.asks, [...page.map(({ name }) => name), ...extra]);
+      place = page[answer];
+      if (place || !hasMore || answer !== page.length) break;
+      from = from + TRAVEL_PAGE >= places.length ? 0 : from + TRAVEL_PAGE;
+    }
     if (!place) {
       sessionStore.setState({ phase: 'playing' });
       return;
@@ -672,6 +692,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     if (!inFight) {
       this.wordUsed = false;
       this.controller.renewGlass();
+      this.controller.renewStand();
     }
     const canWord = inFight && !this.wordUsed && canWrite(progressStore.getState());
     if (heroStore.getState().canWord !== canWord) heroStore.setState({ canWord });
@@ -807,7 +828,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   }
 
   /** Sem vida, o jogador volta a ser alma e a luz o leva para um lugar seguro. */
-  private fall(): void {
+  protected fall(): void {
     sessionStore.setState({ phase: 'cutscene' });
     playSound('fall');
     addPulse(this, this.hero.x, this.hero.y - 14, { radius: 90, depth: this.front });

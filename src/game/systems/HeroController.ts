@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { ROLL_COOLDOWN } from '@/content/combat';
 import { CRAVING } from '@/content/losses';
+import { SUPREME_MS, supremes } from '@/content/supremes';
 import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
 import { GLIDE, HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from '@/core/combat/moves';
@@ -13,6 +14,7 @@ import { heroStore } from '@/shared/stores/heroStore';
 import {
   canGlide,
   canRewind,
+  canStandAgain,
   hasReflection,
   hasSeaBreath,
   knowsSunBlow,
@@ -53,6 +55,9 @@ const HABIT = {
 } as const;
 /** Quanto o prêmio de Horavã faz voltar. */
 const REWIND_MS = 2000;
+/** Quanto da vida volta quando a Morte finge que não viu. */
+const STAND = { share: 0.45, safeMs: 2200 };
+const PETALS = [0xe0457b, 0xf59ab5, 0x3fb8af, 0xf08a4b];
 const SUN = [0xffffff, 0xfff3b0, GOLD, 0xff9a3c];
 
 /** hollow é apertar uma habilidade que não responde mais. */
@@ -101,6 +106,9 @@ export class HeroController implements Target {
   private safe = 0;
   /** O escudo de vidro de Vitrália ainda não foi usado nesta luta. */
   private glassReady = true;
+  /** O prêmio de Ossália ainda não foi usado nesta luta. */
+  private standReady = true;
+  private supremeIn = 0;
   /** Golpe atual da sequência e há quanto tempo a recarga dele acabou. */
   private blow = 0;
   private pause = 0;
@@ -210,6 +218,7 @@ export class HeroController implements Target {
     if (pressed.rewind) this.rewind();
     if (pressed.mirror) this.callAlly();
     if (pressed.word) this.options.onMove('word');
+    if (pressed.supreme) this.unleash();
     this.guideAlly(deltaMs);
     const move = this.readMove();
     const length = Math.hypot(move.x, move.y);
@@ -310,6 +319,56 @@ export class HeroController implements Target {
     this.glassReady = true;
   }
 
+  renewStand(): void {
+    this.standReady = true;
+  }
+
+  /** Prêmio de Ossália: a Morte finge que não viu, uma vez por luta. */
+  private standUp(): void {
+    this.standReady = false;
+    this.safe = STAND.safeMs;
+    heroVitals.heal(heroVitals.stats.maxHealth * STAND.share);
+    const { hero } = this.options;
+    playSound('bell');
+    this.scene.cameras.main.flash(420, 63, 184, 175);
+    for (const radius of [60, 130])
+      addPulse(this.scene, hero.x, hero.y - 14, { radius, depth: hero.y + 60, color: 0x3fb8af });
+    playSparks(this.scene, { x: hero.x, y: hero.y - 14 }, PETALS, 34, hero.y + 60);
+    floatText(this.scene, { x: hero.x, y: hero.y - 48 }, 'Ainda não!', '#9ff0e6', true);
+    this.options.freeze(220);
+  }
+
+  /** O golpe supremo de Trincália, no ponto mirado ou em volta do herói. */
+  private unleash(): void {
+    const supreme = supremes[progressStore.getState().supreme];
+    if (!supreme || this.supremeIn > 0) return;
+    this.supremeIn = supreme.cooldownMs;
+    this.dropCharge();
+    const angle = this.gesture(420);
+    this.safe = Math.max(this.safe, 700);
+    playSound('critical');
+    this.scene.cameras.main.shake(700, 0.012);
+    this.scene.cameras.main.flash(260, 255, 236, 214);
+    const aim = this.input.aim();
+    for (const [i, effect] of supreme.effects.entries())
+      this.scene.time.delayedCall(i * supreme.everyMs, () => {
+        if (!this.alive) return;
+        castEffect(effect, {
+          scene: this.scene,
+          shots: this.options.shots,
+          feet: () => ({ x: this.options.hero.x, y: this.options.hero.y }),
+          hand: this.hand(angle),
+          aim: { x: aim.x + (supreme.scatter[i]?.x ?? 0), y: aim.y + (supreme.scatter[i]?.y ?? 0) },
+          angle,
+          targets: this.options.targets,
+          strike: (target, from, options) => this.strike(target, from, options),
+          heal: (share) => this.heal(heroVitals.stats.maxHealth * share),
+          last: (lasting) => this.lasting.start(lasting),
+        });
+        this.scene.cameras.main.shake(140, 0.01);
+      });
+  }
+
   /** Prêmio de Vitrália: o primeiro golpe de cada luta volta para quem deu. */
   private returnBlow(from: Point): void {
     this.glassReady = false;
@@ -352,6 +411,10 @@ export class HeroController implements Target {
     flash(hero, 0xff5a5a, 110);
     this.scene.cameras.main.shake(130, 0.006);
     this.options.freeze(50);
+    if (!this.alive && this.standReady && canStandAgain(progressStore.getState())) {
+      this.standUp();
+      return;
+    }
     if (!this.alive) {
       hero.setAlpha(1);
       this.options.onFall();
@@ -505,6 +568,10 @@ export class HeroController implements Target {
     this.potion = tick(this.potion);
     this.heavyCooldown = tick(this.heavyCooldown);
     this.jumpCooldown = tick(this.jumpCooldown);
+    this.supremeIn = tick(this.supremeIn);
+    const supremeShare = Math.ceil((this.supremeIn / SUPREME_MS) * 24) / 24;
+    if (heroStore.getState().supremeCooldown !== supremeShare)
+      heroStore.setState({ supremeCooldown: supremeShare });
     if (this.attackCooldown <= 0) this.pause += deltaMs;
     for (const slot of [
       'skillCooldown',

@@ -1,0 +1,65 @@
+.supreme-key {
+  position: absolute;
+  top: calc(var(--px) * 68);
+  right: calc(var(--px) * 52);
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 30);
+  height: calc(var(--px) * 30);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  cursor: pointer;
+}
+
+.supreme-face {
+  position: relative;
+  overflow: hidden;
+  width: calc(var(--px) * 26);
+  height: calc(var(--px) * 26);
+  border: calc(var(--px) * 2) solid #c4c0b4;
+  background: #4c2026;
+  rotate: 45deg;
+  box-shadow: 0 0 calc(var(--px) * 7) rgb(204 106 80 / 70%);
+}
+
+/* Lira: três flechas. Dorso: a cabeça do martelo. */
+.supreme-key[data-kind="lira"] .supreme-face {
+  background: repeating-linear-gradient(90deg, #343f49 0 14%, #d4dcdc 14% 22%, #343f49 22% 33.3%);
+}
+
+.supreme-key[data-kind="dorso"] .supreme-face {
+  background: conic-gradient(from 45deg, #cc6a50 25%, #782f30 0 50%, #f4f0e4 0 75%, #a8483c 0);
+}
+
+.supreme-face::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--cooldown) * 100%);
+  background: rgb(16 12 14 / 84%);
+  content: "";
+}
+
+.supreme-key[data-cooling="true"] .supreme-face {
+  box-shadow: none;
+}
+
+.supreme-key kbd {
+  position: absolute;
+  right: calc(var(--px) * -2);
+  bottom: calc(var(--px) * -5);
+  padding: 0 calc(var(--px) * 3);
+  background: #e9dcc4;
+  color: #1a1426;
+  font: inherit;
+  font-size: calc(var(--px) * 13.3333);
+  line-height: calc(var(--px) * 12);
+}
+
+.ui-root[data-touch="true"] .supreme-key {
+  top: calc(var(--px) * 74);
+  right: calc(var(--px) * 58);
+  min-width: 48px;
+  min-height: 48px;
+}

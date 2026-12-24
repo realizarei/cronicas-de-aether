@@ -68,6 +68,13 @@ const save: SaveData = {
     endings: [],
     vitralia: 'unseen',
     released: [],
+    ossalia: 'unseen',
+    asked: [],
+    trincalia: 'unseen',
+    errands: 0,
+    verdict: '',
+    supreme: '',
+    umbravel: 'unseen',
   },
 };
 
