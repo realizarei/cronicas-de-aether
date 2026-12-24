@@ -22,6 +22,7 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 import { addGlow } from '../effects/light';
+import { addMotes } from '../effects/motes';
 import { Villager } from '../entities/Villager';
 import { loadPaginaraArt, PAPER_COLORS, paginaraArt } from '../paginara/art';
 import { AdventureScene, type Arrival } from './AdventureScene';
@@ -31,6 +32,22 @@ const GUIDE_OF_BOOK: Npc = { ...virgula, ...RASCUNHO.virgula };
 const NAYA: Npc = { ...trueNaya, ...RASCUNHO.naya };
 const PEOPLE = [GUIDE_OF_BOOK, NAYA, sirSemFim, princesa, figurante];
 const LATER = 'Deixa eu pensar';
+/** Árvores de papel: só nos cantos, fora do caminho. */
+const TREES = [
+  [78, 214],
+  [236, 292],
+  [886, 232],
+  [712, 246],
+  [74, 440],
+  [244, 556],
+  [884, 452],
+  [330, 176],
+] as const;
+/** O que não se atravessa: o pé das casas e o tronco das árvores. */
+const WALLS = [
+  ...houses.map((spot) => ({ ...spot, ...house })),
+  ...TREES.map(([x, y]) => ({ x, y, width: 12, depth: 6 })),
+];
 /** Experiência por dar um final a alguém. */
 const ENDING_XP = 60;
 /** Folga em volta das paredes, do tamanho dos pés. */
@@ -48,7 +65,7 @@ export class RascunhoScene extends AdventureScene {
 
   override preload(): void {
     super.preload();
-    loadPaginaraArt(this, ['floor-draft', 'house', 'lectern', 'candle']);
+    loadPaginaraArt(this, ['floor-draft', 'tree', 'house', 'lectern', 'candle']);
     for (const npc of PEOPLE) Villager.preload(this, npc);
   }
 
@@ -58,10 +75,10 @@ export class RascunhoScene extends AdventureScene {
 
   protected resolveCollision(point: Point): Point {
     let { x, y } = keepInsideRect(point, floor);
-    for (const wall of houses) {
-      const left = wall.x - house.width / 2 - FEET;
-      const right = wall.x + house.width / 2 + FEET;
-      const top = wall.y - house.depth - FEET;
+    for (const wall of WALLS) {
+      const left = wall.x - wall.width / 2 - FEET;
+      const right = wall.x + wall.width / 2 + FEET;
+      const top = wall.y - wall.depth - FEET;
       const bottom = wall.y + FEET;
       if (x <= left || x >= right || y <= top || y >= bottom) continue;
       // Sai pelo lado mais perto.
@@ -88,6 +105,14 @@ export class RascunhoScene extends AdventureScene {
     this.add.image(0, 0, paginaraArt('floor-draft')).setOrigin(0);
     for (const { x, y } of houses)
       this.add.image(x, y, paginaraArt('house')).setOrigin(0.5, 1).setDepth(y);
+    for (const [tx, ty] of TREES)
+      this.add.image(tx, ty, paginaraArt('tree')).setOrigin(0.5, 1).setDepth(ty);
+    addMotes(this, RASCUNHO, {
+      colors: PAPER_COLORS.slice(0, 2),
+      count: 26,
+      depth: this.front - 3,
+      look: 'page',
+    });
     this.add.image(book.x, book.y, paginaraArt('lectern')).setOrigin(0.5, 1).setDepth(book.y);
     addGlow(this, book.x, book.y - 34, {
       radius: 60,

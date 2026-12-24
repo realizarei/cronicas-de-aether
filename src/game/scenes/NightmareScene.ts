@@ -15,11 +15,14 @@ import { type ProgressState, progressStore } from '@/shared/stores/progressStore
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { floatText, playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
-import { dreamArt, loadDreamArt } from '../dream/art';
+import { DREAM_COLORS, dreamArt, loadDreamArt } from '../dream/art';
 import { Hand } from '../dream/Hand';
 import { dreamMark, Nightmare } from '../dream/Nightmare';
+import type { Daylight } from '../effects/Darkness';
 import { addGlow } from '../effects/light';
+import { addMotes } from '../effects/motes';
 import { Villager } from '../entities/Villager';
+import { frameBoss } from '../systems/frameBoss';
 import { AdventureScene } from './AdventureScene';
 
 const { floor, center, spots, cover, door } = NIGHTMARE_ROOM;
@@ -65,6 +68,8 @@ export class NightmareScene extends AdventureScene {
   private phase: Phase = 'rooms';
   private room = 0;
   private hasBegun = false;
+  /** Do outro lado da porta já é de manhã. */
+  private isMorning = false;
   private isTurning = false;
   /** O que a sala ou a fase desenhou, para sumir junto. */
   private props: Phaser.GameObjects.GameObject[] = [];
@@ -119,6 +124,10 @@ export class NightmareScene extends AdventureScene {
     return keepInsideRect(point, floor);
   }
 
+  protected override get daylight(): Daylight | undefined {
+    return this.isMorning ? { dark: 0xfff6e8, night: 0 } : undefined;
+  }
+
   protected blocksShot(): boolean {
     return false;
   }
@@ -143,6 +152,7 @@ export class NightmareScene extends AdventureScene {
     this.phase = savedPhase();
     this.room = 0;
     this.hasBegun = false;
+    this.isMorning = false;
     this.isTurning = false;
     this.props = [];
     this.logs = [];
@@ -159,6 +169,10 @@ export class NightmareScene extends AdventureScene {
     this.events.once('shutdown', clear);
     this.floorImage = this.add.image(0, 0, dreamArt('floor')).setOrigin(0);
     this.marks = this.add.graphics().setDepth(2);
+    // O luar das duas janelas tortas, e o pó que sobe em vez de descer.
+    for (const x of [128, 512])
+      addGlow(this, x, 52, { radius: 84, alpha: 0.5, depth: 1, color: 0xf7c8e0 });
+    addMotes(this, NIGHTMARE_ROOM, { colors: DREAM_COLORS, count: 34, depth: this.front - 3 });
     this.interactions = [
       {
         x: door.x,
@@ -199,6 +213,8 @@ export class NightmareScene extends AdventureScene {
         },
         NIGHTMARE_ROOM.boss,
       );
+      // Na apresentação, a tela é dele.
+      this.focus = { x: this.boss.at.x, y: this.boss.at.y - 62 };
       if (!hasHeardEntry) {
         await this.tell(nightmareLines.enters);
         hasHeardEntry = true;
@@ -328,7 +344,11 @@ export class NightmareScene extends AdventureScene {
   }
 
   private fight(deltaMs: number): void {
-    this.boss?.update(deltaMs);
+    const { boss, hero } = this;
+    if (boss) {
+      boss.update(deltaMs);
+      this.focus = frameBoss(hero, boss.at, 150);
+    }
     if (this.room === 0) this.tend(deltaMs);
     else if (this.room === 1) this.guard(deltaMs);
     else this.stay(deltaMs);
@@ -434,6 +454,7 @@ export class NightmareScene extends AdventureScene {
     this.clearProps();
     this.barks.hush();
     sessionStore.setState({ phase: 'cutscene' });
+    this.focus = undefined;
     this.boss?.vanish();
     this.boss = undefined;
     playSound('critical');
@@ -459,7 +480,6 @@ export class NightmareScene extends AdventureScene {
     this.giant = this.add
       .sprite(center.x, floor.top + 70, dreamArt('nightmare'), 0)
       .setOrigin(0.5, 0.97)
-      .setScale(2.1)
       .setAlpha(0.3)
       .setDepth(3);
     this.furniture = spots.map(({ kind, x, y }) =>
@@ -518,6 +538,14 @@ export class NightmareScene extends AdventureScene {
       }
     }
     const { x, y } = this.hero;
+    // Ele vem logo atrás, sempre debruçado por cima da criança.
+    if (giant) {
+      giant.setPosition(
+        giant.x + (x - giant.x) * 0.04,
+        giant.y + (Math.max(floor.top + 60, y - 26) - giant.y) * 0.05,
+      );
+      this.focus = frameBoss(this.hero, giant, 150);
+    }
     if (Math.hypot(x - door.x, y - (door.y + 4)) < 26) void this.reachDoor();
   }
 
@@ -544,6 +572,7 @@ export class NightmareScene extends AdventureScene {
     for (const object of [...this.furniture, this.giant]) object?.destroy();
     this.furniture = [];
     this.giant = undefined;
+    this.focus = undefined;
     this.doorImage?.destroy();
     this.hero.setScale(1);
     this.hero.setPosition(door.x, door.y + 90);
@@ -627,6 +656,7 @@ export class NightmareScene extends AdventureScene {
     await this.wait(1100);
     this.doorImage?.destroy();
     this.floorImage.setTexture(dreamArt('yard'));
+    this.isMorning = true;
     this.hero.setPosition(center.x, center.y + 70);
     this.hero.face('up');
     this.cameras.main.fadeIn(1200, 255, 246, 226);

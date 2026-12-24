@@ -1,7 +1,8 @@
 // Desenha Páginara em public/assets/paginara. Uso: node tools/art/paginara.mjs [prévias]
 import { mkdirSync } from 'node:fs';
 import { ERASER_ARENA, LIBRARY, RASCUNHO } from '../../src/content/maps/paginara.ts';
-import { arenaFloor, draftFloor, libraryFloor, PAGINARA_ART } from './paginara/art.mjs';
+import { PAGINARA_ART } from './paginara/art.mjs';
+import { arenaFloor, draftFloor, libraryFloor } from './paginara/rooms.mjs';
 
 const OUT = 'public/assets/paginara';
 const [preview] = process.argv.slice(2);

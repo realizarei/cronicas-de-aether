@@ -1,7 +1,8 @@
 // Desenha Vitrália em public/assets/vitralia. Uso: node tools/art/vitralia.mjs [prévias]
 import { mkdirSync } from 'node:fs';
 import { CITY, MUSEUM, RELIQUARY } from '../../src/content/maps/vitralia.ts';
-import { cityFloor, museumFloor, reliquaryFloor, VITRALIA_ART } from './vitralia/art.mjs';
+import { VITRALIA_ART } from './vitralia/art.mjs';
+import { cityFloor, museumFloor, reliquaryFloor } from './vitralia/rooms.mjs';
 
 const OUT = 'public/assets/vitralia';
 const [preview] = process.argv.slice(2);

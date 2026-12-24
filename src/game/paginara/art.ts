@@ -7,7 +7,7 @@ export const RUBBER_COLORS = [0xf6d8cf, 0xe3aaa0, 0xbd7a7c, 0x93a7b8];
 const SHEETS: Record<string, [number, number]> = {
   soldier: [32, 40],
   thrower: [32, 40],
-  eraser: [96, 96],
+  eraser: [192, 168],
   candle: [16, 32],
   flame: [32, 40],
 };

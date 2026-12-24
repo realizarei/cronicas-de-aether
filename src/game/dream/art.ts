@@ -4,7 +4,7 @@ export const dreamArt = (name: string) => `dream-${name}`;
 export const DREAM_COLORS = [0xf7c8e0, 0xd9a3e0, 0xb57edc, 0x5b4288];
 
 const SHEETS: Record<string, [number, number]> = {
-  nightmare: [128, 128],
+  nightmare: [216, 184],
   hearth: [64, 60],
   hand: [32, 40],
 };

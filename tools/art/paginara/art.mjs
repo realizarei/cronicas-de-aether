@@ -2,36 +2,8 @@ import { Layer } from '../layer.mjs';
 import { createRandom, fractalNoise } from '../noise.mjs';
 import { Canvas } from '../png.mjs';
 import { pick } from '../roots/props.mjs';
-
-// As cores de Páginara: tinta #2E2620, papel velho #C9B28F e página #F6EEDC. Do claro ao escuro.
-const PAPER = ['#f6eedc', '#e4d4b4', '#c9b28f', '#a48d70', '#7b6753'];
-const WOOD = ['#a8805a', '#805c42', '#604333', '#452f29', '#2e2620'];
-const INK = ['#6a5a5c', '#4a3d45', '#2e2630', '#211b26'];
-const FIRE = ['#fff6c8', '#ffd27a', '#f29a45', '#c8552f'];
-const RUBBER = ['#f6d8cf', '#e3aaa0', '#bd7a7c', '#8b5562', '#5e3b4c'];
-const SLEEVE = ['#cfd9e0', '#93a7b8', '#65788f', '#475570'];
-const SPINES = [
-  ['#b8645a', '#8a4448'],
-  ['#6f8a78', '#4c635c'],
-  ['#c9a24e', '#96743c'],
-  ['#6d7a9c', '#4c5576'],
-  ['#96708c', '#6c4e68'],
-];
-const LINE = '#1d1614';
-
-/** Letras de 3 por 5, para as sombras feitas de texto. */
-const GLYPHS = [
-  '010101111101101',
-  '110101110101110',
-  '011100100100011',
-  '111100110100111',
-  '101101111101101',
-  '111010010010111',
-  '100100100100111',
-  '010101101101010',
-  '110101110110101',
-  '111010010010010',
-];
+import { eraser } from './eraser.mjs';
+import { BLUE, FIRE, fill, GREEN, INK, LINE, PAPER, RED, SPINES, WOOD } from './palette.mjs';
 
 const rect = (layer, x0, y0, x1, y1, color) =>
   layer.polygon(
@@ -57,26 +29,11 @@ const sheet = (width, height, frames, draw) => {
   }
   return canvas;
 };
-const fill = (canvas, x0, y0, x1, y1, color) => {
-  for (let y = y0; y < y1; y++)
-    for (let x = x0; x < x1; x++)
-      canvas.set(x, y, typeof color === 'function' ? color(x, y) : color);
+const boards = (x, y) => {
+  const row = Math.floor(y / 16);
+  if (y % 16 === 0 || (x + row * 37) % 64 === 0) return WOOD[3];
+  return pick(WOOD, 1.4 + (fractalNoise(x / 14 + row * 7, y / 2.5) - 0.5) * 1.8);
 };
-
-function glyph(canvas, x, y, index, color) {
-  const bits = GLYPHS[index % GLYPHS.length];
-  for (let i = 0; i < 15; i++)
-    if (bits[i] === '1') canvas.set(x + (i % 3), y + Math.floor(i / 3), color);
-}
-
-/** Uma sombra oval feita de letras. */
-function letterShadow(canvas, random, cx, cy, rx, ry, color) {
-  for (let y = cy - ry; y < cy + ry; y += 7)
-    for (let x = cx - rx; x < cx + rx; x += 5) {
-      const inside = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
-      if (inside && random() < 0.82) glyph(canvas, x, y, Math.floor(random() * 10), color);
-    }
-}
 
 /** Uma estante vista de frente, cheia de lombadas. */
 function bookcase(canvas, random, x0, y0, width, height) {
@@ -99,116 +56,6 @@ function bookcase(canvas, random, x0, y0, width, height) {
   fill(canvas, x0, y0, x0 + 3, y0 + height, WOOD[2]);
   fill(canvas, x0 + width - 3, y0, x0 + width, y0 + height, WOOD[4]);
   fill(canvas, x0, y0, x0 + width, y0 + 3, WOOD[0]);
-}
-
-const boards = (x, y) => {
-  const row = Math.floor(y / 16);
-  if (y % 16 === 0 || (x + row * 37) % 64 === 0) return WOOD[3];
-  return pick(WOOD, 1.4 + (fractalNoise(x / 14 + row * 7, y / 2.5) - 0.5) * 1.8);
-};
-
-const pages = (x, y) => {
-  const grain = fractalNoise(x / 5, y / 5) - 0.5;
-  if (y % 12 === 0 && fractalNoise(x / 40, y) > 0.38) return PAPER[3];
-  return pick(PAPER, 1.5 + grain * 1.5);
-};
-
-export function libraryFloor({ width, height, floor, barriers }) {
-  const canvas = new Canvas(width, height);
-  const random = createRandom(11);
-  fill(canvas, 0, 0, width, height, boards);
-  for (let x = 0; x < width; x += 112) bookcase(canvas, random, x, 4, 104, 92);
-  for (let x = 104; x < width; x += 112) fill(canvas, x, 0, x + 8, 100, INK[2]);
-  fill(canvas, 0, 0, width, 4, INK[3]);
-  fill(canvas, 0, 96, width, 100, INK[2]);
-  // Passadeira de página no meio do salão.
-  fill(canvas, 24, 176, width - 24, 236, pages);
-  fill(canvas, 24, 176, width - 24, 179, PAPER[4]);
-  fill(canvas, 24, 233, width - 24, 236, PAPER[4]);
-  for (let x = 60; x < width; x += 112) letterShadow(canvas, random, x, 116, 34, 14, INK[1]);
-  for (let x = 130; x < width; x += 190) letterShadow(canvas, random, x, 270, 26, 16, WOOD[4]);
-  const river = barriers.find(({ id }) => id === 'bridge');
-  fill(canvas, river.from, 100, river.to, height, (x, y) =>
-    Math.sin(x / 5 + Math.sin(y / 11) * 3) > 0.86
-      ? INK[0]
-      : pick(INK, 2.4 + (fractalNoise(x / 8, y / 8) - 0.5) * 2),
-  );
-  fill(canvas, river.from - 3, 100, river.from, height, PAPER[3]);
-  fill(canvas, river.to, 100, river.to + 3, height, PAPER[3]);
-  for (let i = 0; i < 40; i++)
-    glyph(
-      canvas,
-      river.from + 4 + Math.floor(random() * (river.to - river.from - 10)),
-      104 + Math.floor(random() * (height - 112)),
-      i,
-      PAPER[4],
-    );
-  // Parede de baixo e a passagem para Rascunho.
-  fill(canvas, 0, floor.bottom + 8, river.from - 3, height, INK[2]);
-  fill(canvas, river.to + 3, floor.bottom + 8, width, height, INK[2]);
-  for (let x = 6; x < width; x += 12)
-    if (x < river.from - 8 || x > river.to + 4) glyph(canvas, x, floor.bottom + 13, x, INK[0]);
-  fill(canvas, 0, 96, 14, height, INK[3]);
-  fill(canvas, width - 14, 96, width, 130, INK[3]);
-  fill(canvas, width - 14, 270, width, height, INK[3]);
-  return canvas;
-}
-
-export function draftFloor({ width, height, book, houses }) {
-  const canvas = new Canvas(width, height);
-  const random = createRandom(23);
-  fill(canvas, 0, 0, width, height, pages);
-  // Margem vermelha de caderno e rabiscos.
-  fill(canvas, 58, 0, 60, height, SPINES[0][0]);
-  for (let i = 0; i < 130; i++) {
-    const x = 30 + Math.floor(random() * (width - 70));
-    const y = 90 + Math.floor(random() * (height - 120));
-    const long = 3 + Math.floor(random() * 6);
-    for (let n = 0; n < long; n++) glyph(canvas, x + n * 4, y, Math.floor(random() * 10), PAPER[3]);
-    if (random() < 0.3) fill(canvas, x - 1, y + 2, x + long * 4, y + 3, PAPER[4]);
-  }
-  for (const house of houses) letterShadow(canvas, random, house.x, house.y + 10, 66, 20, INK[0]);
-  // A clareira do livro: um tapete de tinta.
-  for (let y = book.y - 46; y < book.y + 54; y++)
-    for (let x = book.x - 90; x < book.x + 90; x++) {
-      const d = ((x - book.x) / 90) ** 2 + ((y - book.y - 4) / 50) ** 2;
-      if (d < 1) canvas.set(x, y, d > 0.86 ? PAPER[4] : PAPER[2]);
-    }
-  letterShadow(canvas, random, book.x, book.y + 12, 52, 22, INK[1]);
-  for (let x = 0; x < width; x += 112) bookcase(canvas, random, x, 0, 104, 70);
-  fill(canvas, 0, 68, width, 72, INK[2]);
-  // Bordas rasgadas.
-  for (let y = 72; y < height; y++) {
-    const tear = 14 + Math.floor(fractalNoise(y / 9, 3) * 10);
-    fill(canvas, 0, y, tear, y + 1, INK[3]);
-    fill(canvas, width - tear, y, width, y + 1, INK[3]);
-  }
-  for (let x = 0; x < width; x++) {
-    if (Math.abs(x - width / 2) < 44) continue;
-    const tear = 8 + Math.floor(fractalNoise(x / 9, 8) * 10);
-    fill(canvas, x, height - tear, x + 1, height, INK[3]);
-  }
-  return canvas;
-}
-
-export function arenaFloor({ width, height, floor, cell }) {
-  const canvas = new Canvas(width, height);
-  const random = createRandom(31);
-  fill(canvas, 0, 0, width, height, INK[3]);
-  for (let x = 0; x < width; x += 112) bookcase(canvas, random, x, 0, 104, floor.top - 6);
-  fill(canvas, floor.left, floor.top, floor.right, floor.bottom, (x, y) => {
-    const u = (x - floor.left) % cell;
-    const v = (y - floor.top) % cell;
-    if (u === 0 || v === 0) return PAPER[3];
-    return pick(PAPER, 1.3 + (fractalNoise(x / 6, y / 6) - 0.5) * 1.2);
-  });
-  for (let y = floor.top; y < floor.bottom; y += cell)
-    for (let x = floor.left; x < floor.right; x += cell)
-      for (let line = 0; line < 3; line++)
-        for (let n = 0; n < 5; n++)
-          if (random() < 0.7)
-            glyph(canvas, x + 5 + n * 5, y + 5 + line * 9, Math.floor(random() * 10), PAPER[2]);
-  return canvas;
 }
 
 function soldier(layer, frame, hat) {
@@ -300,76 +147,6 @@ const paperThrower = (layer, frame) => {
       : [25, 24];
   layer.ellipse(x, y, 3.5, 3.5, INK[1]).ellipse(x - 1, y - 1, 1.2, 1.2, INK[0]);
 };
-
-/** 0-1 parada, 2 armando, 3 investida, 4 no alto, 5 batendo, 6 assoprando, 7 gasta. */
-function eraser(layer, frame) {
-  const pose = [
-    { dx: 0, dy: 0, lean: 0, w: 26, h: 56 },
-    { dx: 0, dy: 2, lean: 0, w: 27, h: 54 },
-    { dx: -5, dy: 0, lean: -11, w: 26, h: 56 },
-    { dx: 5, dy: 6, lean: 18, w: 28, h: 50 },
-    { dx: 0, dy: -14, lean: 0, w: 23, h: 60 },
-    { dx: 0, dy: 14, lean: 0, w: 33, h: 40 },
-    { dx: 0, dy: 2, lean: -5, w: 30, h: 53 },
-    { dx: 2, dy: 12, lean: 13, w: 28, h: 46 },
-  ][frame];
-  const cx = 48 + pose.dx;
-  const base = 88 + Math.min(0, pose.dy);
-  const top = base - pose.h + Math.max(0, pose.dy) * 0.2;
-  const at = (y) => (pose.lean * (base - y)) / pose.h;
-  const body = (y0, y1, ramp) =>
-    layer.polygon(
-      [
-        [cx - pose.w + at(y0) + 5, y0],
-        [cx + pose.w + at(y0) - 5, y0],
-        [cx + pose.w + at(y1), y1],
-        [cx - pose.w + at(y1), y1],
-      ],
-      (x, y) =>
-        pick(ramp, 1.2 + ((x - cx - at(y)) / pose.w) * 1.5 + (fractalNoise(x / 5, y / 5) - 0.5)),
-    );
-  const middle = top + pose.h * 0.52;
-  // Braços.
-  const reach = { 2: -16, 3: 14, 4: -18, 5: 10, 6: 4, 7: 8 }[frame] ?? 0;
-  for (const side of [-1, 1]) {
-    const sx = cx + side * (pose.w - 2) + at(middle);
-    const hx = sx + side * 11;
-    const hy = middle + 14 + reach;
-    layer.stroke(
-      (t) => [sx + (hx - sx) * t, middle + (hy - middle) * t + Math.sin(t * Math.PI) * 4],
-      () => 3.5,
-      RUBBER[3],
-    );
-    layer.ellipse(hx, hy, 6, 6, RUBBER[2]);
-  }
-  body(top, middle, RUBBER);
-  body(middle, base, SLEEVE);
-  rect(layer, cx - pose.w + at(middle), middle - 1, cx + pose.w + at(middle), middle + 3, PAPER[1]);
-  for (let n = -3; n <= 2; n++) {
-    const y = Math.round(middle + pose.h * 0.22);
-    rect(layer, cx + n * 7 + at(y), y, cx + n * 7 + 4 + at(y), y + 2, SLEEVE[0]);
-  }
-  // Topo gasto: roído dos dois lados.
-  layer.ellipse(cx + at(top), top + 2, pose.w - 5, 5, RUBBER[0]);
-  const eyes = top + 15;
-  for (const side of [-1, 1]) {
-    const x = cx + side * 10 + at(eyes);
-    if (frame === 7) rect(layer, x - 5, eyes, x + 5, eyes + 3, INK[2]);
-    else {
-      layer.ellipse(x, eyes, 6, frame === 5 ? 3 : 7, '#ffffff');
-      layer.ellipse(x + side * -1, eyes + 1, 2.5, frame === 5 ? 2 : 3.5, INK[3]);
-    }
-  }
-  if (frame === 6) layer.ellipse(cx + at(eyes) + 2, eyes + 13, 7, 6, INK[3]);
-  else rect(layer, cx - 7 + at(eyes), eyes + 12, cx + 7 + at(eyes), eyes + 14, INK[2]);
-  // Farelos.
-  const random = createRandom(frame + 5);
-  for (let i = 0; i < (frame === 3 || frame === 5 ? 18 : 7); i++) {
-    const x = cx + (random() - 0.5) * (pose.w * 3);
-    const y = 86 + random() * 7;
-    layer.ellipse(x, y, 2.2, 1.4, RUBBER[1]);
-  }
-}
 
 function desk() {
   const layer = new Layer(72, 46);
@@ -513,29 +290,133 @@ function wall(isOpen) {
   return canvas;
 }
 
+/** Casa de papel dobrado: metade pintada, metade ainda só a lápis. */
 function house() {
-  const layer = new Layer(112, 96);
-  rect(layer, 10, 44, 102, 92, (x, y) => (y % 9 === 0 ? PAPER[3] : x > 74 ? PAPER[1] : PAPER[0]));
+  const layer = new Layer(128, 116);
+  const cut = (y) => 74 + Math.sin(y / 6) * 5;
+  // A parte que ficou só no traço.
+  for (const [a, b] of [
+    [
+      [74, 60],
+      [114, 60],
+    ],
+    [
+      [114, 60],
+      [114, 112],
+    ],
+    [
+      [74, 112],
+      [116, 112],
+    ],
+    [
+      [64, 10],
+      [124, 60],
+    ],
+    [
+      [86, 74],
+      [86, 94],
+    ],
+    [
+      [86, 74],
+      [104, 74],
+    ],
+    [
+      [104, 74],
+      [104, 94],
+    ],
+    [
+      [86, 94],
+      [104, 94],
+    ],
+    [
+      [86, 84],
+      [104, 84],
+    ],
+  ])
+    layer.stroke(
+      (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+      () => 0.9,
+      (t) => (Math.floor(t * 16) % 5 === 4 ? null : INK[0]),
+    );
+  rect(layer, 14, 58, 82, 113, (x, y) =>
+    x > cut(y)
+      ? null
+      : y % 11 === 0
+        ? PAPER[3]
+        : x > 58
+          ? PAPER[1]
+          : pick(PAPER, 0.4 + (fractalNoise(x / 6, y / 6) - 0.5) * 2 + (y < 66 ? 1.5 : 0)),
+  );
   layer.polygon(
     [
-      [2, 46],
-      [56, 6],
-      [110, 46],
+      [4, 62],
+      [60, 8],
+      [66, 8],
+      [96, 62],
     ],
-    (_x, y) => (y % 7 < 2 ? SPINES[3][1] : SPINES[3][0]),
+    (x, y) => {
+      if (x > cut(y) + 8) return null;
+      const row = Math.floor(y / 7);
+      const tile = (x + (row % 2) * 5) % 10;
+      return y % 7 === 6 || tile === 0
+        ? BLUE[3]
+        : pick(BLUE, 1 + x / 60 + (fractalNoise(x / 4, y / 4) - 0.5) * 1.4);
+    },
   );
-  rect(layer, 46, 62, 66, 92, WOOD[2]);
-  rect(layer, 18, 56, 36, 72, INK[1]);
-  // Falta um pedaço: ninguém terminou de desenhar esta casa.
-  for (let y = 56; y < 72; y += 4) rect(layer, 76, y, 78, y + 2, INK[0]);
-  for (let x = 76; x < 94; x += 4) rect(layer, x, 56, x + 2, 58, INK[0]);
+  rect(layer, 22, 20, 32, 42, (x) => (x > 28 ? RED[2] : RED[1]));
+  rect(layer, 46, 78, 66, 113, (x) => (x % 5 === 0 ? WOOD[3] : WOOD[1]));
+  layer.ellipse(56, 78, 10, 8, WOOD[1]).ellipse(62, 97, 1.6, 1.6, PAPER[0]);
+  rect(layer, 21, 74, 40, 92, WOOD[3]);
+  rect(layer, 23, 76, 38, 90, (x, y) => (x === 30 || y === 83 ? WOOD[3] : FIRE[1]));
+  rect(layer, 19, 92, 42, 95, WOOD[1]);
+  return finish(layer);
+}
+
+/** Árvore de livro infantil que abre em pé, com o apoio de papelão atrás. */
+function tree() {
+  const layer = new Layer(64, 84);
+  layer.polygon(
+    [
+      [40, 80],
+      [56, 80],
+      [38, 48],
+    ],
+    PAPER[3],
+  );
+  rect(layer, 27, 46, 36, 81, (x) => (x > 32 ? WOOD[2] : WOOD[1]));
+  for (const [x, y, r] of [
+    [20, 40, 15],
+    [44, 38, 15],
+    [32, 22, 18],
+    [31, 44, 14],
+  ])
+    layer.ellipse(x, y, r, r * 0.9, (px, py, u, v) =>
+      Math.hypot(u, v) > 0.9
+        ? PAPER[0]
+        : pick(GREEN, 1 + u * 0.9 + v * 1.2 + ((px + py) % 5 === 0 ? 0.8 : 0)),
+    );
+  return finish(layer);
+}
+
+/** Torre de livros largados no chão, com uma vela em cima. */
+function tower() {
+  const layer = new Layer(44, 70);
+  for (let i = 0; i < 9; i++) {
+    const wide = 30 - i * 1.4 - (i % 3) * 3;
+    const x = 22 - wide / 2 + Math.sin(i * 2.4) * 3;
+    const y = 62 - i * 6;
+    const [light, dark] = SPINES[i % SPINES.length];
+    rect(layer, x, y, x + wide, y + 6, (_px, py) => (py > y + 4 ? dark : light));
+    rect(layer, x + wide - 6, y + 1, x + wide, y + 4, PAPER[1]);
+  }
+  rect(layer, 19, 3, 24, 14, (x) => (x > 21 ? PAPER[2] : PAPER[0]));
   return finish(layer);
 }
 
 export const PAGINARA_ART = {
   soldier: () => sheet(32, 40, 12, paperSoldier),
   thrower: () => sheet(32, 40, 12, paperThrower),
-  eraser: () => sheet(96, 96, 8, eraser),
+  eraser,
   desk,
   lectern,
   candle,
@@ -547,4 +428,6 @@ export const PAGINARA_ART = {
   wall: () => wall(false),
   'wall-open': () => wall(true),
   house,
+  tree,
+  tower,
 };

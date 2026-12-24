@@ -22,6 +22,7 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
 import { addGlow } from '../effects/light';
+import { addMotes } from '../effects/motes';
 import { Villager } from '../entities/Villager';
 import { loadPaginaraArt, PAPER_COLORS, paginaraArt } from '../paginara/art';
 import { PaperFoe, type PaperKind } from '../paginara/PaperFoe';
@@ -66,6 +67,7 @@ export class LibraryScene extends AdventureScene {
     loadPaginaraArt(this, [
       'floor-library',
       'desk',
+      'tower',
       'candle',
       'bridge',
       'stumps',
@@ -139,6 +141,23 @@ export class LibraryScene extends AdventureScene {
       .image(x + 52, y + 4, paginaraArt('desk'))
       .setOrigin(0.5, 1)
       .setDepth(y + 4);
+    // Torres de livros encostadas na estante, com uma vela esquecida em cima.
+    for (const [tx, ty] of [
+      [168, 107],
+      [560, 106],
+      [846, 107],
+      [1190, 106],
+      [1340, 107],
+    ] as const) {
+      this.add.image(tx, ty, paginaraArt('tower')).setOrigin(0.5, 1).setDepth(ty);
+      addGlow(this, tx, ty - 66, { radius: 34, alpha: 0.5, depth: ty + 1, color: 0xffb060 });
+    }
+    addMotes(this, LIBRARY, {
+      colors: PAPER_COLORS.slice(0, 2),
+      count: 40,
+      depth: this.front - 3,
+      look: 'page',
+    });
     this.buildBarriers();
     for (const { kind, x: fx, y: fy } of LIBRARY.foes) this.spawnFoe(kind, { x: fx, y: fy });
     this.interactions = [

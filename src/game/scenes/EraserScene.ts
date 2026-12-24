@@ -21,12 +21,14 @@ import { playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { addGlow, addPulse, GOLD } from '../effects/light';
+import { addMotes } from '../effects/motes';
 import { playerBody } from '../entities/heroBody';
 import { Villager } from '../entities/Villager';
 import { loadPaginaraArt, PAPER_COLORS, paginaraArt, RUBBER_COLORS } from '../paginara/art';
 import { EraserBoss } from '../paginara/EraserBoss';
-import { cellCenter, ErasedFloor } from '../paginara/floor';
+import { cellAt, cellCenter, ErasedFloor } from '../paginara/floor';
 import { outlineTexture } from '../paginara/outline';
+import { frameBoss } from '../systems/frameBoss';
 import { AdventureScene, type Interaction } from './AdventureScene';
 
 const { floor, cell } = ERASER_ARENA;
@@ -97,6 +99,14 @@ export class EraserScene extends AdventureScene {
     this.add.image(0, 0, paginaraArt('floor-arena')).setOrigin(0).setDepth(-1);
     this.holes = this.add.graphics().setDepth(0);
     this.marks = this.add.graphics().setDepth(2);
+    addMotes(this, ERASER_ARENA, {
+      colors: PAPER_COLORS.slice(0, 2),
+      count: 20,
+      depth: this.front - 3,
+      look: 'page',
+    });
+    for (const x of [112, 376, 640])
+      addGlow(this, x, 30, { radius: 64, alpha: 0.4, depth: 1, color: 0xffb060 });
     this.mend = {
       x: ERASER_ARENA.spawn.x,
       y: ERASER_ARENA.spawn.y,
@@ -117,7 +127,11 @@ export class EraserScene extends AdventureScene {
     this.marks.clear();
     this.mendIn -= deltaMs;
     this.gone.update(deltaMs);
-    this.boss?.update(deltaMs);
+    const { boss, hero } = this;
+    if (boss) {
+      boss.update(deltaMs);
+      this.focus = frameBoss(hero, boss.at, 116);
+    }
     this.fallThrough();
     this.drawHoles();
     this.mend.x = this.hero.x;
@@ -144,6 +158,8 @@ export class EraserScene extends AdventureScene {
       },
       ERASER_ARENA.boss,
     );
+    // Na apresentação, a tela é dele.
+    this.focus = { x: this.boss.at.x, y: this.boss.at.y - 44 };
     const { name, title, health } = ERASER;
     if (!hasHeardEntry) {
       await this.tell(eraserLines.enters);
@@ -177,13 +193,35 @@ export class EraserScene extends AdventureScene {
 
   private drawHoles(): void {
     this.holes.clear();
-    for (const index of this.gone.cells) {
+    const gone = new Set(this.gone.cells);
+    const half = cell / 2;
+    for (const index of gone) {
       const { x, y } = cellCenter(index);
-      this.holes
-        .fillStyle(0xffffff, 1)
-        .fillRect(x - cell / 2, y - cell / 2, cell, cell)
-        .lineStyle(1, 0xe3aaa0, 0.9)
-        .strokeRect(x - cell / 2 + 1, y - cell / 2 + 1, cell - 2, cell - 2);
+      const [left, top] = [x - half, y - half];
+      this.holes.fillStyle(0xfffdf8, 1).fillRect(left, top, cell, cell);
+      const isEdge = (dx: number, dy: number) => {
+        const next = { x: x + dx * cell, y: y + dy * cell };
+        const isOut =
+          next.x < floor.left ||
+          next.x > floor.right ||
+          next.y < floor.top ||
+          next.y > floor.bottom;
+        return isOut || !gone.has(cellAt(next));
+      };
+      // A grossura do papel aparece só na beirada de cima; em volta, rasgado.
+      if (isEdge(0, -1))
+        this.holes
+          .fillStyle(0xa48d70, 1)
+          .fillRect(left, top, cell, 4)
+          .fillStyle(0xd8d0dc, 1)
+          .fillRect(left, top + 4, cell, 5);
+      this.holes.fillStyle(0xd39c96, 1);
+      for (let i = 0; i < cell; i += 4) {
+        const bite = 1 + ((index * 7 + i * 3) % 4);
+        if (isEdge(0, 1)) this.holes.fillRect(left + i, top + cell - bite, 4, bite);
+        if (isEdge(-1, 0)) this.holes.fillRect(left, top + i, bite, 4);
+        if (isEdge(1, 0)) this.holes.fillRect(left + cell - bite, top + i, bite, 4);
+      }
     }
   }
 
@@ -305,6 +343,7 @@ export class EraserScene extends AdventureScene {
     this.shots.clear();
     sessionStore.setState({ phase: 'cutscene' });
     bossStore.setState({ name: null });
+    this.focus = undefined;
     this.boss?.vanish();
     this.boss = undefined;
     this.gone.clear();

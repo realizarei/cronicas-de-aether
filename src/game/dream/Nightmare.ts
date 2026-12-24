@@ -5,20 +5,32 @@ import type { Point } from '@/core/movement/ellipse';
 import { playSound } from '@/shared/audio/playSound';
 import { flash, floatText, playSparks, SQUASH } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
+import { seeThrough } from '../effects/motes';
 import { DREAM_COLORS, dreamArt } from './art';
 
-const POSE = { idle: 0, breathe: 1, raise: 2, lean: 3, scream: 4, slump: 5 } as const;
+const POSE = {
+  idle: 0,
+  breathe: 1,
+  raise: 2,
+  lean: 3,
+  scream: 4,
+  slump: 5,
+  dash: 6,
+  slam: 7,
+} as const;
+/** As mãos em fila: quantas, de quanto em quanto, e o passo entre uma e outra. */
+const ROW = { count: 7, gap: 42, everyMs: 95, radius: 25 };
 
-type Move = 'hands' | 'ember' | 'charge' | 'scream';
-type State = 'walk' | Move | 'dash' | 'open';
+type Move = 'hands' | 'ember' | 'charge' | 'scream' | 'row';
+type State = 'walk' | Move | 'dash' | 'rowing' | 'open';
 
 /** Combinações de golpes. A mesma nunca vem duas vezes seguidas. */
 const COMBOS: readonly (readonly Move[])[] = [
   ['hands', 'scream'],
-  ['charge', 'ember'],
-  ['ember', 'hands', 'charge'],
+  ['row', 'charge'],
+  ['ember', 'row', 'charge'],
   ['scream', 'charge'],
-  ['charge', 'hands'],
+  ['row', 'row', 'hands'],
   ['scream', 'ember'],
 ];
 
@@ -50,7 +62,7 @@ export function dreamMark(
 
 /** O Pesadelo em pé: anda, ataca em sequência e se curva de cansaço. */
 export class Nightmare implements Target {
-  readonly radius = 24;
+  readonly radius = 30;
   readonly at: { x: number; y: number };
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly shadow: Phaser.GameObjects.Ellipse;
@@ -64,6 +76,8 @@ export class Nightmare implements Target {
   private heading: Point = { x: 0, y: 1 };
   private aim: Point = { x: 0, y: 0 };
   private embers: Point[] = [];
+  /** As mãos da fila que ainda vão subir. */
+  private row: Point[] = [];
   private rings: { x: number; y: number; time: number; hasHit: boolean }[] = [];
   private hasHit = false;
   private isGone = false;
@@ -73,13 +87,13 @@ export class Nightmare implements Target {
     at: Point,
   ) {
     this.at = { ...at };
-    this.shadow = world.scene.add.ellipse(at.x, at.y, 60, 20, 0x140c2c, 0.5).setDepth(1);
+    this.shadow = world.scene.add.ellipse(at.x, at.y, 104, 32, 0x120b27, 0.6).setDepth(1);
     this.sprite = world.scene.add.sprite(at.x, at.y, dreamArt('nightmare'), 0).setOrigin(0.5, 0.97);
     this.draw();
   }
 
   get center(): Point {
-    return { x: this.at.x, y: this.at.y - 40 };
+    return { x: this.at.x, y: this.at.y - 38 };
   }
 
   get alive(): boolean {
@@ -90,7 +104,7 @@ export class Nightmare implements Target {
     if (this.isGone || !damage) return;
     const { scene, wound, canBeHurt } = this.world;
     const { x, y } = this.center;
-    const at = { x: x + (Math.random() - 0.5) * 34, y: y - 40 };
+    const at = { x: x + (Math.random() - 0.5) * 44, y: y - 44 };
     if (!canBeHurt()) {
       floatText(scene, at, '0', '#b57edc');
       return;
@@ -108,6 +122,7 @@ export class Nightmare implements Target {
     this.isGone = true;
     this.queue = [];
     this.rings = [];
+    this.row = [];
     this.world.scene.tweens.add({ targets: [this.sprite, this.shadow], alpha: 0, duration: 700 });
   }
 
@@ -197,12 +212,43 @@ export class Nightmare implements Target {
         this.next();
         return;
       }
+      case 'row': {
+        if (this.k < 0.6) this.lineUp();
+        for (const [i, spot] of this.row.entries())
+          dreamMark(marks, spot, ROW.radius, this.k - i * 0.05);
+        if (this.timer > 0) return;
+        scene.cameras.main.shake(260, 0.01);
+        playSound('thud');
+        this.enter('rowing', ROW.everyMs);
+        return;
+      }
+      case 'rowing': {
+        for (const spot of this.row) dreamMark(marks, spot, ROW.radius, 1);
+        if (this.timer > 0) return;
+        const spot = this.row.shift();
+        if (!spot) {
+          this.next();
+          return;
+        }
+        playSound('sink');
+        this.grab(spot);
+        const { x, y } = this.feet;
+        // Uma fila inteira conta como um golpe só.
+        if (!this.hasHit && Math.hypot(x - spot.x, (y - spot.y) / SQUASH) < ROW.radius) {
+          this.land(NIGHTMARE.damage.row, spot, 190);
+          this.enter('rowing', ROW.everyMs);
+          this.hasHit = true;
+          return;
+        }
+        this.timer = ROW.everyMs;
+        return;
+      }
       case 'charge': {
         const isLocked = this.k > 0.72;
         if (!isLocked) this.face();
         const { x, y } = this.at;
         marks
-          .lineStyle(38, isLocked ? 0xffffff : 0xb57edc, isLocked ? 0.45 : 0.26)
+          .lineStyle(80, isLocked ? 0xffffff : 0xb57edc, isLocked ? 0.45 : 0.26)
           .lineBetween(x, y, x + this.heading.x * 240, y + this.heading.y * 240);
         if (this.timer > 0) return;
         playSound('drill');
@@ -212,7 +258,7 @@ export class Nightmare implements Target {
       case 'dash': {
         this.shift(560, seconds);
         const { x, y } = this.feet;
-        if (!this.hasHit && Math.hypot(x - this.at.x, y - this.at.y) < 36) {
+        if (!this.hasHit && Math.hypot(x - this.at.x, y - this.at.y) < 40) {
           this.hasHit = true;
           this.land(NIGHTMARE.damage.charge, this.at, 250);
         }
@@ -269,8 +315,22 @@ export class Nightmare implements Target {
         }),
       ];
       this.enter('ember', 1200);
+    } else if (move === 'row') {
+      this.lineUp();
+      this.enter('row', 950);
     } else if (move === 'charge') this.enter('charge', 850);
     else this.enter('scream', 950);
+  }
+
+  /** Uma fila de mãos, do Pesadelo até depois do herói. */
+  private lineUp(): void {
+    this.face();
+    this.row = Array.from({ length: ROW.count }, (_, i) =>
+      this.world.keep({
+        x: this.at.x + this.heading.x * (i + 1) * ROW.gap,
+        y: this.at.y + this.heading.y * (i + 1) * ROW.gap,
+      }),
+    );
   }
 
   /** A mão que sobe do chão e volta. */
@@ -316,7 +376,9 @@ export class Nightmare implements Target {
       hands: POSE.raise,
       ember: POSE.raise,
       charge: POSE.lean,
-      dash: POSE.lean,
+      dash: POSE.dash,
+      row: this.k < 0.7 ? POSE.raise : POSE.slam,
+      rowing: POSE.slam,
       scream: POSE.scream,
       open: POSE.slump,
     }[this.state];
@@ -325,6 +387,7 @@ export class Nightmare implements Target {
       .setPosition(Math.round(this.at.x), Math.round(this.at.y))
       .setDepth(this.at.y)
       .setFlipX(this.heading.x < -0.2);
+    if (!this.isGone) seeThrough(this.sprite, this.feet, 74, 150);
     this.shadow.setPosition(this.at.x, this.at.y - 2);
   }
 }

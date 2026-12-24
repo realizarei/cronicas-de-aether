@@ -11,7 +11,7 @@ export const NIGHTMARE = {
   exposed: 1.35,
   openMs: 2400,
   walk: 42,
-  damage: { hands: 52, ember: 46, charge: 58, scream: 42, knock: 34 },
+  damage: { row: 50, hands: 52, ember: 46, charge: 58, scream: 42, knock: 34 },
   /** A lareira: o raio da luz vai do mínimo ao máximo conforme a lenha. */
   fire: { min: 46, max: 158, burnMs: 30_000, log: 0.55 },
   hands: { everyMs: 2900, speed: 26, heal: 420 },

@@ -8,6 +8,7 @@ import { heroVitals } from '../combat/heroVitals';
 import type { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
 import { dreamMark } from '../dream/Nightmare';
+import { seeThrough } from '../effects/motes';
 import { GLASS_COLORS, vitraliaArt } from './art';
 
 /** 0-1 parado, 2-3 andando, 4 bengala ao alto, 5 arremesso, 6 batida, 7 deslize, 8 caído, 9 ferido. */
@@ -15,7 +16,7 @@ const POSE = { idle: 0, breathe: 1, step: 2, other: 3, raise: 4, throw: 5, cane:
 const FALLEN = 8;
 const HURT = 9;
 
-export type RelicaryMove = 'bell' | 'shards' | 'cane' | 'glide';
+export type RelicaryMove = 'bell' | 'choir' | 'shards' | 'cane' | 'glide';
 type State = 'walk' | RelicaryMove | 'gliding' | 'open' | 'fallen' | 'fleeing';
 
 /** Combinações de golpes. A mesma nunca vem duas vezes seguidas. */
@@ -24,7 +25,8 @@ export const COMBOS: readonly (readonly RelicaryMove[])[] = [
   ['cane', 'glide'],
   ['shards', 'cane'],
   ['glide', 'bell'],
-  ['bell', 'bell', 'cane'],
+  ['choir', 'cane'],
+  ['choir', 'shards', 'glide'],
   ['shards', 'glide'],
 ];
 /** Enquanto vigia as vitrines de areia, ele só ataca de longe. */
@@ -50,12 +52,14 @@ export interface RelicaryWorld {
   wound: (damage: number) => void;
 }
 
-const WINDUP = { bell: 1000, shards: 750, cane: 850, glide: 850 } as const;
+const WINDUP = { bell: 1000, choir: 1150, shards: 750, cane: 850, glide: 850 } as const;
 const BELL_RADIUS = 30;
+/** O coro: sinos em roda, e por último um no meio. */
+const CHOIR = { count: 6, reach: 66, radius: 26 };
 
 /** O Relicário: educado, limpo, de luvas. Deixa o sino cair, atira cacos, bate a bengala e desliza. */
 export class Relicario implements Target {
-  readonly radius = 15;
+  readonly radius = 22;
   readonly at: { x: number; y: number };
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly shadow: Phaser.GameObjects.Ellipse;
@@ -71,6 +75,7 @@ export class Relicario implements Target {
   private hasHit = false;
   private isGone = false;
   private flinch = 0;
+  private choir: Point[] = [];
   /** `duel` anda e usa tudo; `guard` fica longe; `cornered` luta parado, sem defesa. */
   mode: 'duel' | 'guard' | 'cornered' = 'duel';
   haste = 1;
@@ -80,13 +85,13 @@ export class Relicario implements Target {
     at: Point,
   ) {
     this.at = { ...at };
-    this.shadow = world.scene.add.ellipse(at.x, at.y, 34, 11, 0x0d1d1d, 0.45).setDepth(3);
-    this.sprite = world.scene.add.sprite(at.x, at.y, vitraliaArt('boss'), 0).setOrigin(0.5, 0.97);
+    this.shadow = world.scene.add.ellipse(at.x, at.y, 72, 22, 0x0d1d1d, 0.45).setDepth(3);
+    this.sprite = world.scene.add.sprite(at.x, at.y, vitraliaArt('boss'), 0).setOrigin(0.5, 0.96);
     this.draw();
   }
 
   get center(): Point {
-    return { x: this.at.x, y: this.at.y - 24 };
+    return { x: this.at.x, y: this.at.y - 34 };
   }
 
   get alive(): boolean {
@@ -108,7 +113,7 @@ export class Relicario implements Target {
     const taken = Math.max(1, Math.round(damage * share));
     const { x, y } = this.center;
     const color = !this.isExposed ? '#9fc4bd' : critical ? '#ffd34d' : '#ffffff';
-    floatText(this.world.scene, { x, y: y - 30 }, `${taken}`, color, critical && this.isExposed);
+    floatText(this.world.scene, { x, y: y - 62 }, `${taken}`, color, critical && this.isExposed);
     playSparks(this.world.scene, { x, y }, GLASS_COLORS, this.isExposed ? 12 : 4, this.at.y + 2);
     flash(this.sprite);
     if (this.isExposed) this.flinch = 130;
@@ -155,6 +160,11 @@ export class Relicario implements Target {
     this.calm();
   }
 
+  /** Fecha as asas e volta ao tamanho de gente, para caber na vitrine. */
+  fold(ms: number): void {
+    this.world.scene.tweens.add({ targets: [this.sprite, this.shadow], scale: 0.4, duration: ms });
+  }
+
   destroy(): void {
     this.isGone = true;
     this.sprite.destroy();
@@ -170,6 +180,7 @@ export class Relicario implements Target {
     const share = 1 - Math.max(0, this.timer) / this.whole;
     if (this.state === 'walk') this.walk(deltaMs);
     else if (this.state === 'bell') this.windBell(share);
+    else if (this.state === 'choir') this.windChoir(share);
     else if (this.state === 'shards') this.windShards(share);
     else if (this.state === 'cane') this.windCane(share);
     else if (this.state === 'glide') this.windGlide(share);
@@ -186,6 +197,7 @@ export class Relicario implements Target {
     const y = Math.round(this.at.y);
     this.shadow.setPosition(x, y);
     this.sprite.setPosition(x, y).setDepth(y);
+    if (!this.isGone) seeThrough(this.sprite, this.heroFoot, 46, 130);
   }
 
   private begin(state: State, ms: number): void {
@@ -242,7 +254,15 @@ export class Relicario implements Target {
     this.sprite.setFlipX(this.aim.x < this.at.x);
     const length = Math.hypot(this.aim.x - this.at.x, this.aim.y - this.at.y) || 1;
     this.heading = { x: (this.aim.x - this.at.x) / length, y: (this.aim.y - this.at.y) / length };
-    playSound(move === 'bell' ? 'bell' : move === 'shards' ? 'clink' : 'warn');
+    if (move === 'choir')
+      this.choir = Array.from({ length: CHOIR.count }, (_, i) => {
+        const angle = (i / CHOIR.count) * Math.PI * 2;
+        return {
+          x: this.aim.x + Math.cos(angle) * CHOIR.reach,
+          y: this.aim.y + Math.sin(angle) * CHOIR.reach * SQUASH,
+        };
+      });
+    playSound(move === 'bell' || move === 'choir' ? 'bell' : move === 'shards' ? 'clink' : 'warn');
   }
 
   private strike(share: number, knockback: number, from: Point): void {
@@ -259,12 +279,7 @@ export class Relicario implements Target {
     this.sprite.setFrame(POSE.raise);
     const { x, y } = this.aim;
     dreamMark(this.world.marks, this.aim, BELL_RADIUS, share);
-    const top = y - 130 * (1 - share * share);
-    this.world.marks
-      .fillStyle(0xb4e3d8, 0.5)
-      .fillTriangle(x - 16, top, x + 16, top, x, top - 30)
-      .lineStyle(2, 0xe3f6f0, 1)
-      .strokeTriangle(x - 16, top, x + 16, top, x, top - 30);
+    this.drawBell(this.aim, share);
     if (this.timer > 0) return;
     playSound('shatter');
     playSparks(this.world.scene, this.aim, GLASS_COLORS, 26, y + 30);
@@ -274,6 +289,45 @@ export class Relicario implements Target {
       this.strike(RELICARIO.damage.bell, 100, this.aim);
     this.world.crack(this.aim);
     this.next();
+  }
+
+  /** O sino descendo: a boca larga, o corpo e o badalo. */
+  private drawBell({ x, y }: Point, share: number): void {
+    const top = y - 150 * (1 - share * share);
+    this.world.marks
+      .fillStyle(0x7cc6b8, 0.55)
+      .fillTriangle(x - 18, top, x + 18, top, x, top - 46)
+      .fillStyle(0xb4e3d8, 0.85)
+      .fillRect(x - 11, top - 25, 22, 23)
+      .fillEllipse(x, top - 25, 22, 20)
+      .fillStyle(0xe3f6f0, 1)
+      .fillRect(x - 8, top - 28, 3, 25)
+      .fillEllipse(x, top, 38, 9)
+      .fillStyle(0xd8839f, 1)
+      .fillCircle(x, top + 4, 4);
+  }
+
+  /** Sinos em volta: o meio está salvo, mas só até o último cair. */
+  private windChoir(share: number): void {
+    this.sprite.setFrame(POSE.raise);
+    for (const spot of this.choir) {
+      dreamMark(this.world.marks, spot, CHOIR.radius, share);
+      if (share > 0.45) this.drawBell(spot, (share - 0.45) / 0.55);
+    }
+    if (this.timer > 0) return;
+    playSound('shatter');
+    this.world.scene.cameras.main.shake(320, 0.011);
+    const foot = this.heroFoot;
+    for (const spot of this.choir) {
+      playSparks(this.world.scene, spot, GLASS_COLORS, 12, spot.y + 30);
+      if (this.hasHit || Math.hypot(foot.x - spot.x, (foot.y - spot.y) / SQUASH) >= CHOIR.radius)
+        continue;
+      this.hasHit = true;
+      this.strike(RELICARIO.damage.bell, 100, spot);
+    }
+    this.choir = [];
+    this.begin('bell', 760);
+    playSound('bell');
   }
 
   /** Um leque de cacos. */
@@ -322,7 +376,7 @@ export class Relicario implements Target {
     this.sprite.setFrame(POSE.cane);
     const { x, y } = this.at;
     this.world.marks
-      .lineStyle(20, 0xe3f6f0, 0.1 + share * 0.2)
+      .lineStyle(56, 0xe3f6f0, 0.1 + share * 0.2)
       .lineBetween(x, y, x + this.heading.x * 190, y + this.heading.y * 190)
       .lineStyle(1 + share * 3, 0xe3f6f0, 0.9)
       .lineBetween(x, y, x + this.heading.x * 190, y + this.heading.y * 190);
@@ -337,7 +391,7 @@ export class Relicario implements Target {
     const step = (320 * this.haste * deltaMs) / 1000;
     this.move(this.heading.x * step, this.heading.y * step);
     const foot = this.heroFoot;
-    if (!this.hasHit && Math.hypot(foot.x - this.at.x, foot.y - this.at.y) < 24) {
+    if (!this.hasHit && Math.hypot(foot.x - this.at.x, foot.y - this.at.y) < 28) {
       this.hasHit = true;
       this.strike(RELICARIO.damage.glide, 170, this.at);
     }

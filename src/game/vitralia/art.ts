@@ -6,7 +6,7 @@ export const SAND_COLORS = [0xf3dfa6, 0xd9b978, 0xb08f5a];
 
 const SHEETS: Record<string, [number, number]> = {
   case: [36, 52],
-  boss: [64, 80],
+  boss: [184, 192],
   rubble: [16, 16],
 };
 

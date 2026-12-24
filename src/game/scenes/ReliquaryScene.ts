@@ -22,7 +22,10 @@ import { playSparks, SQUASH } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { dreamMark } from '../dream/Nightmare';
+import { addGlow } from '../effects/light';
+import { addMotes } from '../effects/motes';
 import { Villager } from '../entities/Villager';
+import { frameBoss } from '../systems/frameBoss';
 import type { HeroMove } from '../systems/HeroController';
 import { openPanel } from '../systems/openPanel';
 import { GLASS_COLORS, loadVitraliaArt, vitraliaArt } from '../vitralia/art';
@@ -138,6 +141,19 @@ export class ReliquaryScene extends AdventureScene {
     this.add.image(0, 0, vitraliaArt('floor-relic')).setOrigin(0).setDepth(-1);
     this.holes = this.add.graphics().setDepth(0);
     this.marks = this.add.graphics().setDepth(2);
+    addMotes(this, RELIQUARY, {
+      colors: GLASS_COLORS,
+      count: 70,
+      depth: this.front - 3,
+      look: 'glint',
+    });
+    for (const [i, x] of [108, 164, 240, 316, 372].entries())
+      addGlow(this, x, 46, {
+        radius: 48,
+        alpha: 0.5,
+        depth: 1,
+        color: [0xa98fd8, 0xd8839f, 0x79a8e0][i % 3],
+      });
     this.ruin = this.add.graphics().setDepth(this.front - 1);
     this.add.image(empty.x, empty.y, vitraliaArt('case'), 1).setOrigin(0.5, 1).setDepth(empty.y);
     this.ownCase = this.add
@@ -146,11 +162,7 @@ export class ReliquaryScene extends AdventureScene {
       .setScale(1.6)
       .setDepth(own.y);
     if (this.isDone) {
-      this.add
-        .sprite(own.x, own.y - 8, vitraliaArt('boss'), 0)
-        .setOrigin(0.5, 0.97)
-        .setScale(0.75)
-        .setDepth(own.y - 1);
+      this.lockUp();
     }
     this.interactions = [
       {
@@ -176,7 +188,11 @@ export class ReliquaryScene extends AdventureScene {
     }
     if (this.isTurning) return;
     this.marks.clear();
-    this.boss?.update(deltaMs);
+    const { boss, hero } = this;
+    if (boss) {
+      boss.update(deltaMs);
+      this.focus = frameBoss(hero, boss.at, 130);
+    }
     for (const hole of this.glass.update(deltaMs)) {
       playSound('shatter');
       playSparks(this, hole, GLASS_COLORS, 16, hole.y + 1);
@@ -217,6 +233,8 @@ export class ReliquaryScene extends AdventureScene {
       },
       RELIQUARY.boss,
     );
+    // Na apresentação, a tela é dele.
+    this.focus = { x: this.boss.at.x, y: this.boss.at.y - 56 };
     const friends = [
       new Villager(this, { ...trueNaya, x: arena.left + 30, y: arena.bottom - 90 }),
       new Villager(this, { ...scarredVesper, x: arena.right - 30, y: arena.bottom - 90 }),
@@ -296,6 +314,8 @@ export class ReliquaryScene extends AdventureScene {
     if (!boss) return;
     this.stage = 'sand';
     this.isTurning = true;
+    // O herói pode mudar de lugar aqui: a câmera volta a seguir só ele.
+    this.focus = undefined;
     this.marks.clear();
     this.shots.clear();
     this.controller.dropZones();
@@ -346,6 +366,7 @@ export class ReliquaryScene extends AdventureScene {
     if (!boss) return;
     this.stage = 'chase';
     this.isTurning = true;
+    this.focus = undefined;
     this.marks.clear();
     this.shots.clear();
     this.controller.dropZones();
@@ -471,28 +492,33 @@ export class ReliquaryScene extends AdventureScene {
     const caption = (text: string) =>
       cutsceneStore.setState({ active: true, canSkip: false, subtitle: { text, isCaption: true } });
     caption(alisa ?? '');
+    this.focus = { x: 240, y: own.y + 40 };
     await boss.flee({ x: own.x, y: own.y + 30 }, 1100);
     await this.wait(1600);
     caption(entra ?? '');
+    boss.fold(900);
     await boss.flee({ x: own.x, y: own.y - 6 }, 900);
     await this.wait(400);
     boss.destroy();
     this.boss = undefined;
-    this.add
-      .sprite(own.x, own.y - 8, vitraliaArt('boss'), 0)
-      .setOrigin(0.5, 0.97)
-      .setScale(0.75)
-      .setDepth(own.y - 1);
+    this.lockUp();
     this.ownCase.setFrame(0);
     playSound('latch');
     await this.wait(2400);
     cutsceneStore.setState({ active: false, subtitle: null });
     this.stage = 'after';
+    this.focus = undefined;
     this.isTurning = false;
     heroVitals.restore();
     progressStore.setState({ vitralia: 'won' });
     setHeat(0);
     sessionStore.setState({ phase: 'playing' });
+  }
+
+  /** Ele, do tamanho de gente, atrás do próprio vidro. */
+  private lockUp(): void {
+    const him = new Villager(this, { ...relicario, x: own.x, y: own.y - 9 });
+    him.setDepth(own.y - 1);
   }
 
   /** A vitrine vazia, com o nome do Viajante. */

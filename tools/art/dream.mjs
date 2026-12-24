@@ -1,7 +1,8 @@
 // Desenha o reino dos sonhos em public/assets/dream. Uso: node tools/art/dream.mjs [prévias]
 import { mkdirSync } from 'node:fs';
 import { NIGHTMARE_ROOM } from '../../src/content/maps/dream.ts';
-import { DREAM_ART, nightmareFloor, yard } from './dream/art.mjs';
+import { DREAM_ART } from './dream/art.mjs';
+import { nightmareFloor, yard } from './dream/room.mjs';
 
 const OUT = 'public/assets/dream';
 const [preview] = process.argv.slice(2);

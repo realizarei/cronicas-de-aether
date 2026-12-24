@@ -7,6 +7,7 @@ import { flash, floatText, playSparks, SQUASH } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { dreamMark } from '../dream/Nightmare';
+import { seeThrough } from '../effects/motes';
 import { paginaraArt, RUBBER_COLORS } from './art';
 
 /** 0-1 parada, 2 armando, 3 investida, 4 no alto, 5 batendo, 6 assoprando, 7 gasta. */
@@ -45,7 +46,7 @@ const STAMP_RADIUS = 54;
 
 /** A Borracha: esfrega, solta farelo, carimba e assopra. Só se cansa depois dos golpes grandes. */
 export class EraserBoss implements Target {
-  readonly radius = 28;
+  readonly radius = 34;
   readonly at: { x: number; y: number };
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly shadow: Phaser.GameObjects.Ellipse;
@@ -61,6 +62,8 @@ export class EraserBoss implements Target {
   private crumbs: Point[] = [];
   private ring: { x: number; y: number; time: number; hasHit: boolean } | undefined;
   private hasHit = false;
+  /** Esfregadas que faltam: ela vai e volta. */
+  private rubs = 0;
   private isGone = false;
   /** Nas fases finais tudo vem mais depressa. */
   haste = 1;
@@ -70,13 +73,13 @@ export class EraserBoss implements Target {
     at: Point,
   ) {
     this.at = { ...at };
-    this.shadow = world.scene.add.ellipse(at.x, at.y, 64, 20, 0x2e2620, 0.45).setDepth(3);
-    this.sprite = world.scene.add.sprite(at.x, at.y, paginaraArt('eraser'), 0).setOrigin(0.5, 0.93);
+    this.shadow = world.scene.add.ellipse(at.x, at.y, 112, 34, 0x2e2620, 0.45).setDepth(3);
+    this.sprite = world.scene.add.sprite(at.x, at.y, paginaraArt('eraser'), 0).setOrigin(0.5, 0.94);
     this.draw();
   }
 
   get center(): Point {
-    return { x: this.at.x, y: this.at.y - 28 };
+    return { x: this.at.x, y: this.at.y - 42 };
   }
 
   get alive(): boolean {
@@ -93,7 +96,7 @@ export class EraserBoss implements Target {
     const taken = Math.max(1, Math.round(damage * share));
     const { x, y } = this.center;
     const color = !this.isOpen ? '#a9b7c4' : critical ? '#ffd34d' : '#ffffff';
-    floatText(this.world.scene, { x, y: y - 34 }, `${taken}`, color, critical && this.isOpen);
+    floatText(this.world.scene, { x, y: y - 66 }, `${taken}`, color, critical && this.isOpen);
     playSparks(this.world.scene, { x, y }, RUBBER_COLORS, this.isOpen ? 12 : 5, this.at.y + 2);
     flash(this.sprite);
     this.world.wound(taken);
@@ -148,7 +151,9 @@ export class EraserBoss implements Target {
     const x = Math.round(this.at.x);
     const y = Math.round(this.at.y);
     this.shadow.setPosition(x, y);
-    if (this.state !== 'stamp') this.sprite.setPosition(x, y).setDepth(y);
+    if (this.state === 'stamp') return;
+    this.sprite.setPosition(x, y).setDepth(y);
+    if (!this.isGone) seeThrough(this.sprite, this.heroFoot, 60, 120);
   }
 
   private begin(state: State, ms: number): void {
@@ -192,6 +197,7 @@ export class EraserBoss implements Target {
   private start(move: EraserMove): void {
     const { hero } = this.world;
     const target = this.world.keep({ x: hero.center.x, y: hero.center.y + 13 });
+    if (move === 'rub') this.rubs = 2;
     this.begin(move, WINDUP[move]);
     this.sprite.setFlipX(target.x < this.at.x);
     this.from = { ...this.at };
@@ -233,7 +239,7 @@ export class EraserBoss implements Target {
     const { x, y } = this.at;
     const end = { x: x + this.heading.x * 260, y: y + this.heading.y * 260 };
     this.world.marks
-      .lineStyle(34, 0xffffff, 0.15 + share * 0.25)
+      .lineStyle(72, 0xffffff, 0.15 + share * 0.25)
       .lineBetween(x, y, end.x, end.y)
       .lineStyle(2 + share * 4, 0xbd7a7c, 0.9)
       .lineBetween(x, y, end.x, end.y);
@@ -246,13 +252,26 @@ export class EraserBoss implements Target {
   private dash(deltaMs: number): void {
     const step = (300 * this.haste * deltaMs) / 1000;
     this.move(this.heading.x * step, this.heading.y * step);
-    this.world.erase(this.at, 14);
+    this.world.erase(this.at, 20);
     const foot = this.heroFoot;
-    if (!this.hasHit && Math.hypot(foot.x - this.at.x, foot.y - this.at.y) < 32) {
+    if (!this.hasHit && Math.hypot(foot.x - this.at.x, foot.y - this.at.y) < 36) {
       this.hasHit = true;
       this.strike(ERASER.damage.rub, 170);
     }
-    if (this.timer <= 0) this.tire();
+    if (this.timer > 0) return;
+    this.rubs -= 1;
+    if (this.rubs > 0) this.rubBack();
+    else this.tire();
+  }
+
+  /** A volta é mais curta de avisar: quem desviou uma vez ainda não está salvo. */
+  private rubBack(): void {
+    const { x, y } = this.heroFoot;
+    const far = Math.hypot(x - this.at.x, y - this.at.y) || 1;
+    this.heading = { x: (x - this.at.x) / far, y: (y - this.at.y) / far };
+    this.sprite.setFlipX(x < this.at.x);
+    this.begin('rub', 520);
+    playSound('warn');
   }
 
   private tire(): void {

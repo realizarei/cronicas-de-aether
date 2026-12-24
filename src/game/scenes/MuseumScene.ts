@@ -18,6 +18,8 @@ import { progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { playSparks, SQUASH } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
+import { addGlow } from '../effects/light';
+import { addMotes } from '../effects/motes';
 import { Villager } from '../entities/Villager';
 import type { HeroMove } from '../systems/HeroController';
 import { GLASS_COLORS, loadVitraliaArt, vitraliaArt } from '../vitralia/art';
@@ -89,6 +91,14 @@ export class MuseumScene extends AdventureScene {
     this.isHeard = false;
     this.controller.wading = SOCKS.museum;
     this.add.image(0, 0, vitraliaArt('floor-museum')).setOrigin(0).setDepth(-1);
+    for (const [i, x] of [80, 176, 464, 560].entries())
+      addGlow(this, x, 50, {
+        radius: 60,
+        alpha: 0.45,
+        depth: 1,
+        color: [0xa98fd8, 0xd8839f, 0x79a8e0][i % 3],
+      });
+    addMotes(this, MUSEUM, { colors: GLASS_COLORS, count: 34, depth: this.front - 3 });
     this.interactions = [];
     this.exhibits = cases.map((spot) => this.exhibit(spot));
     this.bar = this.add.graphics().setDepth(this.front + 1);
