@@ -14,6 +14,7 @@ export class HealthBar {
 
   /** `share` é a parte da vida que resta. Cheio ou vazio, a barra não aparece. */
   show(x: number, y: number, share: number, depth: number): void {
+    if (!this.back.active) return;
     const visible = share > 0 && share < 1;
     this.back.setPosition(x, y).setDepth(depth).setVisible(visible);
     this.fill

@@ -73,8 +73,11 @@ export class Crawler implements Target {
     this.rest -= deltaMs;
     const foot = { x: this.hero.center.x, y: this.hero.center.y + 13 };
     const far = Math.hypot(foot.x - this.at.x, foot.y - this.at.y);
-    if (this.leap > 0) this.jump(deltaMs, far);
-    else {
+    if (this.leap > 0) {
+      this.jump(deltaMs, far);
+      // O bote pode ter sido o fim dela.
+      if (!this.alive) return;
+    } else {
       const away = headingTo(foot, this.at);
       const look = this.facing();
       const isSeen = away.x * look.x + away.y * look.y > 0.25;

@@ -146,9 +146,13 @@ export class Lasting {
     scene.cameras.main.shake(110, 0.005);
     if (!revenge) return true;
     playBurst(scene, revenge.look, { x: hero.x, y: hero.y });
-    for (const target of sureTargets(targets()))
-      if (target.alive && this.isNear(target, hero, 74))
-        strike(target, { x: hero.x, y: hero.y }, { damage: revenge.damage, knockback: 150 });
+    // Só no quadro seguinte: quem bateu ainda está no meio do próprio golpe, e não pode sumir ali.
+    const near = sureTargets(targets()).filter((target) => this.isNear(target, hero, 74));
+    scene.time.delayedCall(0, () => {
+      for (const target of near)
+        if (target.alive)
+          strike(target, { x: hero.x, y: hero.y }, { damage: revenge.damage, knockback: 150 });
+    });
     // Quem bateu de longe também leva.
     playSparks(scene, from, [color, 0xffffff], 10, from.y + 10);
     return true;

@@ -387,7 +387,10 @@ export class HeroController implements Target {
     addPulse(this.scene, hero.x, hero.y - 14, { radius: 40, depth: hero.y + 40, color: AETHER });
     floatText(this.scene, { x: hero.x, y: hero.y - 46 }, 'Voltou!', '#c9fff8', true);
     const { damage } = this.job.attack;
-    if (foe) this.strike(foe, this.center, { damage: damage * 6, knockback: 60 });
+    // Só no quadro seguinte: quem bateu ainda está no meio do próprio golpe, e não pode sumir ali.
+    this.scene.time.delayedCall(0, () => {
+      if (foe?.alive) this.strike(foe, this.center, { damage: damage * 6, knockback: 60 });
+    });
   }
 
   hurt({ damage, from, knockback }: Hit): void {
