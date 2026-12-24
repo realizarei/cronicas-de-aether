@@ -15,7 +15,9 @@ import { CaravanScene } from './scenes/CaravanScene';
 import { CoralScene } from './scenes/CoralScene';
 import { CraterScene } from './scenes/CraterScene';
 import { CristalysScene } from './scenes/CristalysScene';
+import { DreamScene } from './scenes/DreamScene';
 import { DunesScene } from './scenes/DunesScene';
+import { EraserScene } from './scenes/EraserScene';
 import { EscapeScene } from './scenes/EscapeScene';
 import { ForestScene } from './scenes/ForestScene';
 import { ForgeScene } from './scenes/ForgeScene';
@@ -23,6 +25,7 @@ import { HeartwoodScene } from './scenes/HeartwoodScene';
 import { HoravaScene } from './scenes/HoravaScene';
 import { HydraScene } from './scenes/HydraScene';
 import { KingScene } from './scenes/KingScene';
+import { LibraryScene } from './scenes/LibraryScene';
 import { LodgeScene } from './scenes/LodgeScene';
 import { MaraveuScene } from './scenes/MaraveuScene';
 import { MemoryScene } from './scenes/MemoryScene';
@@ -30,10 +33,14 @@ import { MidnightScene } from './scenes/MidnightScene';
 import { MimicScene } from './scenes/MimicScene';
 import { MineScene } from './scenes/MineScene';
 import { MirrorScene } from './scenes/MirrorScene';
+import { MuseumScene } from './scenes/MuseumScene';
+import { NightmareScene } from './scenes/NightmareScene';
 import { OasisScene } from './scenes/OasisScene';
 import { PrisonScene } from './scenes/PrisonScene';
 import { RaizaltaScene } from './scenes/RaizaltaScene';
+import { RascunhoScene } from './scenes/RascunhoScene';
 import { ReefScene } from './scenes/ReefScene';
+import { ReliquaryScene } from './scenes/ReliquaryScene';
 import { RootsScene } from './scenes/RootsScene';
 import { SanctuaryScene } from './scenes/SanctuaryScene';
 import { ShoreScene } from './scenes/ShoreScene';
@@ -41,6 +48,7 @@ import { SkyfallScene } from './scenes/SkyfallScene';
 import { TheaterScene } from './scenes/TheaterScene';
 import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
+import { VitraliaScene } from './scenes/VitraliaScene';
 import { VoyageScene } from './scenes/VoyageScene';
 import { WoodlotScene } from './scenes/WoodlotScene';
 import { applySettings } from './systems/applySettings';
@@ -93,6 +101,11 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       CristalysScene,
       PrisonScene,
       MirrorScene,
+      DreamScene,
+      NightmareScene,
+      LibraryScene,
+      RascunhoScene,
+      EraserScene,
       KingScene,
       RaizaltaScene,
       RootsScene,
@@ -110,6 +123,9 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       ReefScene,
       MaraveuScene,
       CoralScene,
+      VitraliaScene,
+      MuseumScene,
+      ReliquaryScene,
     ],
   });
 

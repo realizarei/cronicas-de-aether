@@ -94,4 +94,19 @@ export const voices: Record<string, Voice> = {
   Zefa: { pitch: 352, mouth: 1.26 },
   'Seu Garoa': { pitch: 106, mouth: 0.92, rough: 0.5 },
   Canela: { pitch: 312, mouth: 1.22 },
+  // Soníria: a anciã quando era menina.
+  Maelis: { pitch: 340, mouth: 1.24 },
+  // Páginara: a bibliotecária fala baixo.
+  Vírgula: { pitch: 204, mouth: 0.9, rough: 0.3 },
+  'Sir Sem-Fim': { pitch: 118, mouth: 0.92, rough: 0.2 },
+  Princesa: { pitch: 336, mouth: 1.26 },
+  'Homem Que Passa': { pitch: 142, mouth: 1 },
+  // Vitrália: todo mundo fala baixo.
+  'Dona Alva': { pitch: 232, mouth: 0.92, rough: 0.2 },
+  'Seu Lino': { pitch: 124, mouth: 0.9, rough: 0.3 },
+  'A noiva': { pitch: 262, mouth: 1.06 },
+  'O padeiro': { pitch: 132, mouth: 1.02, rough: 0.2 },
+  'O menino': { pitch: 344, mouth: 1.24 },
+  'A carteira': { pitch: 236, mouth: 1.1 },
+  Relicário: { pitch: 92, mouth: 0.86, rough: 0.4 },
 };

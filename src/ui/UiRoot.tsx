@@ -1,3 +1,5 @@
+import { useStore } from 'zustand';
+import { eraserStore } from '@/shared/stores/eraserStore';
 import { ChoicePanel } from './choice/ChoicePanel';
 import { CutsceneOverlay } from './cutscene/CutsceneOverlay';
 import { DialogueBox } from './dialogue/DialogueBox';
@@ -15,19 +17,24 @@ import { Objective } from './hud/Objective';
 import { PauseButton } from './hud/PauseButton';
 import { RewindKey } from './hud/RewindKey';
 import { ScoreBoard } from './hud/ScoreBoard';
+import { WordKey } from './hud/WordKey';
 import { Wardrobe } from './look/Wardrobe';
 import { NamePrompt } from './name/NamePrompt';
+import { SentencePrompt } from './name/SentencePrompt';
 import { GamePanel } from './panels/GamePanel';
 import { TitleScreen } from './title/TitleScreen';
 import { RotateNotice } from './touch/RotateNotice';
 import { TouchPad } from './touch/TouchPad';
 import { useTouch } from './touch/useTouch';
 import './ui.css';
+import './blank.css';
 import './touch/touchLayout.css';
 
 export function UiRoot() {
+  // A Borracha apaga a interface no meio da luta.
+  const isBlank = useStore(eraserStore, (state) => state.isBlank);
   return (
-    <div className="ui-root" data-touch={useTouch()}>
+    <div className="ui-root" data-touch={useTouch()} data-blank={isBlank}>
       <TouchPad />
       <TitleScreen />
       <HeroStatus />
@@ -36,6 +43,7 @@ export function UiRoot() {
       <CravingKey />
       <RewindKey />
       <MirrorKey />
+      <WordKey />
       <BossBar />
       <AreaBanner />
       <Notice />
@@ -44,6 +52,7 @@ export function UiRoot() {
       <PauseButton />
       <ChoicePanel />
       <NamePrompt />
+      <SentencePrompt />
       <Wardrobe />
       <FpsMeter />
       <GuideBubble />

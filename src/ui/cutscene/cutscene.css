@@ -5,8 +5,13 @@
 }
 
 /* Numa cutscene, só a cena importa. */
-.ui-root:has(.cutscene) :is(.hero-status, .area-banner, .notice, .objective) {
+.ui-root:has(.cutscene) :is(.hero-status, .objective) {
   display: none;
+}
+
+/* Os avisos só ficam invisíveis: com `display: none` a animação recomeçava depois da cena. */
+.ui-root:has(.cutscene) :is(.area-banner, .notice) {
+  visibility: hidden;
 }
 
 /* As barras de cinema entram de fora da tela. */

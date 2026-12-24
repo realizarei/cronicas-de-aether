@@ -46,6 +46,8 @@ const save: SaveData = {
     altoraio: 'unseen',
     horava: 'unseen',
     cristalys: 'unseen',
+    soniria: 'unseen',
+    dream: null,
     beira: 'whole',
     hydra: 'unseen',
     forgotten: [],
@@ -62,6 +64,12 @@ const save: SaveData = {
     knots: [],
     memories: [],
     guide: null,
+    paginara: 'unseen',
+    sentence: '',
+    written: [],
+    endings: [],
+    vitralia: 'unseen',
+    released: [],
   },
 };
 

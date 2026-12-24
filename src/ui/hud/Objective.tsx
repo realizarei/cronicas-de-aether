@@ -1,6 +1,7 @@
 import { useStore } from 'zustand';
 import { NEXT_UPDATE } from '@/content/credits';
 import { VERSES } from '@/content/dialogues/cantiga';
+import { vesperLines } from '@/content/dialogues/chapterTen';
 import { LESSONS } from '@/content/dialogues/training';
 import { ALTORAIO, SKYFALL } from '@/content/maps/altoraio';
 import { BRASAFORTE } from '@/content/maps/brasaforte';
@@ -142,6 +143,38 @@ const CRISTALYS_STEPS: Record<ProgressState['cristalys'], string | null> = {
   told: NEXT_UPDATE.objective,
 };
 
+const SONIRIA_STEPS: Record<ProgressState['soniria'], string | null> = {
+  unseen: 'Durma na barraca do acampamento',
+  dream: 'Fique o quanto quiser. O guia está no telhado',
+  rooms: null,
+  small: 'Chegue à porta sem ser visto',
+  door: 'Abra a porta',
+  woke: vesperLines.tryIt,
+  told: NEXT_UPDATE.objective,
+};
+
+/** Páginara, depois que as luzes se foram. */
+const PAGINARA_STEPS: Record<ProgressState['paginara'], string | null> = {
+  unseen: 'Durma na barraca e viaje até Páginara',
+  arrived: 'Fale com a Bibliotecária-Mor Vírgula',
+  quill: 'Escreva o que falta: ponte, porta e chuva',
+  village: 'Leia o livro queimado, em Rascunho',
+  book: 'Enfrente a Borracha',
+  eraser: 'Enfrente a Borracha',
+  returned: 'Enfrente a Borracha',
+  told: NEXT_UPDATE.objective,
+};
+
+const VITRALIA_STEPS: Record<ProgressState['vitralia'], string | null> = {
+  unseen: 'Durma em qualquer cama e viaje até Vitrália',
+  arrived: 'Vá até o museu, no norte da cidade',
+  museum: 'Abra as vitrines sem fazer barulho',
+  freed: 'Siga até a sala mais funda',
+  relicary: 'Enfrente o Relicário',
+  won: 'Leia a etiqueta da vitrine vazia',
+  told: NEXT_UPDATE.objective,
+};
+
 const HORAVA_STEPS: Record<ProgressState['horava'], string | null> = {
   unseen: 'Siga na balsa até Horavã, no cais de Altoraio',
   first: 'Conheça Otto, o relojoeiro, a oeste, e a Regente, na torre',
@@ -168,6 +201,16 @@ function seaStep(progress: ProgressState, area: string | null): string | null {
   // No cais, antes do julgamento, ninguém sabe o que fazer.
   if (area === ALTORAIO.name && altoraio === 'unseen') return null;
   if (area === CRISTALYS.name && cristalys === 'unseen') return 'Bata no portão de Cristalys';
+  if (progress.soniria === 'told') {
+    if (progress.paginara === 'told') {
+      const { vitralia, released } = progress;
+      const count = vitralia === 'museum' ? `: ${released.length}/4` : '';
+      return `${VITRALIA_STEPS[vitralia]}${count}`;
+    }
+    const isWritten = progress.paginara === 'quill' && progress.written.length >= 3;
+    return isWritten ? 'Siga para Rascunho' : PAGINARA_STEPS[progress.paginara];
+  }
+  if (cristalys === 'told') return SONIRIA_STEPS[progress.soniria];
   if (horava === 'told') return CRISTALYS_STEPS[cristalys];
   if (altoraio === 'told') return HORAVA_STEPS[horava];
   if (brasa === 'told') return ALTORAIO_STEPS[altoraio];

@@ -7,8 +7,11 @@ import {
   sharedMap,
   statueLines,
 } from '@/content/dialogues/chapterNine';
+import { vesperLines } from '@/content/dialogues/chapterTen';
 import { CRISTALYS, ICE_PROPS } from '@/content/maps/cristalys';
+import { BEDS } from '@/content/maps/dream';
 import { cristalysNpcs } from '@/content/npcs/cristalys';
+import { scarredVesper } from '@/content/npcs/mine';
 import type { DialogueLine } from '@/core/dialogue/types';
 import type { Point } from '@/core/movement/ellipse';
 import { cutMusic, setMuffled, setSceneSong } from '@/shared/audio/music';
@@ -24,7 +27,7 @@ import { pixelTexture } from '../effects/textures';
 import { Villager } from '../entities/Villager';
 import { ICE_COLORS, iceArt } from '../ice/art';
 import { skyArt } from '../sky/art';
-import { openPanel } from '../systems/openPanel';
+import type { HeroMove } from '../systems/HeroController';
 import { Partner } from '../systems/Partner';
 import { AdventureScene, type Arrival } from './AdventureScene';
 import { resolveIceCollision } from './iceLayout';
@@ -35,6 +38,9 @@ const isShut = () => ['unseen', 'statue'].includes(step());
 const BOAT: Point = { x: 486, y: 890 };
 /** Dentro da cidade, a Jarl fica na porta do salão. */
 const BRUNNA_HOME: Point = { x: 570, y: 312 };
+const TENT = BEDS.Cristalys as Point;
+const LIGHTS = [0xffe27a, 0x9fe8ff, 0xffffff, 0x74e4f8, 0xffb070];
+const hasJustWoken = () => progressStore.getState().soniria === 'woke';
 
 /** Cristalys, de fora para dentro. */
 export class CristalysScene extends AdventureScene {
@@ -43,6 +49,8 @@ export class CristalysScene extends AdventureScene {
   private partner: Partner | undefined;
   private isBusy = false;
   private gate!: Phaser.GameObjects.Image;
+  /** Vésper já correu, e falta o herói tentar. */
+  private isTrying = false;
 
   constructor() {
     super('Cristalys');
@@ -56,10 +64,12 @@ export class CristalysScene extends AdventureScene {
       this.load.image(iceArt(name), `assets/ice/${name}.png`);
     this.load.image(skyArt('kite-boat'), 'assets/sky/kite-boat.png');
     Partner.preload(this);
+    Villager.preload(this, scarredVesper);
     for (const npc of cristalysNpcs) Villager.preload(this, npc);
   }
 
   protected spawnPoint(arrival: Arrival): Point {
+    if (hasJustWoken()) return { x: TENT.x, y: TENT.y + 30 };
     if (step() === 'known') return { x: CRISTALYS.camp.x - 46, y: CRISTALYS.camp.y + 8 };
     if (arrival === 'returned') return { x: CRISTALYS.hatch.x - 60, y: CRISTALYS.hatch.y + 34 };
     if (arrival === 'fallen' && !isShut()) return { x: 640, y: 380 };
@@ -85,6 +95,7 @@ export class CristalysScene extends AdventureScene {
   protected buildWorld(): void {
     heroVitals.restore();
     this.isBusy = false;
+    this.isTrying = false;
     this.events.once('shutdown', () => setMuffled(false));
     this.add.image(0, 0, iceArt('city')).setOrigin(0);
     for (const { kind, x, y } of ICE_PROPS) {
@@ -155,13 +166,18 @@ export class CristalysScene extends AdventureScene {
         label: iceLabels.leave,
         run: async () => this.leaveTo('Horava'),
       },
-    ];
+    ].map((item) => ({
+      ...item,
+      // Recém-acordado, não se vai a lugar nenhum.
+      isActive: () => !hasJustWoken() && (item.isActive?.() ?? true),
+    }));
   }
 
   protected tick(deltaMs: number): void {
     this.partner?.update(deltaMs, this.hero, []);
     this.growlTarget = this.partner?.suspect;
     if (step() === 'known' && !this.isBusy) void this.shareMap();
+    if (hasJustWoken() && !this.isBusy) void this.wake();
   }
 
   private async tellOn(lines: readonly DialogueLine[]): Promise<void> {
@@ -291,8 +307,72 @@ export class CristalysScene extends AdventureScene {
     partner?.hold(false);
     this.hound?.act(null);
     this.focus = undefined;
-    await openPanel('ending');
+    sessionStore.setState({ phase: 'playing' });
     this.isBusy = false;
+  }
+
+  /** Vésper leva tudo. */
+  private async wake(): Promise<void> {
+    this.isBusy = true;
+    sessionStore.setState({ phase: 'cutscene' });
+    const { hero } = this;
+    cutMusic();
+    hero.setPosition(TENT.x, TENT.y + 30).setAngle(90);
+    const vesper = new Villager(this, { ...scarredVesper, x: TENT.x + 58, y: TENT.y + 34 });
+    vesper.lookAt(hero);
+    const lights = LIGHTS.map((color, i) =>
+      addGlow(this, vesper.x - 10 + i * 5, vesper.y - 16 - (i % 2) * 5, {
+        radius: 14,
+        alpha: 0.95,
+        depth: vesper.y + 1,
+        color,
+      }),
+    );
+    this.focus = { x: TENT.x + 28, y: TENT.y + 20 };
+    await this.wait(1400);
+    await this.tell(vesperLines.wakes);
+    sessionStore.setState({ phase: 'cutscene' });
+    this.tweens.add({ targets: hero, angle: 0, duration: 900, ease: 'Back.easeOut' });
+    await this.wait(1100);
+    hero.face('right');
+    setSceneSong('truth');
+    await this.tell(vesperLines.cries.slice(0, 1));
+    sessionStore.setState({ phase: 'cutscene' });
+    await this.wait(700);
+    await this.tell(vesperLines.cries.slice(1));
+    sessionStore.setState({ phase: 'cutscene' });
+    for (const light of lights)
+      this.tweens.add({ targets: light, x: light.x + 260, y: light.y + 170, duration: 2000 });
+    playSound('shimmer');
+    this.focus = undefined;
+    await vesper.walkTo({ x: vesper.x + 260, y: vesper.y + 170 });
+    vesper.leave();
+    for (const light of lights) light.destroy();
+    setSceneSong(this.song);
+    this.isTrying = true;
+    sessionStore.setState({ phase: 'playing' });
+  }
+
+  protected override onHeroMove(move: HeroMove): void {
+    if (move === 'hollow' && this.isTrying) void this.nothingAnswers();
+  }
+
+  /** O jogador tenta, e nada responde. */
+  private async nothingAnswers(): Promise<void> {
+    this.isTrying = false;
+    sessionStore.setState({ phase: 'cutscene' });
+    cutMusic();
+    playSound('heart');
+    await this.wait(900);
+    await this.tell(vesperLines.hollow);
+    sessionStore.setState({ phase: 'cutscene' });
+    await this.wait(700);
+    progressStore.setState({ soniria: 'told' });
+    showNotice(vesperLines.prize.title, vesperLines.prize.text);
+    await this.wait(4200);
+    setSceneSong(this.song);
+    // A barraca agora leva a outros lugares.
+    this.scene.restart({ arrival: 'walked', inBed: true });
   }
 
   /** O Reflexo está virando água. Ainda ri. */

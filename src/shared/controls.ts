@@ -1,6 +1,7 @@
 import {
   canGlide,
   canRewind,
+  canWrite,
   hasReflection,
   knowsBondSkill,
   knowsClassSkill,
@@ -42,6 +43,11 @@ export function controlList(progress: ProgressState, isTouch: boolean): Control[
       ...when(skills.length > 0, [capital(join(skills.map(({ touch }) => touch))), use]),
       ...when(canRewind(progress), ['Relógio no alto', 'voltar 2 s, contra chefes']),
       ...when(hasReflection(progress), ['Espelho no alto', 'chamar o reflexo']),
+      ...when(canWrite(progress), ['Pena no alto', 'uma palavra por luta']),
+      ...when(progress.vitralia === 'told', [
+        'Escudo de vidro',
+        'devolve o primeiro golpe da luta',
+      ]),
       ['Balão embaixo', 'conversar e interagir'],
     ];
   return [
@@ -54,6 +60,8 @@ export function controlList(progress: ProgressState, isTouch: boolean): Control[
     ...when(skills.length > 0, [join(skills.map(({ key }) => key)), use]),
     ...when(canRewind(progress), ['Z', 'voltar 2 s, contra chefes']),
     ...when(hasReflection(progress), ['X', 'chamar o reflexo']),
+    ...when(canWrite(progress), ['V', 'uma palavra por luta']),
+    ...when(progress.vitralia === 'told', ['Escudo de vidro', 'devolve o primeiro golpe da luta']),
     ['E', 'conversar e interagir'],
     ['Esc ou P', 'pausar'],
   ];

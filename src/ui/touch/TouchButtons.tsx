@@ -22,13 +22,17 @@ export function TouchButtons() {
   const hasStar = useStore(progressStore, knowsStarSkill);
   const hasBond = useStore(progressStore, knowsBondSkill);
   const hasForge = useStore(progressStore, knowsForgeSkill);
+  // Logo depois de Vésper, o botão fica ali, para o jogador descobrir que não responde.
+  const isHollow = useStore(progressStore, ({ soniria }) => soniria === 'woke');
   return (
     <div className="touch-buttons">
       <AttackButton />
       <HeavyButton />
       <PressButton press="roll" label="Rolar" />
       <PressButton press="jump" label="Pular" />
-      {learned && <PressButton press="skill" label="Habilidade" cooldown={skillCooldown} />}
+      {(learned || isHollow) && (
+        <PressButton press="skill" label="Habilidade" cooldown={skillCooldown} />
+      )}
       {hasBond && <PressButton press="bond" label="O que ele deixou" cooldown={bondCooldown} />}
       {hasForge && <PressButton press="forge" label="Golpe da forja" cooldown={forgeCooldown} />}
       {hasStar && (

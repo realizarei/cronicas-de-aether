@@ -2,6 +2,7 @@ import type { Look } from '@/core/character/look';
 import { MAX_NAME_LENGTH } from '@/core/character/name';
 import { MAX_LEVEL, xpToNext } from '@/core/combat/level';
 import type { ProgressState } from './stores/progressStore';
+import { MAX_SENTENCE_LENGTH } from './stores/sentencePromptStore';
 
 export const SAVE_AREAS = [
   'Village',
@@ -42,6 +43,14 @@ export const SAVE_AREAS = [
   'Cristalys',
   'Prison',
   'Mirror',
+  'Dream',
+  'Nightmare',
+  'Library',
+  'Rascunho',
+  'Eraser',
+  'Vitralia',
+  'Museum',
+  'Reliquary',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -88,6 +97,7 @@ const HORAVA_STEPS = [
 ];
 const ALTORAIO_STEPS = ['unseen', 'judged', 'letters', 'met', 'defeated', 'told'];
 const BRASA_STEPS = ['unseen', 'heard', 'dog', 'bells', 'met', 'defeated', 'told'];
+const SONIRIA_STEPS = ['unseen', 'dream', 'rooms', 'small', 'door', 'woke', 'told'];
 const PROLOGUE_STEPS = [
   'day',
   'training',
@@ -100,6 +110,17 @@ const PROLOGUE_STEPS = [
   'home',
   'done',
 ];
+const PAGINARA_STEPS = [
+  'unseen',
+  'arrived',
+  'quill',
+  'village',
+  'book',
+  'eraser',
+  'returned',
+  'told',
+];
+const VITRALIA_STEPS = ['unseen', 'arrived', 'museum', 'freed', 'relicary', 'won', 'told'];
 const ADDED_LATER = {
   prologue: 'done',
   lesson: 0,
@@ -131,6 +152,8 @@ const ADDED_LATER = {
   cristalys: 'unseen',
   beira: 'whole',
   hydra: 'unseen',
+  soniria: 'unseen',
+  dream: null,
   forgotten: [],
   hurtByForgetting: [],
   oasis: 'unseen',
@@ -145,10 +168,21 @@ const ADDED_LATER = {
   knots: [],
   memories: [],
   guide: null,
+  paginara: 'unseen',
+  sentence: '',
+  written: [],
+  endings: [],
+  vitralia: 'unseen',
+  released: [],
 } as const;
 
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0;
+const isScore = (value: unknown) => {
+  if (value === null) return true;
+  const { guide, hero } = (value ?? {}) as { guide?: unknown; hero?: unknown };
+  return isCount(guide) && isCount(hero);
+};
 const isName = (value: unknown) =>
   typeof value === 'string' && value.trim() !== '' && value.length <= MAX_NAME_LENGTH;
 const isTextList = (value: unknown) =>
@@ -213,6 +247,8 @@ export function parseSave(text: string | null): SaveData | null {
     isOneOf(progress?.cristalys, CRISTALYS_STEPS) &&
     isOneOf(progress?.beira, ['whole', 'broken']) &&
     isOneOf(progress?.hydra, ['unseen', 'met', 'defeated', 'told']) &&
+    isOneOf(progress?.soniria, SONIRIA_STEPS) &&
+    isScore(progress?.dream) &&
     isOneOf(progress?.naya, ['friend', 'found', 'gone', 'saved']) &&
     isOneOf(progress?.oasis, ['unseen', 'arrived', 'asked', 'finished']) &&
     isTextList(progress?.treasures) &&
@@ -239,6 +275,13 @@ export function parseSave(text: string | null): SaveData | null {
     typeof progress?.hasHeardVoice === 'boolean' &&
     isOneOf(progress?.puppeteer, ['unseen', 'met', 'defeated']) &&
     (progress?.guide === null || typeof progress?.guide === 'string') &&
-    typeof progress?.enteredForest === 'boolean';
+    typeof progress?.enteredForest === 'boolean' &&
+    isOneOf(progress?.paginara, PAGINARA_STEPS) &&
+    typeof progress?.sentence === 'string' &&
+    progress.sentence.length <= MAX_SENTENCE_LENGTH &&
+    isTextList(progress?.written) &&
+    isTextList(progress?.endings) &&
+    isOneOf(progress?.vitralia, VITRALIA_STEPS) &&
+    isTextList(progress?.released);
   return valid ? (data as SaveData) : null;
 }

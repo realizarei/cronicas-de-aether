@@ -235,7 +235,7 @@ export class VillageScene extends AdventureScene {
   protected override onHeroMove(move: HeroMove): void {
     // Treinando o golpe da classe, a mana não pode faltar.
     if (move === 'skill' && this.isPractising('skill')) heroVitals.restore();
-    this.practice(move);
+    if (move !== 'hollow' && move !== 'swing') this.practice(move);
   }
 
   private isPractising(id: LessonId): boolean {

@@ -2,10 +2,13 @@ import { azharLabels } from '@/content/dialogues/azhar';
 import { banquetLabels } from '@/content/dialogues/banquet';
 import { caravanLabels } from '@/content/dialogues/caravan';
 import { clockLabels } from '@/content/dialogues/chapterEight';
+import { paginaraLabels } from '@/content/dialogues/chapterEleven';
 import { ashLabels } from '@/content/dialogues/chapterFive';
 import { iceLabels } from '@/content/dialogues/chapterNine';
 import { skyLabels } from '@/content/dialogues/chapterSeven';
 import { brasaLabels } from '@/content/dialogues/chapterSix';
+import { dreamLabels } from '@/content/dialogues/chapterTen';
+import { vitraliaLabels } from '@/content/dialogues/chapterTwelve';
 import { coralLabels } from '@/content/dialogues/coral';
 import { seaLabels } from '@/content/dialogues/maraveu';
 import { oasisLabels } from '@/content/dialogues/oasis';
@@ -119,6 +122,27 @@ const ALTORAIO: Record<ProgressState['altoraio'], Goal | null> = {
   told: null,
 };
 
+const PAGINARA: Record<ProgressState['paginara'], Goal | null> = {
+  unseen: { scene: 'Cristalys', label: dreamLabels.sleep },
+  arrived: { scene: 'Library', who: 'virgula' },
+  quill: { scene: 'Library', label: paginaraLabels.write },
+  village: { scene: 'Rascunho', label: paginaraLabels.book },
+  book: { scene: 'Rascunho', label: paginaraLabels.book },
+  eraser: { scene: 'Eraser', label: paginaraLabels.mend },
+  returned: { scene: 'Eraser', label: paginaraLabels.mend },
+  told: null,
+};
+
+const VITRALIA: Record<ProgressState['vitralia'], Goal | null> = {
+  unseen: { scene: 'Library', label: dreamLabels.travel },
+  arrived: { scene: 'Vitralia', label: vitraliaLabels.door },
+  museum: { scene: 'Museum', label: vitraliaLabels.open },
+  freed: { scene: 'Museum', label: vitraliaLabels.deeper },
+  relicary: null,
+  won: { scene: 'Reliquary', label: vitraliaLabels.tag },
+  told: null,
+};
+
 function seaGoal({
   maraveu,
   coral,
@@ -128,7 +152,13 @@ function seaGoal({
   altoraio,
   horava,
   cristalys,
+  soniria,
+  paginara,
+  vitralia,
 }: ProgressState): Goal | null {
+  if (soniria === 'told') return paginara === 'told' ? VITRALIA[vitralia] : PAGINARA[paginara];
+  if (cristalys === 'told' && soniria === 'unseen')
+    return { scene: 'Cristalys', label: dreamLabels.sleep };
   if (horava === 'told') return CRISTALYS[cristalys];
   if (altoraio === 'told') return HORAVA[horava];
   if (brasa === 'told') return ALTORAIO[altoraio];

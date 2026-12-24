@@ -34,7 +34,7 @@ export const BIG_UPDATE = {
   id: '2026-12-capitulos-1-2-3',
   title: 'Mudou tudo!',
   lines: [
-    'Os capítulos de 1 a 4 foram refeitos, e do 5 ao 9 é tudo novo.',
+    'Os capítulos de 1 a 4 foram refeitos, e do 5 ao 12 é tudo novo.',
     'O seu progresso ainda funciona, mas é recomendado começar do zero para ver tudo o que é novo.',
   ],
 };
@@ -42,8 +42,8 @@ export const BIG_UPDATE = {
 export const NEXT_UPDATE = {
   title: 'Atualização em breve',
   lines: [
-    'Depois do que você lembrou, só dá vontade de dormir.',
-    'O capítulo 10 desce até Soníria, o reino dos sonhos. Ele deixa.',
+    'Na vitrine vazia, a etiqueta já tinha um nome.',
+    'O capítulo 13 chega a Ossália: na terra dos mortos há um carnaval, e ninguém ali conhece o herói.',
   ],
-  objective: 'Atualização em breve: Soníria',
+  objective: 'Atualização em breve: Ossália',
 };

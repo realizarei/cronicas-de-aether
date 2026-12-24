@@ -1,0 +1,15 @@
+/* A Borracha apaga a interface: somem barras, nomes e avisos fixos. Sobram os controles. */
+.ui-root[data-blank="true"]
+  :is(
+    .hero-status,
+    .objective,
+    .score-board,
+    .boss-bar,
+    .boss-intro,
+    .area-banner,
+    .craving-key,
+    .controls-hint,
+    .guide-bubble
+  ) {
+  visibility: hidden;
+}

@@ -66,3 +66,8 @@
 .ui-root[data-touch="true"] .dialogue-answers .pixel-button {
   height: calc(var(--px) * 30);
 }
+
+/* Com seis destinos na cama, a primeira resposta saia pelo alto da tela. */
+.ui-root[data-touch="true"] .dialogue-answers:has(> :nth-child(6)) .pixel-button {
+  height: calc(var(--px) * 28);
+}

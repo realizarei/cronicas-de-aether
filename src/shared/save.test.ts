@@ -46,6 +46,8 @@ const save: SaveData = {
     cristalys: 'unseen',
     beira: 'whole',
     hydra: 'unseen',
+    soniria: 'unseen',
+    dream: null,
     forgotten: [],
     hurtByForgetting: [],
     oasis: 'asked',
@@ -60,6 +62,12 @@ const save: SaveData = {
     knots: ['raiz'],
     memories: ['hunger'],
     guide: 'gato',
+    paginara: 'unseen',
+    sentence: '',
+    written: [],
+    endings: [],
+    vitralia: 'unseen',
+    released: [],
   },
 };
 
@@ -70,6 +78,29 @@ describe('parseSave', () => {
 
   const old = (change: object) =>
     parseSave(JSON.stringify({ ...save, progress: { enteredForest: true, ...change } }))?.progress;
+
+  it('guarda o ponto do sonho e o placar dele', () => {
+    const progress = { ...save.progress, soniria: 'small', dream: { guide: 343, hero: 339 } };
+    const dreaming = { ...save, area: 'Nightmare', progress };
+    expect(parseSave(JSON.stringify(dreaming))).toEqual(dreaming);
+    const broken = { ...dreaming, progress: { ...progress, dream: { guide: -1 } } };
+    expect(parseSave(JSON.stringify(broken))).toBeNull();
+  });
+
+  it('guarda a frase de Páginara e recusa uma frase estragada', () => {
+    const progress = {
+      ...save.progress,
+      soniria: 'told',
+      paginara: 'told',
+      sentence: 'Eu volto sempre.',
+      written: ['bridge', 'door', 'rain'],
+      endings: ['knight'],
+    };
+    const written = { ...save, area: 'Library', progress };
+    expect(parseSave(JSON.stringify(written))).toEqual(written);
+    const long = { ...written, progress: { ...progress, sentence: 'a'.repeat(200) } };
+    expect(parseSave(JSON.stringify(long))).toBeNull();
+  });
 
   it('quem já venceu o Rei continua de onde estava', () => {
     const progress = old({ training: 'finished', king: 'defeated' });

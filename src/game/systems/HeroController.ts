@@ -16,6 +16,7 @@ import {
   hasReflection,
   hasSeaBreath,
   knowsSunBlow,
+  lostLights,
   progressStore,
 } from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
@@ -54,7 +55,8 @@ const HABIT = {
 const REWIND_MS = 2000;
 const SUN = [0xffffff, 0xfff3b0, GOLD, 0xff9a3c];
 
-export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam';
+/** hollow é apertar uma habilidade que não responde mais. */
+export type HeroMove = 'roll' | 'skill' | 'heavy' | 'slam' | 'hollow' | 'swing';
 /** O que um fio pode tirar do jogador: esquerda e direita, cima e baixo ou a mão da arma. */
 export type Cord = 'sides' | 'depth' | 'hand';
 
@@ -68,7 +70,8 @@ interface ControllerOptions {
   freeze: (ms: number) => void;
   onFall: () => void;
   /** Avisa o que ele acabou de fazer. O treino conta. */
-  onMove: (move: HeroMove) => void;
+  /** `word` é o pedido para escrever a palavra de Páginara. */
+  onMove: (move: HeroMove | 'word') => void;
 }
 
 /** Tudo o que o jogador faz com o personagem: andar, rolar, atacar e usar a habilidade. */
@@ -96,6 +99,8 @@ export class HeroController implements Target {
   /** O que a terceira habilidade deixa ligado. */
   private readonly lasting: Lasting;
   private safe = 0;
+  /** O escudo de vidro de Vitrália ainda não foi usado nesta luta. */
+  private glassReady = true;
   /** Golpe atual da sequência e há quanto tempo a recarga dele acabou. */
   private blow = 0;
   private pause = 0;
@@ -175,6 +180,11 @@ export class HeroController implements Target {
     return !heroVitals.isDown;
   }
 
+  /** Ninguém acerta o herói por este tempo. */
+  shield(ms: number): void {
+    this.safe = Math.max(this.safe, ms);
+  }
+
   /** Só recargas e mira, para quando o jogador está no ar sem que o jogo pare. */
   float(deltaMs: number): void {
     this.input.update();
@@ -199,6 +209,7 @@ export class HeroController implements Target {
     const pressed = this.input.presses();
     if (pressed.rewind) this.rewind();
     if (pressed.mirror) this.callAlly();
+    if (pressed.word) this.options.onMove('word');
     this.guideAlly(deltaMs);
     const move = this.readMove();
     const length = Math.hypot(move.x, move.y);
@@ -214,6 +225,8 @@ export class HeroController implements Target {
       return;
     }
     if (pressed.crave) this.crave();
+    const wanted = pressed.skill || pressed.star || pressed.bond || pressed.forge;
+    if (wanted && lostLights(progressStore.getState())) this.options.onMove('hollow');
     if (pressed.skill && heroVitals.knowsSkill) this.cast('skillCooldown');
     if (pressed.star && heroVitals.knowsStarSkill) this.cast('starCooldown');
     if (pressed.bond && heroVitals.knowsBondSkill) this.cast('bondCooldown');
@@ -292,10 +305,36 @@ export class HeroController implements Target {
     this.attack(Math.random() * Math.PI * 2);
   }
 
+  /** Fora de luta, o escudo de vidro se refaz. */
+  renewGlass(): void {
+    this.glassReady = true;
+  }
+
+  /** Prêmio de Vitrália: o primeiro golpe de cada luta volta para quem deu. */
+  private returnBlow(from: Point): void {
+    this.glassReady = false;
+    this.safe = SAFE_AFTER_HIT;
+    const far = ({ center }: Target) => Math.hypot(center.x - from.x, center.y - from.y);
+    const [foe] = this.options
+      .targets()
+      .filter(({ alive }) => alive)
+      .sort((a, b) => far(a) - far(b));
+    const { hero } = this.options;
+    playSound('shatter');
+    addPulse(this.scene, hero.x, hero.y - 14, { radius: 40, depth: hero.y + 40, color: AETHER });
+    floatText(this.scene, { x: hero.x, y: hero.y - 46 }, 'Voltou!', '#c9fff8', true);
+    const { damage } = this.job.attack;
+    if (foe) this.strike(foe, this.center, { damage: damage * 6, knockback: 60 });
+  }
+
   hurt({ damage, from, knockback }: Hit): void {
     if (this.rolling > 0) this.dodge();
     if (this.airborne || this.isInAir || this.safe > 0 || this.rolling > 0 || !this.alive) return;
     if (this.lasting.block(from)) return;
+    if (this.glassReady && progressStore.getState().vitralia === 'told') {
+      this.returnBlow(from);
+      return;
+    }
     this.dropCharge();
     const { hero } = this.options;
     if (this.mercy && damage * heroVitals.stats.damageTaken >= heroVitals.health) {
@@ -367,7 +406,8 @@ export class HeroController implements Target {
   /** Vida de volta e força em dobro. Funciona sempre. O jogo não diz o que custou. */
   private crave(): void {
     const { stats, health } = heroVitals;
-    if (progressStore.getState().king !== 'defeated' || !this.alive) return;
+    const progress = progressStore.getState();
+    if (progress.king !== 'defeated' || lostLights(progress) || !this.alive) return;
     if (health / stats.maxHealth > CRAVING.below) return;
     progressStore.setState(({ cravings }) => ({ cravings: cravings + 1 }));
     heroVitals.heal(stats.maxHealth * CRAVING.heal);
@@ -816,6 +856,7 @@ export class HeroController implements Target {
     const { attack } = this.job;
     const cooldown = attack.cooldown / (heroVitals.stats.haste * this.lasting.haste);
     this.blow = nextBlow(this.blow, this.pause);
+    this.options.onMove('swing');
     this.pause = 0;
     const isLast = this.blow === COMBO.length;
     this.attackCooldown = cooldown * (isLast ? 1.25 : 1);

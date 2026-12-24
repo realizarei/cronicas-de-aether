@@ -1,0 +1,43 @@
+.word-key {
+  position: absolute;
+  top: calc(var(--px) * 68);
+  right: calc(var(--px) * 14);
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 30);
+  height: calc(var(--px) * 30);
+  padding: 0;
+  border: var(--px) solid #c9b28f;
+  border-radius: 50%;
+  background: #2e2620;
+  color: #f6eedc;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.word-quill {
+  width: calc(var(--px) * 5);
+  height: calc(var(--px) * 18);
+  border-radius: 100% 0;
+  background: #f6eedc;
+  rotate: 40deg;
+}
+
+.word-key kbd {
+  position: absolute;
+  right: calc(var(--px) * -3);
+  bottom: calc(var(--px) * -4);
+  padding: 0 calc(var(--px) * 3);
+  background: #e9dcc4;
+  color: #1a1426;
+  font: inherit;
+  font-size: calc(var(--px) * 13.3333);
+  line-height: 1;
+}
+
+.ui-root[data-touch="true"] .word-key {
+  top: calc(var(--px) * 74);
+  min-width: 48px;
+  min-height: 48px;
+}

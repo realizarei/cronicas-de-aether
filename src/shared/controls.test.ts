@@ -24,4 +24,10 @@ describe('tela de controles', () => {
       expect.arrayContaining(['Segurar a seta para cima', 'Relógio no alto', 'Espelho no alto']),
     );
   });
+
+  it('depois que Vésper leva os pedaços, as habilidades das luzes somem', () => {
+    const all = { training: 'finished', king: 'defeated', altoraio: 'told', soniria: 'told' };
+    const shown = keys({ ...all, horava: 'told', cristalys: 'told' });
+    for (const lost of ['Q', 'Q e R', 'Segurar C', 'Z', 'X']) expect(shown).not.toContain(lost);
+  });
 });

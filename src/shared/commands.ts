@@ -9,6 +9,8 @@ export interface GameCommands {
   'dialogue:advance': undefined;
   'choice:confirm': undefined;
   'name:confirm': string;
+  /** A frase que o jogador escreveu em Páginara. */
+  'sentence:confirm': string;
   /** A aparência escolhida na criação do personagem. */
   'look:done': Look;
   /** O jogador trocou de aparência no meio do jogo. */

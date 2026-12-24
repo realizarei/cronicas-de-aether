@@ -113,6 +113,13 @@ export interface ProgressState {
     | 'known'
     | 'told';
   hydra: 'unseen' | 'met' | 'defeated' | 'told';
+  /**
+   * Soníria: ainda não, na casa do sonho, nas três salas do Pesadelo, pequeno, diante da porta,
+   * acordado sem as luzes ou depois de Vésper levar tudo.
+   */
+  soniria: 'unseen' | 'dream' | 'rooms' | 'small' | 'door' | 'woke' | 'told';
+  /** O placar do sonho, que conta certo. O de verdade continua parado. */
+  dream: { guide: number; hero: number } | null;
   coral: 'unseen' | 'arrived' | 'asked' | 'open' | 'told';
   /** Nós de coral já quebrados, pelo id. */
   knots: readonly string[];
@@ -120,6 +127,18 @@ export interface ProgressState {
   memories: readonly string[];
   /** Quem a deusa mandou junto, pelo id. */
   guide: string | null;
+  /** Capítulo 11, Páginara. */
+  paginara: 'unseen' | 'arrived' | 'quill' | 'village' | 'book' | 'eraser' | 'returned' | 'told';
+  /** A frase que o jogador escreveu sobre si. Os capítulos seguintes reaproveitam. */
+  sentence: string;
+  /** O que a pena já escreveu de volta no mundo. */
+  written: readonly string[];
+  /** Personagens de Rascunho que ganharam um final. */
+  endings: readonly string[];
+  /** Capítulo 12, Vitrália. */
+  vitralia: 'unseen' | 'arrived' | 'museum' | 'freed' | 'relicary' | 'won' | 'told';
+  /** Quem já saiu das vitrines do museu, pelo id. */
+  released: readonly string[];
 }
 
 /** O que o jogador já fez na história. Escrita pelo jogo e lida pela interface. */
@@ -167,39 +186,62 @@ export const progressStore = createStore<ProgressState>()(() => ({
   cristalys: 'unseen',
   beira: 'whole',
   hydra: 'unseen',
+  soniria: 'unseen',
+  dream: null,
   coral: 'unseen',
   knots: [],
   memories: [],
   guide: null,
+  paginara: 'unseen',
+  sentence: '',
+  written: [],
+  endings: [],
+  vitralia: 'unseen',
+  released: [],
 }));
 
+/** Vésper levou os pedaços: tudo o que vinha das luzes para de responder. */
+export const lostLights = ({ soniria, paginara }: ProgressState) =>
+  (soniria === 'woke' || soniria === 'told') && paginara !== 'returned' && paginara !== 'told';
+
+/** O prêmio de Páginara: uma palavra por luta. */
+export const canWrite = ({ paginara }: ProgressState) => paginara === 'told';
+
 /** O golpe da classe acorda na última lição do Mestre Ivo. */
-export const knowsClassSkill = ({ training }: ProgressState) => training !== 'new';
+export const knowsClassSkill = (progress: ProgressState) =>
+  progress.training !== 'new' && !lostLights(progress);
 
 /** A segunda vem do pedaço da Estrela que estava no Rei Gosma. */
-export const knowsStarSkill = ({ king }: ProgressState) => king === 'defeated';
+export const knowsStarSkill = (progress: ProgressState) =>
+  progress.king === 'defeated' && !lostLights(progress);
 
 /** A terceira habilidade acorda na madrugada depois da melhor noite. */
-export const knowsBondSkill = ({ night, mother }: ProgressState) =>
-  night === 'after' || mother === 'farewell';
+export const knowsBondSkill = (progress: ProgressState) =>
+  (progress.night === 'after' || progress.mother === 'farewell') && !lostLights(progress);
 
 /** O golpe pesado ganha o segundo nível quando Azhar se deita: é o prêmio do capítulo 3. */
-export const knowsSunBlow = ({ azhar }: ProgressState) => azhar === 'calm' || azhar === 'told';
+export const knowsSunBlow = (progress: ProgressState) =>
+  (progress.azhar === 'calm' || progress.azhar === 'told') && !lostLights(progress);
 
 /** A quarta habilidade, forjada com o fogo velho de Brasaforte. */
-export const knowsForgeSkill = ({ brasa }: ProgressState) => brasa === 'told';
+export const knowsForgeSkill = (progress: ProgressState) =>
+  progress.brasa === 'told' && !lostLights(progress);
 
 /** Prêmio de Cristalys: o próprio reflexo luta junto. */
-export const hasReflection = ({ cristalys }: ProgressState) => cristalys === 'told';
+export const hasReflection = (progress: ProgressState) =>
+  progress.cristalys === 'told' && !lostLights(progress);
 
 /** Prêmio de Horavã: voltar dois segundos, uma vez por luta. */
-export const canRewind = ({ horava }: ProgressState) => horava === 'told';
+export const canRewind = (progress: ProgressState) =>
+  progress.horava === 'told' && !lostLights(progress);
 
 /** Prêmio de Altoraio: segurar o pulo para planar. */
-export const canGlide = ({ altoraio }: ProgressState) => altoraio === 'told';
+export const canGlide = (progress: ProgressState) =>
+  progress.altoraio === 'told' && !lostLights(progress);
 
 /** Prêmio da Hidra: rolar duas vezes seguidas e andar debaixo d'água. */
-export const hasSeaBreath = ({ hydra }: ProgressState) => hydra === 'defeated' || hydra === 'told';
+export const hasSeaBreath = (progress: ProgressState) =>
+  (progress.hydra === 'defeated' || progress.hydra === 'told') && !lostLights(progress);
 
 export function gainItem(id: string): void {
   const { items } = progressStore.getState();

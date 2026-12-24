@@ -97,8 +97,62 @@ export const sounds = {
     hisses: [{ from: 1100, to: 260, ms: 130, gain: 0.3 }],
   },
   shimmer: { tones: chime([1319, 1760, 2093], 70, 420, 0.09) },
+  knock: {
+    tones: [
+      { wave: 'sine', from: 150, to: 60, ms: 130, gain: 0.7 },
+      { wave: 'sine', from: 140, to: 55, ms: 150, gain: 0.7, delay: 260 },
+    ],
+    hisses: [{ from: 700, to: 150, ms: 90, gain: 0.45, filter: 'lowpass' }],
+  },
+  scream: {
+    tones: [
+      { wave: 'sawtooth', from: 880, to: 220, ms: 620, gain: 0.16 },
+      { wave: 'square', from: 660, to: 180, ms: 700, gain: 0.08, delay: 40 },
+    ],
+    hisses: [{ from: 3000, to: 600, ms: 600, gain: 0.35, q: 2 }],
+  },
   notice: { tones: chime([392, 523, 659, 784, 1047], 85, 380, 0.24) },
   fall: { tones: [{ wave: 'triangle', from: 440, to: 98, ms: 950, gain: 0.34 }] },
+  /** A pena no papel. */
+  scratch: {
+    tones: chime([784, 1175], 90, 220, 0.07),
+    hisses: [
+      { from: 2600, to: 3600, ms: 130, gain: 0.26, q: 4 },
+      { from: 3200, to: 2000, ms: 180, gain: 0.22, q: 4 },
+    ],
+  },
+  /** A Borracha esfregando o chão. */
+  rub: {
+    tones: [{ wave: 'triangle', from: 130, to: 80, ms: 420, gain: 0.14 }],
+    hisses: [{ from: 500, to: 1300, ms: 420, gain: 0.5, q: 2 }],
+  },
+  thud: {
+    tones: [{ wave: 'sine', from: 120, to: 34, ms: 360, gain: 0.75 }],
+    hisses: [{ from: 900, to: 90, ms: 260, gain: 0.5, filter: 'lowpass' }],
+  },
+  crumbs: {
+    tones: [{ wave: 'square', from: 340, to: 190, ms: 90, gain: 0.08 }],
+    hisses: [{ from: 1800, to: 500, ms: 240, gain: 0.3, q: 1 }],
+  },
+  blow: {
+    hisses: [{ from: 240, to: 1600, ms: 900, gain: 0.55, q: 1 }],
+    tones: [{ wave: 'sine', from: 210, to: 320, ms: 700, gain: 0.08 }],
+  },
+  /** Vidro tocado de leve. */
+  clink: { tones: chime([1568, 2093], 45, 160, 0.09) },
+  shatter: {
+    tones: chime([2349, 1760, 2637, 1976], 28, 190, 0.08),
+    hisses: [{ from: 6000, to: 2200, ms: 260, gain: 0.34, q: 1 }],
+  },
+  /** O trinco da vitrine. */
+  latch: {
+    tones: [{ wave: 'square', from: 520, to: 390, ms: 45, gain: 0.09 }],
+    hisses: [{ from: 2400, to: 1800, ms: 40, gain: 0.2, q: 3 }],
+  },
+  shh: { hisses: [{ from: 3800, to: 3200, ms: 520, gain: 0.3, q: 2, attack: 120 }] },
+  bell: { tones: chime([523, 1046, 1568], 8, 900, 0.13) },
+  glide: { hisses: [{ from: 900, to: 4200, ms: 420, gain: 0.3, q: 2 }] },
+  sand: { hisses: [{ from: 1500, to: 900, ms: 900, gain: 0.34, q: 1, attack: 180 }] },
 } satisfies Record<string, Sound>;
 
 export type SoundId = keyof typeof sounds;

@@ -8,6 +8,69 @@ const LEAF = ['#d6ee86', '#8fc760', '#4f9660', '#2f6f5a'];
 const ROSE = ['#ffd3e4', '#f39bbd', '#c0648f', '#7f3f6c'];
 
 export const NPC_ART = {
+  // Páginara: a bibliotecária e os personagens sem final.
+  virgula: {
+    body: {
+      skin: ['#f4d6b8', '#dcae8a', '#b07f68', '#7d554c'],
+      hair: GREY_HAIR,
+      style: 'long',
+      eye: '#6c4a3a',
+    },
+    outfit: {
+      cloth: ['#c9b28f', '#8b6f56', '#5f4a3e', '#2e2620'],
+      trim: ['#f6eedc', '#e4d4b4', '#c9b28f', '#8b6f56'],
+      legs: LEATHER,
+      robe: true,
+    },
+  },
+  'sir-sem-fim': {
+    body: {
+      skin: ['#f8d8bc', '#e2ac88', '#b47a66', '#80524c'],
+      hair: ['#b98552', '#8b5b3a', '#64402f', '#452b28'],
+      style: 'short',
+      eye: '#4c6a8a',
+    },
+    outfit: {
+      weapon: 'martelo',
+      cloth: ['#e2e8ee', '#aab6c4', '#76839a', '#4e586e'],
+      trim: ['#f6eedc', '#e4d4b4', '#c9b28f', '#8b6f56'],
+      legs: ['#aab6c4', '#76839a', '#4e586e', '#343c50'],
+      scarf: true,
+    },
+  },
+  princesa: {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#f6eedc', '#e4d4b4', '#c9b28f', '#8b6f56'],
+      style: 'long',
+      eye: '#8459ae',
+    },
+    outfit: { cloth: ROSE, trim: GOLD, legs: LEATHER, robe: true },
+  },
+  figurante: {
+    body: {
+      skin: ['#f6eedc', '#e4d4b4', '#c9b28f', '#8b6f56'],
+      hair: ['#c9b28f', '#a48d70', '#7b6753', '#4a3d35'],
+      style: 'short',
+      eye: '#2e2620',
+    },
+    outfit: {
+      cloth: ['#e4d4b4', '#c9b28f', '#a48d70', '#6c5848'],
+      trim: ['#c9b28f', '#a48d70', '#7b6753', '#4a3d35'],
+      legs: ['#a48d70', '#7b6753', '#5a4a3e', '#2e2620'],
+    },
+  },
+  // Soníria: Maelis antes de ser anciã.
+  'maelis-menina': {
+    body: {
+      skin: ['#ffe9cc', '#f8d3a8', '#dba57e', '#ad755f'],
+      hair: ['#ffd08a', '#e8924a', '#b25a34', '#7a3a30'],
+      style: 'long',
+      eye: '#3f7fc0',
+      drop: 5,
+    },
+    outfit: { cloth: ROSE, trim: GOLD, legs: LEATHER, robe: true },
+  },
   // Raizalta: elfos e bestiais.
   naya: {
     body: {
@@ -1186,6 +1249,110 @@ export const NPC_ART = {
       trim: LEATHER,
       legs: ['#6a5468', '#4a3a4e', '#32283a', '#201a2a'],
       scarf: true,
+    },
+  },
+  alva: {
+    body: {
+      skin: ['#f2d2b8', '#d3a48c', '#a5746a', '#704a4e'],
+      hair: ['#f4f1ee', '#cfc9cc', '#9d949e', '#6b6270'],
+      style: 'ponytail',
+      eye: '#3c5a58',
+    },
+    outfit: {
+      cloth: ['#b4e3d8', '#7cc6b8', '#54998f', '#356662'],
+      trim: LEATHER,
+      legs: LEATHER,
+      robe: true,
+      scarf: true,
+    },
+  },
+  lino: {
+    body: {
+      skin: ['#c88a6a', '#98604e', '#6c4242', '#482c34'],
+      hair: ['#8a7a70', '#665850', '#46393a', '#2c2430'],
+      style: 'short',
+      eye: '#2c3a3a',
+      beard: true,
+    },
+    outfit: {
+      cloth: ['#d8c8a8', '#b09a7c', '#80685a', '#544244'],
+      trim: LEATHER,
+      legs: LEATHER,
+    },
+  },
+  noiva: {
+    body: {
+      skin: ['#f2d2b8', '#d3a48c', '#a5746a', '#704a4e'],
+      hair: ['#9a6a4a', '#744a38', '#50302c', '#321e24'],
+      style: 'long',
+      eye: '#4a3440',
+    },
+    outfit: {
+      cloth: ['#ffffff', '#e8eef0', '#c0ccd4', '#8e9aac'],
+      trim: GOLD,
+      legs: LEATHER,
+      robe: true,
+    },
+  },
+  padeiro: {
+    body: {
+      skin: ['#c88a6a', '#98604e', '#6c4242', '#482c34'],
+      hair: ['#5a4a5c', '#3c3044', '#281f32', '#1a1424'],
+      style: 'curly',
+      eye: '#3a2a30',
+      beard: true,
+      bulk: 1.2,
+    },
+    outfit: {
+      cloth: ['#f6eedc', '#e4d4b4', '#c9b28f', '#a48d70'],
+      trim: LEATHER,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+    },
+  },
+  menino: {
+    body: {
+      skin: ['#f2d2b8', '#d3a48c', '#a5746a', '#704a4e'],
+      hair: ['#e8b060', '#c0803c', '#8a5430', '#583428'],
+      style: 'wild',
+      eye: '#2c5a40',
+      freckles: true,
+      drop: 5,
+    },
+    outfit: {
+      cloth: ['#e8886a', '#c0584c', '#8a3844', '#58243a'],
+      trim: LEATHER,
+      legs: LEATHER,
+    },
+  },
+  carteira: {
+    body: {
+      skin: ['#c88a6a', '#98604e', '#6c4242', '#482c34'],
+      hair: ['#46393a', '#2c2430', '#1e1826', '#14101c'],
+      style: 'short',
+      eye: '#4a3440',
+    },
+    outfit: {
+      cloth: ['#7a96c0', '#566c9a', '#3c4a74', '#282e50'],
+      trim: GOLD,
+      legs: LEATHER,
+      hat: 'headband',
+      hatRamp: GOLD,
+      scarf: true,
+    },
+  },
+  relicario: {
+    body: {
+      skin: ['#f2d2b8', '#d3a48c', '#a5746a', '#704a4e'],
+      hair: ['#3f6b67', '#2c5250', '#1f3b3a', '#16292b'],
+      style: 'short',
+      eye: '#1f3b3a',
+    },
+    outfit: {
+      cloth: ['#3f6b67', '#2c5250', '#1f3b3a', '#16292b'],
+      trim: LEATHER,
+      legs: LEATHER,
     },
   },
 };

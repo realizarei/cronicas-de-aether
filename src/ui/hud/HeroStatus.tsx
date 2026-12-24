@@ -11,6 +11,7 @@ import {
   knowsClassSkill,
   knowsForgeSkill,
   knowsStarSkill,
+  lostLights,
   progressStore,
 } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
@@ -29,6 +30,8 @@ export function HeroStatus() {
   const hasBond = useStore(progressStore, knowsBondSkill);
   const hasForge = useStore(progressStore, knowsForgeSkill);
   const learned = useStore(progressStore, knowsClassSkill);
+  // Sem as luzes, o Q some. Ao acordar ele fica: é a história que manda apertar e nada responder.
+  const isGone = useStore(progressStore, (p) => lostLights(p) && p.soniria !== 'woke');
   const phase = useStore(sessionStore, (state) => state.phase);
   if (!hero.ready || !race || !job || !who || (phase !== 'playing' && phase !== 'cutscene'))
     return null;
@@ -53,7 +56,9 @@ export function HeroStatus() {
         <Bar kind="xp" value={hero.xp} max={hero.xpToNext} />
       </div>
       <div className="hero-skills">
-        <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
+        {!isGone && (
+          <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
+        )}
         {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} text="R" />}
         {hasBond && <SkillSlot icon="bond" cooldown={hero.bondCooldown} text="T" />}
         {hasForge && <SkillSlot icon="forge" cooldown={hero.forgeCooldown} text="G" />}

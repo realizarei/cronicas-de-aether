@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
 import { SWEET_NAMES } from '@/content/dialogues/banquet';
+import { wordAsk, wordOptions } from '@/content/dialogues/chapterEleven';
 import { GUIDE, HERO } from '@/content/dialogues/chapterOne';
 import { brasaLabels, houndChoices, houndLines } from '@/content/dialogues/chapterSix';
+import { dreamLabels, sleeping, travel } from '@/content/dialogues/chapterTen';
 import { firstCraving } from '@/content/dialogues/craving';
 import {
   awakenings,
@@ -11,7 +13,9 @@ import {
   type MemoryId,
   TRAVELER,
 } from '@/content/dialogues/memories';
+import { guideName, guides } from '@/content/guides';
 import { hasLost, nameAs } from '@/content/losses';
+import { BEDS } from '@/content/maps/dream';
 import type { Npc } from '@/content/npcs/types';
 import { type SongId, sceneSongs } from '@/content/songs';
 import type { DialogueLine } from '@/core/dialogue/types';
@@ -22,17 +26,20 @@ import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { commands } from '@/shared/commands';
 import type { SaveArea } from '@/shared/save';
+import { bossStore } from '@/shared/stores/bossStore';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
+import { heroStore } from '@/shared/stores/heroStore';
 import { interactionStore } from '@/shared/stores/interactionStore';
 import { panelStore } from '@/shared/stores/panelStore';
 import { playerStore } from '@/shared/stores/playerStore';
-import { keepMemory, progressStore } from '@/shared/stores/progressStore';
+import { canWrite, keepMemory, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { Hound } from '../brasa/Hound';
 import { playSparks, preloadCombat } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import { Shots } from '../combat/Shots';
 import type { Target } from '../combat/target';
+import { dreamArt, loadDreamArt } from '../dream/art';
 import { Darkness, type Daylight } from '../effects/Darkness';
 import { DAWN } from '../effects/dawn';
 import { addPulse, GOLD } from '../effects/light';
@@ -78,6 +85,13 @@ const AROUND: readonly Point[] = [
   { x: 10, y: 30 },
 ];
 
+/** O nome do guia escolhido, mesmo onde ele não anda junto. */
+function chosenGuide(): string {
+  const { guide } = progressStore.getState();
+  const kind = guides.find(({ id }) => id === guide);
+  return kind ? guideName(kind) : '';
+}
+
 export interface Area {
   name: string;
   width: number;
@@ -96,7 +110,17 @@ export interface Interaction extends Point {
 /** Inimigo a menos disso não deixa a voz falar. */
 const FOE_NEAR = 190;
 /** Cenas em que o Carvão não entra, ou em que alguém manda nele. */
-const NO_HOUND = new Set(['Voyage', 'Shore', 'Lodge', 'Hydra', 'Skyfall']);
+const NO_HOUND = new Set([
+  'Reliquary',
+  'Voyage',
+  'Shore',
+  'Lodge',
+  'Hydra',
+  'Skyfall',
+  'Dream',
+  'Nightmare',
+  'Eraser',
+]);
 
 /** Base das cenas em que se anda, conversa e luta. Cada área monta o próprio mundo. */
 export abstract class AdventureScene extends Phaser.Scene {
@@ -136,6 +160,8 @@ export abstract class AdventureScene extends Phaser.Scene {
   /** Cena onde o jogador acorda ao perder. */
   protected readonly respawn: string = 'Village';
   private gliding = false;
+  /** A palavra desta luta já foi escrita. */
+  private wordUsed = false;
 
   protected abstract readonly area: Area;
   protected abstract spawnPoint(arrival: Arrival): Point;
@@ -159,9 +185,10 @@ export abstract class AdventureScene extends Phaser.Scene {
     preloadCombat(this);
     preloadKites(this);
     Guide.preload(this);
+    if (BEDS[this.scene.key]) loadDreamArt(this, ['tent']);
   }
 
-  create({ arrival = 'walked' }: { arrival?: Arrival }): void {
+  create({ arrival = 'walked', inBed = false }: { arrival?: Arrival; inBed?: boolean }): void {
     this.frozen = 0;
     this.airborne = false;
     this.calm = 0;
@@ -169,10 +196,13 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.near = undefined;
     this.focus = undefined;
     this.gliding = false;
+    this.wordUsed = false;
     this.interactions = [];
     this.villagers.clear();
     this.greeted.clear();
-    const { x, y } = this.spawnPoint(arrival);
+    // Quem viaja dormindo acorda ao lado da barraca.
+    const bed = inBed ? BEDS[this.scene.key] : undefined;
+    const { x, y } = bed ? { x: bed.x, y: bed.y + 22 } : this.spawnPoint(arrival);
     this.heroShadow = this.add.ellipse(x, y, 17, 6, 0x241b45, 0.4).setDepth(1);
     this.hero = new Hero(this, x, y);
     this.hero.wearBody(playerBody(this));
@@ -185,9 +215,10 @@ export abstract class AdventureScene extends Phaser.Scene {
         this.frozen = Math.max(this.frozen, ms);
       },
       onFall: () => this.fall(),
-      onMove: (move) => this.onHeroMove(move),
+      onMove: (move) => (move === 'word' ? void this.writeWord() : this.onHeroMove(move)),
     });
     this.buildWorld();
+    this.addBed();
     this.growlTarget = undefined;
     this.hound = NO_HOUND.has(this.scene.key) ? undefined : Hound.join(this, this.hero);
     this.wind = new Wind(this);
@@ -308,6 +339,74 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   /** Roda enquanto o jogador não está no controle. */
   protected settle(_deltaMs: number): void {}
+
+  /** A barraca onde se dorme: para sonhar, em Cristalys, e depois para viajar. */
+  private addBed(): void {
+    const bed = BEDS[this.scene.key];
+    if (!bed) return;
+    const scene = this.scene.key;
+    const { soniria, cristalys } = progressStore.getState();
+    const isCamp = scene === 'Cristalys' && ['mirror', 'known', 'told'].includes(cristalys);
+    if (!isCamp && soniria !== 'told') return;
+    this.add.image(bed.x, bed.y, dreamArt('tent')).setOrigin(0.5, 1).setDepth(bed.y);
+    const canSleep = () => {
+      const now = progressStore.getState();
+      if (now.soniria === 'told') return true;
+      return scene === 'Cristalys' && now.cristalys === 'told' && now.soniria !== 'woke';
+    };
+    this.interactions.push({
+      x: bed.x,
+      y: bed.y + 10,
+      label: soniria === 'told' ? dreamLabels.travel : dreamLabels.sleep,
+      isActive: canSleep,
+      run: () => (progressStore.getState().soniria === 'told' ? this.travelAsleep() : this.sleep()),
+    });
+  }
+
+  /** O reino dos sonhos deixa. */
+  private async sleep(): Promise<void> {
+    const answer = await this.choose(sleeping.asks, sleeping.answers);
+    if (answer !== 0) {
+      sessionStore.setState({ phase: 'playing' });
+      return;
+    }
+    sessionStore.setState({ phase: 'cutscene' });
+    this.cameras.main.fadeOut(1200, ...BLACKOUT);
+    await this.wait(1300);
+    for (const text of sleeping.captions) {
+      cutsceneStore.setState({ active: true, canSkip: false, subtitle: { text, isCaption: true } });
+      await this.wait(3000);
+    }
+    cutsceneStore.setState({ active: false, subtitle: null });
+    const { soniria, guidePoints, heroPoints } = progressStore.getState();
+    // Quem já tinha entrado no pesadelo volta direto para ele.
+    const isDeeper = ['rooms', 'small', 'door'].includes(soniria);
+    if (!isDeeper)
+      progressStore.setState({
+        soniria: 'dream',
+        dream: { guide: guidePoints, hero: heroPoints },
+      });
+    this.scene.start(isDeeper ? 'Nightmare' : 'Dream', { arrival: 'walked' });
+  }
+
+  /** Dormir em qualquer cama para viajar. */
+  private async travelAsleep(): Promise<void> {
+    // Vitrália só aparece depois que a última página de Páginara foi escrita.
+    const knowsGlass = progressStore.getState().paginara === 'told';
+    const places = travel.places.filter(
+      ({ scene }) => scene !== this.scene.key && (scene !== 'Vitralia' || knowsGlass),
+    );
+    const answer = await this.choose(travel.asks, [...places.map(({ name }) => name), travel.stay]);
+    const place = places[answer];
+    if (!place) {
+      sessionStore.setState({ phase: 'playing' });
+      return;
+    }
+    sessionStore.setState({ phase: 'cutscene' });
+    this.cameras.main.fadeOut(900, ...BLACKOUT);
+    await this.wait(1000);
+    this.scene.start(place.scene, { arrival: 'walked', inBed: true });
+  }
 
   /** Segue o jogador sem atraso, mas desliza ao ir e voltar de um ponto da história. */
   private moveCamera({ x, y }: Point): void {
@@ -564,6 +663,42 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.shots.update(step);
     this.tick(step);
     this.hearVoice(step);
+    this.offerWord();
+  }
+
+  /** A palavra volta quando não há mais luta por perto. */
+  private offerWord(): void {
+    const inFight = bossStore.getState().name !== null || this.isNearFoe;
+    if (!inFight) {
+      this.wordUsed = false;
+      this.controller.renewGlass();
+    }
+    const canWord = inFight && !this.wordUsed && canWrite(progressStore.getState());
+    if (heroStore.getState().canWord !== canWord) heroStore.setState({ canWord });
+  }
+
+  /** Uma vez por luta, o que o herói escreve acontece. */
+  private async writeWord(): Promise<void> {
+    if (!heroStore.getState().canWord) return;
+    const answer = await this.choose(wordAsk, wordOptions);
+    sessionStore.setState({ phase: 'playing' });
+    const word = wordOptions[answer];
+    if (word !== 'Fogo' && word !== 'Calma' && word !== 'Vida') return;
+    this.wordUsed = true;
+    heroStore.setState({ canWord: false });
+    playSound('scratch');
+    if (word === 'Vida') {
+      heroVitals.restore();
+      return;
+    }
+    if (word === 'Calma') {
+      this.shots.clear();
+      this.controller.shield(4000);
+    }
+    const hit =
+      word === 'Fogo' ? { damage: 1200, critical: true } : { damage: 0, critical: false, stun: 4 };
+    for (const target of this.targets())
+      if (target.alive) target.hurt({ ...hit, from: this.hero, knockback: 0 });
   }
 
   /**
@@ -762,7 +897,8 @@ export abstract class AdventureScene extends Phaser.Scene {
     const { name } = playerStore.getState();
     const known: Record<string, string> = {
       [HERO]: name ?? 'Você',
-      [GUIDE]: this.companion?.name ?? '',
+      // No sonho ele não anda junto, mas continua sendo ele.
+      [GUIDE]: this.companion?.name ?? chosenGuide(),
     };
     return { speaker: known[speaker] ?? speaker, text: fillNames(text) };
   }

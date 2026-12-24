@@ -14,12 +14,15 @@ import { cantigaNpcs } from '../../src/content/npcs/cantiga.ts';
 import { caravanNpcs } from '../../src/content/npcs/caravan.ts';
 import { coralNpcs, nacar } from '../../src/content/npcs/coralVillage.ts';
 import { cristalysNpcs, teo } from '../../src/content/npcs/cristalys.ts';
+import { maelisGirl } from '../../src/content/npcs/dream.ts';
 import { guards } from '../../src/content/npcs/guards.ts';
 import { horavaNpcs, mimica } from '../../src/content/npcs/horava.ts';
 import { maraveuNpcs } from '../../src/content/npcs/maraveu.ts';
 import { scarredVesper, vesper } from '../../src/content/npcs/mine.ts';
 import { barnabe, oasisNpcs, smallGula } from '../../src/content/npcs/oasis.ts';
+import { paginaraNpcs } from '../../src/content/npcs/paginara.ts';
 import { raizaltaNpcs } from '../../src/content/npcs/raizalta.ts';
+import { vitraliaNpcs } from '../../src/content/npcs/vitralia.ts';
 import { races } from '../../src/content/races.ts';
 import { NPC_ART } from './characters/npcs.mjs';
 import { Canvas } from './png.mjs';
@@ -81,6 +84,7 @@ weapons.save(`${OUT}/weapons.png`);
 for (const { id } of [
   ...auroraNpcs,
   duda,
+  maelisGirl,
   ...raizaltaNpcs,
   ...guards,
   ...cantigaNpcs,
@@ -101,6 +105,8 @@ for (const { id } of [
   mimica,
   beirinha,
   ...oasisNpcs,
+  ...paginaraNpcs,
+  ...vitraliaNpcs,
 ]) {
   const { body, outfit } = look(NPC_ART, id);
   saveSheet(`npc-${id}`, body, outfit);
