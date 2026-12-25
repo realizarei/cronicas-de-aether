@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { commands } from '@/shared/commands';
+import { codesFor } from '@/shared/stores/keysStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { useTouch } from '../touch/useTouch';
 import './pauseButton.css';
@@ -14,7 +15,7 @@ export function PauseButton() {
   useEffect(() => {
     if (!playing) return;
     const onKeyDown = ({ code, repeat }: KeyboardEvent) => {
-      if (!repeat && (code === 'Escape' || code === 'KeyP')) pause();
+      if (!repeat && (code === 'Escape' || codesFor('pause').includes(code))) pause();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

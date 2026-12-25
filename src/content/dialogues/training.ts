@@ -24,7 +24,7 @@ export const LESSONS: readonly Lesson[] = [
     intro: [
       ivo('Primeiro, o golpe. Está vendo os bonecos ali do lado?'),
       ivo(
-        '{Aponte com o mouse e segure o botão esquerdo|Chegue perto e segure o botão da arma} para bater sem parar.',
+        '{Aponte com o mouse e segure [attack]|Chegue perto e segure o botão da arma} para bater sem parar.',
       ),
       ivo('O terceiro golpe seguido é o que dói. Acerte seis vezes.'),
     ],
@@ -32,19 +32,19 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'heavy',
     goal: 2,
-    objective: 'Dê golpes pesados com {o botão direito|o botão do punho}',
+    objective: 'Golpes pesados: {[heavy]|botão do punho}',
     intro: [
-      ivo('Agora com vontade! {Segure o botão direito do mouse|Segure o botão do punho} e solte.'),
+      ivo('Agora com vontade! {Segure [heavy]|Segure o botão do punho} e solte.'),
       ivo('Quanto mais segura, mais forte sai. Mostre dois.'),
     ],
   },
   {
     id: 'roll',
     goal: 3,
-    objective: 'Role com {o Espaço|a seta que gira}',
+    objective: 'Role com {[roll]|a seta que gira}',
     intro: [
       ivo('Postura horrível. Resultado bom. Agora, as pernas!'),
-      ivo('{Aperte Espaço|Toque na seta que gira} para rolar. Enquanto rola, nada acerta você.'),
+      ivo('{Aperte [roll]|Toque na seta que gira} para rolar. Enquanto rola, nada acerta você.'),
       ivo('Role três vezes.'),
     ],
   },
@@ -53,7 +53,7 @@ export const LESSONS: readonly Lesson[] = [
     goal: 2,
     objective: 'Pule e ataque no ar',
     intro: [
-      ivo('{Aperte C|Toque na seta para cima} para pular. No ar, nada pega você.'),
+      ivo('{Aperte [jump]|Toque na seta para cima} para pular. No ar, nada pega você.'),
       ivo('E se atacar lá de cima, você desce com TUDO. Duas vezes!'),
       guide('Eu também sei pular. Olha. Viu? Você piscou.'),
     ],
@@ -71,10 +71,12 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'skill',
     goal: 2,
-    objective: 'Use o golpe da sua classe com {o Q|a faísca}',
+    objective: 'Use o golpe da sua classe com {[skill]|a faísca}',
     intro: [
       ivo('Já está escurecendo. Dá tempo de mais uma: o golpe que só a sua classe tem.'),
-      ivo('{Aperte Q|Toque na faísca}. Gasta a barra azul, que volta sozinha. Mostre duas vezes.'),
+      ivo(
+        '{Aperte [skill]|Toque na faísca}. Gasta a barra azul, que volta sozinha. Mostre duas vezes.',
+      ),
     ],
   },
 ];

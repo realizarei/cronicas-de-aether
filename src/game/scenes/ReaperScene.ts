@@ -442,9 +442,14 @@ export class ReaperScene extends AdventureScene {
         this.hurtHero(REAPER.damage.slice, reap.from);
     }
     this.reaps = this.reaps.filter(({ time }) => time < REAP.warnMs);
-    if (this.isTurning) return;
+    // Um corte pode ter derrubado o herói agora mesmo.
+    if (this.isTurning || this.isOut) return;
     if (this.chains.every(({ alive }) => !alive)) void this.rise();
     else if (this.underLeft <= 0) this.lose();
+  }
+
+  private get isOut(): boolean {
+    return this.stage === 'over';
   }
 
   private lose(): void {

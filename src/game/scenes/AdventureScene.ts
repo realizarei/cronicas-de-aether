@@ -107,8 +107,14 @@ export interface Interaction extends Point {
   who?: string;
   /** Deixe de fora quando valer sempre. */
   isActive?: () => boolean;
+  /** Ainda dá para usar, mas a história já não precisa: a setinha segue adiante. */
+  isSpent?: () => boolean;
   run: () => Promise<void>;
 }
+
+/** Depois do incêndio, a vila de antes não existe mais. */
+const stillThere = (scene: string): string =>
+  scene === 'Village' && progressStore.getState().aurora !== 'whole' ? 'Ashes' : scene;
 
 /** Inimigo a menos disso não deixa a voz falar. */
 const FOE_NEAR = 190;
@@ -840,9 +846,13 @@ export abstract class AdventureScene extends Phaser.Scene {
     if (sessionStore.getState().phase !== 'playing') return;
     sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.fadeOut(400, 13, 10, 34);
-    // A vila de antes não existe mais.
-    const isGone = scene === 'Village' && progressStore.getState().aurora !== 'whole';
-    this.time.delayedCall(450, () => this.scene.start(isGone ? 'Ashes' : scene, { arrival }));
+    this.time.delayedCall(450, () => this.scene.start(stillThere(scene), { arrival }));
+  }
+
+  /** Volta ao último ponto seguro, inteiro. Só para quando a cena quebra. */
+  startOver(): void {
+    heroVitals.restore();
+    this.scene.start(stillThere(this.respawn), { arrival: 'fallen' });
   }
 
   /** Sem vida, o jogador volta a ser alma e a luz o leva para um lugar seguro. */
@@ -860,7 +870,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.time.delayedCall(500, () => this.cameras.main.fadeOut(1000, ...DAWN));
     this.time.delayedCall(1600, () => {
       heroVitals.restore();
-      this.scene.start(this.respawn, { arrival: 'fallen' });
+      this.scene.start(stillThere(this.respawn), { arrival: 'fallen' });
     });
   }
 

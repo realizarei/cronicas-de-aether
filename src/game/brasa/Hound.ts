@@ -32,7 +32,7 @@ const PRINT = 8;
 const NAP = { every: 38000, lasts: 9000 };
 
 const hasHound = () =>
-  ['dog', 'bells', 'met', 'defeated', 'told'].includes(progressStore.getState().brasa);
+  ['dog', 'bells', 'ordered', 'met', 'defeated', 'told'].includes(progressStore.getState().brasa);
 
 /** Carvão, o cão de pedra e brasa: anda junto, abana o rabo e deita onde não deve. */
 export class Hound {

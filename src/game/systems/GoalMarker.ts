@@ -51,13 +51,18 @@ interface Spot extends Point {
   who?: string;
   label: string;
   isActive?: () => boolean;
+  isSpent?: () => boolean;
 }
+
+/** A meta e, quando ela não está à vista, as que ficam no lugar dela. */
+const choices = (goal: Goal | null | undefined): readonly Goal[] =>
+  goal ? [goal, ...choices(goal.or)] : [];
 
 /** Losango dourado em cima do próximo passo da história, ou uma seta na beira da tela até ele. */
 export class GoalMarker {
   private readonly gem: Phaser.GameObjects.Image;
   private readonly arrow: Phaser.GameObjects.Image;
-  private goal: Goal | null = null;
+  private goals: readonly Goal[] = [];
   private readonly off: () => void;
 
   constructor(
@@ -70,8 +75,9 @@ export class GoalMarker {
       .setDepth(front + 5)
       .setScrollFactor(0);
     const read = () => {
-      const goal = goalOf(progressStore.getState());
-      this.goal = goal?.scene === scene.scene.key ? goal : null;
+      this.goals = choices(goalOf(progressStore.getState())).filter(
+        (goal) => goal.scene === scene.scene.key,
+      );
     };
     read();
     this.off = progressStore.subscribe(read);
@@ -80,12 +86,15 @@ export class GoalMarker {
 
   update(spots: readonly Spot[], hero: Point): void {
     this.hide();
-    const { goal } = this;
-    if (!goal || !settingsStore.getState().goalArrow) return;
-    const spot = spots.find(
-      ({ who, label, isActive }) =>
-        (goal.who ? who === goal.who : label === goal.label) && (isActive?.() ?? true),
-    );
+    if (!this.goals.length || !settingsStore.getState().goalArrow) return;
+    const isOpen = ({ isActive, isSpent }: Spot) => (isActive?.() ?? true) && !isSpent?.();
+    const spot = this.goals
+      .map((goal) =>
+        spots.find(
+          (one) => (goal.who ? one.who === goal.who : one.label === goal.label) && isOpen(one),
+        ),
+      )
+      .find((one) => one !== undefined);
     if (!spot || Math.hypot(spot.x - hero.x, spot.y - hero.y) < NEAR) return;
     const bob = Math.sin(this.scene.time.now / 220) * 3;
     const { worldView: view } = this.scene.cameras.main;

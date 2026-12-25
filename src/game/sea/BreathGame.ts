@@ -2,12 +2,12 @@ import type * as Phaser from 'phaser';
 import type { Point } from '@/core/movement/ellipse';
 import { forDevice } from '@/core/text/forDevice';
 import { playSound } from '@/shared/audio/playSound';
+import { codesFor } from '@/shared/stores/keysStore';
 import { isTouch, setTouchLayout } from '@/shared/stores/touchStore';
 import { floatText } from '../combat/combatEffects';
 import { HeldKeys } from '../systems/HeldKeys';
 import { seaArt } from './art';
 
-const KEYS = ['Space', 'KeyE'];
 /** Quanto tempo aguentar até ela rir primeiro. */
 const GOAL_MS = 11000;
 /** Tolerância para começar a segurar, e para um dedo que escorrega. */
@@ -61,7 +61,7 @@ export class BreathGame {
 
   /** Devolve falso quando a brincadeira acabou. */
   update(deltaMs: number): boolean {
-    const isHolding = this.keys.has(...KEYS);
+    const isHolding = this.keys.has('Space', ...codesFor('act'));
     if (!this.time && !isHolding) {
       this.waited += deltaMs;
       if (this.waited > START_MS * 3) return this.finish(false);

@@ -143,7 +143,7 @@ export const beiraLines = {
   ],
   glide: {
     title: 'Planar',
-    text: 'No ar, segure {C|o botão de pular}: uma pipa segura você.',
+    text: 'No ar, segure {[jump]|o botão de pular}: uma pipa segura você.',
   },
 };
 

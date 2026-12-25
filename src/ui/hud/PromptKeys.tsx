@@ -1,22 +1,27 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { eveLabels } from '@/content/dialogues/chapterEighteen';
+import type { Action } from '@/core/input/keys';
 import { commands } from '@/shared/commands';
+import { codesFor } from '@/shared/stores/keysStore';
 import { promptStore } from '@/shared/stores/promptStore';
-import { useTouch } from '../touch/useTouch';
+import { KeyCap } from '../components/KeyCap';
 import './promptKeys.css';
+
+/** A cena pede pelo nome de fábrica; aqui vale a tecla que a pessoa escolheu. */
+const actionOf = (code: string): Action => (code === 'KeyF' ? 'crave' : 'act');
 
 /** As teclas das cenas em que só resta escolher uma delas. */
 export function PromptKeys() {
-  const touch = useTouch();
   const { prompts, blinks } = useStore(promptStore);
 
   useEffect(() => {
     if (!prompts.length) return;
     const press = (event: KeyboardEvent) => {
-      if (event.repeat || !prompts.some(({ code }) => code === event.code)) return;
+      const asked = prompts.find(({ code }) => codesFor(actionOf(code)).includes(event.code));
+      if (event.repeat || !asked) return;
       event.preventDefault();
-      commands.emit('prompt:press', event.code);
+      commands.emit('prompt:press', asked.code);
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
@@ -25,7 +30,7 @@ export function PromptKeys() {
   if (blinks)
     return (
       <p className="prompt-blink">
-        {!touch && <kbd>F</kbd>} {eveLabels.more}
+        <KeyCap action="crave" /> {eveLabels.more}
       </p>
     );
   if (!prompts.length) return null;
@@ -38,7 +43,7 @@ export function PromptKeys() {
           data-tone={tone}
           onPointerDown={() => commands.emit('prompt:press', code)}
         >
-          {!touch && <kbd>{code.replace('Key', '')}</kbd>} {label}
+          <KeyCap action={actionOf(code)} /> {label}
         </button>
       ))}
     </div>

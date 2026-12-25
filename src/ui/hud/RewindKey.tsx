@@ -2,12 +2,11 @@ import { useStore } from 'zustand';
 import { heroStore } from '@/shared/stores/heroStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { touchInput } from '@/shared/touchInput';
-import { useTouch } from '../touch/useTouch';
+import { KeyCap } from '../components/KeyCap';
 import './rewindKey.css';
 
 /** O relógio de Horavã: aparece nas lutas de chefe enquanto ainda não foi usado. */
 export function RewindKey() {
-  const touch = useTouch();
   const canRewind = useStore(heroStore, (state) => state.canRewind);
   const playing = useStore(sessionStore, ({ phase }) => phase === 'playing');
   if (!canRewind || !playing) return null;
@@ -19,7 +18,7 @@ export function RewindKey() {
       onPointerDown={() => touchInput.presses.add('rewind')}
     >
       <span className="rewind-dial" />
-      {!touch && <kbd>Z</kbd>}
+      <KeyCap action="rewind" isShort />
     </button>
   );
 }

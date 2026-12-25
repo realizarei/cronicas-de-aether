@@ -6,7 +6,7 @@
 }
 
 .settings-tabs button {
-  min-width: calc(var(--px) * 84);
+  min-width: calc(var(--px) * 78);
   padding: 0 calc(var(--px) * 8) calc(var(--px) * 2);
   border: 0;
   border-bottom: calc(var(--px) * 2) solid #4a4358;
@@ -23,7 +23,9 @@
 }
 
 .settings-list > .option-list {
+  align-content: start;
   height: calc(var(--px) * 204);
+  overflow-y: auto;
 }
 
 .settings-footer {
@@ -41,4 +43,22 @@
 .game-panel-box:has(.settings, .look-editor) {
   width: calc(var(--px) * 440);
   padding: 0 calc(var(--px) * 10) calc(var(--px) * 2);
+}
+
+/* A linha de uma tecla: o nome dela à direita, num quadradinho. */
+.key-row kbd {
+  min-width: calc(var(--px) * 22);
+  padding: 0 calc(var(--px) * 5);
+  background: #c9bda8;
+  color: #17121f;
+  font: inherit;
+  text-align: center;
+}
+
+.key-row[data-waiting="true"] kbd {
+  background: #f0a068;
+}
+
+.option-row.key-row {
+  grid-template-columns: 1fr auto;
 }

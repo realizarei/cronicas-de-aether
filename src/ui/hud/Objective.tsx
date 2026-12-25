@@ -125,11 +125,12 @@ const AURORA_STEPS: Record<ProgressState['aurora'], string | null> = {
 };
 
 const BRASA_STEPS: Record<ProgressState['brasa'], string | null> = {
-  unseen: 'Fale com a Forjamestra Ígnea, em Brasaforte',
+  unseen: 'Fale com a Forjamestra Ígnea, na grande forja de Brasaforte',
   heard: 'Vá até a forja velha, a oeste',
   dog: 'Escute a sineira, em Cinzal, a leste',
-  bells: 'Fale com a Ígnea',
-  met: 'Vença o Rei Escória, na cratera',
+  bells: 'Volte à Ígnea, na grande forja',
+  ordered: 'Desça pelo elevador, na boca da grande forja',
+  met: 'Desça pelo elevador e vença o Rei Escória',
   defeated: null,
   told: NEXT_UPDATE.objective,
 };
@@ -297,7 +298,9 @@ function seaStep(progress: ProgressState, area: string | null): string | null {
       return `${VITRALIA_STEPS[vitralia]}${count}`;
     }
     const isWritten = progress.paginara === 'quill' && progress.written.length >= 3;
-    return isWritten ? 'Siga para Rascunho' : PAGINARA_STEPS[progress.paginara];
+    return isWritten
+      ? 'Siga para Rascunho, a leste, depois da última estante'
+      : PAGINARA_STEPS[progress.paginara];
   }
   if (cristalys === 'told') return SONIRIA_STEPS[progress.soniria];
   if (horava === 'told') return CRISTALYS_STEPS[cristalys];

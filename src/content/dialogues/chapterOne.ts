@@ -27,10 +27,7 @@ export const guideArrives: readonly DialogueLine[] = [
 export const partyFight = {
   crash: [say(IVO, 'GOSMA NA MESA! GOSMA NA MESA! {nome}! Lembra do treino? É AGORA!')],
   start: [
-    say(
-      IVO,
-      'Igual aos bonecos! Só que esses mordem! {Segura o botão esquerdo|Segura o botão grandão}!',
-    ),
+    say(IVO, 'Igual aos bonecos! Só que esses mordem! {Segura [attack]|Segura o botão grandão}!'),
     say(GUIDE, 'Eu cuido das que estão embaixo da mesa!'),
   ],
   roll: [say(IVO, 'Rola! ROLA! Isso! Não, para o outro lado!')],
@@ -40,7 +37,10 @@ export const partyFight = {
     say(GUIDE, 'Dando cobertura.'),
   ],
   second: [
-    say(IVO, 'Tem mais! E tem uma AZUL! Usa o golpe da sua classe! {Aperta o Q|Toca na faísca}!'),
+    say(
+      IVO,
+      'Tem mais! E tem uma AZUL! Usa o golpe da sua classe! {Aperta [skill]|Toca na faísca}!',
+    ),
   ],
   combo: [say(IVO, 'O terceiro golpe seguido é o que dói! Um, dois e... TOMA!')],
   end: [

@@ -169,7 +169,7 @@ export class BrasaforteScene extends AdventureScene {
         x: lift.x,
         y: lift.y + 28,
         label: brasaLabels.lift,
-        isActive: () => ['bells', 'met'].includes(step()) && this.hasOrders,
+        isActive: () => ['ordered', 'met'].includes(step()),
         run: async () => this.leaveTo('Crater'),
       },
       {
@@ -187,8 +187,6 @@ export class BrasaforteScene extends AdventureScene {
       },
     ];
   }
-
-  private hasOrders = false;
 
   protected tick(deltaMs: number): void {
     this.partner?.update(deltaMs, this.hero, []);
@@ -235,8 +233,8 @@ export class BrasaforteScene extends AdventureScene {
     if (now === 'heard') return this.tellOn(igneaTalks.heard);
     if (now === 'dog') return this.tellOn(igneaTalks.dog);
     if (now === 'told') return this.tellOn(igneaTalks.told);
-    this.hasOrders = true;
     await this.tellOn(igneaTalks.bells);
+    if (now === 'bells') progressStore.setState({ brasa: 'ordered' });
     showNotice('O Rei Escória', 'Desça pelo elevador, na boca da grande forja.');
   }
 

@@ -116,7 +116,7 @@ const HORAVA_STEPS = [
   'told',
 ];
 const ALTORAIO_STEPS = ['unseen', 'judged', 'letters', 'met', 'defeated', 'told'];
-const BRASA_STEPS = ['unseen', 'heard', 'dog', 'bells', 'met', 'defeated', 'told'];
+const BRASA_STEPS = ['unseen', 'heard', 'dog', 'bells', 'ordered', 'met', 'defeated', 'told'];
 const SONIRIA_STEPS = ['unseen', 'dream', 'rooms', 'small', 'door', 'woke', 'told'];
 const PROLOGUE_STEPS = [
   'day',

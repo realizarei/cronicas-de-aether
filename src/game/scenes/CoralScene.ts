@@ -110,8 +110,12 @@ export class CoralScene extends AdventureScene {
 
   protected buildWorld(): void {
     heroVitals.restore();
-    this.hasRolled = progressStore.getState().knots.length > 0;
+    const { knots } = progressStore.getState();
+    this.hasRolled = knots.length > 0;
     if (state() === 'unseen') progressStore.setState({ coral: 'arrived' });
+    // Quem saiu no meio do último sussurro encontra a casa já aberta.
+    if (knots.length >= KNOTS.length && ['arrived', 'asked'].includes(state()))
+      progressStore.setState({ coral: 'open' });
     this.drawVillage();
     this.tide = new Tide(this, CORAL_VILLAGE, 0, this.front);
     this.swimmer = new Swimmer(this, this.hero);

@@ -85,7 +85,7 @@ export interface ProgressState {
   /** Quem não deu tempo de salvar. */
   gone: readonly string[];
   /** Brasaforte, o Carvão e o Rei Escória. */
-  brasa: 'unseen' | 'heard' | 'dog' | 'bells' | 'met' | 'defeated' | 'told';
+  brasa: 'unseen' | 'heard' | 'dog' | 'bells' | 'ordered' | 'met' | 'defeated' | 'told';
   /** Altoraio: não visitado, julgado, com as cartas lidas, com o dragão já enfrentado, com ele manso ou depois da chuva de pipas. */
   altoraio: 'unseen' | 'judged' | 'letters' | 'met' | 'defeated' | 'told';
   /** Como Beira ficou depois da queda. */

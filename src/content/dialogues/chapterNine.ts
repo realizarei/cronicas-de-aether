@@ -119,7 +119,7 @@ export const reflexLines = {
   ],
   prize: {
     title: 'O Reflexo',
-    text: '{Aperte X|Toque no espelho}: ele luta do seu lado por alguns segundos.',
+    text: '{Aperte [mirror]|Toque no espelho}: ele luta do seu lado por alguns segundos.',
   },
 };
 

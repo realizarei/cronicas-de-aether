@@ -211,6 +211,15 @@ export class AzharScene extends AdventureScene {
 
   /** Azhar fala antes de tudo começar. */
   private async wake(): Promise<void> {
+    // Quem fechou o jogo depois da última farpa continua dali, sem uma luta vazia.
+    if (progressStore.getState().azhar === 'calm') {
+      this.scene.start('Ambarra', { arrival: 'lowered' });
+      return;
+    }
+    if (!remaining(done()).length) {
+      sessionStore.setState({ phase: 'cutscene' });
+      return this.finish();
+    }
     const firstTime = progressStore.getState().azhar === 'asleep';
     sessionStore.setState({ phase: 'cutscene' });
     this.cameras.main.shake(900, 0.007);

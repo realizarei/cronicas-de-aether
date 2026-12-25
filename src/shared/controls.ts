@@ -1,3 +1,5 @@
+import { type Action, keyName, moveName } from '@/core/input/keys';
+import { keysStore } from './stores/keysStore';
 import {
   canGlide,
   canRewind,
@@ -17,11 +19,11 @@ export type Control = readonly [key: string, use: string];
 
 /** As habilidades na ordem dos botões, só as que o herói já tem. */
 const SKILLS = [
-  { key: 'Q', touch: 'faísca', isKnown: knowsClassSkill },
-  { key: 'R', touch: 'estrela', isKnown: knowsStarSkill },
-  { key: 'T', touch: 'pedra', isKnown: knowsBondSkill },
-  { key: 'G', touch: 'chama', isKnown: knowsForgeSkill },
-];
+  { key: 'skill', touch: 'faísca', isKnown: knowsClassSkill },
+  { key: 'star', touch: 'estrela', isKnown: knowsStarSkill },
+  { key: 'bond', touch: 'pedra', isKnown: knowsBondSkill },
+  { key: 'forge', touch: 'chama', isKnown: knowsForgeSkill },
+] as const;
 
 /** "a", "a e b" ou "a, b e c". */
 const join = (names: readonly string[]) =>
@@ -56,22 +58,25 @@ export function controlList(progress: ProgressState, isTouch: boolean): Control[
       ...when(walksInSilence(progress), ['Passo sem som', 'inimigos demoram a perceber você']),
       ['Balão embaixo', 'conversar e interagir'],
     ];
+  const { keys, names } = keysStore.getState();
+  const nameOf = (action: Action) => keyName(keys[action], names);
   return [
-    ['WASD ou setas', 'andar'],
-    ['Mouse', 'mirar e atacar'],
-    ['Botão direito', 'golpe pesado: segure e solte'],
-    ['Espaço', 'rolar, sem levar dano'],
-    ['C', 'pular. Atacar no ar bate no chão'],
-    ...when(canGlide(progress), ['Segurar C', 'planar']),
-    ...when(skills.length > 0, [join(skills.map(({ key }) => key)), use]),
-    ...when(canRewind(progress), ['Z', 'voltar 2 s, contra chefes']),
-    ...when(hasReflection(progress), ['X', 'chamar o reflexo']),
-    ...when(canWrite(progress), ['V', 'uma palavra por luta']),
+    [`${moveName(keys, names)} ou setas`, 'andar'],
+    ['Mouse', 'mirar'],
+    [nameOf('attack'), 'atacar'],
+    [nameOf('heavy'), 'golpe pesado: segure e solte'],
+    [nameOf('roll'), 'rolar, sem levar dano'],
+    [nameOf('jump'), 'pular. Atacar no ar bate no chão'],
+    ...when(canGlide(progress), [`Segurar ${nameOf('jump')}`, 'planar']),
+    ...when(skills.length > 0, [join(skills.map(({ key }) => nameOf(key))), use]),
+    ...when(canRewind(progress), [nameOf('rewind'), 'voltar 2 s, contra chefes']),
+    ...when(hasReflection(progress), [nameOf('mirror'), 'chamar o reflexo']),
+    ...when(canWrite(progress), [nameOf('word'), 'uma palavra por luta']),
     ...when(progress.vitralia === 'told', ['Escudo de vidro', 'devolve o primeiro golpe da luta']),
-    ...when(hasSupreme(progress), ['B', 'golpe supremo']),
+    ...when(hasSupreme(progress), [nameOf('supreme'), 'golpe supremo']),
     ...when(canStandAgain(progress), ['Segunda chance', 'levanta uma vez por luta']),
     ...when(walksInSilence(progress), ['Passo sem som', 'inimigos demoram a perceber você']),
-    ['E', 'conversar e interagir'],
-    ['Esc ou P', 'pausar'],
+    [nameOf('act'), 'conversar e interagir'],
+    [`Esc ou ${nameOf('pause')}`, 'pausar'],
   ];
 }

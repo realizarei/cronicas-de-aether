@@ -1,11 +1,13 @@
 import * as Phaser from 'phaser';
 import { nearestTarget, sureTargets } from '@/core/combat/autoAim';
 import type { Point } from '@/core/movement/ellipse';
+import { codesFor } from '@/shared/stores/keysStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
 import { type TouchPress, touchInput } from '@/shared/touchInput';
 import { aimTexture } from '../combat/combatEffects';
 import type { Target } from '../combat/target';
+import { HeldKeys } from './HeldKeys';
 
 /** Até onde a mira automática enxerga: pouco menos que meia tela. */
 const AUTO_AIM_RANGE = 215;
@@ -21,43 +23,26 @@ interface AimOptions {
 
 /** Mira, ataque, rolamento e habilidades, pelo mouse e teclado ou pelos botões da tela. */
 export class CombatInput {
-  private readonly roll: Phaser.Input.Keyboard.Key;
-  private readonly skill: Phaser.Input.Keyboard.Key;
-  private readonly star: Phaser.Input.Keyboard.Key;
-  private readonly crave: Phaser.Input.Keyboard.Key;
-  private readonly jump: Phaser.Input.Keyboard.Key;
-  private readonly bond: Phaser.Input.Keyboard.Key;
-  private readonly forge: Phaser.Input.Keyboard.Key;
-  private readonly rewind: Phaser.Input.Keyboard.Key;
-  private readonly mirror: Phaser.Input.Keyboard.Key;
-  private readonly word: Phaser.Input.Keyboard.Key;
-  private readonly supreme: Phaser.Input.Keyboard.Key;
+  private readonly keys = new HeldKeys(window);
   private readonly cursor: Phaser.GameObjects.Image;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly options: AimOptions,
   ) {
-    const keyboard = scene.input.keyboard;
-    if (!keyboard) throw new Error('Teclado indisponível');
-    const { SPACE, Q, R, F, C, T, G, Z, X, V, B } = Phaser.Input.Keyboard.KeyCodes;
-    this.roll = keyboard.addKey(SPACE, false);
-    this.skill = keyboard.addKey(Q, false);
-    this.star = keyboard.addKey(R, false);
-    this.crave = keyboard.addKey(F, false);
-    this.jump = keyboard.addKey(C, false);
-    this.bond = keyboard.addKey(T, false);
-    this.forge = keyboard.addKey(G, false);
-    this.rewind = keyboard.addKey(Z, false);
-    this.mirror = keyboard.addKey(X, false);
-    this.word = keyboard.addKey(V, false);
-    this.supreme = keyboard.addKey(B, false);
     this.cursor = scene.add
       .image(0, 0, aimTexture)
       .setScrollFactor(0)
       .setDepth(Number.MAX_SAFE_INTEGER);
     scene.input.setDefaultCursor('none');
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.input.setDefaultCursor('default'));
+    // O que se apertou nos menus da pausa não vira golpe na volta.
+    const forget = () => this.keys.forget();
+    scene.events.on(Phaser.Scenes.Events.RESUME, forget);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.events.off(Phaser.Scenes.Events.RESUME, forget);
+      this.keys.destroy();
+      scene.input.setDefaultCursor('default');
+    });
   }
 
   update(): void {
@@ -93,54 +78,39 @@ export class CombatInput {
   /** Cliques que começaram na interface não atacam. */
   isAttacking(): boolean {
     if (isTouch()) return touchInput.attacking;
-    const pointer = this.scene.input.activePointer;
-    return pointer.leftButtonDown() && pointer.downElement === this.scene.game.canvas;
+    return this.keys.has(...codesFor('attack'));
   }
 
-  /** Segurando o botão direito, ou o do golpe pesado na tela. */
+  /** Segurando o golpe pesado, na tecla ou na tela. */
   isCharging(): boolean {
     if (isTouch()) return touchInput.charging;
-    const pointer = this.scene.input.activePointer;
-    return pointer.rightButtonDown() && pointer.downElement === this.scene.game.canvas;
+    return this.keys.has(...codesFor('heavy'));
   }
 
   /** Ainda segurando o pulo. */
   isGliding(): boolean {
-    return this.jump.isDown || touchInput.gliding;
+    return this.keys.has(...codesFor('jump')) || touchInput.gliding;
   }
 
   /** Consome os toques desde a última leitura. Leia também quando for ignorá-los. */
-  presses(): {
-    roll: boolean;
-    skill: boolean;
-    star: boolean;
-    crave: boolean;
-    jump: boolean;
-    bond: boolean;
-    forge: boolean;
-    rewind: boolean;
-    mirror: boolean;
-    word: boolean;
-    supreme: boolean;
-  } {
-    const { JustDown } = Phaser.Input.Keyboard;
-    // As duas leituras sempre acontecem, para nenhuma ficar guardada para depois.
-    const read = (key: Phaser.Input.Keyboard.Key, press: TouchPress) => {
+  presses(): Record<TouchPress, boolean> {
+    const read = (press: TouchPress) => {
+      // As duas leituras sempre acontecem, para nenhuma ficar guardada para depois.
       const tapped = touchInput.take(press);
-      return JustDown(key) || tapped;
+      return this.keys.take(...codesFor(press)) || tapped;
     };
     return {
-      roll: read(this.roll, 'roll'),
-      skill: read(this.skill, 'skill'),
-      star: read(this.star, 'star'),
-      crave: read(this.crave, 'crave'),
-      jump: read(this.jump, 'jump'),
-      bond: read(this.bond, 'bond'),
-      forge: read(this.forge, 'forge'),
-      rewind: read(this.rewind, 'rewind'),
-      mirror: read(this.mirror, 'mirror'),
-      word: read(this.word, 'word'),
-      supreme: read(this.supreme, 'supreme'),
+      roll: read('roll'),
+      skill: read('skill'),
+      star: read('star'),
+      crave: read('crave'),
+      jump: read('jump'),
+      bond: read('bond'),
+      forge: read('forge'),
+      rewind: read('rewind'),
+      mirror: read('mirror'),
+      word: read('word'),
+      supreme: read('supreme'),
     };
   }
 

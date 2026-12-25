@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { runLines } from '@/content/dialogues/caravan';
 import { CARAVAN } from '@/content/maps/caravan';
 import { playSound } from '@/shared/audio/playSound';
+import { codesFor } from '@/shared/stores/keysStore';
 import { setTouchLayout } from '@/shared/stores/touchStore';
 import { floatText, playSparks } from '../combat/combatEffects';
 import { HeldKeys } from '../systems/HeldKeys';
@@ -50,7 +51,7 @@ export class MelonRun {
 
   update(deltaMs: number): void {
     const side =
-      Number(this.keys.has('KeyD', 'ArrowRight')) - Number(this.keys.has('KeyA', 'ArrowLeft'));
+      Number(this.keys.has(...codesFor('right'))) - Number(this.keys.has(...codesFor('left')));
     this.turtle.steer(side);
     this.hurt = Math.max(0, this.hurt - deltaMs);
     this.turtle.speed = this.hurt ? HURT_SPEED : SPEED * (1 + this.eaten * EAGERNESS);

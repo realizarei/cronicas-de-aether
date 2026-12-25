@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTouch } from '../touch/useTouch';
+import { useKeyName } from './KeyCap';
 import { useActionKey } from './useActionKey';
 import './actionPanel.css';
 
@@ -27,6 +28,7 @@ export function ActionPanel({
   children,
 }: ActionPanelProps) {
   const touch = useTouch();
+  const key = useKeyName('act', true);
   useActionKey(onAction);
   return (
     <button
@@ -41,7 +43,7 @@ export function ActionPanel({
       <span className="action-panel-text">{children}</span>
       <span className="action-panel-key" data-ready={ready}>
         {actionLabel && <span className="action-panel-label">{actionLabel} </span>}
-        {touch ? <span className="action-panel-arrow" /> : 'E'}
+        {touch ? <span className="action-panel-arrow" /> : key}
       </span>
     </button>
   );

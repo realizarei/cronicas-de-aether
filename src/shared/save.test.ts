@@ -101,6 +101,13 @@ describe('parseSave', () => {
     expect(parseSave(JSON.stringify(broken))).toBeNull();
   });
 
+  it('guarda cada passo de Brasaforte', () => {
+    for (const brasa of ['unseen', 'heard', 'dog', 'bells', 'ordered', 'met', 'defeated', 'told']) {
+      const inside = { ...save, area: 'Brasaforte', progress: { ...save.progress, brasa } };
+      expect(parseSave(JSON.stringify(inside)), brasa).toEqual(inside);
+    }
+  });
+
   it('guarda cada passo de Lúmen', () => {
     const steps = ['unseen', 'arrived', 'asked', 'below', 'goddess', 'seraph', 'calm', 'told'];
     for (const lumen of steps) {

@@ -17,7 +17,7 @@ export const firstCraving = {
   rules: [
     say(
       '',
-      '{Aperte F|Toque na frase} para ouvir a voz. Quase toda a sua vida volta, e a sua força dobra por dez segundos.',
+      '{Aperte [crave]|Toque na frase} para ouvir a voz. Quase toda a sua vida volta, e a sua força dobra por dez segundos.',
     ),
     say('', 'Só aparece quando você está quase caindo. E sempre funciona.'),
     // Mentira. Nunca é bom. Ver `LOSSES`, em content/losses.ts.

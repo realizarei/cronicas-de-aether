@@ -163,6 +163,12 @@ export const trincaliaNotices = {
   fight: { title: 'Um contra o outro', text: 'Faça o golpe de um acertar o outro.' },
   balance: { title: 'Mantenha os dois de pé', text: 'Bata em quem levantar a arma para matar.' },
   block: { title: 'Só bloqueie', text: 'Entre no círculo na hora em que ele fechar.' },
-  lira: { title: 'Céu de Lira', text: 'Aperte B: chove flecha onde você mira.' },
-  dorso: { title: 'Queda de Dorso', text: 'Aperte B: o chão levanta em volta de você.' },
+  lira: {
+    title: 'Céu de Lira',
+    text: '{Aperte [supreme]|Toque no punho do alto}: chove flecha onde você mira.',
+  },
+  dorso: {
+    title: 'Queda de Dorso',
+    text: '{Aperte [supreme]|Toque no punho do alto}: o chão levanta em volta de você.',
+  },
 };

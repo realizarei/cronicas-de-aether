@@ -153,7 +153,9 @@ export class Rescues {
           const around = this.shades.filter(
             (one) => one.alive && Math.hypot(one.center.x - 600, one.center.y - 910) < 190,
           );
-          if (this.left.has('ivo') && !around.length) void this.save('ivo');
+          // Quando só sobra um, já não dá tempo.
+          if (this.left.has('ivo') && this.left.size >= NEEDED && !around.length)
+            void this.save('ivo');
         },
         prey,
       ),

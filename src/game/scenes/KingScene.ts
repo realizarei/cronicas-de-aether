@@ -377,7 +377,7 @@ export class KingScene extends AdventureScene {
     this.place = 'open';
     sessionStore.setState({ phase: 'playing' });
     const { starSkill } = heroClass();
-    showNotice(starSkill.name, `${starSkill.description} {Aperte R|Toque na estrela}.`);
+    showNotice(starSkill.name, `${starSkill.description} {Aperte [star]|Toque na estrela}.`);
   }
 
   /** A Deusa chama o guia de volta. Ele vai até a luz, para, e volta. */

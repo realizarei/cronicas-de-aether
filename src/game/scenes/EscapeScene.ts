@@ -17,6 +17,7 @@ import type { Point } from '@/core/movement/ellipse';
 import { forDevice } from '@/core/text/forDevice';
 import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
+import { codesFor, withKeys } from '@/shared/stores/keysStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { isTouch, setTouchLayout } from '@/shared/stores/touchStore';
@@ -41,7 +42,6 @@ const TRIP_MS = 800;
 const ROCK = { ahead: 104, fallMs: 760, reach: 25 };
 /** Segurar a máquina: quanto Dorna leva para chegar ao botão. */
 const WALK_MS = 8500;
-const HOLD_KEYS = ['KeyE', 'Space'];
 
 interface Rock extends Point {
   left: number;
@@ -342,7 +342,7 @@ export class EscapeScene extends AdventureScene {
     const { holding, hero, dorna, grinder } = this;
     if (!holding) return;
     const { y: floor } = ESCAPE.end;
-    const isHolding = this.keys.has(...HOLD_KEYS);
+    const isHolding = this.keys.has(...codesFor('act'), 'Space');
     const target = floor - (isHolding ? 34 : -4);
     hero.y += Math.sign(target - hero.y) * Math.min(Math.abs(target - hero.y), deltaMs / 26);
     grinder.y = hero.y - 28;
@@ -367,7 +367,7 @@ export class EscapeScene extends AdventureScene {
         floatText(
           this,
           { x: hero.x, y: hero.y - 50 },
-          forDevice(holding.walked ? flight.slipping : flight.hold, isTouch()),
+          withKeys(forDevice(holding.walked ? flight.slipping : flight.hold, isTouch())),
           '#ffe07a',
           true,
         );

@@ -89,6 +89,10 @@ export class MuseumScene extends AdventureScene {
     this.standing = undefined;
     this.hasBegun = false;
     this.isHeard = false;
+    // Quem saiu no meio da última conversa encontra o caminho já livre.
+    const { released, vitralia } = progressStore.getState();
+    if (vitralia === 'museum' && released.length >= cases.length)
+      progressStore.setState({ vitralia: 'freed' });
     this.controller.wading = SOCKS.museum;
     this.add.image(0, 0, vitraliaArt('floor-museum')).setOrigin(0).setDepth(-1);
     for (const [i, x] of [80, 176, 464, 560].entries())

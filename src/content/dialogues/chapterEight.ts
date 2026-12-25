@@ -211,7 +211,7 @@ export const goodbye = {
   ],
   prize: {
     title: 'Dois segundos',
-    text: '{Aperte Z|Toque no relógio} numa luta para voltar dois segundos. Uma vez por luta.',
+    text: '{Aperte [rewind]|Toque no relógio} numa luta para voltar dois segundos. Uma vez por luta.',
   },
 };
 export const horaAfter = [say(HORA, 'Hoje eu já aprendi três coisas. Nenhuma delas é café.')];

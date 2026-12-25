@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { dropOf } from '@/art/characters/dress.mjs';
 import { classes } from '@/content/classes';
 import { defaultLook } from '@/content/looks';
+import type { Action } from '@/core/input/keys';
 import { dressed } from '@/shared/dressed';
 import { heroStore } from '@/shared/stores/heroStore';
 import { playerStore } from '@/shared/stores/playerStore';
@@ -15,6 +16,7 @@ import {
   progressStore,
 } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { useKeyName } from '../components/KeyCap';
 import { Figure } from '../look/Figure';
 import './heroStatus.css';
 
@@ -57,11 +59,11 @@ export function HeroStatus() {
       </div>
       <div className="hero-skills">
         {!isGone && (
-          <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} text="Q" />
+          <SkillSlot icon="weapon" cooldown={hero.skillCooldown} locked={!learned} action="skill" />
         )}
-        {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} text="R" />}
-        {hasBond && <SkillSlot icon="bond" cooldown={hero.bondCooldown} text="T" />}
-        {hasForge && <SkillSlot icon="forge" cooldown={hero.forgeCooldown} text="G" />}
+        {hasStar && <SkillSlot icon="star" cooldown={hero.starCooldown} action="star" />}
+        {hasBond && <SkillSlot icon="bond" cooldown={hero.bondCooldown} action="bond" />}
+        {hasForge && <SkillSlot icon="forge" cooldown={hero.forgeCooldown} action="forge" />}
       </div>
     </section>
   );
@@ -71,10 +73,11 @@ interface SkillSlotProps {
   icon: 'weapon' | 'star' | 'bond' | 'forge';
   cooldown: number;
   locked?: boolean;
-  text: string;
+  action: Action;
 }
 
-function SkillSlot({ icon, cooldown, locked, text }: SkillSlotProps) {
+function SkillSlot({ icon, cooldown, locked, action }: SkillSlotProps) {
+  const name = useKeyName(action, true);
   return (
     <div
       className="hero-skill"
@@ -83,7 +86,7 @@ function SkillSlot({ icon, cooldown, locked, text }: SkillSlotProps) {
       style={{ '--cooldown': cooldown } as CSSProperties}
     >
       <span className="hero-skill-icon" />
-      <span className="hero-skill-key">{text}</span>
+      <span className="hero-skill-key">{name}</span>
     </div>
   );
 }

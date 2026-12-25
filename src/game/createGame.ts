@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { SteadyGame } from './SteadyGame';
 import { AltoraioScene } from './scenes/AltoraioScene';
 import { AmbarraScene } from './scenes/AmbarraScene';
 import { AshesScene } from './scenes/AshesScene';
@@ -82,7 +83,7 @@ export interface GameHandle {
 }
 
 export function createGame(parent: HTMLElement, pixelScale: number): GameHandle {
-  const game = new Phaser.Game({
+  const game = new SteadyGame({
     type: Phaser.WEBGL,
     parent,
     backgroundColor: '#0d0a22',

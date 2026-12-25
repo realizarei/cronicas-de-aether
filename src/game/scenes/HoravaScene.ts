@@ -136,11 +136,12 @@ export class HoravaScene extends AdventureScene {
     );
     const table = isNewDay ? newDayTalks : townTalks;
     this.interactions = [
-      ...people.map((npc) =>
-        this.addVillager({ ...npc, talks: table[npc.id] ?? npc.talks }, (usual) =>
+      ...people.map((npc) => ({
+        ...this.addVillager({ ...npc, talks: table[npc.id] ?? npc.talks }, (usual) =>
           this.speak(npc.id, usual),
         ),
-      ),
+        isSpent: () => npc.id === 'otto' && step() === 'first' && this.hasMetOtto,
+      })),
       {
         x: 560,
         y: 596,

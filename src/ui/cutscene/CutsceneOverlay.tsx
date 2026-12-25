@@ -5,7 +5,7 @@ import { cutsceneStore, type Subtitle } from '@/shared/stores/cutsceneStore';
 import { useTypewriter } from '../dialogue/useTypewriter';
 import './cutscene.css';
 
-const SKIP_KEYS = ['Space', 'Enter', 'KeyE', 'Escape'];
+const SKIP_KEYS = ['Space', 'Enter', 'Escape'];
 const HOLD_MS = 800;
 
 /** Barras de cinema, legenda e o aviso de pular. */

@@ -1,9 +1,10 @@
 import * as Phaser from 'phaser';
 import type { Point } from '@/core/movement/ellipse';
+import { codesFor } from '@/shared/stores/keysStore';
 import { touchInput } from '@/shared/touchInput';
 import { HeldKeys } from './HeldKeys';
 
-/** Lê o direcional da tela, ou WASD e setas, como um vetor com cada eixo entre -1 e 1. */
+/** Lê o direcional da tela, ou as teclas de andar, como um vetor com cada eixo entre -1 e 1. */
 export class MoveInput {
   private readonly keys = new HeldKeys(window);
 
@@ -15,10 +16,11 @@ export class MoveInput {
   read(): Point {
     const { move } = touchInput;
     if (move.x || move.y) return move;
-    const held = (...codes: string[]) => Number(this.keys.has(...codes));
+    const held = (side: 'up' | 'left' | 'down' | 'right') =>
+      Number(this.keys.has(...codesFor(side)));
     return {
-      x: held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
-      y: held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp'),
+      x: held('right') - held('left'),
+      y: held('down') - held('up'),
     };
   }
 }

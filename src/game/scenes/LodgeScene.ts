@@ -146,7 +146,7 @@ export class LodgeScene extends AdventureScene {
     for (const radius of [50, 100])
       addPulse(this, hero.x, hero.y - 14, { radius, depth: this.front, color: 0xffb040 });
     const { forgeSkill } = heroClass();
-    showNotice(forgeSkill.name, `${forgeSkill.description} {Aperte G|Toque na brasa}.`);
+    showNotice(forgeSkill.name, `${forgeSkill.description} {Aperte [forge]|Toque na brasa}.`);
     await this.wait(4600);
     this.cameras.main.fadeOut(600, 10, 6, 14);
     await this.wait(700);

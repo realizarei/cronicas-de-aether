@@ -8,7 +8,7 @@ const keys = (patch: object, isTouch = false) =>
 describe('tela de controles', () => {
   it('no começo não anuncia nada que ainda não foi liberado', () => {
     const shown = keys({});
-    for (const locked of ['Q', 'Segurar C', 'Z', 'X']) expect(shown).not.toContain(locked);
+    for (const locked of ['Q', 'Segurar Espaço', 'Z', 'X']) expect(shown).not.toContain(locked);
   });
 
   it('mostra cada habilidade conforme ela chega', () => {
@@ -19,7 +19,7 @@ describe('tela de controles', () => {
 
   it('mostra os prêmios do fim da história', () => {
     const all = { altoraio: 'told', horava: 'told', cristalys: 'told' };
-    expect(keys(all)).toEqual(expect.arrayContaining(['Segurar C', 'Z', 'X']));
+    expect(keys(all)).toEqual(expect.arrayContaining(['Segurar Espaço', 'Z', 'X']));
     expect(keys(all, true)).toEqual(
       expect.arrayContaining(['Segurar a seta para cima', 'Relógio no alto', 'Espelho no alto']),
     );
@@ -28,6 +28,7 @@ describe('tela de controles', () => {
   it('depois que Vésper leva os pedaços, as habilidades das luzes somem', () => {
     const all = { training: 'finished', king: 'defeated', altoraio: 'told', soniria: 'told' };
     const shown = keys({ ...all, horava: 'told', cristalys: 'told' });
-    for (const lost of ['Q', 'Q e R', 'Segurar C', 'Z', 'X']) expect(shown).not.toContain(lost);
+    for (const lost of ['Q', 'Q e R', 'Segurar Espaço', 'Z', 'X'])
+      expect(shown).not.toContain(lost);
   });
 });

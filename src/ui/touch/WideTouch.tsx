@@ -1,17 +1,18 @@
 import type { PointerEvent } from 'react';
+import { codesFor } from '@/shared/stores/keysStore';
 import type { TouchLayout } from '@/shared/stores/touchStore';
 import { touchInput } from '@/shared/touchInput';
 
-const SIDES: Record<Exclude<TouchLayout, 'hero'>, readonly string[]> = {
-  hold: ['Space'],
-  steer: ['KeyA', 'KeyD'],
-};
+const sidesOf = (layout: Exclude<TouchLayout, 'hero'>): readonly string[] =>
+  layout === 'hold'
+    ? ['Space']
+    : [...codesFor('left').slice(0, 1), ...codesFor('right').slice(0, 1)];
 
 /** Minijogos de um botão só: a tela inteira é o controle, ou cada metade dela. */
 export function WideTouch({ layout }: { layout: Exclude<TouchLayout, 'hero'> }) {
   return (
     <div className="touch-wide" data-layout={layout}>
-      {SIDES[layout].map((code) => {
+      {sidesOf(layout).map((code) => {
         const release = () => touchInput.keys.delete(code);
         return (
           <div

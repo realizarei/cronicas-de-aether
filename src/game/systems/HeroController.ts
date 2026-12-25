@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
+import { BOSS_WEIGHTS } from '@/content/bosses';
 import { ROLL_COOLDOWN } from '@/content/combat';
 import { CRAVING } from '@/content/losses';
 import { SUPREME_MS, supremes } from '@/content/supremes';
+import { blowShare, bossMight } from '@/core/combat/bossWeight';
 import { COMBO, nextBlow, RIPOSTE } from '@/core/combat/combo';
 import { isInArc, rollDamage } from '@/core/combat/damage';
 import { GLIDE, HEAVY, heavyAt, JUMP, jumpHeight, SUN_BLOW, sunCharge } from '@/core/combat/moves';
@@ -393,7 +395,27 @@ export class HeroController implements Target {
     });
   }
 
-  hurt({ damage, from, knockback }: Hit): void {
+  /** A luta de chefe que está acontecendo, se houver. */
+  private get rivalWeight() {
+    return bossStore.getState().name ? BOSS_WEIGHTS[this.scene.scene.key] : undefined;
+  }
+
+  /** Quanto do golpe do herói entra nesta luta. */
+  private get entering(): number {
+    const boss = this.rivalWeight;
+    return boss ? blowShare(heroStore.getState().level, boss.level, boss.give) : 1;
+  }
+
+  /** O dano que chega, com o peso desta luta. */
+  private weigh(damage: number): number {
+    const boss = this.rivalWeight;
+    if (!boss) return damage;
+    const { level } = heroStore.getState();
+    return damage * bossMight(level, boss.writtenFor ?? boss.level, boss.might, boss.isShare);
+  }
+
+  hurt({ damage: written, from, knockback }: Hit): void {
+    const damage = this.weigh(written);
     if (this.rolling > 0) this.dodge();
     if (this.airborne || this.isInAir || this.safe > 0 || this.rolling > 0 || !this.alive) return;
     if (this.lasting.block(from)) return;
@@ -1017,7 +1039,7 @@ export class HeroController implements Target {
 
   private strike(target: Target, from: Point, { damage, knockback, stun }: StrikeOptions): void {
     const { stats } = heroVitals;
-    const roll = rollDamage(stats, damage * this.power);
+    const roll = rollDamage(stats, damage * this.power * this.entering);
     if (this.riposte > 0) {
       this.riposte = 0;
       roll.critical = true;

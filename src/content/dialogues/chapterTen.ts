@@ -116,7 +116,7 @@ export const vesperLines = {
     say('Vésper', 'Eu não vou ver acontecer com você.'),
   ],
   hollow: [note('Nada responde.')],
-  tryIt: '{Aperte Q|Toque na faísca}',
+  tryIt: '{Aperte [skill]|Toque na faísca}',
   prize: { title: 'Prato vazio', text: 'Dormindo em qualquer cama, você viaja.' },
 };
 

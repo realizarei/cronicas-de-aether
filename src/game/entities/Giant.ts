@@ -1,10 +1,14 @@
 import type * as Phaser from 'phaser';
 import type { Hit } from '@/core/combat/types';
 import type { Point } from '@/core/movement/ellipse';
+import { bossStore } from '@/shared/stores/bossStore';
 import { flash, floatText, playSparks } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
 import type { Target } from '../combat/target';
 import { seeThrough } from '../effects/motes';
+
+/** No fim da luta, tudo fica mais rápido. */
+const RAGE = { below: 0.35, pace: 0.85 };
 
 export interface GiantLook {
   texture: string;
@@ -87,7 +91,15 @@ export abstract class Giant implements Target {
   }
 
   protected wait(ms: number): void {
-    this.timer = this.whole = ms;
+    this.timer = this.whole = ms * this.pace;
+  }
+
+  /** Ferido de verdade, ele não espera tanto entre um golpe e outro. */
+  private get pace(): number {
+    const { name, health, second, maxHealth } = bossStore.getState();
+    // Quando são dois, basta um deles estar no fim.
+    const least = Math.min(health, second?.health ?? health);
+    return name && least < maxHealth * RAGE.below ? RAGE.pace : 1;
   }
 
   protected turnTo(x: number): void {

@@ -11,6 +11,7 @@ import { playSound } from '@/shared/audio/playSound';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
 import { holdStore } from '@/shared/stores/holdStore';
+import { codesFor } from '@/shared/stores/keysStore';
 import { showNotice } from '@/shared/stores/noticeStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { isVesperGone, progressStore } from '@/shared/stores/progressStore';
@@ -400,7 +401,7 @@ export class CollapseScene extends AdventureScene {
   /** Roda durante a cena, quando o jogador só tem uma tecla. */
   protected override settle(deltaMs: number): void {
     if (this.grip === undefined || !this.onLetGo) return;
-    const isHeld = this.keys?.has('KeyE') ?? false;
+    const isHeld = this.keys?.has(...codesFor('act')) ?? false;
     const step = Math.min(deltaMs, 50) / FALL.holdMs;
     // Quem solta não derruba ninguém: o tempo só não anda, e a mão treme.
     if (isHeld) this.grip = Math.min(1, this.grip + step);
@@ -467,7 +468,8 @@ export class CollapseScene extends AdventureScene {
     const watch = this.time.addEvent({
       delay: 60,
       loop: true,
-      callback: () => holdStore.setState({ isHeld: this.keys?.has('KeyE') ?? false, strength: 0 }),
+      callback: () =>
+        holdStore.setState({ isHeld: this.keys?.has(...codesFor('act')) ?? false, strength: 0 }),
     });
     await this.wait(FALL.afterMs);
     watch.remove();

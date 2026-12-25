@@ -20,6 +20,8 @@ interface Flying {
   targets: () => readonly Target[];
   onHit: (target: Target, from: Point) => void;
   struck: Set<Target>;
+  /** Já apagado. Um acerto pode limpar todos os tiros no meio da conta. */
+  isGone: boolean;
 }
 
 /** Projéteis no ar, do jogador e dos inimigos. */
@@ -48,19 +50,25 @@ export class Shots {
     const sprite = createShotSprite(this.scene, shot.look, from, angle);
     sprite.setDepth(from.y + FLIGHT).setScale(size);
     const struck = new Set<Target>();
-    this.flying.push({ shot, sprite, angle, travelled: 0, targets, onHit, struck });
+    this.flying.push({ shot, sprite, angle, travelled: 0, targets, onHit, struck, isGone: false });
   }
 
   update(deltaMs: number): void {
-    this.flying = this.flying.filter((flying) => {
-      if (this.advance(flying, deltaMs / 1000)) return true;
-      this.vanish(flying.sprite);
-      return false;
+    const before = [...this.flying];
+    const left = before.filter((flying) => {
+      if (flying.isGone) return false;
+      const isFlying = this.advance(flying, deltaMs / 1000);
+      if (flying.isGone) return false;
+      if (!isFlying) this.vanish(flying);
+      return isFlying;
     });
+    // O acerto também pode ter soltado tiros novos, que ficam.
+    const added = this.flying.filter((flying) => !before.includes(flying));
+    this.flying = [...left.filter(({ isGone }) => !isGone), ...added];
   }
 
   clear(): void {
-    for (const { sprite } of this.flying) this.vanish(sprite);
+    for (const flying of this.flying) this.vanish(flying);
     this.flying = [];
   }
 
@@ -107,7 +115,10 @@ export class Shots {
     turnShotSprite(sprite, flying.shot.look, flying.angle);
   }
 
-  private vanish(sprite: Phaser.GameObjects.Sprite): void {
+  private vanish(flying: Flying): void {
+    if (flying.isGone) return;
+    flying.isGone = true;
+    const { sprite } = flying;
     this.scene.tweens.add({
       targets: sprite,
       alpha: 0,

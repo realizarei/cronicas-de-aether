@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore } from 'zustand';
 import { cycle } from '@/core/character/look';
 import { audioStore, type Channel, setAudio } from '@/shared/stores/audioStore';
+import { resetKeys } from '@/shared/stores/keysStore';
 import {
   changeSettings,
   DEFAULT_SETTINGS,
@@ -16,6 +17,7 @@ import { useCloseKey } from '../components/useCloseKey';
 import { useFullscreen } from '../title/useFullscreen';
 import { canGoFullscreen } from '../touch/landscape';
 import { useTouch } from '../touch/useTouch';
+import { KeySettings } from './KeySettings';
 import './settings.css';
 
 const YES_NO = (value: unknown) => (value ? 'Sim' : 'Não');
@@ -31,8 +33,17 @@ interface Row<K extends keyof Settings = keyof Settings> {
 
 const names = (table: Record<string, string>) => (value: unknown) => table[String(value)] ?? '';
 
+const SIZES: Record<string, string> = {
+  auto: 'Automático',
+  full: 'Encher a tela',
+  exact: 'Pixel exato',
+};
 const GRAPHICS: readonly Row[] = [
-  { key: 'fill', label: 'Tamanho', show: names({ false: 'Pixel exato', true: 'Encher a tela' }) },
+  {
+    key: 'size',
+    label: 'Tamanho da imagem',
+    show: (value) => SIZES[String(value)] ?? String(value).replace('x', ' x '),
+  },
   {
     key: 'lights',
     label: 'Luz',
@@ -76,17 +87,19 @@ const TABS = [
   ['graphics', 'Gráficos'],
   ['sound', 'Som'],
   ['play', 'Jogo'],
+  ['keys', 'Controles'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
 /** Configurações em abas. Abre por cima do título e dentro da pausa. */
 export function SettingsMenu({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('graphics');
+  const touch = useTouch();
   useCloseKey(onClose);
   return (
     <div className="settings">
       <div className="settings-tabs" role="tablist">
-        {TABS.map(([id, label]) => (
+        {TABS.filter(([id]) => !touch || id !== 'keys').map(([id, label]) => (
           <button
             key={id}
             type="button"
@@ -103,6 +116,7 @@ export function SettingsMenu({ onClose }: { onClose: () => void }) {
           {tab === 'graphics' && <Graphics />}
           {tab === 'sound' && <Sound />}
           {tab === 'play' && <Play />}
+          {tab === 'keys' && <KeySettings />}
         </div>
         <div className="settings-footer">
           <PixelButton onClick={() => restore(tab)}>Restaurar</PixelButton>
@@ -117,6 +131,10 @@ export function SettingsMenu({ onClose }: { onClose: () => void }) {
 function restore(tab: Tab): void {
   if (tab === 'sound') {
     setAudio({ master: 1, music: 0.7, effects: 0.7, voices: 0.7, background: false });
+    return;
+  }
+  if (tab === 'keys') {
+    resetKeys();
     return;
   }
   const rows = tab === 'graphics' ? GRAPHICS : [...PLAY, ...PHONE];
@@ -151,7 +169,7 @@ function Graphics() {
   const [isFullscreen, toggleFullscreen] = useFullscreen();
   const touch = useTouch();
   // No celular o jogo já enche a tela sempre.
-  const rows = touch ? GRAPHICS.filter(({ key }) => key !== 'fill') : GRAPHICS;
+  const rows = touch ? GRAPHICS.filter(({ key }) => key !== 'size') : GRAPHICS;
   return (
     <>
       {canGoFullscreen() && (

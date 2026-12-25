@@ -25,6 +25,8 @@ export interface Goal {
   scene: string;
   who?: string;
   label?: string;
+  /** Para onde apontar quando este não está disponível. */
+  or?: Goal;
 }
 
 const RAIZALTA: Partial<Record<ProgressState['raizalta'], Omit<Goal, 'scene'>>> = {
@@ -108,7 +110,7 @@ const CRISTALYS: Record<ProgressState['cristalys'], Goal | null> = {
 
 const HORAVA: Record<ProgressState['horava'], Goal | null> = {
   unseen: { scene: 'Altoraio', label: clockLabels.climb },
-  first: { scene: 'Horava', who: 'otto' },
+  first: { scene: 'Horava', who: 'otto', or: { scene: 'Horava', who: 'hora' } },
   second: { scene: 'Horava', who: 'otto' },
   // Quem precisa de aviso é por conta do jogador.
   third: null,
@@ -121,7 +123,7 @@ const HORAVA: Record<ProgressState['horava'], Goal | null> = {
 
 const ALTORAIO: Record<ProgressState['altoraio'], Goal | null> = {
   unseen: { scene: 'Brasaforte', label: skyLabels.climb },
-  judged: { scene: 'Altoraio', who: 'rabiola' },
+  judged: { scene: 'Altoraio', label: skyLabels.box },
   letters: { scene: 'Altoraio', who: 'beirinha' },
   met: { scene: 'Altoraio', label: skyLabels.jump },
   defeated: null,
@@ -129,7 +131,7 @@ const ALTORAIO: Record<ProgressState['altoraio'], Goal | null> = {
 };
 
 const PAGINARA: Record<ProgressState['paginara'], Goal | null> = {
-  unseen: { scene: 'Cristalys', label: dreamLabels.sleep },
+  unseen: { scene: 'Cristalys', label: dreamLabels.travel },
   arrived: { scene: 'Library', who: 'virgula' },
   quill: { scene: 'Library', label: paginaraLabels.write },
   village: { scene: 'Rascunho', label: paginaraLabels.book },
@@ -243,15 +245,23 @@ function midGoal({
   if (brasa === 'told') return ALTORAIO[altoraio];
   if (brasa === 'dog') return { scene: 'Brasaforte', who: 'cinira' };
   if (brasa === 'bells') return { scene: 'Brasaforte', who: 'ignea' };
-  if (brasa === 'met') return { scene: 'Brasaforte', label: brasaLabels.lift };
+  if (brasa === 'ordered' || brasa === 'met')
+    return { scene: 'Brasaforte', label: brasaLabels.lift };
   if (brasa !== 'unseen') return null;
-  if (aurora === 'ashes') return { scene: 'Ashes', label: ashLabels.leave };
+  if (aurora === 'ashes')
+    return {
+      scene: 'Ashes',
+      label: ashLabels.leave,
+      or: { scene: 'Brasaforte', who: 'ignea' },
+    };
   if (aurora !== 'whole') return null;
   if (coral === 'told' && hydra !== 'told') return { scene: 'Maraveu', who: 'marina' };
   if (maraveu === 'finished') return CORAL[coral];
   if (maraveu === 'unseen') return inAmbarra({ who: 'naya' });
   if (maraveu === 'arrived' || maraveu === 'prayed') return { scene: 'Maraveu', who: 'marina' };
-  return maraveu === 'heard' ? { scene: 'Maraveu', label: seaLabels.dive } : null;
+  return maraveu === 'heard'
+    ? { scene: 'Maraveu', label: seaLabels.dive, or: { scene: 'Maraveu', label: seaLabels.knock } }
+    : null;
 }
 
 /** O próximo passo da história, quando ele é alguém ou alguma coisa em que dá para mexer. */

@@ -33,7 +33,7 @@ export const flight = {
     say(DORNA, 'CORRE! CORRE, {nome}! PELO TÚNEL!'),
   ],
   again: [say(FORGE, 'CAVAR A GENTE.')],
-  start: 'CORRE! {Pula com C|Pula com a seta} e NÃO PARA!',
+  start: 'CORRE! {Pula com [jump]|Pula com a seta} e NÃO PARA!',
   /** Ela aponta com muita certeza para o lado errado. */
   shouts: [
     'Esquerda! É pela ESQUERDA! Eu cavei isto aqui!',
@@ -48,7 +48,7 @@ export const flight = {
     'Eu não tenho número da sorte!',
   ],
   running: [
-    'Fenda! PULA! {Aperta C|Seta para cima}!',
+    'Fenda! PULA! {Aperta [jump]|Seta para cima}!',
     'O teto! Olha o TETO!',
     'Ela está COMENDO o túnel!',
     'Eu vou ter que cavar isso tudo de novo!',
@@ -62,7 +62,7 @@ export const flight = {
     say(DORNA, 'Ali. Mas ela chega antes.'),
     say(HERO, 'Vai devagar. Eu seguro.'),
   ],
-  hold: '{Segure E|Segure a tela}!',
+  hold: '{Segure [act]|Segure a tela}!',
   slipping: 'Não solta! Eu estou quase!',
   goodnight: [say(DORNA, 'Você trabalhou direitinho. O turno acabou.')],
   off: [say(FORGE, 'TURNO... ACABOU. BOA NOITE... CHEFE.')],

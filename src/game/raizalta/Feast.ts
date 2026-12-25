@@ -309,6 +309,6 @@ export class Feast {
     progressStore.setState({ night: 'after' });
     dawn();
     const { bondSkill } = heroClass();
-    showNotice(bondSkill.name, `${bondSkill.description} {Aperte T|Toque na pedra}.`);
+    showNotice(bondSkill.name, `${bondSkill.description} {Aperte [bond]|Toque na pedra}.`);
   }
 }
