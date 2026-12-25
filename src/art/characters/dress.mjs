@@ -1,9 +1,8 @@
 import { CLASS_ART, TRAVELER } from './classes.mjs';
-import { ATTACK_FRAMES, drawCharacter, FRAMES } from './draw.mjs';
+import { drawCharacter } from './draw.mjs';
 import { SIZE } from './figure.mjs';
+import { ACTIONS } from './poses.mjs';
 import { RACE_ART } from './races.mjs';
-
-const DIRECTIONS = 8;
 
 /** Troca a cor da roupa em toda peça que seguia a cor da classe. */
 function recolor(outfit, ramp) {
@@ -49,20 +48,17 @@ export function drawPose(who, direction, frame, action) {
   return { data, width: SIZE, height: SIZE };
 }
 
-/** A folha inteira: uma linha por direção; parado, andando e, com classe, atacando. */
-export function drawSheet(who) {
+/** Todos os quadros de uma ação, lado a lado, olhando para uma direção. */
+export function drawStrip(who, action, direction) {
   const { body, outfit } = dress(who);
-  const columns = FRAMES * 2 + (who.job ? ATTACK_FRAMES : 0);
-  const width = SIZE * columns;
-  const data = new Uint8ClampedArray(width * SIZE * DIRECTIONS * 4);
-  for (let direction = 0; direction < DIRECTIONS; direction++)
-    for (let column = 0; column < columns; column++) {
-      const action = ['idle', 'move', 'attack'][Math.floor(column / FRAMES)];
-      const yaw = (direction * Math.PI) / 4;
-      const pixels = drawCharacter(body, outfit, yaw, column % FRAMES, action);
-      paint(data, width, pixels, column * SIZE, direction * SIZE);
-    }
-  return { data, width, height: SIZE * DIRECTIONS };
+  const frames = ACTIONS.find(([name]) => name === action)[1];
+  const width = SIZE * frames;
+  const data = new Uint8ClampedArray(width * SIZE * 4);
+  for (let frame = 0; frame < frames; frame++) {
+    const pixels = drawCharacter(body, outfit, (direction * Math.PI) / 4, frame, action);
+    paint(data, width, pixels, frame * SIZE, 0);
+  }
+  return { data, width, height: SIZE };
 }
 
 /** Quanto esta raça é mais baixa que as outras, em pixels do desenho. */

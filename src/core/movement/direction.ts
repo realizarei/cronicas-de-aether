@@ -24,3 +24,12 @@ export function clampToUnit(x: number, y: number): { x: number; y: number } {
   const length = Math.hypot(x, y);
   return length > 1 ? { x: x / length, y: y / length } : { x, y };
 }
+
+/** A direção vizinha no caminho mais curto até `to`: virar passa pelas do meio. */
+export function turnToward(from: Direction, to: Direction): Direction {
+  const count = DIRECTIONS.length;
+  const gap = (DIRECTIONS.indexOf(to) - DIRECTIONS.indexOf(from) + count) % count;
+  if (!gap) return to;
+  const step = gap <= count / 2 ? 1 : -1;
+  return DIRECTIONS[(DIRECTIONS.indexOf(from) + step + count) % count] ?? to;
+}

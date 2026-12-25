@@ -1,11 +1,12 @@
 import type * as Phaser from 'phaser';
+import type { Action } from '@/art/characters/poses.mjs';
 import { DIRECTIONS, type Direction } from '@/core/movement/direction';
+import { COLUMNS, spanOf } from './bodyPainter';
 
 const FRAME = 56;
-const FRAMES_PER_ANIMATION = 8;
-const ATTACK_FRAMES = 4;
-
-type BodyAction = 'idle' | 'move' | 'attack';
+/** Quadros por segundo das ações que se repetem. As outras duram o que o golpe durar. */
+const LOOPS: Partial<Record<Action, number>> = { idle: 7, move: 12, charge: 7 };
+const ONCE: readonly Action[] = ['blow1', 'blow2', 'blow3', 'roll', 'hurt'];
 
 /** Pede ao carregador da cena um corpo de public/assets/characters. */
 export function loadBodySheet(scene: Phaser.Scene, name: string): void {
@@ -16,35 +17,38 @@ export function loadBodySheet(scene: Phaser.Scene, name: string): void {
   });
 }
 
-export const bodyAnimation = (name: string, action: BodyAction, direction: Direction) =>
+export const bodyAnimation = (name: string, action: Action, direction: Direction) =>
   `${name}-${action}-${direction}`;
 
-/** Cria as animações de um corpo carregado: 8 direções, parado, andando e atacando. */
+/** O quadro de uma pose, contado do começo da folha. */
+export const bodyFrame = (action: Action, direction: Direction, index: number): number =>
+  DIRECTIONS.indexOf(direction) * COLUMNS + spanOf(action).first + index;
+
+/** Quem só anda tem duas ações na folha; quem luta tem todas. */
+export function isFighter(scene: Phaser.Scene, name: string): boolean {
+  const texture = scene.textures.get(name);
+  return Math.round(texture.getSourceImage().width / texture.get(0).width) === COLUMNS;
+}
+
+/** Cria as animações de um corpo carregado, nas 8 direções. */
 export function createBodyAnimations(scene: Phaser.Scene, name: string): void {
   if (scene.anims.exists(bodyAnimation(name, 'idle', 'down'))) return;
   const texture = scene.textures.get(name);
   const columns = Math.round(texture.getSourceImage().width / texture.get(0).width);
+  const actions: readonly Action[] = isFighter(scene, name)
+    ? ['idle', 'move', 'charge', ...ONCE]
+    : ['idle', 'move'];
   DIRECTIONS.forEach((direction, row) => {
-    const first = row * columns;
-    const add = (
-      action: BodyAction,
-      start: number,
-      frameRate: number,
-      count = FRAMES_PER_ANIMATION,
-    ) =>
+    for (const action of actions) {
+      const { first, count } = spanOf(action);
+      const start = row * columns + first;
+      const loop = LOOPS[action];
       scene.anims.create({
         key: bodyAnimation(name, action, direction),
-        frames: scene.anims.generateFrameNumbers(name, {
-          start,
-          end: start + count - 1,
-        }),
-        frameRate,
-        repeat: action === 'attack' ? 0 : -1,
+        frames: scene.anims.generateFrameNumbers(name, { start, end: start + count - 1 }),
+        frameRate: loop ?? 14,
+        repeat: loop ? -1 : 0,
       });
-    add('idle', first, 7);
-    add('move', first + FRAMES_PER_ANIMATION, 11);
-    // Só quem tem classe luta; os outros corpos não têm essas colunas.
-    const attack = first + FRAMES_PER_ANIMATION * 2;
-    if (columns > FRAMES_PER_ANIMATION * 2) add('attack', attack, 14, ATTACK_FRAMES);
+    }
   });
 }

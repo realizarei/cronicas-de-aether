@@ -350,7 +350,7 @@ export class HeroController implements Target {
     if (!supreme || this.supremeIn > 0 || !hasSupreme(progressStore.getState())) return;
     this.supremeIn = supreme.cooldownMs;
     this.dropCharge();
-    const angle = this.gesture(420);
+    const angle = this.gesture(420, undefined, 3);
     this.safe = Math.max(this.safe, 700);
     playSound('critical');
     this.scene.cameras.main.shake(700, 0.012);
@@ -440,6 +440,7 @@ export class HeroController implements Target {
     this.push.set(hero.x - from.x, this.center.y - from.y).setLength(knockback);
     floatText(this.scene, { x: hero.x, y: hero.y - 42 }, `-${taken}`, '#ff8a7a');
     flash(hero, 0xff5a5a, 110);
+    if (this.attacking <= 0) hero.flinch();
     this.scene.cameras.main.shake(130, 0.006);
     this.options.freeze(50);
     if (!this.alive && this.standReady && canStandAgain(progressStore.getState())) {
@@ -473,6 +474,7 @@ export class HeroController implements Target {
     const { hero } = this.options;
     this.dropCharge();
     playSound('hurt');
+    if (this.isInAir) hero.touchDown();
     this.jumping = 0;
     this.slamming = 0;
     this.flyKite(false);
@@ -647,7 +649,7 @@ export class HeroController implements Target {
     playSound('roll');
     this.options.onMove('roll');
     const direction = directionFromVector(this.rollDirection.x, this.rollDirection.y);
-    if (direction) this.options.hero.dash(direction);
+    if (direction) this.options.hero.dash(direction, ROLL_MS);
     playSparks(
       this.scene,
       this.options.hero,
@@ -679,6 +681,7 @@ export class HeroController implements Target {
     const { hero } = this.options;
     if (this.slamming > 0) {
       this.slamming -= deltaMs;
+      hero.plunge();
       hero.lift = JUMP.height * Math.max(0, this.slamming / JUMP.slamMs);
       if (this.slamming <= 0) this.land(true);
       return;
@@ -695,7 +698,9 @@ export class HeroController implements Target {
     }
     hero.speedFactor = heroMoveSpeed() * this.wading * (isHeld ? GLIDE.speed : JUMP.speed);
     hero.move(move.x, move.y, deltaMs);
-    hero.lift = jumpHeight(1 - Math.max(0, this.jumping) / JUMP.ms);
+    const share = 1 - Math.max(0, this.jumping) / JUMP.ms;
+    hero.soar(share);
+    hero.lift = jumpHeight(share);
     if (this.jumping <= 0) this.land(false);
   }
 
@@ -721,6 +726,7 @@ export class HeroController implements Target {
     this.jumping = 0;
     this.slamming = 0;
     hero.lift = 0;
+    hero.touchDown(isSlam);
     this.jumpCooldown = JUMP.cooldownMs;
     const feet = { x: hero.x, y: hero.y };
     playSparks(this.scene, feet, [0xf3d6a2, 0xe3bb82], isSlam ? 26 : 7, hero.y + 1);
@@ -762,6 +768,8 @@ export class HeroController implements Target {
           color: GOLD,
         });
       }
+      const aim = this.angleTo(this.input.aim());
+      hero.brace(directionFromVector(Math.cos(aim), Math.sin(aim)) ?? 'down');
       const wasFull = this.charge >= HEAVY.chargeMs;
       this.charge += deltaMs;
       const share = Math.min(1, this.charge / HEAVY.chargeMs);
@@ -843,6 +851,7 @@ export class HeroController implements Target {
   }
 
   private dropCharge(): void {
+    this.options.hero.relax();
     this.charge = undefined;
     this.sun = 0;
     this.chargeGlow?.destroy();
@@ -852,7 +861,7 @@ export class HeroController implements Target {
   private heavy(share: number, isSun: boolean): void {
     const { attack } = this.job;
     const { hero, shots, targets } = this.options;
-    const angle = this.gesture(300);
+    const angle = this.gesture(300, undefined, 3);
     this.heavyCooldown = HEAVY.cooldownMs;
     this.attackCooldown = 380;
     this.blow = 0;
@@ -946,10 +955,10 @@ export class HeroController implements Target {
   }
 
   /** Vira para o cursor e faz o gesto. Devolve o ângulo da mira. */
-  private gesture(ms: number, forced?: number): number {
+  private gesture(ms: number, forced?: number, blow = 1): number {
     const angle = forced ?? this.angleTo(this.input.aim());
     const direction = directionFromVector(Math.cos(angle), Math.sin(angle));
-    if (direction) this.options.hero.strike(direction, ms);
+    if (direction) this.options.hero.strike(direction, ms, blow);
     this.attacking = ms;
     return angle;
   }
@@ -962,7 +971,7 @@ export class HeroController implements Target {
     this.pause = 0;
     const isLast = this.blow === COMBO.length;
     this.attackCooldown = cooldown * (isLast ? 1.25 : 1);
-    const angle = this.gesture(Math.min(320, cooldown * 0.85), forced);
+    const angle = this.gesture(Math.min(320, cooldown * 0.85), forced, this.blow);
     this.scene.time.delayedCall(WINDUP, () => {
       if (!this.alive || this.rolling > 0) return;
       const damage = attack.damage * (isLast ? COMBO.damage : 1);

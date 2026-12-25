@@ -31,10 +31,62 @@ export class Figure {
   anchor = null;
 
   constructor(yaw) {
+    this.turn(yaw);
+    this.pixels = new Map();
+  }
+
+  /** Vira o torno. As peças seguintes saem para esse lado; as já desenhadas ficam. */
+  turn(yaw) {
     this.yaw = yaw;
     this.sin = Math.sin(yaw);
     this.cos = Math.cos(yaw);
-    this.pixels = new Map();
+  }
+
+  /** Refaz a figura perguntando, para cada pixel novo, de onde ele vem. */
+  remap(from) {
+    const next = new Map();
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++) {
+        const [sx, sy] = from(x, y);
+        if (sx < 0 || sy < 0 || sx >= SIZE || sy >= SIZE) continue;
+        const pixel = this.pixels.get(sy * SIZE + sx);
+        if (pixel) next.set(y * SIZE + x, { ...pixel });
+      }
+    this.pixels = next;
+  }
+
+  /** O corpo cai para a frente a partir dos pés: de lado, entorta; de frente, encurta. */
+  bend(lean) {
+    const side = lean * this.sin;
+    const down = 1 - Math.max(-0.12, lean * this.cos) * 0.22;
+    this.remap((x, y) => {
+      const sy = Math.round(FLOOR - (FLOOR - y) / down);
+      return [Math.round(x - side * (FLOOR - sy)), sy];
+    });
+  }
+
+  /**
+   * Uma cambalhota, em voltas. De lado o corpo gira na tela; de frente e de costas ele passa
+   * de cabeça para baixo, mostrando o outro lado.
+   */
+  tumble(turns) {
+    const rows = [...this.pixels.keys()].map((index) => Math.floor(index / SIZE));
+    const middle = (Math.min(...rows) + FLOOR) / 2;
+    const isSide = Math.abs(this.sin) > 0.5;
+    const angle = turns * TAU * Math.sign(this.sin || 1);
+    const [sin, cos] = [Math.round(Math.sin(angle)), Math.round(Math.cos(angle))];
+    this.remap((x, y) => {
+      const [dx, dy] = [x - CENTER, y - middle];
+      if (isSide)
+        return [Math.round(CENTER + dx * cos + dy * sin), Math.round(middle - dx * sin + dy * cos)];
+      // No meio da volta só se vê o topo ou a sola: a bola fica mais baixa.
+      const tall = cos === 0 ? 0.72 : cos;
+      return [x, Math.round(middle + dy / tall)];
+    });
+    // A bola volta a encostar no chão.
+    const low = Math.max(...[...this.pixels.keys()].map((index) => Math.floor(index / SIZE)));
+    const gap = FLOOR - 1 - low;
+    if (gap) this.remap((x, y) => [x, y - gap]);
   }
 
   /** Corpo (x para o lado, z para a frente) → tela (x) e profundidade (z). */

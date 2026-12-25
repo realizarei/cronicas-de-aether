@@ -1,10 +1,10 @@
 import { darker, Figure, row, SIZE, tone } from './figure.mjs';
+import { poseOf } from './poses.mjs';
 import { WEAPONS } from './weapons.mjs';
 
 const TAU = Math.PI * 2;
 const INK = '#1a1033';
 export const FRAMES = 8;
-export const ATTACK_FRAMES = 4;
 const HEAD = { rx: 7.4, top: 11, bottom: 25 };
 const headHalf =
   (grow = 0) =>
@@ -15,81 +15,40 @@ const plain = (ramp) => (_az, _y, lit) => tone(ramp, lit);
 /** Um desenho extra pode manter a cor base (null) ou furar a peça ('skip'). */
 const skipOr = (extra, base) => (extra === 'skip' ? null : (extra ?? base));
 
-// Movimento do braço em cada quadro do ataque. `tilt` deita a arma para a frente, em radianos,
-// `lift` sobe a mão e `reach` a leva para a frente.
-const GESTURES = {
-  swing: {
-    tilt: [-0.8, 1.1, 1.75, 0.7],
-    lift: [5, 3, 1, 1],
-    reach: [-2, 3, 4, 2],
-    other: [2, -2, -3, -1],
-  },
-  cast: {
-    tilt: [-0.3, 0.6, 0.5, 0.2],
-    lift: [2, 6, 5, 2],
-    reach: [0, 3, 3, 2],
-    other: [1, 3, 3, 1],
-  },
-  shoot: { tilt: [0, 0, 0.1, 0], lift: [2, 3, 3, 1], reach: [4, 6, 5, 3], other: [4, -3, 1, 0] },
-};
-
-/** Gesto de ataque de cada arma. As que não estão aqui golpeiam. */
-const GESTURE_OF = {
-  arco: 'shoot',
-  cajado: 'cast',
-  'cajado-caveira': 'cast',
-  'cajado-vivo': 'cast',
-  cetro: 'cast',
-  livro: 'cast',
-  alaude: 'cast',
-};
-
-/** Desenha um quadro. `action` é 'idle', 'move' ou 'attack'. */
-export function drawCharacter(race, outfit, yaw, frame, action) {
-  const moving = action === 'move';
-  const figure = new Figure(yaw);
-  const t = action === 'attack' ? 0 : (frame / FRAMES) * TAU;
-  const bulk = race.bulk ?? 1;
-  const bob = moving ? (Math.abs(Math.sin(t)) > 0.8 ? -1 : 0) : Math.sin(t) > 0.5 ? 1 : 0;
+/** Desenha um quadro de uma das ações de poses.mjs. */
+export function drawCharacter(race, outfit, facing, frame, action) {
   const base = race.drop ?? 0;
+  const shape = poseOf(action, frame, outfit.weapon);
+  // De cabeça para baixo no meio da cambalhota, quem vinha de frente mostra as costas.
+  const isOver = shape.spin === 0.5 && Math.abs(Math.sin(facing)) < 0.5;
+  const yaw = isOver ? facing + Math.PI : facing;
+  const figure = new Figure(yaw);
   const pose = {
-    t,
-    moving,
-    strike: action === 'attack' ? strikeAt(outfit.weapon, frame) : null,
-    bulk,
-    body: base + bob,
-    head: base + (moving ? bob : Math.sin(t - 0.8) > 0.5 ? 1 : 0),
+    ...shape,
+    bulk: race.bulk ?? 1,
+    body: base + shape.body,
+    head: base + shape.head,
   };
   if (race.wisp && !outfit.robe) drawWisp(figure, race, outfit, pose);
   else drawLegs(figure, race, outfit, pose);
+  figure.turn(yaw + pose.twist);
   drawTorso(figure, race, outfit, pose);
   drawArms(figure, race, outfit, pose);
+  figure.turn(yaw + pose.twist * 0.5);
+  drawBack(figure, race, outfit, pose);
+  figure.turn(yaw + pose.look);
   drawHead(figure, race, outfit, pose);
   drawHat(figure, outfit, pose);
-  drawBack(figure, race, outfit, pose);
-  drawFace(
-    figure,
-    race,
-    outfit,
-    pose,
-    action === 'attack' ? 'fierce' : action === 'idle' && frame === 6 ? 'blink' : 'calm',
-  );
+  drawFace(figure, race, outfit, pose, pose.mood);
+  figure.turn(yaw);
+  if (pose.spin) figure.tumble(pose.spin);
+  else if (pose.lean) figure.bend(pose.lean);
   figure.finish(darker);
-  if (race.halo) drawHalo(figure, pose, outfit);
+  if (race.halo && !pose.spin) drawHalo(figure, pose, outfit);
   return figure.pixels;
 }
 
-function strikeAt(weapon, frame) {
-  const gesture = GESTURES[GESTURE_OF[weapon] ?? 'swing'];
-  return {
-    tilt: gesture.tilt[frame],
-    lift: gesture.lift[frame],
-    reach: gesture.reach[frame],
-    other: gesture.other[frame],
-  };
-}
-
-function drawLegs(figure, race, outfit, { t, moving, body, bulk }) {
+function drawLegs(figure, race, outfit, { t, moving, body, bulk, legs }) {
   const boots = outfit.trim;
   const top = 32 + body;
   if (outfit.robe) {
@@ -100,7 +59,11 @@ function drawLegs(figure, race, outfit, { t, moving, body, bulk }) {
       flat: 0.85,
       group: 'robe',
       half: (k) => (4.6 + k * 2.4) * bulk,
-      at: (k) => [0, moving ? Math.sin(t * 2) * 0.5 * k - k * 0.9 : 0],
+      // A barra fica para trás e balança com o passo.
+      at: (k) => [
+        Math.sin(t) * (moving ? 0.9 : 0.2) * k,
+        moving ? Math.sin(t * 2) * 0.6 * k - k * 1.4 : ((legs[-1].swing + legs[1].swing) / 2) * k,
+      ],
       paint: (az, y, lit) => {
         if (y >= hem - 1) return tone(outfit.trim, lit);
         if (Math.abs(az) < 0.22) return tone(outfit.trim, lit - 0.2);
@@ -113,15 +76,17 @@ function drawLegs(figure, race, outfit, { t, moving, body, bulk }) {
     return;
   }
   for (const side of [-1, 1]) {
-    const phase = Math.sin(t + (side > 0 ? 0 : Math.PI));
-    const swing = moving ? phase * 3.2 : 0;
-    const lift = moving && Math.cos(t + (side > 0 ? 0 : Math.PI)) > 0.35 ? 2 : 0;
+    const { swing, lift } = legs[side];
     figure.solid({
       top,
       bottom: 39 - lift,
       group: `leg${side}`,
       half: (k) => (k > 0.55 ? 2.4 : 2.1) * bulk,
-      at: (k) => [side * 2.5 * bulk, swing * k + (k > 0.7 ? 0.5 : 0)],
+      // O joelho dobra: no meio da perna o pé ainda não chegou onde vai.
+      at: (k) => [
+        side * 2.5 * bulk,
+        swing * k ** 1.3 + lift * 0.7 * Math.sin(k * Math.PI) + (k > 0.7 ? 0.5 : 0),
+      ],
       paint: (_az, y, lit) =>
         tone(y >= 36 - lift ? boots : outfit.legs, y >= 36 - lift ? lit : lit - 0.2),
     });
@@ -268,7 +233,7 @@ export function drawWeapon(id) {
   );
 }
 
-function drawArms(figure, race, outfit, { t, moving, body, bulk, strike }) {
+function drawArms(figure, race, outfit, { body, bulk, arms, tilt }) {
   for (const side of [-1, 1]) {
     if (side === outfit.missingArm) {
       // A manga amarrada num nó.
@@ -282,27 +247,48 @@ function drawArms(figure, race, outfit, { t, moving, body, bulk, strike }) {
       });
       continue;
     }
-    const phase = Math.sin(t + (side > 0 ? Math.PI : 0));
-    // Quem tem duas armas golpeia com as duas; nos outros, o braço livre só acompanha.
-    const striking = strike && (side < 0 || WEAPONS[outfit.weapon]?.left);
-    const swing = striking ? strike.reach : strike ? strike.other : moving ? phase * 3 : 0;
-    const raise = striking ? strike.lift : moving && phase > 0.5 ? 1 : 0;
+    const { reach, raise, out } = arms[side];
     const bare = outfit.bare || (outfit.sash && side > 0);
     const wide = outfit.robe ? 0.7 : 0;
-    figure.solid({
-      top: 25 + body,
-      bottom: 34 + body - raise,
-      group: `arm${side}`,
-      half: (k) => (k < 0.1 ? 1.4 : 1.8) + (k > 0.45 && k < 0.8 ? wide : 0),
-      at: (k) => [side * (5.7 + k * 0.7) * bulk, swing * k],
-      paint: (_az, _y, lit, k) => {
-        if (k > 0.78) return tone(race.skin, lit + 0.2);
-        if (k > 0.62) return tone(outfit.trim, lit);
-        return tone(bare ? race.skin : outfit.cloth, lit);
-      },
-    });
+    const paint = (lit, k) => {
+      if (k > 0.78) return tone(race.skin, lit + 0.2);
+      if (k > 0.62) return tone(outfit.trim, lit);
+      return tone(bare ? race.skin : outfit.cloth, lit);
+    };
+    if (raise > 5) {
+      // Mão alta: o braço vira um cano dobrado, do ombro ao cotovelo e dele à mão.
+      const shoulder = [side * 5.7 * bulk, 26 + body, 0];
+      const hand = [side * (6 + out) * bulk, 33 + body - raise, reach];
+      const elbow = [
+        side * (7.6 + out * 0.6) * bulk,
+        (shoulder[1] + hand[1]) / 2 + 1,
+        reach * 0.35,
+      ];
+      for (let i = 0; i <= 12; i++) {
+        const k = i / 12;
+        const at = shoulder.map(
+          (value, axis) =>
+            value * (1 - k) ** 2 + 2 * elbow[axis] * k * (1 - k) + hand[axis] * k ** 2,
+        );
+        figure.ball(
+          ...at,
+          1.75 + (k > 0.45 && k < 0.8 ? wide : 0),
+          null,
+          `arm${side}`,
+          (_az, _y, lit) => paint(lit, k),
+        );
+      }
+    } else
+      figure.solid({
+        top: 25 + body,
+        bottom: 34 + body - raise,
+        group: `arm${side}`,
+        half: (k) => (k < 0.1 ? 1.4 : 1.8) + (k > 0.45 && k < 0.8 ? wide : 0),
+        at: (k) => [side * (5.7 + k * (0.7 + out)) * bulk, reach * k],
+        paint: (_az, _y, lit, k) => paint(lit, k),
+      });
     const wield = WEAPONS[outfit.weapon]?.[side < 0 ? 'right' : 'left'];
-    wield?.(new Hand(figure, side, [side * 6.6 * bulk, 32.5 + body - raise, swing], strike?.tilt));
+    wield?.(new Hand(figure, side, [side * (6.6 + out) * bulk, 32.5 + body - raise, reach], tilt));
     if (outfit.pads) {
       figure.solid({
         top: 23.6 + body,
@@ -951,7 +937,8 @@ function drawFace(figure, race, outfit, { head }, mood) {
           mark(left + dx, FACE.eye + 1, iris);
           mark(left + dx, FACE.eye + 2, iris);
         }
-      } else if (mood === 'blink') mark(left + dx, FACE.eye + 2, dark);
+      } else if (mood === 'blink' || mood === 'hurt')
+        mark(left + dx, FACE.eye + (mood === 'hurt' && !outer ? 1 : 2), dark);
       else {
         mark(left + dx, FACE.eye, dark);
         mark(left + dx, FACE.eye + 1, outer ? dark : inner ? '#ffffff' : dark);
