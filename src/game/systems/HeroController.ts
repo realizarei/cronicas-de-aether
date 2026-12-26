@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { FURY } from '@/content/arena';
 import { BOSS_WEIGHTS } from '@/content/bosses';
 import { ROLL_COOLDOWN } from '@/content/combat';
 import { CRAVING } from '@/content/losses';
@@ -27,6 +28,7 @@ import {
 } from '@/shared/stores/progressStore';
 import { settingsStore } from '@/shared/stores/settingsStore';
 import { isTouch } from '@/shared/stores/touchStore';
+import { rematchState } from '../arena/rematchState';
 import { castEffect, type StrikeOptions } from '../combat/castSkill';
 import { flash, floatText, playSlash, playSparks, playSunPillar } from '../combat/combatEffects';
 import { noteHabit } from '../combat/habits';
@@ -403,7 +405,8 @@ export class HeroController implements Target {
   /** Quanto do golpe do herói entra nesta luta. */
   private get entering(): number {
     const boss = this.rivalWeight;
-    return boss ? blowShare(heroStore.getState().level, boss.level, boss.give) : 1;
+    const fury = rematchState.rule === 'furia' ? FURY.give : 1;
+    return boss ? fury * blowShare(heroStore.getState().level, boss.level, boss.give) : 1;
   }
 
   /** O dano que chega, com o peso desta luta. */
@@ -411,17 +414,23 @@ export class HeroController implements Target {
     const boss = this.rivalWeight;
     if (!boss) return damage;
     const { level } = heroStore.getState();
-    return damage * bossMight(level, boss.writtenFor ?? boss.level, boss.might, boss.isShare);
+    // Por um fio: qualquer golpe derruba, sem escudo nem segunda chance.
+    if (rematchState.rule === 'fio') return heroVitals.stats.maxHealth * 9;
+    const fury = rematchState.rule === 'furia' ? FURY.might : 1;
+    return (
+      fury * damage * bossMight(level, boss.writtenFor ?? boss.level, boss.might, boss.isShare)
+    );
   }
 
   hurt({ damage: written, from, knockback }: Hit): void {
     const damage = this.weigh(written);
     if (this.rolling > 0) this.dodge();
     if (this.airborne || this.isInAir || this.safe > 0 || this.rolling > 0 || !this.alive) return;
-    if (this.lasting.block(from)) return;
+    const isThread = rematchState.rule === 'fio';
+    if (!isThread && this.lasting.block(from)) return;
     const { vitralia, finale } = progressStore.getState();
     // Na última luta não há prêmio nenhum entre os dois.
-    if (this.glassReady && vitralia === 'told' && finale !== 'face') {
+    if (!isThread && this.glassReady && vitralia === 'told' && finale !== 'face') {
       this.returnBlow(from);
       return;
     }
@@ -443,7 +452,7 @@ export class HeroController implements Target {
     if (this.attacking <= 0) hero.flinch();
     this.scene.cameras.main.shake(130, 0.006);
     this.options.freeze(50);
-    if (!this.alive && this.standReady && canStandAgain(progressStore.getState())) {
+    if (!this.alive && !isThread && this.standReady && canStandAgain(progressStore.getState())) {
       this.standUp();
       return;
     }

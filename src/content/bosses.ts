@@ -35,6 +35,7 @@ export const BOSS_WEIGHTS: Readonly<Record<string, BossWeight>> = {
   Ballroom: { level: 45, might: 1.25, give: 0.75, isShare: true },
   Seraph: { level: 49, might: 1.25, give: 0.7, isShare: true },
   Shadow: { level: 52, might: 1.35, give: 0.65, isShare: true },
+  ArenaFinal: { level: 38, might: 1.35, give: 0.9, writtenFor: 33 },
   // Os golpes são os do Reflexo.
   Traveler: { level: 54, might: 1.3, give: 0.65, writtenFor: 33 },
 };

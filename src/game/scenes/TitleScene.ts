@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { playerStore } from '@/shared/stores/playerStore';
 import { recapStore } from '@/shared/stores/recapStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { dropRematch } from '../arena/rematch';
 import { pixelTexture } from '../effects/textures';
 import { Hero } from '../entities/Hero';
 import { loadSave } from '../systems/saveGame';
@@ -66,6 +67,7 @@ export class TitleScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     this.events.once(Phaser.Scenes.Events.DESTROY, off);
     this.cameras.main.fadeIn(FADE_MS, 11, 8, 32);
+    dropRematch();
     setSceneSong(sceneSongs.Title);
     sessionStore.setState({ phase: 'title' });
   }

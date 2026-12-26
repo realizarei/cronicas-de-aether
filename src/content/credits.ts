@@ -28,7 +28,6 @@ export const KYLURI = {
   page: 'https://kyluri.com',
 };
 
-/** Fim do que já existe. Atualize ao lançar um reino novo. */
 /** Aviso para quem já tinha progresso. Trocar o `id` faz ele aparecer de novo para todo mundo. */
 export const BIG_UPDATE = {
   id: '2026-12-capitulos-1-2-3',
@@ -39,11 +38,13 @@ export const BIG_UPDATE = {
   ],
 };
 
+/** Aparece quando a história acaba. */
 export const NEXT_UPDATE = {
-  title: 'Atualização em breve',
+  title: 'Obrigado por jogar!',
   lines: [
-    'A história terminou. As janelas continuam acesas.',
-    'Ainda há reinos fora do mapa, e gente que ninguém lembra. Eles vêm depois.',
+    'A história de Aether terminou, e você foi até o fim.',
+    'Em breve, um novo jogo. Fique de olho no Discord!',
+    `Conheça também a ${KYLURI.name}, outro projeto de ${GAME.author}. ${KYLURI.about}`,
   ],
-  objective: 'Atualização em breve: os reinos esquecidos',
+  objective: 'Fim! Em breve, um novo jogo',
 };

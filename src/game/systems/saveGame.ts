@@ -8,6 +8,7 @@ import { heroStore } from '@/shared/stores/heroStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { progressStore } from '@/shared/stores/progressStore';
 import { saveStore, writeSave } from '@/shared/stores/saveStore';
+import { isRematch } from '../arena/rematch';
 import { heroVitals } from '../combat/heroVitals';
 
 let area: SaveArea | undefined;
@@ -27,6 +28,8 @@ export function saveOnArrival(at: SaveArea): void {
 
 function save(): void {
   const { race, job, blessing, name, look } = playerStore.getState();
+  // Uma revanche é lembrança: nada dela vai para o save.
+  if (isRematch()) return;
   if (!area || !race || !job || !blessing || !name) return;
   const { level, xp } = heroStore.getState();
   writeSave({

@@ -67,6 +67,7 @@ const save: SaveData = {
     paginara: 'unseen',
     sentence: '',
     camps: [],
+    arena: { step: 'entered', best: { 'rei:comum': 72 }, notes: { roll: 3, swing: 9, heavy: 1 } },
     beast: { seen: [], flores: 0, porta: 0, voltas: 0, piada: false },
     written: [],
     endings: [],

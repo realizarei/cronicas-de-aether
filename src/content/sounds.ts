@@ -166,6 +166,14 @@ export const sounds = {
       delay,
     })),
   },
+  /** Uma arquibancada inteira. */
+  cheer: {
+    hisses: [
+      { from: 700, to: 1500, ms: 1500, gain: 0.34, q: 1, attack: 160 },
+      { from: 1600, to: 900, ms: 1900, gain: 0.22, q: 1, attack: 300 },
+    ],
+    tones: chime([392, 494, 587, 784], 90, 260, 0.07),
+  },
   /** O trinco da vitrine. */
   latch: {
     tones: [{ wave: 'square', from: 520, to: 390, ms: 45, gain: 0.09 }],

@@ -53,13 +53,16 @@ function Ending() {
   return (
     <>
       <h2>{title}</h2>
-      {[...lines, GAME.about].map((line) => (
+      {lines.map((line) => (
         <p key={line}>{line}</p>
       ))}
-      <ButtonMenu label={title} className="game-panel-menu">
+      <ButtonMenu label={title} className="game-panel-menu ending-menu">
         <PixelButton onClick={close}>Seguir explorando</PixelButton>
         <PixelButton onClick={() => setSupporting(true)}>Apoiar o autor</PixelButton>
-        <PixelButton onClick={() => visit(KYLURI.page)}>Visitar {KYLURI.site}</PixelButton>
+        <PixelButton onClick={() => visit(KYLURI.page)}>Conhecer a {KYLURI.name}</PixelButton>
+        {GAME.discordInvite && (
+          <PixelButton onClick={() => visit(GAME.discordInvite)}>Entrar no Discord</PixelButton>
+        )}
       </ButtonMenu>
     </>
   );

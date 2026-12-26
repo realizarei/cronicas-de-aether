@@ -161,9 +161,11 @@ O jogo abre em `http://localhost:5173`. Como o projeto é organizado está em [d
 
 </details>
 
-## 🌙 Atualização em breve
+## 🌙 Em breve
 
-Os capítulos de 1 a 9 já estão na versão nova. O próximo desce até **Soníria**, o reino dos sonhos.
+A história está completa, do capítulo 1 ao 18, com dois finais. O próximo passo é **um novo jogo**. Obrigado por jogar!
+
+Conheça também a **[Kyluri](https://kyluri.com)**, outro projeto de Frosty.
 
 ---
 

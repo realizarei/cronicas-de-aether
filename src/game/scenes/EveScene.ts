@@ -41,6 +41,7 @@ const SPOTS: Readonly<Record<string, Point>> = {
   alva: { x: 820, y: 560 },
   rita: { x: 650, y: 726 },
   duda: { x: 700, y: 590 },
+  zuzu: { x: 590, y: 610 },
 };
 const NAMES = Object.fromEntries(
   Object.entries(portraitSheets).map(([name, sheet]) => [sheet.replace('npc-', ''), name]),
@@ -125,7 +126,10 @@ export class EveScene extends AdventureScene {
       look: this.isPeace ? 'page' : 'dust',
     });
     this.interactions = [
-      ...crowd.map((npc) => this.addVillager(npc)),
+      ...crowd
+        // Só vem quem o herói conheceu.
+        .filter(({ id }) => id !== 'zuzu' || progressStore.getState().arena.step === 'won')
+        .map((npc) => this.addVillager(npc)),
       this.addVillager(NAYA, async () => {
         await this.tell(eveLines.naya);
         sessionStore.setState({ phase: 'playing' });

@@ -4,6 +4,8 @@ import { sessionStore } from '@/shared/stores/sessionStore';
 import { SteadyGame } from './SteadyGame';
 import { AltoraioScene } from './scenes/AltoraioScene';
 import { AmbarraScene } from './scenes/AmbarraScene';
+import { ArenaFinalScene } from './scenes/ArenaFinalScene';
+import { ArenaScene } from './scenes/ArenaScene';
 import { AshesScene } from './scenes/AshesScene';
 import { AtticScene } from './scenes/AtticScene';
 import { AzharScene } from './scenes/AzharScene';
@@ -104,6 +106,8 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       MemoryScene,
       InterludeScene,
       CampScene,
+      ArenaScene,
+      ArenaFinalScene,
       SanctuaryScene,
       VillageScene,
       ForestScene,

@@ -116,3 +116,10 @@
     opacity: 0;
   }
 }
+
+/* Quatro botões em duas colunas, para o obrigado caber inteiro. */
+.game-panel-menu.ending-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--px) * 4) calc(var(--px) * 8);
+}

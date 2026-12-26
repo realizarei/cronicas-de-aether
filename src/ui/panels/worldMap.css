@@ -1,0 +1,76 @@
+/* O mapa pede mais largura que os outros painéis. */
+.game-panel-box:has(.world-map) {
+  width: calc(var(--px) * 452);
+  padding: calc(var(--px) * 1) calc(var(--px) * 8) calc(var(--px) * 3);
+}
+
+.game-panel-box:has(.world-map) h2 {
+  margin-bottom: calc(var(--px) * 2);
+}
+
+.world-map {
+  display: block;
+  width: calc(var(--px) * 424);
+  height: calc(var(--px) * 172);
+  margin: 0 auto calc(var(--px) * 4);
+  overflow: hidden;
+  shape-rendering: crispEdges;
+}
+
+.world-map image {
+  image-rendering: pixelated;
+}
+
+.world-map text {
+  fill: #3a2838;
+  stroke: #efe0bf;
+  stroke-width: 2.5px;
+  paint-order: stroke;
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.world-map .world-map-note {
+  fill: #a33a3a;
+  text-anchor: start;
+}
+
+.world-map-step {
+  width: 3px;
+  height: 2px;
+  fill: #a33a3a;
+  opacity: 0.6;
+}
+
+/* Dourado é só da Estrela e das janelas. */
+.world-map-window circle {
+  fill: #ffd166;
+  opacity: 0.35;
+  animation: window-glow 1600ms steps(4) infinite alternate;
+}
+
+.world-map-window .frame {
+  fill: #4a3440;
+}
+
+.world-map-window .pane {
+  fill: #ffd166;
+}
+
+.world-map-here {
+  fill: #36b3ae;
+  stroke: #241b45;
+  animation: here-hop 500ms steps(2) infinite alternate;
+}
+
+@keyframes window-glow {
+  to {
+    opacity: 0.7;
+  }
+}
+
+@keyframes here-hop {
+  to {
+    transform: translateY(-2px);
+  }
+}

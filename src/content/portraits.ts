@@ -1,5 +1,6 @@
 import { altoraioNpcs, beirinha } from './npcs/altoraio';
 import { ambarraNpcs } from './npcs/ambarra';
+import { arenaNpcs } from './npcs/arena';
 import { auroraNpcs, duda } from './npcs/aurora';
 import { brasaNpcs } from './npcs/brasaforte';
 import { cantigaNpcs } from './npcs/cantiga';
@@ -54,5 +55,6 @@ export const portraitSheets: Readonly<Record<string, string>> = Object.fromEntri
     ...umbravelNpcs,
     ...ocaNpcs,
     ...lumenNpcs,
+    ...arenaNpcs,
   ].map(({ id, name }) => [name, `npc-${id}`]),
 );

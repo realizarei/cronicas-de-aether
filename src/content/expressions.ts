@@ -6,6 +6,8 @@ export type Expression = 'laugh' | 'shout' | 'sad' | 'scared';
  */
 export const EXPRESSIONS: Readonly<Record<Exclude<Expression, 'shout'>, readonly string[]>> = {
   laugh: [
+    'É VOCÊ! É você mesmo!',
+    'De novo! Eu trouxe lenço!',
     'O outro braço? EMPRESTEI! HA!',
     'Conhecem a do camelo que entrou na padaria?',
     'PFF... HAHAHAHA!',
@@ -20,6 +22,10 @@ export const EXPRESSIONS: Readonly<Record<Exclude<Expression, 'shout'>, readonly
     'Eu fiz nove! Hoje!',
   ],
   sad: [
+    '(soluçando) Desculpa.',
+    'Cem. Cem finais.',
+    'Eu não estou chorando.',
+    'Aí eu apaguei.',
     'Não faz isso comigo. Eu não sei voltar sozinho.',
     'É. Então. Era isso.',
     'Desci com seis. Fui o único a subir.',

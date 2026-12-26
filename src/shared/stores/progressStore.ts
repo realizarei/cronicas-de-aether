@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import { type ArenaRecord, NO_ARENA } from '@/content/arena';
 import { type Beast, NO_BEAST } from '@/content/dialogues/interludes';
 import { TREASURES } from '@/content/maps/oasis';
 
@@ -133,6 +134,8 @@ export interface ProgressState {
   /** A frase que o jogador escreveu sobre si. Os capítulos seguintes reaproveitam. */
   sentence: string;
   /** O que o jogador fez quando não sabia quem controlava. */
+  /** Arenária: a chegada, os melhores tempos e o que Zuzu anotou. */
+  arena: ArenaRecord;
   beast: Beast;
   /** Noites na estrada que já passaram, pelo id. */
   camps: readonly string[];
@@ -240,6 +243,7 @@ export const progressStore = createStore<ProgressState>()(() => ({
   guide: null,
   paginara: 'unseen',
   sentence: '',
+  arena: NO_ARENA,
   beast: NO_BEAST,
   camps: [],
   written: [],

@@ -126,6 +126,32 @@ export const songs = {
       gain: 0.12,
     },
   },
+  /** Marcha de coliseu, metida e alegre. */
+  arena: {
+    bpm: 132,
+    bar: 8,
+    chords: [
+      'D3 F#3 A3',
+      'D3 F#3 A3',
+      'G2 B2 D3',
+      'A2 C#3 E3',
+      'B2 D3 F#3',
+      'G2 B2 D3',
+      'E3 G3 B3',
+      'A2 C#3 E3',
+    ],
+    pad: 0.05,
+    bass: { pattern: 'r.r.f.r.', gain: 0.27 },
+    arp: { pattern: '0.2.1.2.', voice: 'wood', octave: 1, gain: 0.09 },
+    melody: {
+      notes:
+        'D5 - D5 A4 D5 - F#5 - A5 - F#5 - D5 - - - B5 - A5 G5 F#5 - G5 - A5 - - - E5 - - - ' +
+        'D5 - D5 F#5 B5 - A5 - G5 - F#5 - G5 - B5 - E5 - G5 - B5 - A5 G5 A5 - - - . . . .',
+      voice: 'pluck',
+      gain: 0.15,
+    },
+    drums: { kick: 'x..xx...', snare: '....x..x', hat: 'x.x.x.x.' },
+  },
   forge: {
     bpm: 138,
     bar: 8,
@@ -263,6 +289,8 @@ export const sceneSongs: Record<string, SongId> = {
   Reef: 'reef',
   Maraveu: 'maraveu',
   Coral: 'coral',
+  Arena: 'arena',
+  ArenaFinal: 'arena',
 };
 
 /** Música de cada luta, pelo nome na barra de vida. */

@@ -1,3 +1,4 @@
+import { NO_ARENA } from '@/content/arena';
 import { INTERLUDES, NO_BEAST } from '@/content/dialogues/interludes';
 import type { Look } from '@/core/character/look';
 import { MAX_NAME_LENGTH } from '@/core/character/name';
@@ -72,6 +73,8 @@ export const SAVE_AREAS = [
   'HomeWalk',
   'House',
   'DarkWalk',
+  'Arena',
+  'ArenaFinal',
 ] as const;
 export type SaveArea = (typeof SAVE_AREAS)[number];
 
@@ -208,6 +211,7 @@ const ADDED_LATER = {
   guide: null,
   paginara: 'unseen',
   sentence: '',
+  arena: NO_ARENA,
   beast: NO_BEAST,
   camps: [],
   written: [],
@@ -242,6 +246,17 @@ const isName = (value: unknown) =>
 const isTextList = (value: unknown) =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 const isOneOf = (value: unknown, options: readonly string[]) => options.includes(value as string);
+const isArena = (value: unknown) => {
+  const { step, best, notes } = (value ?? {}) as Record<string, unknown>;
+  const counts = (notes ?? {}) as Record<string, unknown>;
+  return (
+    isOneOf(step, ['unseen', 'entered', 'won']) &&
+    typeof best === 'object' &&
+    best !== null &&
+    Object.values(best).every(isCount) &&
+    [counts.roll, counts.swing, counts.heavy].every(isCount)
+  );
+};
 const isBeast = (value: unknown) => {
   const { seen, flores, porta, voltas, piada } = (value ?? {}) as Record<string, unknown>;
   return (
@@ -340,6 +355,7 @@ export function parseSave(text: string | null): SaveData | null {
     (progress?.guide === null || typeof progress?.guide === 'string') &&
     typeof progress?.enteredForest === 'boolean' &&
     isOneOf(progress?.paginara, PAGINARA_STEPS) &&
+    isArena(progress?.arena) &&
     isBeast(progress?.beast) &&
     isTextList(progress?.camps) &&
     typeof progress?.sentence === 'string' &&

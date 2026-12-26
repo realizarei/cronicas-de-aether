@@ -132,6 +132,7 @@ export const travel = {
     { scene: 'Ossalia', name: 'Ossália' },
     { scene: 'Vitralia', name: 'Vitrália' },
     { scene: 'Library', name: 'Páginara' },
+    { scene: 'Arena', name: 'Arenária' },
     { scene: 'Cristalys', name: 'Cristalys' },
     { scene: 'Brasaforte', name: 'Brasaforte' },
     { scene: 'Ambarra', name: 'Âmbarra' },

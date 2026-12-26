@@ -8,6 +8,60 @@ const LEAF = ['#d6ee86', '#8fc760', '#4f9660', '#2f6f5a'];
 const ROSE = ['#ffd3e4', '#f39bbd', '#c0648f', '#7f3f6c'];
 
 export const NPC_ART = {
+  // Arenária: a vice-campeã, o apresentador e o pessoal do bar.
+  zuzu: {
+    body: {
+      skin: ['#a9d06b', '#7fae4f', '#5a8541', '#3d5f38'],
+      hair: ['#ffc4dc', '#f08ab4', '#c05a90', '#803c6c'],
+      style: 'ponytail',
+      eye: '#4a7ae0',
+      tusks: true,
+    },
+    outfit: {
+      cloth: ['#ff8a80', '#dc4a52', '#a0303f', '#6a2434'],
+      trim: GOLD,
+      legs: LEATHER,
+      scarf: true,
+    },
+  },
+  trombeta: {
+    body: {
+      skin: ['#ffcfa4', '#e8a77c', '#c57b5a', '#965243'],
+      hair: GREY_HAIR,
+      style: 'curly',
+      eye: '#6c4a3a',
+      beard: true,
+      drop: 3,
+    },
+    outfit: {
+      cloth: ['#8cb8dc', '#5a86b8', '#3e5e90', '#2c4068'],
+      trim: GOLD,
+      legs: LEATHER,
+      robe: true,
+    },
+  },
+  marreta: {
+    body: {
+      skin: ['#b87b54', '#8c573c', '#663d31', '#462a2a'],
+      hair: ['#6c6080', '#4a4060', '#322a48', '#201a32'],
+      style: 'mohawk',
+      eye: '#c08038',
+    },
+    outfit: { cloth: LEATHER, trim: GOLD, legs: ['#8a86a0', '#64607c', '#464460', '#2e2c44'] },
+  },
+  pancada: {
+    body: {
+      skin: ['#f7cf98', '#dca66c', '#b4794e', '#84533f'],
+      hair: WHITE_HAIR,
+      style: 'braids',
+      eye: '#4f9660',
+    },
+    outfit: {
+      cloth: ['#c9a0e0', '#9a6cb8', '#6c4888', '#48305e'],
+      trim: GOLD,
+      legs: LEATHER,
+    },
+  },
   // Páginara: a bibliotecária e os personagens sem final.
   virgula: {
     body: {

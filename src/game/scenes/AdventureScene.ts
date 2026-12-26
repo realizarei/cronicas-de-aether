@@ -37,6 +37,7 @@ import { panelStore } from '@/shared/stores/panelStore';
 import { playerStore } from '@/shared/stores/playerStore';
 import { canWrite, keep, keepMemory, progressStore } from '@/shared/stores/progressStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
+import { isRematch, leadsAway, loseRematch, noteMove, watchRematch } from '../arena/rematch';
 import { Hound } from '../brasa/Hound';
 import { playSparks, preloadCombat } from '../combat/combatEffects';
 import { heroVitals } from '../combat/heroVitals';
@@ -222,6 +223,12 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   create(data: { arrival?: Arrival; inBed?: boolean }): void {
     const { arrival = 'walked', inBed = false } = data;
+    // Uma revanche acaba quando a história levaria para outro lugar.
+    if (leadsAway(this.scene.key) && this.scene.key !== 'Arena') {
+      this.isAway = true;
+      this.scene.start('Arena', { arrival: 'returned' });
+      return;
+    }
     // Na estrada entre dois reinos, às vezes, outra coisa acontece primeiro.
     const due = dueInterlude(this.scene.key, progressStore.getState());
     const camp = dueCamp(this.scene.key, progressStore.getState());
@@ -264,9 +271,14 @@ export abstract class AdventureScene extends Phaser.Scene {
         this.frozen = Math.max(this.frozen, ms);
       },
       onFall: () => this.fall(),
-      onMove: (move) => (move === 'word' ? void this.writeWord() : this.onHeroMove(move)),
+      onMove: (move) => {
+        noteMove(move);
+        if (move === 'word') void this.writeWord();
+        else this.onHeroMove(move);
+      },
     });
     this.buildWorld();
+    watchRematch(this);
     this.addBed();
     this.growlTarget = undefined;
     this.hound = NO_HOUND.has(this.scene.key) ? undefined : Hound.join(this, this.hero);
@@ -275,7 +287,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.companion = Companion.create(this, this.hero, this.barks);
     setSceneSong(this.song);
     // A fogueira não é um lugar: quem sai do jogo ali volta de onde veio.
-    if (this.scene.key !== 'Camp') saveOnArrival(this.scene.key as SaveArea);
+    if (this.scene.key !== 'Camp' && !isRematch()) saveOnArrival(this.scene.key as SaveArea);
 
     this.marker = new GoalMarker(this, this.front);
     const offPause = commands.on('game:pause', () => this.pause());
@@ -590,6 +602,7 @@ export abstract class AdventureScene extends Phaser.Scene {
 
   /** Soma experiência, com uma onda dourada ao subir de nível. */
   protected reward(xp: number): void {
+    if (isRematch()) return;
     if (heroVitals.gainXp(xp))
       addPulse(this, this.hero.x, this.hero.y - 14, {
         radius: 110,
@@ -895,6 +908,11 @@ export abstract class AdventureScene extends Phaser.Scene {
   /** Volta ao último ponto seguro, inteiro. Só para quando a cena quebra. */
   startOver(): void {
     heroVitals.restore();
+    if (isRematch()) {
+      loseRematch();
+      this.scene.start('Arena', { arrival: 'fallen' });
+      return;
+    }
     this.scene.start(stillThere(this.respawn), { arrival: 'fallen' });
   }
 
@@ -902,6 +920,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   protected fall(): void {
     sessionStore.setState({ phase: 'cutscene' });
     playSound('fall');
+    loseRematch();
     addPulse(this, this.hero.x, this.hero.y - 14, { radius: 90, depth: this.front });
     this.hero.wearBody(SOUL_BODY);
     this.tweens.add({
@@ -913,7 +932,7 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.time.delayedCall(500, () => this.cameras.main.fadeOut(1000, ...DAWN));
     this.time.delayedCall(1600, () => {
       heroVitals.restore();
-      this.scene.start(stillThere(this.respawn), { arrival: 'fallen' });
+      this.scene.start(isRematch() ? 'Arena' : stillThere(this.respawn), { arrival: 'fallen' });
     });
   }
 

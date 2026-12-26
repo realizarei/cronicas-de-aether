@@ -62,6 +62,7 @@ export const eveLines = {
     alva: '(Dona Alva faz um gesto: vai. E outro: volta.)',
     rita: 'A gente trouxe sopa. De nabo. Dos dois lados.',
     duda: 'Eu guardei um lugar. Na frente.',
+    zuzu: 'Trouxe o bar inteiro! A gente abre caminho até a porta. Eu choro na volta.',
   } as Readonly<Record<string, string>>,
 };
 
