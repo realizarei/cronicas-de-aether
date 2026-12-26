@@ -19,6 +19,7 @@ import { Notice } from './hud/Notice';
 import { Objective } from './hud/Objective';
 import { PauseButton } from './hud/PauseButton';
 import { PromptKeys } from './hud/PromptKeys';
+import { Recap } from './hud/Recap';
 import { RewindKey } from './hud/RewindKey';
 import { ScoreBoard } from './hud/ScoreBoard';
 import { SupremeKey } from './hud/SupremeKey';
@@ -62,6 +63,7 @@ export function UiRoot() {
       <BossBar />
       <AreaBanner />
       <Notice />
+      <Recap />
       <ControlsHint />
       <ActionHint />
       <PauseButton />

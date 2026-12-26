@@ -231,6 +231,8 @@ export class OcaScene extends AdventureScene {
       { speaker: '', text: `“${sentence || 'Eu volto.'}”` },
       ...letterLines.same,
     ]);
+    const answer = await this.choose(letterLines.asks, letterLines.answers);
+    await this.tell([...(letterLines.replies[answer] ?? []), ...letterLines.because]);
     progressStore.setState({ oca: 'told' });
     playSound('shimmer');
     showNotice(ocaNotices.prize.title, ocaNotices.prize.text);

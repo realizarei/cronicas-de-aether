@@ -156,7 +156,10 @@ export const bookLines: readonly DialogueLine[] = [
   say(CAVEIRA, 'Morreu nada. Eu conheço todos os meus.'),
   note('O livro é enorme. Você procura duas vezes. O seu nome não está.'),
   say('Naya', 'Então... naquela noite, o Devorador não matou o Viajante.'),
-  say('Naya', 'Ele roubou o corpo. E a alma escapou. Escapou, e dormiu cem anos.'),
+  say(
+    'Naya',
+    'Ele roubou o corpo! O seu! E a alma escapou! Quer dizer, você escapou. De você. E dormiu cem anos.',
+  ),
   say('Vésper', 'Faz sentido.'),
   hero('Faz.'),
   note('Todos concordam. Explica a voz. Explica a letra. Explica o medo.'),

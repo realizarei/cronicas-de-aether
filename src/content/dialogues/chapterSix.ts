@@ -8,19 +8,21 @@ export const igneaTalks = {
   arrive: [
     say(IGNEA, 'Visita! Entra, entra! Eu daria a mão, mas só tenho uma, e está ocupada!'),
     say(HERO, 'O que aconteceu com...'),
-    say(IGNEA, 'O outro braço? Emprestei.'),
+    say(IGNEA, 'O outro braço? EMPRESTEI! HA!'),
     say(IGNEA, 'Para um sujeito com essa sua luz. Ele não devolveu.'),
   ],
   /** Depois do silêncio em que ela não ri. */
   work: [
-    say(IGNEA, '...Enfim! Precisa de arma. Todo mundo que sobe aqui precisa.'),
+    say(IGNEA, '...ENFIM! Arma! Todo mundo que sobe aqui quer arma! Ninguém nunca quer um garfo!'),
     say(
       IGNEA,
       'Para furar sombra, só com o fogo da forja velha. Fica ali a oeste. Tem um porteiro.',
     ),
-    say(IGNEA, 'Ele morde. Eu avisei. Com uma mão só, mas avisei.'),
+    say(IGNEA, 'Ele MORDE! Eu avisei! Com uma mão só, mas avisei! HA!'),
   ],
-  heard: [say(IGNEA, 'A forja velha, a oeste. Boa sorte com o porteiro. Leve os dois braços.')],
+  heard: [
+    say(IGNEA, 'A forja velha! A OESTE! E volta com os dois braços, que eu não tenho reserva! HA!'),
+  ],
   dog: [
     say(IGNEA, 'Ele... ABANOU O RABO? Esse cachorro arrancou a bota de três prefeitos!'),
     say(
@@ -37,10 +39,7 @@ export const igneaTalks = {
     say(IGNEA, 'Arranque uma peça e pegue ANTES dele. O que ele veste, você também veste.'),
   ],
   told: [
-    say(
-      IGNEA,
-      'O seu golpe novo está afiado? Ótimo. Não aponte para a minha mão. Eu só tenho essa.',
-    ),
+    say(IGNEA, 'O golpe novo está afiado? ÓTIMO! Agora aponta para lá! LÁ! Eu só tenho esta mão!'),
   ],
 };
 

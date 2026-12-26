@@ -29,6 +29,11 @@ export const items: readonly Item[] = [
     text: 'Do recife até Aurora. Cada ilha, cada estrada e cada casa no lugar certo.',
   },
   {
+    id: 'cartas',
+    name: 'Cartas da Maelis',
+    text: 'Galinhas, bolos e casacos. A letra vai ficando mais tremida.',
+  },
+  {
     id: 'claudio',
     name: 'Cláudio',
     text: '"Olha ele! Olha que pedra! Ele tem um jeitinho, não tem?"',

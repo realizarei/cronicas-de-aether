@@ -1,0 +1,103 @@
+.notebook {
+  position: relative;
+  max-height: calc(var(--px) * 150);
+  padding: calc(var(--px) * 6) calc(var(--px) * 14) calc(var(--px) * 8);
+  overflow-y: auto;
+  background: #e9dcc4
+    repeating-linear-gradient(
+      transparent 0 calc(var(--px) * 15),
+      rgb(90 110 150 / 28%) calc(var(--px) * 15) calc(var(--px) * 16)
+    );
+  color: #2c2440;
+  line-height: calc(var(--px) * 16);
+  text-align: left;
+}
+
+.notebook p,
+.notebook ul {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  list-style: none;
+}
+
+.notebook li {
+  margin-bottom: calc(var(--px) * 16);
+}
+
+/* A letra dela dança na linha. A da outra, nunca. */
+.notebook:not([data-perfect="true"]) li:nth-child(odd) {
+  rotate: -0.7deg;
+}
+
+.notebook:not([data-perfect="true"]) li:nth-child(3n) {
+  translate: calc(var(--px) * 5);
+}
+
+.notebook s {
+  color: #8a8094;
+  text-decoration: line-through calc(var(--px) * 1) #a33a3a;
+}
+
+.notebook em {
+  display: block;
+  color: #a33a3a;
+  font-style: normal;
+}
+
+.notebook section {
+  display: grid;
+  padding-right: calc(var(--px) * 30);
+}
+
+.notebook section strong {
+  color: #2f6a6e;
+  font-weight: normal;
+}
+
+.notebook-lost {
+  font-style: normal;
+}
+
+.notebook img {
+  position: absolute;
+  right: calc(var(--px) * 10);
+  width: calc(var(--px) * 22);
+  margin-top: calc(var(--px) * -16);
+  image-rendering: pixelated;
+}
+
+/* O lembrete de quem volta: um pedaço de folha no canto. */
+.recap {
+  position: absolute;
+  bottom: calc(var(--px) * 56);
+  left: 50%;
+  width: calc(var(--px) * 300);
+  padding: calc(var(--px) * 3) calc(var(--px) * 12) calc(var(--px) * 6);
+  background: #e9dcc4;
+  box-shadow: 0 calc(var(--px) * 2) 0 #8a6880;
+  color: #2c2440;
+  line-height: calc(var(--px) * 15);
+  text-align: center;
+  translate: -50%;
+  animation: recap-life 9000ms steps(60) both;
+  pointer-events: none;
+}
+
+.recap strong {
+  display: block;
+  color: #a33a3a;
+  font-weight: normal;
+}
+
+@keyframes recap-life {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  6%,
+  92% {
+    opacity: 1;
+  }
+}

@@ -42,7 +42,9 @@ export const virgulaTalks = {
 };
 
 export const nayaTalks = {
-  library: ['Eu nunca vi tanto livro. Se cair uma estante, a gente vira nota de rodapé.'],
+  library: [
+    'Uma biblioteca! Cheia de livro! Quer dizer, óbvio. Se cair uma estante, a gente vira nota de rodapé.',
+  ],
   rascunho: ['Gostei daqui. Todo mundo está perdido, e ninguém finge que não.'],
 };
 

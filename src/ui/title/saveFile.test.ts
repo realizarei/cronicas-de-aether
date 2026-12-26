@@ -66,6 +66,8 @@ const save: SaveData = {
     guide: null,
     paginara: 'unseen',
     sentence: '',
+    camps: [],
+    beast: { seen: [], flores: 0, porta: 0, voltas: 0, piada: false },
     written: [],
     endings: [],
     vitralia: 'unseen',

@@ -109,7 +109,7 @@ export const preparing: Record<string, readonly DialogueLine[]> = {
   maelis: [
     {
       speaker: 'Anciã Maelis',
-      text: 'Então é você, {nome}. Sonhei com uma luz caindo na praça.',
+      text: 'Então é você, {nome}. Já comeu? Sonhei com uma luz caindo na praça. Ela estava com fome.',
     },
     { speaker: 'Anciã Maelis', text: 'O bolo está no forno. De noite eu corto. Sem espiar!' },
   ],

@@ -121,7 +121,7 @@ export const ashTalks: Record<string, readonly (readonly string[])[]> = {
     ['Hoje é de graça. Não se acostume.'],
   ],
   maelis: [
-    ['Senta aqui um pouco. As minhas mãos tremem, mas ainda servem chá.'],
+    ['Você comeu? Não comeu. Senta. A minha mão treme, mas a sopa não sabe disso.'],
     ['A porta continua destrancada, {nome}. Mesmo sem porta.'],
   ],
   aprendiz: [

@@ -13,6 +13,7 @@ import { BedsScene } from './scenes/BedsScene';
 import { BeiraScene } from './scenes/BeiraScene';
 import { BootScene } from './scenes/BootScene';
 import { BrasaforteScene } from './scenes/BrasaforteScene';
+import { CampScene } from './scenes/CampScene';
 import { CantigaScene } from './scenes/CantigaScene';
 import { CaravanScene } from './scenes/CaravanScene';
 import { CollapseScene } from './scenes/CollapseScene';
@@ -33,6 +34,7 @@ import { HomeWalkScene } from './scenes/HomeWalkScene';
 import { HoravaScene } from './scenes/HoravaScene';
 import { HouseScene } from './scenes/HouseScene';
 import { HydraScene } from './scenes/HydraScene';
+import { InterludeScene } from './scenes/InterludeScene';
 import { KingScene } from './scenes/KingScene';
 import { LibraryScene } from './scenes/LibraryScene';
 import { LodgeScene } from './scenes/LodgeScene';
@@ -100,6 +102,8 @@ export function createGame(parent: HTMLElement, pixelScale: number): GameHandle 
       BootScene,
       TitleScene,
       MemoryScene,
+      InterludeScene,
+      CampScene,
       SanctuaryScene,
       VillageScene,
       ForestScene,

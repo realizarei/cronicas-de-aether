@@ -120,3 +120,24 @@ for (const [dx, tall, color] of [
     color,
   );
 save(ember, 'brasa');
+
+/** As cartas da Maelis, amarradas com barbante. */
+const letters = new Layer(32, 28);
+for (const [dx, dy, tone] of [
+  [3, -3, '#cbb890'],
+  [1, 0, '#dccba6'],
+  [-1, 3, '#efe3cb'],
+])
+  letters.polygon(
+    [
+      [5 + dx, 9 + dy],
+      [26 + dx, 7 + dy],
+      [27 + dx, 20 + dy],
+      [6 + dx, 22 + dy],
+    ],
+    tone,
+  );
+for (let x = 4; x < 27; x++) letters.set(x, Math.round(18.5 - (x - 4) * 0.09), '#a33a3a');
+for (let y = 11; y < 25; y++) letters.set(15, y, '#a33a3a');
+letters.ellipse(15, 17, 2.4, 2, '#c2505a');
+save(letters, 'cartas');

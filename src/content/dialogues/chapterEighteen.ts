@@ -146,6 +146,13 @@ export const waiting: Readonly<Record<string, string>> = {
 };
 
 export const faceLines = {
+  /** As manias do herói, no jogo inteiro, eram dele. */
+  before: [
+    { ...note('De costas, ele assobia. Quatro notas.'), sound: 'whistle' },
+    note('As suas.'),
+    { ...note('Ele bate duas vezes no bolso, como quem já vai sair.'), sound: 'pocket' },
+    he('Já volto.'),
+  ],
   turns: [
     note('A sombra se abre.'),
     note('O Viajante se vira, pela primeira vez.'),

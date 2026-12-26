@@ -47,9 +47,14 @@ export const cityTalks: Record<string, readonly DialogueLine[]> = {
 export const meetLines: readonly DialogueLine[] = [
   note('Um homem alto abre a porta antes da batida. Luvas brancas, nenhum grão de pó.'),
   say('Relicário', 'Seja bem-vindo. Peço só que limpe os pés e não toque nos vidros.'),
+  note('Você dá dois passos. Ele escuta os seus pés. O sorriso some.'),
+  say('Relicário', 'Esse jeito de pisar... Patrão? ...Não. O patrão não usa meias.'),
   hero('Você prende gente aí dentro.'),
   say('Relicário', 'Eu não prendo ninguém. Eu salvo. O senhor já viu o que o tempo faz?'),
-  say('Relicário', 'Fique o quanto quiser. Só não faça barulho. Eu detesto barulho.'),
+  say(
+    'Relicário',
+    'Fique mais um pouco. Só mais um pouco. E não faça barulho. Eu detesto barulho.',
+  ),
   note('As luvas se fecham. Ele some no fundo do museu.'),
 ];
 
@@ -115,6 +120,7 @@ export const relicaryLines = {
   cry: 'TODAS AS VOZES: “A GENTE QUER ENVELHECER!”',
   falls: [
     say('Relicário', 'Não. Não, não, não. Os meus vidros.'),
+    say('Relicário', 'O patrão me ensinou! Quem a gente solta não volta! NÃO VOLTA!'),
     note('O museu inteiro vem abaixo. Ele corre. Vá atrás!'),
   ] as readonly DialogueLine[],
   /** Ele não pede desculpas. */

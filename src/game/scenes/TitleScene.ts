@@ -4,6 +4,7 @@ import { setSceneSong } from '@/shared/audio/music';
 import { commands } from '@/shared/commands';
 import { GAME_HEIGHT, GAME_WIDTH } from '@/shared/display';
 import { playerStore } from '@/shared/stores/playerStore';
+import { recapStore } from '@/shared/stores/recapStore';
 import { sessionStore } from '@/shared/stores/sessionStore';
 import { pixelTexture } from '../effects/textures';
 import { Hero } from '../entities/Hero';
@@ -80,6 +81,7 @@ export class TitleScene extends Phaser.Scene {
   private continueGame(): void {
     if (sessionStore.getState().phase !== 'title') return;
     const area = loadSave();
+    recapStore.setState({ isDue: area !== null && area !== undefined });
     if (area) this.leaveTo(area, { arrival: area === 'Village' ? 'born' : 'walked' });
   }
 

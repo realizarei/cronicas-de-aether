@@ -71,6 +71,17 @@ export const letterLines = {
     hero('...Certo.'),
     note('Nenhum dos dois acredita direito.'),
   ] as readonly DialogueLine[],
+  asks: note('Ela sabia desde Páginara.'),
+  answers: ['“Por que você não me contou?”', '“Obrigado por contar.”', 'Ficar em silêncio'],
+  replies: [
+    [say('Naya', 'Porque eu fiquei com medo. De você. Por você. Os dois, misturado.')],
+    [say('Naya', 'Não agradece. Eu demorei. Eu demorei muito.')],
+    [say('Naya', 'Fala alguma coisa. Um “oi, Naya, que mapa torto”. Qualquer coisa.')],
+  ],
+  because: [
+    say('Naya', 'Eu passei um tempão naquela prisão e ninguém percebeu que não era eu aqui fora.'),
+    say('Naya', 'Eu não ia perder você por causa de um papel.'),
+  ],
 };
 
 export const ocaNotices = {

@@ -27,6 +27,7 @@ export const marinaTalks = {
   ],
   finished: [
     'Os carpinteiros estão tapando os buracos do barco. São muitos. Um deles é a porta.',
+    'Aquele banco do píer é o do Viajante. Toda noite ele sentava ali e jurava que estava tudo ótimo. A madeira afundou no formato dele.',
     'As boias ao sul levam à Vila de Coral. Se alguém lá disser que está tudo bem, desconfie.',
     'Se a água bater no queixo, nade. Se bater no fundo, ande. É a lei daqui.',
   ],

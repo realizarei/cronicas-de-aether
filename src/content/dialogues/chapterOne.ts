@@ -90,6 +90,12 @@ export const party = {
 /** Maelis entrega o bolo. É a cena mais importante do capítulo, e ninguém percebe. */
 export const cake = {
   ah: [
+    // As mesmas quatro notas do irmão dela, há cem anos.
+    {
+      ...say('', 'Você espera a sua vez assobiando. Quatro notas. Nem percebe.'),
+      sound: 'whistle',
+    },
+    say('', 'A colher da Maelis cai no chão.'),
     say(MAELIS, 'Ah.'),
     say(GUIDE, 'Tudo bem, moça?'),
     say(MAELIS, 'Tudo. Achei que era outra pessoa. Quer bolo?'),
@@ -111,6 +117,10 @@ export const cake = {
 
 export const forestWalk = {
   start: [
+    {
+      ...say('', 'Você bate duas vezes no bolso antes de sair. Não tem nada nele.'),
+      sound: 'pocket',
+    },
     say(GUIDE, 'Eu conheço essa floresta. É só seguir reto. Eu acho. Reto.'),
     say(GUIDE, 'Não está escuro. Quem falou que está escuro? Eu não falei nada.'),
   ],
@@ -141,6 +151,9 @@ export const campfire = {
     say('', 'Os dois riem. Alto demais para uma floresta à noite.'),
     say(GUIDE, 'Deixa a fogueira acesa? É por causa do frio.'),
     say('', 'Não está frio.'),
+    say(HERO, 'Já volto.'),
+    say(GUIDE, 'Aonde você vai?'),
+    say(HERO, 'Lugar nenhum. Não sei por que eu falei isso.'),
   ],
   rest: [say('', 'O fogo estala. As feridas fecham devagar.')],
   /** Depois que a música foi embora. */

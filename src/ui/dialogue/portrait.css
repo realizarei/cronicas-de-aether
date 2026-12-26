@@ -51,3 +51,48 @@
   background-position: 0 calc(var(--px) * -64 * var(--row));
   background-size: calc(var(--px) * 256) auto;
 }
+
+.portrait-mood {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+}
+
+/* A moldura fica parada. Quem se mexe é a pessoa. */
+.portrait[data-mood="shout"] > span {
+  animation: portrait-shake 90ms steps(2) 6 alternate;
+}
+
+.portrait[data-mood="scared"] > span {
+  animation: portrait-shake 130ms steps(2) infinite alternate;
+}
+
+.portrait[data-mood="laugh"] > span {
+  animation: portrait-bounce 260ms steps(2) 5 alternate;
+}
+
+.portrait[data-mood="sad"] > span {
+  translate: 0 calc(var(--px) * 2);
+}
+
+@keyframes portrait-shake {
+  from {
+    translate: calc(var(--px) * -1) 0;
+  }
+
+  to {
+    translate: calc(var(--px) * 1) 0;
+  }
+}
+
+@keyframes portrait-bounce {
+  to {
+    translate: 0 calc(var(--px) * -2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait[data-mood] > span {
+    animation: none;
+  }
+}

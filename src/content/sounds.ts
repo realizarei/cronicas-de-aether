@@ -144,6 +144,28 @@ export const sounds = {
     tones: chime([2349, 1760, 2637, 1976], 28, 190, 0.08),
     hisses: [{ from: 6000, to: 2200, ms: 260, gain: 0.34, q: 1 }],
   },
+  /** O assobio do herói: as quatro primeiras notas da canção de ninar. Ninguém comenta. */
+  whistle: {
+    tones: [1175, 1480, 1760, 1976].map((from, i) => ({
+      wave: 'sine' as const,
+      from: from * 0.97,
+      to: from,
+      ms: i === 3 ? 620 : 260,
+      gain: 0.13,
+      delay: i * 270,
+    })),
+  },
+  /** Dois tapinhas no bolso. */
+  pocket: {
+    hisses: [0, 190].map((delay) => ({
+      from: 700,
+      to: 260,
+      ms: 70,
+      gain: 0.4,
+      filter: 'lowpass' as const,
+      delay,
+    })),
+  },
   /** O trinco da vitrine. */
   latch: {
     tones: [{ wave: 'square', from: 520, to: 390, ms: 45, gain: 0.09 }],

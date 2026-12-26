@@ -1,3 +1,4 @@
+import { INTERLUDES, NO_BEAST } from '@/content/dialogues/interludes';
 import type { Look } from '@/core/character/look';
 import { MAX_NAME_LENGTH } from '@/core/character/name';
 import { MAX_LEVEL, xpToNext } from '@/core/combat/level';
@@ -207,6 +208,8 @@ const ADDED_LATER = {
   guide: null,
   paginara: 'unseen',
   sentence: '',
+  beast: NO_BEAST,
+  camps: [],
   written: [],
   endings: [],
   vitralia: 'unseen',
@@ -239,6 +242,15 @@ const isName = (value: unknown) =>
 const isTextList = (value: unknown) =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 const isOneOf = (value: unknown, options: readonly string[]) => options.includes(value as string);
+const isBeast = (value: unknown) => {
+  const { seen, flores, porta, voltas, piada } = (value ?? {}) as Record<string, unknown>;
+  return (
+    Array.isArray(seen) &&
+    seen.every((id) => isOneOf(id, INTERLUDES)) &&
+    [flores, porta, voltas].every(isCount) &&
+    typeof piada === 'boolean'
+  );
+};
 
 /** Quem parou no começo antigo, antes de vencer o Rei, continua no ponto equivalente do novo. */
 function moveToNewStart(filled: ProgressState, saved: Partial<ProgressState>): ProgressState {
@@ -328,6 +340,8 @@ export function parseSave(text: string | null): SaveData | null {
     (progress?.guide === null || typeof progress?.guide === 'string') &&
     typeof progress?.enteredForest === 'boolean' &&
     isOneOf(progress?.paginara, PAGINARA_STEPS) &&
+    isBeast(progress?.beast) &&
+    isTextList(progress?.camps) &&
     typeof progress?.sentence === 'string' &&
     progress.sentence.length <= MAX_SENTENCE_LENGTH &&
     isTextList(progress?.written) &&

@@ -63,6 +63,9 @@ export const soupLines = {
     say(NAYA, 'Eles venceram.'),
     note('Vésper ri alto, de verdade. E se assusta com o próprio riso.'),
     note('Os três comem tudo. Ninguém fala da Estrela a noite inteira.'),
+    say(VESPER, 'Sessenta e dois dias.'),
+    hero('Sem perder ninguém?'),
+    say(VESPER, 'Fala baixo. ...É o meu recorde.'),
     say(VESPER, 'Aquele bolo. Se sobrar, guarda um pedaço para mim.'),
   ] as readonly DialogueLine[],
   answers: ['Guardo.', 'É para outra pessoa.'],
@@ -98,7 +101,7 @@ export const ballLines = {
   ] as readonly DialogueLine[],
   ends: [
     note('A espada cai. A sua vida volta para o lugar dela.'),
-    say(MORVAN, 'Eu perdi todos, senhor. Eu só queria que parasse.'),
+    say(MORVAN, 'Eu perdi todos, senhor. Eu devia ter dito “pare”. Eu disse “sim, senhor”.'),
     note('A parede do salão some.'),
     note('Não cai. Some.'),
   ] as readonly DialogueLine[],

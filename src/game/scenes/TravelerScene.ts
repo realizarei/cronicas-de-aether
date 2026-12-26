@@ -25,6 +25,7 @@ import { reckoningLines } from '../last/reckon';
 import type { HeroMove } from '../systems/HeroController';
 import { clearPrompts, pressPrompt } from '../systems/pressPrompt';
 import { AdventureScene } from './AdventureScene';
+import type { InterludeRequest } from './InterludeScene';
 
 const { floor, boss: SEAT } = LAST_PLAIN;
 /** Olheiras e cores apagadas. */
@@ -204,6 +205,8 @@ export class TravelerScene extends AdventureScene {
         .setOrigin(0.5, 1)
         .setDepth(SEAT.y + 1);
       await this.wait(1300);
+      await this.tell(faceLines.before);
+      sessionStore.setState({ phase: 'cutscene' });
       await this.tell(faceLines.turns.slice(0, 1));
       sessionStore.setState({ phase: 'cutscene' });
       rival.body.setAlpha(1).face('up');
@@ -226,7 +229,10 @@ export class TravelerScene extends AdventureScene {
       sessionStore.setState({ phase: 'cutscene' });
       this.cameras.main.zoomTo(1, 900, 'Sine.easeInOut');
       await this.wait(1000);
-      await this.tell(faceLines.turns.slice(3));
+      await this.tell(faceLines.turns.slice(3, 4));
+      sessionStore.setState({ phase: 'cutscene' });
+      await this.showWhatYouDid();
+      await this.tell(faceLines.turns.slice(4));
       this.showLost();
       await this.tell(reckoningLines(progressStore.getState()));
       hasTalked = true;
@@ -243,6 +249,25 @@ export class TravelerScene extends AdventureScene {
     this.stage = 'fight';
     this.isTurning = false;
     sessionStore.setState({ phase: 'playing' });
+  }
+
+  /** Tudo o que o jogador fez, inclusive quando não sabia que era ele. */
+  private async showWhatYouDid(): Promise<void> {
+    this.cameras.main.fadeOut(500, 6, 4, 10);
+    await this.wait(560);
+    await new Promise<void>((resolve) => {
+      const request: InterludeRequest = {
+        onEnd: () => {
+          this.scene.stop('Interlude');
+          this.scene.wake();
+          resolve();
+        },
+      };
+      this.scene.launch('Interlude', request);
+      this.scene.sleep();
+    });
+    this.cameras.main.fadeIn(700, 6, 4, 10);
+    await this.wait(800);
   }
 
   /** As cores, as músicas e os nomes que o jogador perdeu, em volta dele. */

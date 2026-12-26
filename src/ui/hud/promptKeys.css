@@ -7,6 +7,11 @@
   translate: -50%;
 }
 
+.prompt-keys[data-low="true"] {
+  z-index: 2;
+  bottom: calc(var(--px) * 3);
+}
+
 .prompt-keys button,
 .prompt-blink {
   margin: 0;
@@ -18,6 +23,10 @@
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.ui-root .prompt-keys button[data-held="true"] {
+  pointer-events: none;
 }
 
 .prompt-keys button:active {

@@ -13,7 +13,7 @@ const actionOf = (code: string): Action => (code === 'KeyF' ? 'crave' : 'act');
 
 /** As teclas das cenas em que só resta escolher uma delas. */
 export function PromptKeys() {
-  const { prompts, blinks } = useStore(promptStore);
+  const { prompts, blinks, isLow } = useStore(promptStore);
 
   useEffect(() => {
     if (!prompts.length) return;
@@ -35,12 +35,13 @@ export function PromptKeys() {
     );
   if (!prompts.length) return null;
   return (
-    <div className="prompt-keys">
-      {prompts.map(({ code, label, tone }) => (
+    <div className="prompt-keys" data-low={isLow}>
+      {prompts.map(({ code, label, tone, isHeld }) => (
         <button
           key={code}
           type="button"
           data-tone={tone}
+          data-held={isHeld}
           onPointerDown={() => commands.emit('prompt:press', code)}
         >
           <KeyCap action={actionOf(code)} /> {label}

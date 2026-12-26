@@ -1,4 +1,5 @@
 import { useStore } from 'zustand';
+import { expressionOf } from '@/content/expressions';
 import { nameAs } from '@/content/losses';
 import type { DialogueLine } from '@/core/dialogue/types';
 import { commands } from '@/shared/commands';
@@ -41,7 +42,11 @@ function DialogueLineView({ line }: { line: DialogueLine }) {
         ready={done && !options}
         face={
           hasPortrait(line.speaker, hero) && (
-            <Portrait speaker={line.speaker} isStranger={forgotten.includes(line.speaker)} />
+            <Portrait
+              speaker={line.speaker}
+              isStranger={forgotten.includes(line.speaker)}
+              mood={expressionOf(line.text, hero ?? '')}
+            />
           )
         }
         onAction={advance}

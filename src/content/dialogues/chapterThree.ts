@@ -16,7 +16,10 @@ const [NAYA, SAMIR, DORNA, FORGE, VESPER, ZURI, FARAH, NURI] = [
 /** Samir, sobre o rosto raspado da estátua. */
 export const samirOnStatue = [
   say(SAMIR, 'Sente, sente. Chá de hortelã, três colheres de açúcar e nenhuma pressa.'),
-  say(SAMIR, 'O da estátua? Contava piada ruim. Todo mundo gostava dele.'),
+  say(
+    SAMIR,
+    'O da estátua? Ah, essa história é boa. Ele chegou aqui com um camelo e... e o camelo... Enfim. Contava piada ruim. Todo mundo gostava.',
+  ),
   say(HERO, 'Então por que rasparam?'),
   say(SAMIR, 'Porque antes de morrer ele voltou aqui. E pediu o sol.'),
 ];
@@ -129,6 +132,14 @@ export const afternoon = {
     say(FARAH, 'FORA! Os dois! FORA!'),
   ],
   tea: [
+    {
+      ...say('', 'Enquanto o chá não vem, você assobia. As mesmas quatro notas.'),
+      sound: 'whistle',
+    },
+    say('', 'Samir para com o bule no ar. O chá transborda.'),
+    say(SAMIR, 'Onde foi que você aprendeu isso?'),
+    say(HERO, 'Isso o quê?'),
+    say(SAMIR, '...Nada. Coisa de velho. Quem quer açúcar?'),
     say(NAYA, 'Quem é Cláudio?'),
     say(HERO, 'Uma pedra.'),
     say(NAYA, 'Ele quer chá?'),

@@ -26,6 +26,8 @@ import type { Point } from '@/core/movement/ellipse';
 import { setSceneSong } from '@/shared/audio/music';
 import { playSound } from '@/shared/audio/playSound';
 import { commands } from '@/shared/commands';
+import { dueInterlude } from '@/shared/interludes';
+import { dueCamp } from '@/shared/roadStops';
 import type { SaveArea } from '@/shared/save';
 import { bossStore } from '@/shared/stores/bossStore';
 import { cutsceneStore } from '@/shared/stores/cutsceneStore';
@@ -59,6 +61,8 @@ import { GoalMarker } from '../systems/GoalMarker';
 import { HeroController, type HeroMove } from '../systems/HeroController';
 import { cancelDialogue, playDialogue } from '../systems/playDialogue';
 import { saveOnArrival } from '../systems/saveGame';
+import type { CampRequest } from './CampScene';
+import type { InterludeRequest } from './InterludeScene';
 import type { MemoryRequest } from './MemoryScene';
 
 const REACH = 42;
@@ -116,6 +120,8 @@ export interface Interaction extends Point {
 const stillThere = (scene: string): string =>
   scene === 'Village' && progressStore.getState().aurora !== 'whole' ? 'Ashes' : scene;
 
+/** Quanto tempo parado até ele assobiar. */
+const WHISTLE_MS = 11_000;
 /** Inimigo a menos disso não deixa a voz falar. */
 const FOE_NEAR = 190;
 /** Cenas em que o Carvão não entra, ou em que alguém manda nele. */
@@ -183,6 +189,11 @@ export abstract class AdventureScene extends Phaser.Scene {
   private gliding = false;
   /** A palavra desta luta já foi escrita. */
   private wordUsed = false;
+  private stillAt: Point = { x: 0, y: 0 };
+  private stillMs = 0;
+  private hasWhistled = false;
+  /** A cena nem chegou a abrir: um interlúdio veio antes. */
+  private isAway = false;
 
   protected abstract readonly area: Area;
   protected abstract spawnPoint(arrival: Arrival): Point;
@@ -209,7 +220,22 @@ export abstract class AdventureScene extends Phaser.Scene {
     if (BEDS[this.scene.key]) loadDreamArt(this, ['tent']);
   }
 
-  create({ arrival = 'walked', inBed = false }: { arrival?: Arrival; inBed?: boolean }): void {
+  create(data: { arrival?: Arrival; inBed?: boolean }): void {
+    const { arrival = 'walked', inBed = false } = data;
+    // Na estrada entre dois reinos, às vezes, outra coisa acontece primeiro.
+    const due = dueInterlude(this.scene.key, progressStore.getState());
+    const camp = dueCamp(this.scene.key, progressStore.getState());
+    this.isAway = due !== undefined || camp !== undefined;
+    if (camp) {
+      const request: CampRequest = { id: camp, next: this.scene.key, data };
+      this.scene.start('Camp', request);
+      return;
+    }
+    if (due) {
+      const request: InterludeRequest = { id: due, next: this.scene.key, data };
+      this.scene.start('Interlude', request);
+      return;
+    }
     this.frozen = 0;
     this.airborne = false;
     this.calm = 0;
@@ -218,6 +244,8 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.focus = undefined;
     this.gliding = false;
     this.wordUsed = false;
+    this.stillMs = 0;
+    this.hasWhistled = false;
     this.interactions = [];
     this.villagers.clear();
     this.greeted.clear();
@@ -246,7 +274,8 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.darkness = Darkness.create(this, this.front);
     this.companion = Companion.create(this, this.hero, this.barks);
     setSceneSong(this.song);
-    saveOnArrival(this.scene.key as SaveArea);
+    // A fogueira não é um lugar: quem sai do jogo ali volta de onde veio.
+    if (this.scene.key !== 'Camp') saveOnArrival(this.scene.key as SaveArea);
 
     this.marker = new GoalMarker(this, this.front);
     const offPause = commands.on('game:pause', () => this.pause());
@@ -271,6 +300,7 @@ export abstract class AdventureScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
+    if (this.isAway) return;
     const playing = sessionStore.getState().phase === 'playing';
     this.settling = playing ? Math.max(0, this.settling - delta) : SETTLE_MS;
     if (this.frozen > 0) this.frozen -= delta;
@@ -707,7 +737,20 @@ export abstract class AdventureScene extends Phaser.Scene {
     this.shots.update(step);
     this.tick(step);
     this.hearVoice(step);
+    this.whistleAlone(step);
     this.offerWord();
+  }
+
+  /** Parado e sozinho, ele assobia. Uma vez por lugar, até a tecla levar a música embora. */
+  private whistleAlone(deltaMs: number): void {
+    const { x, y } = this.hero;
+    const inFight = bossStore.getState().name !== null || this.isNearFoe;
+    const isStill = x === this.stillAt.x && y === this.stillAt.y && !inFight;
+    this.stillAt = { x, y };
+    this.stillMs = isStill ? this.stillMs + deltaMs : 0;
+    if (this.stillMs < WHISTLE_MS || this.hasWhistled) return;
+    this.hasWhistled = true;
+    if (!hasLost('musica', progressStore.getState().cravings)) playSound('whistle');
   }
 
   /** A palavra volta quando não há mais luta por perto. */
@@ -961,14 +1004,14 @@ export abstract class AdventureScene extends Phaser.Scene {
   }
 
   /** Troca os apelidos do roteiro pelo nome de quem está jogando. */
-  private cast({ speaker, text }: DialogueLine): DialogueLine {
+  private cast({ speaker, text, ...rest }: DialogueLine): DialogueLine {
     const { name } = playerStore.getState();
     const known: Record<string, string> = {
       [HERO]: name ?? 'Você',
       // No sonho ele não anda junto, mas continua sendo ele.
       [GUIDE]: this.companion?.name ?? chosenGuide(),
     };
-    return { speaker: known[speaker] ?? speaker, text: fillNames(text) };
+    return { ...rest, speaker: known[speaker] ?? speaker, text: fillNames(text) };
   }
 
   /** Conversa de várias pessoas, no meio de uma cena: não devolve o controle. */

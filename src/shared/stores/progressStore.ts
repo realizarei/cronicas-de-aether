@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import { type Beast, NO_BEAST } from '@/content/dialogues/interludes';
 import { TREASURES } from '@/content/maps/oasis';
 
 export interface ProgressState {
@@ -131,6 +132,10 @@ export interface ProgressState {
   paginara: 'unseen' | 'arrived' | 'quill' | 'village' | 'book' | 'eraser' | 'returned' | 'told';
   /** A frase que o jogador escreveu sobre si. Os capítulos seguintes reaproveitam. */
   sentence: string;
+  /** O que o jogador fez quando não sabia quem controlava. */
+  beast: Beast;
+  /** Noites na estrada que já passaram, pelo id. */
+  camps: readonly string[];
   /** O que a pena já escreveu de volta no mundo. */
   written: readonly string[];
   /** Personagens de Rascunho que ganharam um final. */
@@ -235,6 +240,8 @@ export const progressStore = createStore<ProgressState>()(() => ({
   guide: null,
   paginara: 'unseen',
   sentence: '',
+  beast: NO_BEAST,
+  camps: [],
   written: [],
   endings: [],
   vitralia: 'unseen',

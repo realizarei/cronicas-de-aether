@@ -23,6 +23,8 @@ export const mornings = {
     say(NAYA, 'Olha! Uma cidade que é um relógio! Será que ela atrasa?'),
     say(HERO, 'Naya. A gente já viveu este dia. O relojoeiro cai da torre no fim da tarde.'),
     say(NAYA, 'O quê? Sério? Eu não lembro de nada!'),
+    say('', 'Na sua mochila há um curativo que não estava lá. E um bilhete, sem nome.'),
+    say('', '“Você rola sempre para o mesmo lado. Vai morrer disso.”'),
   ],
   third: [
     say('', 'O sino da torre toca oito vezes.'),
@@ -60,7 +62,7 @@ export const ottoTalks = {
 export const horaTalks = {
   first: [
     say(HORA, 'Eu sou a Regente. Pode falar normal, eu já sei fazer conta de vezes.'),
-    say(HORA, 'Você tem uma luz igual à do meu relógio de pulso.'),
+    say(HORA, 'Você tem uma luz igual à do meu relógio. Eu comparei. Noventa e nove por cento.'),
     say(HORA, 'Vá embora antes da meia-noite. É um conselho. De Regente.'),
   ],
   second: [
@@ -69,7 +71,10 @@ export const horaTalks = {
   ],
   /** Depois do segundo dia. */
   tried: [
-    say(HORA, 'Não adianta. Eu já tentei tudo.'),
+    say(
+      HORA,
+      'Não adianta. Eu já tentei de mil e duzentos jeitos. Aí eu parei de contar. Eu NUNCA paro de contar.',
+    ),
     say(HORA, 'Quando dá certo, ele morre de outra coisa.'),
   ],
   /** Depois do terceiro. */
@@ -155,6 +160,10 @@ export const mimicLines = {
   enters: [
     say(MIMIC, 'O patrão paga bem. Olha: um pedaço da Estrela, só meu.'),
     say(MIMIC, 'Era por isso que eu lembrava do ontem. Que bobagem a minha.'),
+    say(
+      MIMIC,
+      'Fingir é fácil. Você diz que está tudo ótimo, e ninguém pergunta de novo. Aprendi com ele.',
+    ),
   ],
   crowd: [say(MIMIC, 'Olha quanta gente com medo. Uma delas sou eu. Qual você machuca?')],
   wrong: [

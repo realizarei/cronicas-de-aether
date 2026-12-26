@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { dropOf } from '@/art/characters/dress.mjs';
+import type { Expression } from '@/content/expressions';
 import { guideName, guides } from '@/content/guides';
 import { GULA } from '@/content/gula';
 import { defaultLook } from '@/content/looks';
@@ -18,8 +19,30 @@ import './portrait.css';
 /** Quanto cada morador é mais baixo. Escrito por tools/art/characters.mjs. */
 const drops: Record<string, number> = portraitDrops;
 
+/** Sem boca nem sobrancelha para mudar: só o retrato treme. */
+const FACELESS = new Set(['Seu Baiacu', 'Morvan', 'A Morte', 'Dona Caveira', 'Seu Cravo', 'Cempa']);
+
+/** As sobrancelhas, a boca e as lágrimas, por cima do rosto de sempre. */
+function Mood({ mood }: { mood: Expression | undefined }) {
+  if (!mood) return null;
+  return (
+    <span
+      className="portrait-mood"
+      style={{ backgroundImage: `url(${assetUrl(`assets/ui/mood-${mood}.png`)})` }}
+    />
+  );
+}
+
 /** Rosto de quem fala, ou nada para vozes, narração e coisas. */
-export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?: boolean }) {
+export function Portrait({
+  speaker,
+  isStranger,
+  mood,
+}: {
+  speaker: string;
+  isStranger?: boolean;
+  mood?: Expression | undefined;
+}) {
   const { name, race, job, look } = useStore(playerStore);
   const isHero = speaker !== '' && speaker === name;
   const who = useMemo(
@@ -35,13 +58,18 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
       : portraitSheets[speaker];
   if (isHero && who)
     return (
-      <span className="portrait" style={{ '--drop': dropOf(who) } as CSSProperties}>
+      <span
+        className="portrait"
+        data-mood={mood}
+        style={{ '--drop': dropOf(who) } as CSSProperties}
+      >
         <Figure who={who} className="portrait-figure" />
+        <Mood mood={mood} />
       </span>
     );
   if (guide >= 0)
     return (
-      <span className="portrait">
+      <span className="portrait" data-mood={mood}>
         <span
           className="portrait-guide"
           style={
@@ -64,7 +92,7 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
     );
   if (!sheet) return null;
   return (
-    <span className="portrait">
+    <span className="portrait" data-mood={isStranger ? undefined : mood}>
       <span
         className="portrait-sheet"
         data-stranger={isStranger || undefined}
@@ -75,6 +103,7 @@ export function Portrait({ speaker, isStranger }: { speaker: string; isStranger?
           } as CSSProperties
         }
       />
+      {!isStranger && !FACELESS.has(speaker) && <Mood mood={mood} />}
     </span>
   );
 }
